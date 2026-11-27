@@ -1,0 +1,39 @@
+<!-- Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT -->
+<BoxContainer xmlns="https://spacestation14.io"
+              xmlns:ui="clr-namespace:Content.Client.DeadSpace._Soyuz.Redspace.UI"
+              Orientation="Vertical"
+              HorizontalExpand="True"
+              VerticalExpand="True"
+              Margin="6">
+    <Label Name="NoAccessLabel"
+           Text="{Loc 'redspace-monitor-no-access'}"
+           Visible="False"
+           HorizontalAlignment="Center"
+           VerticalExpand="True" />
+    <Label Name="NoSignalLabel"
+           Text="{Loc 'redspace-monitor-no-signal'}"
+           Visible="False"
+           HorizontalAlignment="Center"
+           VerticalExpand="True" />
+    <BoxContainer Name="MainBox"
+                  Orientation="Vertical"
+                  HorizontalExpand="True"
+                  VerticalExpand="True"
+                  SeparationOverride="4">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <Label Name="LevelLabel" HorizontalExpand="True" />
+            <Label Name="StateLabel" HorizontalAlignment="Right" />
+        </BoxContainer>
+        <ProgressBar Name="LevelBar" MinValue="0" MaxValue="100" MinHeight="14" />
+        <RichTextLabel Name="DescriptionLabel" HorizontalExpand="True" />
+        <Label Name="TrendLabel" />
+        <ui:RedspaceGraphControl Name="Graph"
+                                 HorizontalExpand="True"
+                                 VerticalExpand="True"
+                                 MinHeight="120" />
+        <BoxContainer Orientation="Horizontal">
+            <Label Name="GraphStartLabel" HorizontalExpand="True" />
+            <Label Text="{Loc 'redspace-monitor-chart-now'}" HorizontalAlignment="Right" />
+        </BoxContainer>
+    </BoxContainer>
+</BoxContainer>

@@ -1,0 +1,24 @@
+- type: redspaceThresholds
+  id: SoyuzRedspaceThresholdsDefault
+  unstableFrom: 30
+  criticalFrom: 60
+  breachFrom: 85
+  hysteresis: 1
+  states:
+    Stable:
+      name: redspace-state-stable
+      description: redspace-state-stable-desc
+      color: "#4CAF50"
+    Unstable:
+      name: redspace-state-unstable
+      description: redspace-state-unstable-desc
+      color: "#FFC107"
+    Critical:
+      name: redspace-state-critical
+      description: redspace-state-critical-desc
+      color: "#FF5722"
+    Breach:
+      name: redspace-state-breach
+      description: redspace-state-breach-desc
+      color: "#7A1FA2"
+      blink: true

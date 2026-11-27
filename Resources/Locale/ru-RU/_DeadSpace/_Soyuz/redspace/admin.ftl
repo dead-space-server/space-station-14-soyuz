@@ -1,0 +1,24 @@
+redspace-admin-title = Редспейс: панель администратора
+redspace-admin-no-scale = Шкала Редспейса недоступна. Раунд ещё не начался?
+redspace-admin-status = Уровень: { $level } ({ $state }), скорость: { $rate } %/мин
+redspace-admin-level-section = Уровень нестабильности
+redspace-admin-set-level = Установить
+redspace-admin-current = Текущий
+redspace-admin-pause-drift = Приостановить естественный дрейф
+redspace-admin-events-section = Принудительный запуск события
+redspace-admin-event-info = Диапазон уровня: { $min }–{ $max }, вес: { $weight }
+redspace-admin-start-event = Запустить
+redspace-admin-reset-history = Сбросить историю
+redspace-admin-abilities-section = Способности игроков
+redspace-admin-player-abilities = Способности игрока: { $list }
+redspace-admin-no-abilities = нет
+redspace-admin-permanent = Постоянная
+redspace-admin-duration = Срок (мин):
+redspace-admin-grant = Выдать
+redspace-admin-revoke = Снять выбранную
+redspace-admin-revoke-all = Снять все
+
+redspace-marker-admin-level = Администратор установил уровень: { $detail }
+redspace-marker-admin-drift-paused = Администратор приостановил дрейф
+redspace-marker-admin-drift-resumed = Администратор возобновил дрейф
+redspace-marker-admin-history-reset = Администратор сбросил историю

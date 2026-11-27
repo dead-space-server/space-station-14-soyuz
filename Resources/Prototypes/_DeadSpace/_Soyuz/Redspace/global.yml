@@ -1,0 +1,76 @@
+- type: entity
+  id: SoyuzRedspaceGlobal
+  name: Redspace instability
+  description: Global redspace instability scale. Not meant to be spawned by hand.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RedspaceInstability
+    thresholds: SoyuzRedspaceThresholdsDefault
+    baseGrowthPerMinute: 0.5
+    baseDecayPerMinute: 0.2
+  - type: RedspaceHistory
+  - type: RedspaceForecast
+  - type: RedspaceEventScheduler
+    checkInterval: 30
+    chancePerCheck: 0.4
+    globalCooldown: 60
+    initialDelay: 300
+  - type: RedspaceAbilityDirector
+    minInstability: 60
+    interval: 120
+    chancePerInterval: 0.5
+    permanentChance: 0.6
+    minDuration: 180
+    maxDuration: 480
+    maxHolders: 6
+    # demonEvent: SoyuzRedspaceEventDemons
+    demonChancePerAttraction: 0.05
+    demonCooldown: 300
+  - type: RedspaceInterference
+    immuneChannels: []
+    shuttleDecisionWindow: 5
+    markerCooldown: 60
+    states:
+      Critical:
+        telecomSendLoss: 0.05
+        telecomReceiveLoss: 0.05
+        shuttleEngineFailure: 0.1
+        shuttleEngineLockout: 20
+        shuttleDelayChance: 0.15
+        shuttleDelay: 60
+        teleporterMiss: 0.1
+        teleporterRandom: 0.05
+        teleporterMissDistance: 4
+        teleporterRandomRadius: 30
+      Breach:
+        telecomSendLoss: 0.25
+        telecomReceiveLoss: 0.2
+        shuttleEngineFailure: 0.3
+        shuttleEngineLockout: 30
+        shuttleDelayChance: 0.3
+        shuttleDelay: 120
+        shuttleOffsetChance: 0.5
+        shuttleOffsetRadius: 20
+        teleporterMiss: 0.2
+        teleporterRandom: 0.2
+        teleporterAnomaly: 0.1
+        teleporterMissDistance: 6
+        teleporterRandomRadius: 50
+        teleporterAnomalySpike: 3
+  - type: RedspaceAnnouncement
+    sender: redspace-announcement-sender
+    fallingCooldown: 60
+    states:
+      Unstable:
+        rising: redspace-announcement-unstable-rising
+        falling: redspace-announcement-unstable-falling
+        playSound: true
+      Critical:
+        rising: redspace-announcement-critical-rising
+        falling: redspace-announcement-critical-falling
+        playSound: true
+      Breach:
+        rising: redspace-announcement-breach-rising
+        playSound: true
+      Stable:
+        falling: redspace-announcement-stable-falling

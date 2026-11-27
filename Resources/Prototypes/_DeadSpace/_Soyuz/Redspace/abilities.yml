@@ -1,0 +1,161 @@
+- type: redspaceAbility
+  id: SoyuzRedspaceAbilityTeleport
+  name: redspace-ability-teleport-name
+  description: redspace-ability-teleport-desc
+  weight: 10
+  minInstability: 60
+  actions:
+  - SoyuzRedspaceActionBlink
+  feedbackPerMinute: 0.3
+  permanentFeedbackPerMinute: 0.8
+  damagePerMinute:
+    types:
+      Poison: 1
+  mutationChancePerMinute: 0.05
+  mutationComponents:
+  - type: Clumsy
+  demonAttraction: 1
+
+- type: redspaceAbility
+  id: SoyuzRedspaceAbilityTelekinesis
+  name: redspace-ability-telekinesis-name
+  description: redspace-ability-telekinesis-desc
+  weight: 10
+  minInstability: 60
+  actions:
+  - SoyuzRedspaceActionTelekinesisPull
+  - SoyuzRedspaceActionTelekinesisPush
+  feedbackPerMinute: 0.3
+  permanentFeedbackPerMinute: 0.8
+  damagePerMinute:
+    types:
+      Poison: 1.5
+  mutationChancePerMinute: 0.05
+  mutationComponents:
+  - type: Clumsy
+  demonAttraction: 1
+
+- type: redspaceAbility
+  id: SoyuzRedspaceAbilityNightVision
+  name: redspace-ability-nightvision-name
+  description: redspace-ability-nightvision-desc
+  weight: 14
+  minInstability: 60
+  actions:
+  - SoyuzRedspaceActionNightVision
+  feedbackPerMinute: 0.2
+  permanentFeedbackPerMinute: 0.5
+  damagePerMinute:
+    types:
+      Poison: 0.5
+  mutationChancePerMinute: 0.03
+  mutationComponents:
+  - type: Clumsy
+  demonAttraction: 0.5
+
+- type: redspaceAbility
+  id: SoyuzRedspaceAbilityWhisper
+  name: redspace-ability-whisper-name
+  description: redspace-ability-whisper-desc
+  weight: 8
+  minInstability: 60
+  actions:
+  - SoyuzRedspaceActionWhisper
+  feedbackPerMinute: 0.2
+  permanentFeedbackPerMinute: 0.5
+  damagePerMinute:
+    types:
+      Poison: 0.5
+  mutationChancePerMinute: 0.03
+  mutationComponents:
+  - type: Clumsy
+  demonAttraction: 1.5
+
+- type: entity
+  id: SoyuzRedspaceActionBlink
+  name: Телепортация
+  description: Мгновенно переместиться в выбранную точку неподалёку.
+  components:
+  - type: Action
+    icon:
+      sprite: _DeadSpace/_Soyuz/Redspace/Interface/actions.rsi
+      state: blink
+    useDelay: 15
+  - type: TargetAction
+    range: 7
+    checkCanAccess: true
+  - type: WorldTargetAction
+    event: !type:RedspaceBlinkEvent
+
+- type: entity
+  id: SoyuzRedspaceActionTelekinesisPull
+  name: Телекинез: притянуть
+  description: Притянуть лежащий предмет к себе.
+  components:
+  - type: Action
+    icon:
+      sprite: _DeadSpace/_Soyuz/Redspace/Interface/actions.rsi
+      state: telekinesis_pull
+    useDelay: 8
+  - type: TargetAction
+    range: 9
+  - type: EntityTargetAction
+    canTargetSelf: false
+    whitelist:
+      components:
+      - Item
+    event: !type:RedspaceTelekinesisEvent
+      pull: true
+      speed: 12
+
+- type: entity
+  id: SoyuzRedspaceActionTelekinesisPush
+  name: Телекинез: оттолкнуть
+  description: Оттолкнуть лежащий предмет от себя.
+  components:
+  - type: Action
+    icon:
+      sprite: _DeadSpace/_Soyuz/Redspace/Interface/actions.rsi
+      state: telekinesis_push
+    useDelay: 8
+  - type: TargetAction
+    range: 9
+  - type: EntityTargetAction
+    canTargetSelf: false
+    whitelist:
+      components:
+      - Item
+    event: !type:RedspaceTelekinesisEvent
+      pull: false
+      speed: 14
+      pushDistance: 8
+
+- type: entity
+  id: SoyuzRedspaceActionNightVision
+  name: Ночное зрение
+  description: Включить или выключить ночное зрение.
+  components:
+  - type: Action
+    icon:
+      sprite: _DeadSpace/_Soyuz/Redspace/Interface/actions.rsi
+      state: night_vision
+    useDelay: 2
+  - type: InstantAction
+    event: !type:RedspaceNightVisionEvent
+      radius: 7
+      energy: 1.2
+
+- type: entity
+  id: SoyuzRedspaceActionWhisper
+  name: Шёпот Редспейса
+  description: Прислушаться к Редспейсу: узнать его состояние, недавние события и намёки на будущие.
+  components:
+  - type: Action
+    icon:
+      sprite: _DeadSpace/_Soyuz/Redspace/Interface/actions.rsi
+      state: whisper
+    useDelay: 30
+  - type: InstantAction
+    event: !type:RedspaceWhisperAbilityEvent
+      recentMarkers: 3
+      maxHints: 3

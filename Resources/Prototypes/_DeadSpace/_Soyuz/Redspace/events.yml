@@ -1,0 +1,17 @@
+- type: redspaceEvent
+  id: SoyuzRedspaceEventFlicker
+  name: redspace-event-flicker-name
+  description: redspace-event-flicker-desc
+  minInstability: 30
+  weight: 10
+  cooldown: 300
+  gameRule: SoyuzRedspaceGameRuleFlicker
+
+- type: redspaceEvent
+  id: SoyuzRedspaceEventWhisper
+  name: redspace-event-whisper-name
+  description: redspace-event-whisper-desc
+  minInstability: 30
+  weight: 6
+  cooldown: 240
+  gameRule: SoyuzRedspaceGameRuleWhisper

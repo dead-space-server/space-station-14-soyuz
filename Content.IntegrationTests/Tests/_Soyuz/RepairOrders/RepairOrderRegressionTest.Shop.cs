@@ -26,11 +26,12 @@ public sealed partial class RepairOrderRegressionTest
         const string reward = "RepairOrderSteelReward";
         EntityUid console = default;
         EntityUid actor = default;
-        var station = default(Entity<RepairOrderStationComponent>);
+        EntityUid stationUid = default;
 
         await server.WaitPost(() =>
         {
-            station = CreateStation(server.EntMan);
+            var station = CreateStation(server.EntMan);
+            stationUid = station.Owner;
             station.Comp.RepairPoints = 100;
             server.System<StationSystem>().AddGridToStation(station.Owner, map.Grid);
             console = server.EntMan.SpawnEntity("RepairOrdersConsole", map.GridCoords);
@@ -61,7 +62,8 @@ public sealed partial class RepairOrderRegressionTest
                 server.EntMan.EventBus.RaiseLocalEvent(console, request);
             }
 
-            Assert.That(station.Comp.RepairPoints, Is.EqualTo(98));
+            var station = server.EntMan.GetComponent<RepairOrderStationComponent>(stationUid);
+            Assert.That(station.RepairPoints, Is.EqualTo(98));
             Assert.That(server.EntMan.EntityQuery<MetaDataComponent>().Count(meta =>
                 meta.EntityPrototype?.ID == "RepairOrderRewardCrate"), Is.EqualTo(1));
         });
@@ -101,8 +103,9 @@ public sealed partial class RepairOrderRegressionTest
 
         await server.WaitAssertion(() =>
         {
-            Assert.That(station.Comp.RepairPoints, Is.EqualTo(98));
-            server.EntMan.DeleteEntity(station.Owner);
+            var station = server.EntMan.GetComponent<RepairOrderStationComponent>(stationUid);
+            Assert.That(station.RepairPoints, Is.EqualTo(98));
+            server.EntMan.DeleteEntity(stationUid);
             server.EntMan.DeleteEntity(map.MapUid);
         });
         await pair.CleanReturnAsync();

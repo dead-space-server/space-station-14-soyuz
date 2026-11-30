@@ -92,13 +92,6 @@ public sealed partial class MilitiaOperationSystem
             actor.Comp.DefensivePosition = Transform(actor.Owner).Coordinates;
             actor.Comp.StrafeSide = (actor.Comp.EquipmentSeed & 1) == 0 ? 1f : -1f;
             actor.Comp.NextGrenade = _timing.CurTime + TimeSpan.FromSeconds(3 + _random.NextDouble() * 3);
-            var items = AllEntityQuery<Content.Shared.Item.ItemComponent, TransformComponent>();
-            while (items.MoveNext(out var item, out _, out var transform))
-            {
-                if (!_transform.ContainsEntity(actor.Owner, (item, transform)))
-                    continue;
-                EnsureComp<MilitiaOperationEquipmentComponent>(item).Enemy = actor.Owner;
-            }
         }
         catch
         {
@@ -201,7 +194,6 @@ public sealed partial class MilitiaOperationSystem
             }
             if (!TryComp<GunComponent>(actor.LaserWeapon, out var secondaryGun) || !WeaponReady(actor.LaserWeapon))
                 throw new InvalidOperationException($"Invalid militia secondary weapon in {profile.ID}.");
-            EnsureComp<MilitiaOperationEquipmentComponent>(actor.LaserWeapon).Enemy = uid;
             _guns.RefreshModifiers((actor.LaserWeapon, secondaryGun));
         }
         if (profile.MeleeWeapons.Count > 0)
@@ -264,7 +256,6 @@ public sealed partial class MilitiaOperationSystem
     {
         actor = null;
         return Exists(uid) && !TerminatingOrDeleted(uid) && TryComp(uid, out actor) && actor.EquipmentReady && actor.EquipmentRollback == null &&
-               (!TryComp<MilitiaOperationEnemyComponent>(uid, out var owner) || owner.Operation == Guid.Empty || IsActive(owner.Controller, owner.Operation)) &&
                !_mobs.IsIncapacitated(uid) && !HasComp<StunnedComponent>(uid) &&
                !HasComp<KnockedDownComponent>(uid) && !HasPlayerMind(uid);
     }
@@ -379,6 +370,24 @@ public sealed partial class MilitiaOperationSystem
         if (!HasPlayerMind(actor.Owner) &&
             (!TryComp<StaminaComponent>(actor.Owner, out var stamina) || !stamina.Critical))
             args.Cancelled = true;
+    }
+
+    private void OnActorTerminating(Entity<MilitiaOperationActorComponent> actor, ref EntityTerminatingEvent args)
+    {
+        var transform = Transform(actor);
+        // Let recursive grid deletion remove its contents. Only spill equipment when the actor is being deleted separately.
+        if (!actor.Comp.EquipmentReady || TerminatingOrDeleted(transform.ParentUid) ||
+            !_transform.TryGetMapOrGridCoordinates(actor, out var coordinates, transform))
+            return;
+
+        foreach (var item in _inventory.GetHandOrInventoryEntities(actor.Owner).ToArray())
+        {
+            if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item) || HasComp<VirtualItemComponent>(item) ||
+                !_equipmentContainers.TryGetContainingContainer(item, out var container) || container.Owner != actor.Owner)
+                continue;
+
+            _equipmentContainers.Remove(item, container, force: true, destination: coordinates.Value);
+        }
     }
 
     private void OnActorShutdown(Entity<MilitiaOperationActorComponent> actor, ref ComponentShutdown args)

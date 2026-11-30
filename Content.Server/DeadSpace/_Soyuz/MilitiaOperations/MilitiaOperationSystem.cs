@@ -20,7 +20,6 @@ using Content.Shared.DeadSpace._Soyuz.RepairOrders;
 using Content.Shared.Interaction;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
-using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.StepTrigger.Systems;
@@ -113,8 +112,8 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         SubscribeLocalEvent<Content.Shared.Weapons.Hitscan.Events.HitscanRaycastFiredEvent>(OnThreateningHitscan);
         SubscribeLocalEvent<MilitiaOperationActorComponent, TryingToSleepEvent>(OnActorSleepAttempt);
         SubscribeLocalEvent<MilitiaOperationActorComponent, Content.Shared.Stunnable.KnockDownAttemptEvent>(OnActorKnockDownAttempt);
+        SubscribeLocalEvent<MilitiaOperationActorComponent, EntityTerminatingEvent>(OnActorTerminating);
         SubscribeLocalEvent<MilitiaOperationActorComponent, ComponentShutdown>(OnActorShutdown);
-        SubscribeLocalEvent<MilitiaOperationActorComponent, MobStateChangedEvent>(OnActorMobStateChanged);
         SubscribeLocalEvent<MilitiaOperationConsoleComponent, EntInsertedIntoContainerMessage>(OnDocumentInserted);
         SubscribeLocalEvent<MilitiaOperationActorComponent, Content.Shared.Weapons.Ranged.Events.ShotAttemptedEvent>(OnSquadShot);
         SubscribeLocalEvent<MilitiaOperationActorComponent, Content.Shared.Weapons.Ranged.Events.GunShotAtTargetEvent>(OnActorTargetedShot);
@@ -547,56 +546,34 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         => TryComp<MilitiaOperationStateComponent>(controller, out var state) &&
            !Terminating(controller) && state.Active?.Id == operation;
 
-    private void OnActorMobStateChanged(EntityUid uid, MilitiaOperationActorComponent component, MobStateChangedEvent args)
-    {
-        if (args.NewMobState != MobState.Dead)
-            return;
-        var release = new List<EntityUid>();
-        var equipment = AllEntityQuery<MilitiaOperationEquipmentComponent>();
-        while (equipment.MoveNext(out var item, out var owner))
-        {
-            if (owner.Enemy == uid)
-                release.Add(item);
-        }
-        foreach (var item in release)
-            RemComp<MilitiaOperationEquipmentComponent>(item);
-    }
-
     private void MaintainOwnedEntities()
     {
-        var grids = EntityQueryEnumerator<MilitiaOperationGridComponent>();
+        // Players can delay grid deletion after the operation has already ended.
+        var operationsWithGrids = new HashSet<Guid>();
+        var grids = AllEntityQuery<MilitiaOperationGridComponent>();
         while (grids.MoveNext(out var grid, out var owner))
         {
+            if (TerminatingOrDeleted(grid))
+                continue;
+            operationsWithGrids.Add(owner.Operation);
             if (!IsActive(owner.Controller, owner.Operation))
                 EnsureComp<RepairOrderCleanupComponent>(grid).Station = owner.Controller;
         }
         var documents = EntityQueryEnumerator<MilitiaOperationDocumentComponent>();
         while (documents.MoveNext(out var uid, out var owner))
         {
-            if (owner.Operation != Guid.Empty && !IsActive(owner.Controller, owner.Operation))
+            if (owner.Operation != Guid.Empty && !operationsWithGrids.Contains(owner.Operation))
                 QueueDel(uid);
         }
+
+        // Enemies on the grid are removed with it. Catch live enemies that wandered off it.
         var enemies = EntityQueryEnumerator<MilitiaOperationEnemyComponent>();
-        var remove = new HashSet<EntityUid>();
+        var remove = new List<EntityUid>();
         while (enemies.MoveNext(out var uid, out var owner))
         {
-            if (!IsActive(owner.Controller, owner.Operation))
+            if (owner.Operation != Guid.Empty && !operationsWithGrids.Contains(owner.Operation) && !_mobs.IsDead(uid))
                 remove.Add(uid);
         }
-        var equipment = EntityQueryEnumerator<MilitiaOperationEquipmentComponent>();
-        var preserve = new List<EntityUid>();
-        while (equipment.MoveNext(out var uid, out var owner))
-        {
-            if (!Exists(owner.Enemy) || _mobs.IsDead(owner.Enemy))
-            {
-                preserve.Add(uid);
-                continue;
-            }
-            if (owner.Operation != Guid.Empty && !IsActive(owner.Controller, owner.Operation))
-                remove.Add(uid);
-        }
-        foreach (var uid in preserve)
-            RemComp<MilitiaOperationEquipmentComponent>(uid);
         foreach (var uid in remove)
         {
             try
@@ -697,14 +674,6 @@ public sealed partial class MilitiaOperationGridComponent : Component
 [RegisterComponent]
 public sealed partial class MilitiaOperationEnemyComponent : Component
 {
-    public EntityUid Controller;
-    public Guid Operation;
-}
-
-[RegisterComponent]
-public sealed partial class MilitiaOperationEquipmentComponent : Component
-{
-    public EntityUid Enemy;
     public EntityUid Controller;
     public Guid Operation;
 }

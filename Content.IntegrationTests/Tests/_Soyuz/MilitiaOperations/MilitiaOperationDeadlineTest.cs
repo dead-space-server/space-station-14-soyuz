@@ -15,8 +15,6 @@ namespace Content.IntegrationTests.Tests._Soyuz.MilitiaOperations;
 
 public sealed class MilitiaOperationDeadlineTest
 {
-    private static readonly ProtoId<AlertLevelPrototype> StationAlerts = "stationAlerts";
-
     [TestCase(20)]
     [TestCase(3)]
     public async Task StationAlertBlocksLaunchAndRecallsActiveOperationOnce(int remainingMinutes)
@@ -35,8 +33,9 @@ public sealed class MilitiaOperationDeadlineTest
         {
             station = entities.SpawnEntity(null, MapCoordinates.Nullspace);
             var alert = entities.AddComponent<AlertLevelComponent>(station);
-            alert.AlertLevelPrototype = StationAlerts.Id;
-            alert.AlertLevels = server.ProtoMan.Index(StationAlerts);
+            ProtoId<AlertLevelPrototype> stationAlerts = AlertLevelSystem.DefaultAlertLevelSet;
+            alert.AlertLevelPrototype = stationAlerts.Id;
+            alert.AlertLevels = server.ProtoMan.Index(stationAlerts);
             entities.AddComponent<StationDataComponent>(station);
             server.System<StationSystem>().AddGridToStation(station, map.Grid);
             alerts.SetLevel(station, "red", playSound: false, announce: false, force: true);

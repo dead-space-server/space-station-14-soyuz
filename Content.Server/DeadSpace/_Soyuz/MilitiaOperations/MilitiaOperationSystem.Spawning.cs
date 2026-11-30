@@ -9,7 +9,6 @@ using Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
 using Content.Shared.Maps;
 using Content.Shared.Atmos;
 using Content.Shared.Doors.Components;
-using Content.Shared.Item;
 using Content.Shared.Physics;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.EntitySerialization.Systems;
@@ -147,23 +146,6 @@ public sealed partial class MilitiaOperationSystem
                     !OwnsItem(enemy, documentUid)))
                     throw new InvalidOperationException("Cannot secure operation evidence on its custodian.");
                 prepared.Crew.Add(enemy);
-            }
-
-            var items = AllEntityQuery<ItemComponent, TransformComponent>();
-            while (items.MoveNext(out var item, out _, out var itemXform))
-            {
-                if (item == documentUid)
-                    continue;
-                foreach (var enemy in prepared.Crew)
-                {
-                    if (!_transform.ContainsEntity(enemy, (item, itemXform)))
-                        continue;
-                    var equipment = EnsureComp<MilitiaOperationEquipmentComponent>(item);
-                    equipment.Enemy = enemy;
-                    equipment.Controller = controller.Owner;
-                    equipment.Operation = idOperation;
-                    break;
-                }
             }
 
             if (!Exists(documentUid) || Terminating(documentUid) || EntityManager.IsQueuedForDeletion(documentUid))

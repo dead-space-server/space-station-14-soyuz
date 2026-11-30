@@ -321,8 +321,8 @@
     maximumMagazines: 4
   - weapon: WeaponSniperHristov
     magazine: MagazineHristov
-    minimumMagazines: 4
-    maximumMagazines: 4
+    minimumMagazines: 2
+    maximumMagazines: 2
   - weapon: WeaponRifleASH12
     magazine: MagazineRifleASH
     minimumMagazines: 4

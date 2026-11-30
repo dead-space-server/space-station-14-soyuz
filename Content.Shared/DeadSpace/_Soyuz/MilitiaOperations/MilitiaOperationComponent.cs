@@ -80,16 +80,19 @@ public sealed class MilitiaOperationUiState : BoundUserInterfaceState
     public readonly bool CleanupPending;
     public readonly bool EvidenceReceived;
     public readonly bool ShopEnabled;
+    public readonly bool LaunchBlocked;
 
     public MilitiaOperationUiState(List<MilitiaOperationOffer> offers, MilitiaOperationOffer? active,
         string coordinates, int remaining, TimeSpan? deadline, TimeSpan availableAt, long points,
-        long reputation, int level, string shop, string status, string[] history, bool documentInserted, bool cleanupPending, bool evidenceReceived, bool shopEnabled)
+        long reputation, int level, string shop, string status, string[] history, bool documentInserted, bool cleanupPending,
+        bool evidenceReceived, bool shopEnabled, bool launchBlocked)
     {
         Offers = offers; Active = active; Coordinates = coordinates; Remaining = remaining;
         Deadline = deadline; AvailableAt = availableAt; Points = points; Reputation = reputation;
         Level = level; Shop = shop; Status = status; History = history;
         DocumentInserted = documentInserted; CleanupPending = cleanupPending; EvidenceReceived = evidenceReceived;
         ShopEnabled = shopEnabled;
+        LaunchBlocked = launchBlocked;
     }
 }
 

@@ -9,6 +9,7 @@ using Content.Server.Station.Systems;
 using Content.Shared.Access.Components;
 using Content.Shared.DeadSpace._Soyuz.RepairOrders;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Soyuz.RepairOrders;
 
@@ -23,7 +24,10 @@ public sealed partial class RepairOrderRegressionTest
         var session = server.PlayerMan.GetSessionById(client.Session!.UserId);
         var requestId = Guid.NewGuid().ToString("N");
         var unsubmittedId = Guid.NewGuid().ToString("N");
-        const string reward = "RepairOrderSteelReward";
+        const int startingPoints = 100;
+        var rewardId = new ProtoId<RepairRewardPrototype>("RepairOrderSteelReward");
+        var reward = rewardId.Id;
+        var balanceAfterPurchase = startingPoints - server.ProtoMan.Index(rewardId).Cost;
         EntityUid console = default;
         EntityUid actor = default;
         EntityUid stationUid = default;
@@ -32,7 +36,7 @@ public sealed partial class RepairOrderRegressionTest
         {
             var station = CreateStation(server.EntMan);
             stationUid = station.Owner;
-            station.Comp.RepairPoints = 100;
+            station.Comp.RepairPoints = startingPoints;
             server.System<StationSystem>().AddGridToStation(station.Owner, map.Grid);
             console = server.EntMan.SpawnEntity("RepairOrdersConsole", map.GridCoords);
             server.EntMan.RemoveComponent<AccessReaderComponent>(console);
@@ -63,7 +67,7 @@ public sealed partial class RepairOrderRegressionTest
             }
 
             var station = server.EntMan.GetComponent<RepairOrderStationComponent>(stationUid);
-            Assert.That(station.RepairPoints, Is.EqualTo(98));
+            Assert.That(station.RepairPoints, Is.EqualTo(balanceAfterPurchase));
             Assert.That(server.EntMan.EntityQuery<MetaDataComponent>().Count(meta =>
                 meta.EntityPrototype?.ID == "RepairOrderRewardCrate"), Is.EqualTo(1));
         });
@@ -104,7 +108,7 @@ public sealed partial class RepairOrderRegressionTest
         await server.WaitAssertion(() =>
         {
             var station = server.EntMan.GetComponent<RepairOrderStationComponent>(stationUid);
-            Assert.That(station.RepairPoints, Is.EqualTo(98));
+            Assert.That(station.RepairPoints, Is.EqualTo(balanceAfterPurchase));
             server.EntMan.DeleteEntity(stationUid);
             server.EntMan.DeleteEntity(map.MapUid);
         });

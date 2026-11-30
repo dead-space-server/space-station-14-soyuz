@@ -350,7 +350,7 @@ public sealed class MilitiaOperationWindow : FancyWindow
 
     public void UpdateState(MilitiaOperationUiState state)
     {
-        if (_state?.Status != state.Status)
+        if (_state?.Status != state.Status || _state?.LaunchBlocked != state.LaunchBlocked)
             _notice.Visible = false;
         _state = state;
         if (_accepting is { } pending && (state.Active != null || state.Offers.All(offer => offer.Token != pending)))
@@ -370,7 +370,7 @@ public sealed class MilitiaOperationWindow : FancyWindow
                 ? Loc.GetString("militia-operation-clearance-progress", ("remaining", Math.Max(0, required - state.Reputation)))
                 : Loc.GetString("militia-operation-clearance-max");
         }
-        _status.Text = Loc.GetString(state.Status);
+        _status.Text = Loc.GetString(state.Active == null && state.LaunchBlocked ? "militia-operation-alert-blocked" : state.Status);
         var catalog = state.Shop + state.ShopEnabled + state.Level + string.Join(",", state.Offers.Select(o => o.Token)) +
                       (state.Active != null) + state.CleanupPending;
         if (catalog != _catalog)
@@ -378,6 +378,8 @@ public sealed class MilitiaOperationWindow : FancyWindow
             _catalog = catalog;
             RenderOffers();
         }
+        if (_accept != null)
+            _accept.Disabled = !CanAccept(state);
         var shopKey = $"{state.Shop}:{state.ShopEnabled}:{state.Level}";
         if (shopKey != _shopKey)
         {
@@ -466,8 +468,7 @@ public sealed class MilitiaOperationWindow : FancyWindow
         _accept = Button("militia-operation-accept", () =>
         {
             var state = _state;
-            if (_accepting != null || state == null || state.Active != null || state.CleanupPending ||
-                _timing.CurTime < state.AvailableAt)
+            if (state == null || !CanAccept(state))
                 return;
             _accepting = offer.Token;
             _acceptTimeout = _timing.RealTime + TimeSpan.FromSeconds(30);
@@ -478,9 +479,13 @@ public sealed class MilitiaOperationWindow : FancyWindow
             _notice.Visible = true;
             OnRequest?.Invoke(new(MilitiaOperationAction.Accept, offer.Token));
         });
-        _accept.Disabled = _accepting != null || _state.Active != null || _state.CleanupPending || _timing.CurTime < _state.AvailableAt;
+        _accept.Disabled = !CanAccept(_state);
         _details.AddChild(_accept);
     }
+
+    private bool CanAccept(MilitiaOperationUiState state)
+        => _accepting == null && state.Active == null && !state.CleanupPending && !state.LaunchBlocked &&
+           _timing.CurTime >= state.AvailableAt;
 
     private void RenderActive()
     {
@@ -715,6 +720,6 @@ public sealed class MilitiaOperationWindow : FancyWindow
         _availability.Visible = _state?.Active == null && _state?.AvailableAt > _timing.CurTime;
         _availability.Text = _timer.Text;
         if (_accept != null && _state != null)
-            _accept.Disabled = _accepting != null || _state.Active != null || _state.CleanupPending || _timing.CurTime < _state.AvailableAt;
+            _accept.Disabled = !CanAccept(_state);
     }
 }

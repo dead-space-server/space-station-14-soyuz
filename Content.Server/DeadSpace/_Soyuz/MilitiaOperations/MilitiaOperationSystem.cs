@@ -121,6 +121,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         SubscribeLocalEvent<MilitiaOperationActorComponent, MapInitEvent>(OnActorMapInit,
             after: [typeof(SharedBodySystem), typeof(LoadoutSystem)]);
         InitializeCustody();
+        InitializeDeadlines();
         SubscribeLocalEvent<ShuttleControlAttemptEvent>(OnControl);
         Subs.BuiEvents<MilitiaOperationConsoleComponent>(MilitiaOperationUiKey.Key, subs =>
         {
@@ -265,8 +266,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
             switch (args.Action)
             {
                 case MilitiaOperationAction.Accept:
-                    success = Accept(controller, console.Owner, config, args.Token);
-                    message = success ? "militia-operation-accepted" : "militia-operation-spawn-failed";
+                    success = Accept(controller, console.Owner, config, args.Token, out message);
                     break;
                 case MilitiaOperationAction.Submit:
                     success = Submit(console.Owner, controller, args.Token);
@@ -313,13 +313,26 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
            _ui.IsUiOpen(console, MilitiaOperationUiKey.Key, actor) &&
            _interaction.InRangeUnobstructed(actor, console) && _access.IsAllowed(actor, console);
 
-    private bool Accept(Entity<MilitiaOperationStateComponent> controller, EntityUid console, MilitiaOperationConfigPrototype config, Guid token)
+    private bool Accept(Entity<MilitiaOperationStateComponent> controller, EntityUid console,
+        MilitiaOperationConfigPrototype config, Guid token, out string message)
     {
         var state = controller.Comp;
+        if (state.Active?.OfferToken == token)
+        {
+            message = "militia-operation-accepted";
+            return true;
+        }
+
+        var station = GetOperationStation(console);
+        if (BlocksOperationStart(GetStationAlert(station)))
+        {
+            message = "militia-operation-alert-blocked";
+            return false;
+        }
+
+        message = "militia-operation-spawn-failed";
         state.Cleanup.RemoveWhere(uid => !Exists(uid));
-        if (state.Active is { } existing)
-            return existing.OfferToken == token;
-        if (state.Cleanup.Count != 0 || _timing.CurTime < state.AvailableAt)
+        if (state.Active != null || state.Cleanup.Count != 0 || _timing.CurTime < state.AvailableAt)
             return false;
         var source = Transform(console);
         var sourceGrid = source.GridUid;
@@ -336,12 +349,23 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
             state.Cleanup.UnionWith(active.Grids);
             return false;
         }
+        station = GetOperationStation(console);
+        if (BlocksOperationStart(GetStationAlert(station)))
+        {
+            state.Cleanup.UnionWith(active.Grids);
+            message = "militia-operation-alert-blocked";
+            return false;
+        }
+
+        active.Station = station;
+        active.Console = console;
         active.OfferToken = token;
         active.Name = offer.Name ?? active.Name;
         active.Description = offer.Description ?? active.Description;
         state.Active = active;
         state.Status = "militia-operation-in-progress";
         state.Offers.Remove(offer);
+        message = "militia-operation-accepted";
         _log.Info($"Operation activated: Console={console}, Operation={active.Id}, Prototype={prototype.ID}, Seed={active.Seed}, Crew={active.Crew.Count}");
         return true;
     }
@@ -359,13 +383,19 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         if (state.Active is not { } active)
             return;
         if (_timing.CurTime >= active.Deadline)
-            Finish(state, active, false, "militia-operation-expired");
+        {
+            Finish(state, active, false, active.Recalled ? "militia-operation-alert-expired" : "militia-operation-expired");
+            if (active.Recalled)
+                AnnounceOperation(active, "militia-operation-radio-recalled");
+        }
         else if (!active.Grids.Any(OperationGridExists))
             Finish(state, active, false, "militia-operation-target-lost");
         else if (active.EvidenceReceived && Remaining(active) == 0)
             Finish(state, active, true, "militia-operation-success");
         else if (!active.EvidenceReceived && (!Exists(active.Document) || Terminating(active.Document) || EntityManager.IsQueuedForDeletion(active.Document)))
             Finish(state, active, false, "militia-operation-document-lost");
+        else
+            CheckOperationWarning(active);
     }
 
     private void OnDocumentInserted(Entity<MilitiaOperationConsoleComponent> console, ref EntInsertedIntoContainerMessage args)
@@ -610,13 +640,14 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
                     position = Loc.GetString("militia-operation-remote-position", ("map", (int) Transform(grid).MapID), ("position", position));
             }
         }
+        var launchBlocked = BlocksOperationStart(GetStationAlert(GetOperationStation(console)));
         _ui.SetUiState(console, MilitiaOperationUiKey.Key, new MilitiaOperationUiState(
             state.Offers.ToList(), active == null ? null : new MilitiaOperationOffer(active.Id, active.Prototype.Id, active.Name, active.Description),
             position, active == null ? 0 : Remaining(active), active?.Deadline, state.AvailableAt,
             _supplyPoints, _reputation, RepairOrderRewardSystem.GetShopLevel(pool, _reputation),
             pool.ID, state.Status, state.History.ToArray(),
             _slots.TryGetSlot(console, DocumentSlot, out var slot) && slot.Item != null, state.Cleanup.Count != 0,
-            active?.EvidenceReceived == true, config.ShopEnabled));
+            active?.EvidenceReceived == true, config.ShopEnabled, launchBlocked));
     }
 }
 
@@ -647,6 +678,10 @@ public sealed class MilitiaActiveOperation
     public required EntityUid Document;
     public required TimeSpan Deadline;
     public required int Seed;
+    public EntityUid? Station;
+    public EntityUid? Console;
+    public bool DeadlineWarningSent;
+    public bool Recalled;
     public bool EvidenceReceived;
     public readonly HashSet<EntityUid> Grids = new();
     public readonly HashSet<EntityUid> Crew = new();

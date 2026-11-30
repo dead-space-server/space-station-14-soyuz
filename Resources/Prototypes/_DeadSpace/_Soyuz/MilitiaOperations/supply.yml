@@ -1,147 +1,147 @@
 - type: repairReward
   id: MilitiaSupplyMedipen
   entity: EmergencyMedipen
-  cost: 30
+  cost: 38
   maxCount: 4
   minimumShopLevel: 1
 
 - type: repairReward
   id: MilitiaSupplyCombatMedipen
   entity: CombatMedipen
-  cost: 100
+  cost: 125
   maxCount: 4
   minimumShopLevel: 1
 
 - type: repairReward
   id: MilitiaSupplyPistolAmmo
   entity: MagazinePistol
-  cost: 30
+  cost: 38
   maxCount: 6
   minimumShopLevel: 1
 
 - type: repairReward
   id: MilitiaSupplyFlashbang
   entity: GrenadeFlashBang
-  cost: 80
+  cost: 100
   maxCount: 3
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyCombatMedkit
   entity: MedkitCombatFilled
-  cost: 100
+  cost: 125
   maxCount: 2
   minimumShopLevel: 1
 
 - type: repairReward
   id: MilitiaSupplyWeaponRiflehkg3a1
   entity: WeaponRiflehkg3a1
-  cost: 750
+  cost: 938
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleScarL
   entity: WeaponRifleScarL
-  cost: 750
+  cost: 938
   maxCount: 2
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleSG336
   entity: WeaponRifleSG336
-  cost: 900
+  cost: 1125
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleLecterXL8
   entity: WeaponRifleLecterXL8
-  cost: 850
+  cost: 1063
   maxCount: 2
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAk305
   entity: WeaponRifleAk305
-  cost: 950
+  cost: 1188
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAk
   entity: WeaponRifleAk
-  cost: 700
+  cost: 875
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAMD76
   entity: WeaponRifleAMD76
-  cost: 850
+  cost: 1063
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAbakan
   entity: WeaponRifleAbakan
-  cost: 900
+  cost: 1125
   maxCount: 2
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAsValSoyuz
   entity: WeaponRifleAsValSoyuz
-  cost: 950
+  cost: 1188
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleASH12
   entity: WeaponRifleASH12
-  cost: 1400
+  cost: 1750
   maxCount: 2
   minimumShopLevel: 4
 
 - type: repairReward
   id: MilitiaSupplyWeaponLightMachineGunRPK
   entity: WeaponLightMachineGunRPK
-  cost: 1400
+  cost: 1750
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponLightMachineGunRPL20Soyuz
   entity: WeaponLightMachineGunRPL20Soyuz
-  cost: 1500
+  cost: 1875
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleVSS
   entity: WeaponRifleVSS
-  cost: 900
+  cost: 1125
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponSniperSV98
   entity: WeaponSniperSV98
-  cost: 2200
+  cost: 10000
   maxCount: 2
   minimumShopLevel: 5
 
 - type: repairReward
   id: MilitiaSupplyWeaponSniperSVD
   entity: WeaponSniperSVD
-  cost: 1500
+  cost: 1875
   maxCount: 2
   minimumShopLevel: 4
 
 - type: repairReward
   id: MilitiaSupplyWeaponLauncherMGL
   entity: WeaponLauncherMGL
-  cost: 5000
+  cost: 15000
   maxCount: 2
   minimumShopLevel: 5
 
@@ -149,7 +149,7 @@
   id: MilitiaSupplyMagazineLightRifle
   entity: MagazineLightRifle
   shopName: militia-supply-magazinelightrifle
-  cost: 75
+  cost: 94
   maxCount: 10
   minimumShopLevel: 3
 
@@ -157,7 +157,7 @@
   id: MilitiaSupplyMagazineCarbineSKS
   entity: MagazineCarbineSKS
   shopName: militia-supply-magazinecarbinesks
-  cost: 50
+  cost: 63
   maxCount: 10
   minimumShopLevel: 3
 
@@ -165,7 +165,7 @@
   id: MilitiaSupplyMagazineRifle
   entity: MagazineRifle
   shopName: militia-supply-magazinerifle
-  cost: 55
+  cost: 69
   maxCount: 10
   minimumShopLevel: 2
 
@@ -173,7 +173,7 @@
   id: MilitiaSupplyMagazineLightRifleExtended
   entity: MagazineLightRifleExtended
   shopName: militia-supply-magazinelightrifleextended
-  cost: 115
+  cost: 144
   maxCount: 10
   minimumShopLevel: 3
 
@@ -181,7 +181,7 @@
   id: MilitiaSupplyMagazineLightRifleAMD
   entity: MagazineLightRifleAMD
   shopName: militia-supply-magazinelightrifleamd
-  cost: 50
+  cost: 63
   maxCount: 10
   minimumShopLevel: 3
 
@@ -189,7 +189,7 @@
   id: MilitiaSupplyADTExtMagazineRifle
   entity: ADTExtMagazineRifle
   shopName: militia-supply-adtextmagazinerifle
-  cost: 105
+  cost: 131
   maxCount: 10
   minimumShopLevel: 2
 
@@ -197,7 +197,7 @@
   id: MilitiaSupplyMagazineLightRifleAsVal
   entity: MagazineLightRifleAsVal
   shopName: militia-supply-magazinelightrifleasval
-  cost: 50
+  cost: 63
   maxCount: 10
   minimumShopLevel: 3
 
@@ -205,7 +205,7 @@
   id: MilitiaSupplyMagazineRifleASH
   entity: MagazineRifleASH
   shopName: militia-supply-magazinerifleash
-  cost: 85
+  cost: 106
   maxCount: 10
   minimumShopLevel: 4
 
@@ -213,7 +213,7 @@
   id: MilitiaSupplyDrumMagazineLightRifle
   entity: DrumMagazineLightRifle
   shopName: militia-supply-drummagazinelightrifle
-  cost: 190
+  cost: 238
   maxCount: 10
   minimumShopLevel: 3
 
@@ -221,7 +221,7 @@
   id: MilitiaSupplyMagazineLightRifleBox
   entity: MagazineLightRifleBox
   shopName: militia-supply-magazinelightriflebox
-  cost: 250
+  cost: 313
   maxCount: 10
   minimumShopLevel: 3
 
@@ -229,7 +229,7 @@
   id: MilitiaSupplyMagazineLightRifleVSS
   entity: MagazineLightRifleVSS
   shopName: militia-supply-magazinelightriflevss
-  cost: 25
+  cost: 31
   maxCount: 10
   minimumShopLevel: 3
 
@@ -237,7 +237,7 @@
   id: MilitiaSupplyMagazineAntiMaterielSV
   entity: MagazineAntiMaterielSV
   shopName: militia-supply-magazineantimaterielsv
-  cost: 40
+  cost: 50
   maxCount: 10
   minimumShopLevel: 5
 
@@ -245,70 +245,70 @@
   id: MilitiaSupplyMagazineMagnumSVD
   entity: MagazineMagnumSVD
   shopName: militia-supply-magazinemagnumsvd
-  cost: 40
+  cost: 50
   maxCount: 10
   minimumShopLevel: 4
 
 - type: repairReward
   id: MilitiaSupplyMagazineBoxLightRifle
   entity: MagazineBoxLightRifle
-  cost: 100
+  cost: 125
   maxCount: 6
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyMagazineBoxRifle
   entity: MagazineBoxRifle
-  cost: 75
+  cost: 94
   maxCount: 6
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyMagazineBoxMagnum
   entity: MagazineBoxMagnum
-  cost: 35
+  cost: 44
   maxCount: 6
   minimumShopLevel: 4
 
 - type: repairReward
   id: MilitiaSupplyMagazineBoxAntiMateriel
   entity: MagazineBoxAntiMateriel
-  cost: 55
+  cost: 69
   maxCount: 6
   minimumShopLevel: 5
 
 - type: repairReward
   id: MilitiaSupplyMagazineGrenadeBaton
   entity: MagazineGrenadeBaton
-  cost: 750
+  cost: 5000
   maxCount: 6
   minimumShopLevel: 5
 
 - type: repairReward
   id: MilitiaSupplyMagazineGrenadeFlash
   entity: MagazineGrenadeFlash
-  cost: 1000
+  cost: 5000
   maxCount: 6
   minimumShopLevel: 5
 
 - type: repairReward
   id: MilitiaSupplyMagazineGrenadeEMP
   entity: MagazineGrenadeEMP
-  cost: 1500
+  cost: 5000
   maxCount: 6
   minimumShopLevel: 5
 
 - type: repairReward
   id: MilitiaSupplyMagazineGrenadeFrag
   entity: MagazineGrenadeFrag
-  cost: 2125
+  cost: 5000
   maxCount: 6
   minimumShopLevel: 5
 
 - type: repairReward
   id: MilitiaSupplyMagazineGrenadeBlast
   entity: MagazineGrenadeBlast
-  cost: 3000
+  cost: 5000
   maxCount: 6
   minimumShopLevel: 5
 
@@ -316,35 +316,35 @@
   id: MilitiaSupplyAdrenalImplanter
   entity: AdrenalImplanter
   shopName: militia-supply-adrenal-implanter
-  cost: 1200
+  cost: 1500
   maxCount: 2
   minimumShopLevel: 4
 
 - type: repairReward
   id: MilitiaSupplyAdvancedNightVision
   entity: ClothingEyesPNVAdv
-  cost: 450
+  cost: 563
   maxCount: 2
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyBallisticShield
   entity: RiotBulletShield
-  cost: 1000
+  cost: 1250
   maxCount: 2
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyPoliceBeta
   entity: ClothingOuterHardsuitPoliceBeta1
-  cost: 700
+  cost: 875
   maxCount: 2
   minimumShopLevel: 1
 
 - type: repairReward
   id: MilitiaSupplyOperationHardsuit
   entity: ClothingOuterHardsuitMilitiaOperation
-  cost: 1400
+  cost: 1750
   maxCount: 2
   minimumShopLevel: 2
 

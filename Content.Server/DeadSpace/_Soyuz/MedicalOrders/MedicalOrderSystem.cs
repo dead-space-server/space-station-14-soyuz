@@ -32,6 +32,8 @@ namespace Content.Server.DeadSpace._Soyuz.MedicalOrders;
 /// <summary>Owns patient orders, the medicine exchange and their station-wide economy.</summary>
 public sealed partial class MedicalOrderSystem : EntitySystem
 {
+    private const string BeakerSlot = "beakerSlot";
+
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly ILogManager _logManager = default!;
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
@@ -69,8 +71,8 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         SubscribeLocalEvent<MedicalOrderMachineComponent, ComponentShutdown>(OnMachineShutdown);
         SubscribeLocalEvent<MedicalOrderMachineComponent, GotEmaggedEvent>(OnMachineEmagged);
         SubscribeLocalEvent<MedicalOrderStationComponent, ComponentShutdown>(OnStationShutdown);
-        SubscribeLocalEvent<MedicalOrderMachineComponent, EntInsertedIntoContainerMessage>(OnBeakerInserted);
-        SubscribeLocalEvent<MedicalOrderMachineComponent, EntRemovedFromContainerMessage>(OnBeakerRemoved);
+        SubscribeLocalEvent<MedicalOrderMachineComponent, EntInsertedIntoContainerMessage>(OnMachineItemInserted);
+        SubscribeLocalEvent<MedicalOrderMachineComponent, EntRemovedFromContainerMessage>(OnMachineItemRemoved);
         SubscribeLocalEvent<MedicalOrderMachineComponent, StorageAfterOpenEvent>(OnStorageOpened);
         SubscribeLocalEvent<MedicalOrderMachineComponent, StorageAfterCloseEvent>(OnStorageClosed);
         Subs.BuiEvents<MedicalOrderMachineComponent>(MedicalOrderUiKey.Key, subs =>
@@ -174,6 +176,9 @@ public sealed partial class MedicalOrderSystem : EntitySystem
 
     private MedicalOrderStationComponent? EnsureStation(EntityUid machineUid, MedicalOrderMachineComponent machine)
     {
+        if (!machine.Running || Terminating(machineUid))
+            return null;
+
         var owner = _stations.GetOwningStation(machineUid);
         var query = EntityQueryEnumerator<MedicalOrderStationComponent>();
         while (query.MoveNext(out var previousStation, out var previous))
@@ -393,14 +398,16 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         UpdateStationUis(state, config);
     }
 
-    private void OnBeakerInserted(Entity<MedicalOrderMachineComponent> machine, ref EntInsertedIntoContainerMessage args)
+    private void OnMachineItemInserted(Entity<MedicalOrderMachineComponent> machine, ref EntInsertedIntoContainerMessage args)
     {
-        UpdateMachineUi(machine);
+        if (args.Container.ID is BeakerSlot or EntityStorageSystem.ContainerName)
+            UpdateMachineUi(machine);
     }
 
-    private void OnBeakerRemoved(Entity<MedicalOrderMachineComponent> machine, ref EntRemovedFromContainerMessage args)
+    private void OnMachineItemRemoved(Entity<MedicalOrderMachineComponent> machine, ref EntRemovedFromContainerMessage args)
     {
-        UpdateMachineUi(machine);
+        if (args.Container.ID is BeakerSlot or EntityStorageSystem.ContainerName)
+            UpdateMachineUi(machine);
     }
 
     private void OnStorageOpened(Entity<MedicalOrderMachineComponent> machine, ref StorageAfterOpenEvent args)
@@ -411,7 +418,9 @@ public sealed partial class MedicalOrderSystem : EntitySystem
 
     private void UpdateMachineUi(Entity<MedicalOrderMachineComponent> machine)
     {
-        if (_stations.GetOwningStation(machine.Owner) is not { } station ||
+        // Container events can be raised before the new machine has finished initializing.
+        if (!machine.Comp.Running || Terminating(machine.Owner) ||
+            _stations.GetOwningStation(machine.Owner) is not { } station ||
             !TryComp<MedicalOrderStationComponent>(station, out var state) ||
             state.Busy || state.ConfigId != machine.Comp.Config.Id ||
             !_prototypes.TryIndex<MedicalOrderConfigPrototype>(state.ConfigId, out var config))
@@ -494,7 +503,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         }
 
         if (!TryComp<EntityStorageComponent>(sender, out var storage) || storage.Open ||
-            storage.Contents.ContainedEntities.Count != 1)
+            storage.Contents is not { ContainedEntities.Count: 1 })
         {
             Reject(sender, actor, "medical-orders-error-no-patient");
             return;
@@ -777,7 +786,8 @@ public sealed partial class MedicalOrderSystem : EntitySystem
     {
         foreach (var uid in state.Machines.ToArray())
         {
-            if (!Exists(uid) || !TryComp<MedicalOrderMachineComponent>(uid, out var machine) ||
+            if (!Exists(uid) || Terminating(uid) || !TryComp<MedicalOrderMachineComponent>(uid, out var machine) ||
+                !machine.Running ||
                 !TryComp<MedicalOrderStationComponent>(_stations.GetOwningStation(uid), out var owner) ||
                 !ReferenceEquals(owner, state) || owner.ConfigId != machine.Config.Id)
             {
@@ -828,7 +838,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             }
             insertedPatient = machine.Kind == MedicalOrderMachineKind.PatientSender &&
                 TryComp<EntityStorageComponent>(uid, out var storage) &&
-                storage.Contents.ContainedEntities.Contains(body);
+                storage.Contents?.ContainedEntities.Contains(body) == true;
         }
         long marketPoints = 0;
         long marketReputation = 0;
@@ -850,7 +860,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             completed?.Expired ?? false, initialDamage, currentDamage,
             config.PatientCompletionDamageThreshold, insertedPatient, patientAlive, patientCritical,
             machine.Kind == MedicalOrderMachineKind.Reagent &&
-            _itemSlots.GetItemOrNull(uid, "beakerSlot") is { } beaker ? Name(beaker) : null,
+            _itemSlots.GetItemOrNull(uid, BeakerSlot) is { } beaker ? Name(beaker) : null,
             market, marketPoints, marketReputation, acceptedVolume, rejectedVolume,
             state.LastMarketPoints, state.LastMarketReputation, completed?.PatientLost ?? false,
             state.SpecialOffers.Values.OrderBy(o => o.Difficulty).ThenBy(o => o.RuntimeId)

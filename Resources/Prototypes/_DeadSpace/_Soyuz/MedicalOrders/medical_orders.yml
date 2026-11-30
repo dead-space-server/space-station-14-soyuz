@@ -82,7 +82,7 @@
   minDamageEntries: 1
   maxDamageEntries: 8
   pointsPerDamage: 1
-  patientPointMultiplier: 3.75
+  patientPointMultiplier: 1.6
   expiredRewardMultiplierPercent: 50
   patientCompletionDamageThreshold: 20
   patientRandomHumanoidSettings: SoyuzMedicalOrderPatient
@@ -1179,7 +1179,7 @@
     minimumShopLevel: 1
   - id: Credits
     entity: SpaceCash1000
-    cost: 10
+    cost: 50
     maxCount: 100
     minimumShopLevel: 1
   - id: Nanopaste

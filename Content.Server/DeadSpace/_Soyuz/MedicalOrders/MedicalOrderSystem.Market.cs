@@ -44,7 +44,7 @@ public sealed partial class MedicalOrderSystem
     {
         entity = null;
         solution = null;
-        return _itemSlots.GetItemOrNull(terminal, "beakerSlot") is { } beaker &&
+        return _itemSlots.GetItemOrNull(terminal, BeakerSlot) is { } beaker &&
             _solutions.TryGetFitsInDispenser(beaker, out entity, out solution) && entity != null && solution != null;
     }
 
@@ -174,7 +174,7 @@ public sealed partial class MedicalOrderSystem
         out long points, out long reputation, out float acceptedVolume, out float rejectedVolume)
     {
         Solution? solution = null;
-        if (_itemSlots.GetItemOrNull(terminal, "beakerSlot") is { } beaker)
+        if (_itemSlots.GetItemOrNull(terminal, BeakerSlot) is { } beaker)
             _solutions.TryGetFitsInDispenser(beaker, out _, out solution);
 
         var views = new List<MedicalReagentMarketView>();

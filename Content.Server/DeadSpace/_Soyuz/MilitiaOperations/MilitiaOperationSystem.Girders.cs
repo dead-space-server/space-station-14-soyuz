@@ -86,7 +86,7 @@ public sealed partial class MilitiaOperationSystem
                 var position = new MapCoordinates(target.Position + new Angle(angle).RotateVec(axis) * reach, target.MapId);
                 var coordinates = _transform.ToCoordinates(grid, position);
                 if (!OnDefensiveGrid(uid, coordinates) || _turf.GetTileRef(coordinates) is not { } tile ||
-                    tile.Tile.IsEmpty || _turf.IsSpace(tile.Tile) || !SquadPositionClear(uid, position) ||
+                    tile.Tile.IsEmpty || !SquadPositionClear(uid, position) ||
                     occupied.Any(other => other.MapId == position.MapId && Vector2.DistanceSquared(other.Position, position.Position) < 0.81f) ||
                     !SquadPositionAvailable(uid, coordinates) ||
                     !SquadLineClear(position, target, ignored: entity => entity == uid || entity == girder))
@@ -137,7 +137,7 @@ public sealed partial class MilitiaOperationSystem
                 continue;
 
             var position = _transform.GetMapCoordinates(girder);
-            if (!HasFloor(_transform.ToCoordinates(grid, position)))
+            if (!HasWalkableTile(_transform.ToCoordinates(grid, position)))
                 continue;
 
             foreach (var offset in SquadAdjacent)
@@ -154,7 +154,7 @@ public sealed partial class MilitiaOperationSystem
 
                 var entryCoordinates = _transform.ToCoordinates(grid, entry);
                 var exitCoordinates = _transform.ToCoordinates(grid, exit);
-                if (!HasFloor(entryCoordinates) || !HasFloor(exitCoordinates) ||
+                if (!HasWalkableTile(entryCoordinates) || !HasWalkableTile(exitCoordinates) ||
                     occupied.Any(other => other.MapId == entry.MapId && Vector2.DistanceSquared(other.Position, entry.Position) < 0.81f) ||
                     !SquadPositionAvailable(uid, entryCoordinates) ||
                     !SquadPositionClear(uid, entry) || !SquadPositionClear(uid, exit) ||
@@ -175,9 +175,8 @@ public sealed partial class MilitiaOperationSystem
                 _timing.CurTime + TimeSpan.FromSeconds(14), contacts) { Girder = bestGirder, GirderExit = bestExit }
             : null;
 
-        bool HasFloor(EntityCoordinates coordinates)
-            => OnDefensiveGrid(uid, coordinates) && _turf.GetTileRef(coordinates) is { } tile &&
-               !tile.Tile.IsEmpty && !_turf.IsSpace(tile.Tile);
+        bool HasWalkableTile(EntityCoordinates coordinates)
+            => OnDefensiveGrid(uid, coordinates) && _turf.GetTileRef(coordinates) is { } tile && !tile.Tile.IsEmpty;
 
         EntityCoordinates? FiringPositionBeyondGirder(MapCoordinates exit, Vector2 axis)
         {
@@ -194,7 +193,8 @@ public sealed partial class MilitiaOperationSystem
                 var position = new MapCoordinates(exit.Position + direction * 1.75f, exit.MapId);
                 var coordinates = _transform.ToCoordinates(grid, position);
                 var midpoint = _transform.ToCoordinates(grid, new MapCoordinates((exit.Position + position.Position) / 2f, exit.MapId));
-                if (Vector2.DistanceSquared(position.Position, home.Position) <= maxDistanceSquared && HasFloor(coordinates) && HasFloor(midpoint) &&
+                if (Vector2.DistanceSquared(position.Position, home.Position) <= maxDistanceSquared &&
+                    HasWalkableTile(coordinates) && HasWalkableTile(midpoint) &&
                     !ShotPathBlocked(uid, enemy, position, target, shotCollision) && SquadPositionClear(uid, position) &&
                     SquadRouteClear(uid, exit, position, entity => CanCrossHolographicBarrier(uid, entity)))
                     return coordinates;

@@ -76,7 +76,7 @@ public sealed partial class MilitiaOperationSystem
             return false;
         var coordinates = Transform(target).Coordinates;
         return OnDefensiveGrid(uid, coordinates) && _turf.GetTileRef(coordinates) is { } tile &&
-               !tile.Tile.IsEmpty && !_turf.IsSpace(tile.Tile) &&
+               !tile.Tile.IsEmpty &&
                Vector2.DistanceSquared(_transform.GetWorldPosition(target), _transform.ToMapCoordinates(actor.DefensivePosition).Position) <=
                    actor.DefensiveRange * actor.DefensiveRange;
     }
@@ -85,7 +85,7 @@ public sealed partial class MilitiaOperationSystem
     {
         if (order.BreakoutGoals is not { } goals || !goals.TryGetValue(destination, out var goal) ||
             !destination.IsValid(EntityManager) || !OnDefensiveGrid(uid, destination) ||
-            _turf.GetTileRef(destination) is not { } tile || tile.Tile.IsEmpty || _turf.IsSpace(tile.Tile))
+            _turf.GetTileRef(destination) is not { } tile || tile.Tile.IsEmpty)
             return false;
 
         var actor = Comp<MilitiaOperationActorComponent>(uid);
@@ -198,7 +198,7 @@ public sealed partial class MilitiaOperationSystem
             var position = _transform.ToMapCoordinates(coordinates);
             var travel = Vector2.Distance(origin.Position, position.Position);
             if (travel < 0.75f || travel > 24f || !OnDefensiveGrid(uid, coordinates) ||
-                _turf.GetTileRef(coordinates) is not { } tile || tile.Tile.IsEmpty || _turf.IsSpace(tile.Tile) ||
+                _turf.GetTileRef(coordinates) is not { } tile || tile.Tile.IsEmpty ||
                 Vector2.DistanceSquared(position.Position, home.Position) > actor.DefensiveRange * actor.DefensiveRange ||
                 actor.RejectedSquadPositions.GetValueOrDefault(coordinates) > _timing.CurTime ||
                 SquadPositionReserved(uid, position, reservations, occupied) ||
@@ -298,7 +298,7 @@ public sealed partial class MilitiaOperationSystem
             for (var y = -5; y <= 5; y++)
             {
                 var tile = _maps.GetTileRef(grid, gridComp, center + new Vector2i(x, y));
-                if (tile.Tile.IsEmpty || _turf.IsSpace(tile.Tile) ||
+                if (tile.Tile.IsEmpty ||
                     !TrySquadTilePosition(uid, grid, gridComp, tile.GridIndices, out var coordinates))
                     continue;
                 var position = _transform.ToMapCoordinates(coordinates);
@@ -319,7 +319,7 @@ public sealed partial class MilitiaOperationSystem
                 if (x == 0 && y == 0)
                     continue;
                 var tile = _maps.GetTileRef(grid, gridComp, center + new Vector2i(x * radius, y * radius));
-                if (!tile.Tile.IsEmpty && !_turf.IsSpace(tile.Tile) &&
+                if (!tile.Tile.IsEmpty &&
                     TrySquadTilePosition(uid, grid, gridComp, tile.GridIndices, out var point))
                     AddPosition(point, exit: false, positionChecked: true);
             }

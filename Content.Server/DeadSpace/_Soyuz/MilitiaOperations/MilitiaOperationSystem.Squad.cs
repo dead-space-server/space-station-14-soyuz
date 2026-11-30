@@ -811,7 +811,7 @@ public sealed partial class MilitiaOperationSystem
         for (var y = -radius; y <= radius; y++)
         {
             var tile = _maps.GetTileRef(grid, gridComp, center + new Vector2i(x, y));
-            if (tile.Tile.IsEmpty || _turf.IsSpace(tile.Tile))
+            if (tile.Tile.IsEmpty)
                 continue;
             if (checkFireStep)
             {
@@ -1099,8 +1099,8 @@ public sealed partial class MilitiaOperationSystem
                 windowCovered |= !exposedToWindow;
             }
             var coordinates = _transform.ToCoordinates(point);
+            // Exposed tiles like lattice still support walking. Only a gap in the hull blocks the route.
             if (_turf.GetTileRef(coordinates) is not { } tile || tile.Tile.IsEmpty ||
-                task is (MilitiaSquadTask.Breakout or MilitiaSquadTask.Treat or MilitiaSquadTask.BreachGirder) && _turf.IsSpace(tile.Tile) ||
                 !OnDefensiveGrid(uid, coordinates) ||
                 Vector2.Distance(point.Position, home.Position) > limit ||
                 task is not (MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee or MilitiaSquadTask.Evade) && TooCloseToThreat(point.Position))
@@ -1304,7 +1304,7 @@ public sealed partial class MilitiaOperationSystem
         {
             var position = new MapCoordinates(center + offset, from.MapId);
             var coordinates = _transform.ToCoordinates(grid, position);
-            if (_turf.GetTileRef(coordinates) is not { } tile || tile.Tile.IsEmpty || _turf.IsSpace(tile.Tile) ||
+            if (_turf.GetTileRef(coordinates) is not { } tile || tile.Tile.IsEmpty ||
                 !OnDefensiveGrid(uid, coordinates) || !SquadPositionClear(uid, position))
                 continue;
             points.Add(coordinates);

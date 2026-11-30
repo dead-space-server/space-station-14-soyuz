@@ -67,7 +67,7 @@ public sealed partial class MilitiaOperationSystem
             {
                 var indices = tile + offset;
                 var floor = _maps.GetTileRef(grid, gridComp, indices).Tile;
-                if (floor.IsEmpty || _turf.IsSpace(floor) || !TrySquadTilePosition(uid, grid, gridComp, indices, out var spot) ||
+                if (floor.IsEmpty || !TrySquadTilePosition(uid, grid, gridComp, indices, out var spot) ||
                     !SquadPositionAvailable(uid, spot))
                     continue;
                 var position = _transform.ToMapCoordinates(spot);

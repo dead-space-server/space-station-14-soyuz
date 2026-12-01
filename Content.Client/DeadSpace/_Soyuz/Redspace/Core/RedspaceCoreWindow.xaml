@@ -1,0 +1,34 @@
+<!-- Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT -->
+<DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:ui="clr-namespace:Content.Client.DeadSpace._Soyuz.Redspace.Core"
+               Title="{Loc 'redspace-core-title'}"
+               MinSize="940 640">
+    <PanelContainer Name="Backdrop">
+        <TabContainer Name="Tabs">
+            <BoxContainer Name="CoreTab" Orientation="Vertical" Margin="12" SeparationOverride="10">
+                <Label Name="NoSignalLabel" Text="{Loc 'redspace-core-no-signal'}" Visible="False" HorizontalAlignment="Center" VerticalExpand="True" />
+                <BoxContainer Name="MainBox" Orientation="Horizontal" SeparationOverride="14" VerticalExpand="True">
+                    <BoxContainer Orientation="Vertical" SeparationOverride="4" MinWidth="320">
+                        <Control MinSize="320 320">
+                            <ui:RedspaceCoreGauge Name="Gauge" HorizontalExpand="True" VerticalExpand="True" />
+                            <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Label Text="{Loc 'redspace-core-level-caption'}" Name="CaptionLabel" HorizontalAlignment="Center" />
+                                <Label Name="LevelLabel" HorizontalAlignment="Center" />
+                                <Label Name="StateLabel" HorizontalAlignment="Center" />
+                            </BoxContainer>
+                        </Control>
+                        <Label Name="TrendLabel" HorizontalAlignment="Center" />
+                        <Label Name="RateLabel" HorizontalAlignment="Center" />
+                    </BoxContainer>
+                    <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6">
+                        <Label Name="CardiogramTitle" Text="{Loc 'redspace-core-cardiogram'}" />
+                        <ui:RedspaceCoreCardiogram Name="Cardiogram" HorizontalExpand="True" VerticalExpand="True" MinHeight="220" />
+                        <Label Name="JournalTitle" Text="{Loc 'redspace-core-journal'}" />
+                        <ui:RedspaceCoreJournal Name="Journal" HorizontalExpand="True" MinHeight="150" />
+                    </BoxContainer>
+                </BoxContainer>
+                <ui:RedspaceCoreDischargeButton Name="Discharge" HorizontalExpand="True" />
+            </BoxContainer>
+        </TabContainer>
+    </PanelContainer>
+</DefaultWindow>

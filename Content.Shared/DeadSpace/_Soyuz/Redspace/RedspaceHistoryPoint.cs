@@ -14,6 +14,7 @@ public enum RedspaceMarkerKind : byte
     AbilityLost,
     Demon,
     Other,
+    Core,
 }
 
 /// <summary>

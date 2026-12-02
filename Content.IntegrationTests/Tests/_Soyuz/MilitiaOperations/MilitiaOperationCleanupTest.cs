@@ -15,7 +15,7 @@ namespace Content.IntegrationTests.Tests._Soyuz.MilitiaOperations;
 public sealed class MilitiaOperationCleanupTest
 {
     [Test]
-    public async Task ManuallyDeletingRaiderKeepsGear()
+    public async Task ManuallyDeletingRaiderKeepsRemovedGear()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -36,11 +36,10 @@ public sealed class MilitiaOperationCleanupTest
             entities.DeleteEntity(raider);
 
             Assert.That(entities.EntityExists(raider), Is.False);
-            foreach (var item in new[] { helmet, weapon, backpack })
-            {
-                Assert.That(entities.EntityExists(item), Is.True);
-                Assert.That(entities.GetComponent<TransformComponent>(item).ParentUid, Is.EqualTo(map.Grid.Owner));
-            }
+            Assert.That(entities.EntityExists(helmet), Is.True);
+            Assert.That(entities.GetComponent<TransformComponent>(helmet).ParentUid, Is.EqualTo(map.Grid.Owner));
+            Assert.That(entities.EntityExists(weapon), Is.False);
+            Assert.That(entities.EntityExists(backpack), Is.False);
 
             entities.DeleteEntity(map.MapUid);
         });

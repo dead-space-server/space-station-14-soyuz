@@ -2,10 +2,10 @@ meta:
   format: 7
   category: Grid
   engineVersion: 276.0.0
-  forkId: dspublicfobos
-  forkVersion: 1157d1798d3d4f9a644d7d9b40076663b7db9eea
-  time: 10/23/2026 09:46:06
-  entityCount: 1859
+  forkId: ""
+  forkVersion: ""
+  time: 12/02/2026 15:06:12
+  entityCount: 1858
 maps: []
 grids:
 - 2
@@ -31,9 +31,7 @@ entities:
     - type: MetaData
       name: grid
     - type: Transform
-      pos: 0,0
       parent: invalid
-      rot: '0'
     - type: MapGrid
       chunks:
         0,0:
@@ -369,6 +367,12 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 3.5,0.5
       parent: 2
+    - type: Door
+      secondsUntilStateChange: -214.32661
+      state: Opening
+    - type: DeviceLinkSource
+      lastSignals:
+        DoorStatus: True
   - uid: 599
     components:
     - type: Transform
@@ -4369,15 +4373,6 @@ entities:
       parent: 2
     - type: Fixtures
       fixtures: {}
-- proto: ClothingBackpackSatchelTaipanBundleHristov
-  entities:
-  - uid: 1813
-    components:
-    - type: Transform
-      pos: 12.22041,-22.66101
-      parent: 2
-    - type: Physics
-      canCollide: False
 - proto: ClothingUtilityWebbingEngineering
   entities:
   - uid: 1746
@@ -4414,18 +4409,6 @@ entities:
     components:
     - type: Transform
       pos: 6.5,12.5
-      parent: 2
-- proto: CrateCybersunJuggernautBundle
-  entities:
-  - uid: 1704
-    components:
-    - type: Transform
-      pos: 11.5,1.5
-      parent: 2
-  - uid: 1708
-    components:
-    - type: Transform
-      pos: 10.5,1.5
       parent: 2
 - proto: CrateDonkFreezer
   entities:
@@ -4526,80 +4509,64 @@ entities:
     - type: Transform
       pos: 17.5,-19.5
       parent: 2
+    - type: AccessReader
+      accessListsOriginal:
+      - - SyndicateAgent
+      - - NuclearOperative
+      - - TaipanMaint
   - uid: 1751
     components:
     - type: Transform
       pos: 17.5,-20.5
       parent: 2
+    - type: AccessReader
+      accessListsOriginal:
+      - - SyndicateAgent
+      - - NuclearOperative
+      - - TaipanMaint
   - uid: 1767
     components:
     - type: Transform
       pos: 8.5,-19.5
       parent: 2
-- proto: CrateSyndicate
+    - type: AccessReader
+      accessListsOriginal:
+      - - SyndicateAgent
+      - - NuclearOperative
+      - - TaipanMaint
+- proto: CrateSyndicateSecure
   entities:
-  - uid: 1706
+  - uid: 1695
+    components:
+    - type: Transform
+      pos: 10.5,1.5
+      parent: 2
+  - uid: 1696
     components:
     - type: Transform
       pos: 9.5,1.5
       parent: 2
-- proto: CrateSyndicateSecure
-  entities:
-  - uid: 1681
+  - uid: 1697
     components:
-    - type: Transform
-      pos: 11.5,-1.5
-      parent: 2
-  - uid: 1682
-    components:
-    - type: Transform
-      pos: 11.5,-0.5
-      parent: 2
-  - uid: 1683
-    components:
-    - type: Transform
-      pos: 11.5,0.5
-      parent: 2
-- proto: CrateSyndicateSecure
-  entities:
-  - uid: 1705
-    components:
-    # UplinkL6SawBundle (30) + UplinkC20RBundle (12) + UplinkHardsuitSyndie (8) = 50 TC.
-    - type: EntityTableContainerFill
-      containers:
-        entity_storage: !type:AllSelector
-          children:
-          - id: ClothingBackpackDuffelSyndicateFilledLMG
-          - id: ClothingBackpackDuffelSyndicateFilledSMG
-          - id: ClothingBackpackDuffelSyndicateHardsuitBundle
     - type: Transform
       pos: 9.5,-1.5
       parent: 2
-  - uid: 1707
+  - uid: 1699
     components:
-    # UplinkL6SawBundle (30) + UplinkC20RBundle (12) + UplinkHardsuitSyndie (8) = 50 TC.
-    - type: EntityTableContainerFill
-      containers:
-        entity_storage: !type:AllSelector
-          children:
-          - id: ClothingBackpackDuffelSyndicateFilledLMG
-          - id: ClothingBackpackDuffelSyndicateFilledSMG
-          - id: ClothingBackpackDuffelSyndicateHardsuitBundle
-    - type: Transform
-      pos: 9.5,-0.5
-      parent: 2
-  - uid: 1709
-    components:
-    # UplinkL6SawBundle (30) + UplinkC20RBundle (12) + UplinkHardsuitSyndie (8) = 50 TC.
-    - type: EntityTableContainerFill
-      containers:
-        entity_storage: !type:AllSelector
-          children:
-          - id: ClothingBackpackDuffelSyndicateFilledLMG
-          - id: ClothingBackpackDuffelSyndicateFilledSMG
-          - id: ClothingBackpackDuffelSyndicateHardsuitBundle
     - type: Transform
       pos: 10.5,-1.5
+      parent: 2
+- proto: CrateSyndicateSecureDS
+  entities:
+  - uid: 1694
+    components:
+    - type: Transform
+      pos: 11.5,1.5
+      parent: 2
+  - uid: 1701
+    components:
+    - type: Transform
+      pos: 11.5,-0.5
       parent: 2
 - proto: CryogenicSleepUnitTaipan
   entities:
@@ -4678,431 +4645,431 @@ entities:
 - proto: FirelockEdge
   entities:
   - uid: 1585
-    missingComponents:
-    - AtmosAlarmable
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 7.5,-7.5
       parent: 2
-  - uid: 1586
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1586
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 4.5,-7.5
       parent: 2
-  - uid: 1587
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1587
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 4.5,-14.5
       parent: 2
-  - uid: 1588
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1588
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 7.5,-14.5
       parent: 2
-  - uid: 1589
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1589
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 7.5,-16.5
       parent: 2
-  - uid: 1590
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1590
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 4.5,-16.5
       parent: 2
-  - uid: 1591
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1591
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 4.5,-5.5
       parent: 2
-  - uid: 1592
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1592
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 7.5,-5.5
       parent: 2
-  - uid: 1593
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1593
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 3.5,-3.5
       parent: 2
-  - uid: 1594
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1594
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 3.5,-4.5
       parent: 2
-  - uid: 1595
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1595
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 3.5,-5.5
       parent: 2
-  - uid: 1596
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1596
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 8.5,-3.5
       parent: 2
-  - uid: 1597
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1597
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 8.5,-5.5
       parent: 2
-  - uid: 1598
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1598
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 8.5,-4.5
       parent: 2
-  - uid: 1599
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1599
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 4.5,-2.5
       parent: 2
-  - uid: 1600
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1600
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 5.5,-2.5
       parent: 2
-  - uid: 1601
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1601
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 6.5,-2.5
       parent: 2
-  - uid: 1602
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1602
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 7.5,-2.5
       parent: 2
-  - uid: 1603
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1603
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 4.5,2.5
       parent: 2
-  - uid: 1604
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1604
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 5.5,2.5
       parent: 2
-  - uid: 1605
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1605
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 6.5,2.5
       parent: 2
-  - uid: 1606
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1606
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 7.5,2.5
       parent: 2
-  - uid: 1607
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1607
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 4.5,4.5
       parent: 2
-  - uid: 1608
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1608
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 5.5,4.5
       parent: 2
-  - uid: 1609
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1609
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 6.5,4.5
       parent: 2
-  - uid: 1610
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1610
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 7.5,4.5
       parent: 2
-  - uid: 1611
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1611
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 7.5,7.5
       parent: 2
-  - uid: 1612
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1612
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 4.5,7.5
       parent: 2
-  - uid: 1613
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1613
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 4.5,9.5
       parent: 2
-  - uid: 1614
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1614
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 7.5,9.5
       parent: 2
-  - uid: 1615
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1615
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 3.5,9.5
       parent: 2
-  - uid: 1616
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1616
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 8.5,9.5
       parent: 2
-  - uid: 1617
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1617
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 14.5,-3.5
       parent: 2
-  - uid: 1618
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1618
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 14.5,-4.5
       parent: 2
-  - uid: 1619
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1619
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 14.5,-5.5
       parent: 2
-  - uid: 1620
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1620
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -2.5,-3.5
       parent: 2
-  - uid: 1621
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1621
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -2.5,-4.5
       parent: 2
-  - uid: 1622
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1622
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -2.5,-5.5
       parent: 2
-  - uid: 1623
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1623
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -3.5,-18.5
       parent: 2
-  - uid: 1624
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1624
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: -1.5,-16.5
       parent: 2
-  - uid: 1625
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1625
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -1.5,-18.5
       parent: 2
-  - uid: 1626
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1626
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 13.5,-16.5
       parent: 2
-  - uid: 1627
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1627
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 13.5,-18.5
       parent: 2
-  - uid: 1628
+    - type: Firelock
+      sensorsEnabled: False
     missingComponents:
     - AtmosAlarmable
+  - uid: 1628
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 15.5,-18.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
+    missingComponents:
+    - AtmosAlarmable
 - proto: FloorDrain
   entities:
   - uid: 1667
@@ -7178,6 +7145,33 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 11.5,-8.5
       parent: 2
+- proto: GunSafe
+  entities:
+  - uid: 1704
+    components:
+    - type: Transform
+      pos: 1.5,7.5
+      parent: 2
+  - uid: 1705
+    components:
+    - type: Transform
+      pos: 0.5,6.5
+      parent: 2
+  - uid: 1706
+    components:
+    - type: Transform
+      pos: 1.5,5.5
+      parent: 2
+  - uid: 1707
+    components:
+    - type: Transform
+      pos: 2.5,5.5
+      parent: 2
+  - uid: 1708
+    components:
+    - type: Transform
+      pos: 0.5,5.5
+      parent: 2
 - proto: GunSafeRifleLecter
   entities:
   - uid: 1733
@@ -7185,39 +7179,12 @@ entities:
     - type: Transform
       pos: 0.5,7.5
       parent: 2
-  - uid: 1734
-    components:
-    - type: Transform
-      pos: 0.5,6.5
-      parent: 2
-  - uid: 1735
-    components:
-    - type: Transform
-      pos: 0.5,5.5
-      parent: 2
 - proto: GunSafeShotgunEnforcer
   entities:
   - uid: 1736
     components:
     - type: Transform
       pos: 2.5,7.5
-      parent: 2
-  - uid: 1737
-    components:
-    - type: Transform
-      pos: 2.5,5.5
-      parent: 2
-- proto: GunSafeSubMachineGunWt550
-  entities:
-  - uid: 1738
-    components:
-    - type: Transform
-      pos: 1.5,5.5
-      parent: 2
-  - uid: 1739
-    components:
-    - type: Transform
-      pos: 1.5,7.5
       parent: 2
 - proto: HeatExchanger
   entities:
@@ -7253,9 +7220,9 @@ entities:
     - type: Transform
       pos: 0.5,-7.5
       parent: 2
-- proto: InfectionDeadCanister
+- proto: HydrogenCanister
   entities:
-  - uid: 1724
+  - uid: 1709
     components:
     - type: Transform
       pos: 11.5,-7.5
@@ -7375,6 +7342,35 @@ entities:
     components:
     - type: Transform
       pos: 5.5,-16.5
+      parent: 2
+- proto: MilitiaOperationCrateLootSpawner
+  entities:
+  - uid: 1681
+    components:
+    - type: Transform
+      pos: 11.5,-1.5
+      parent: 2
+  - uid: 1682
+    components:
+    - type: Transform
+      pos: 11.5,0.5
+      parent: 2
+  - uid: 1683
+    components:
+    - type: Transform
+      pos: 9.5,-0.5
+      parent: 2
+- proto: MilitiaOperationSmallLootSpawner
+  entities:
+  - uid: 1
+    components:
+    - type: Transform
+      pos: 12.5,-22.5
+      parent: 2
+  - uid: 1774
+    components:
+    - type: Transform
+      pos: 12.5,-22.5
       parent: 2
 - proto: NitrogenCanister
   entities:
@@ -7599,7 +7595,7 @@ entities:
     - type: Transform
       pos: -3.5,1.5
       parent: 2
-- proto: Poweredlight
+- proto: PoweredlightSoyuz
   entities:
   - uid: 1093
     components:
@@ -7821,7 +7817,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -5.5,-3.5
       parent: 2
-- proto: PoweredSmallLight
+- proto: PoweredSmallLightSoyuz
   entities:
   - uid: 1391
     components:
@@ -7967,16 +7963,6 @@ entities:
       parent: 2
     - type: Physics
       canCollide: False
-- proto: RCDCE
-  entities:
-  - uid: 1774
-    components:
-    - type: Transform
-      rot: -1.5707963267948966 rad
-      pos: 6.5281944,-19.479473
-      parent: 2
-    - type: Physics
-      canCollide: False
 - proto: RCDSyndicate
   entities:
   - uid: 1768
@@ -8116,47 +8102,53 @@ entities:
     - type: Transform
       pos: -1.5,-20.5
       parent: 2
-- proto: SuitStorageSyndie
+- proto: SuitStorageBase
   entities:
-  - uid: 1694
+  - uid: 1739
+    components:
+    - type: Transform
+      pos: 16.5,0.5
+      parent: 2
+- proto: SuitStorageEVA
+  entities:
+  - uid: 1738
+    components:
+    - type: Transform
+      pos: -4.5,0.5
+      parent: 2
+- proto: SuitStorageEVAAlternate
+  entities:
+  - uid: 1724
     components:
     - type: Transform
       pos: 2.5,-1.5
       parent: 2
-  - uid: 1695
+  - uid: 1734
     components:
     - type: Transform
       pos: 1.5,-1.5
       parent: 2
-  - uid: 1696
+  - uid: 1735
     components:
     - type: Transform
       pos: 2.5,1.5
       parent: 2
-  - uid: 1697
+  - uid: 1737
     components:
     - type: Transform
       pos: 1.5,1.5
       parent: 2
+- proto: SuitStorageSyndie
+  entities:
   - uid: 1698
     components:
     - type: Transform
       pos: -3.5,0.5
       parent: 2
-  - uid: 1699
-    components:
-    - type: Transform
-      pos: -4.5,0.5
-      parent: 2
   - uid: 1700
     components:
     - type: Transform
       pos: 15.5,0.5
-      parent: 2
-  - uid: 1701
-    components:
-    - type: Transform
-      pos: 16.5,0.5
       parent: 2
 - proto: SuitStorageTaipanTechnicianFilled
   entities:
@@ -10748,15 +10740,6 @@ entities:
     - type: Transform
       pos: 15.5,10.5
       parent: 2
-- proto: WeaponSniperHristov
-  entities:
-  - uid: 1812
-    components:
-    - type: Transform
-      pos: 12.486035,-22.395386
-      parent: 2
-    - type: Physics
-      canCollide: False
 - proto: WeaponTurretSyndicate
   entities:
   - uid: 1646
@@ -10875,3 +10858,4 @@ entities:
     - type: Transform
       pos: 15.5,1.5
       parent: 2
+...

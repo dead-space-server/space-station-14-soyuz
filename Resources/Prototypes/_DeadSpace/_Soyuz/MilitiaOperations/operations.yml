@@ -67,7 +67,7 @@
 - type: entity
   id: MilitiaOperationDocument
   parent: BaseItem
-  name: оперативные материалы «Рассвета»
+  name: оперативные материалы "Рассвета"
   description: Пакет служебных материалов с контрольной пломбой. Представляет интерес для следствия.
   components:
   - type: Sprite
@@ -87,10 +87,11 @@
   id: MilitiaOperationRaiderBase
   parent: MobSyndicateFootsoldier
   abstract: true
-  name: боевик «Рассвета»
+  name: боевик "Рассвета"
   suffix: Враждебный
   description: Вооружённый участник нелегальной группы.
   components:
+  - type: DestructionResistance
   - type: WeaponRetention
   - type: MilitiaOperative
   - type: Loadout
@@ -112,7 +113,7 @@
   id: MilitiaOperationRaiderScout
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: дозорный «Рассвета»
+  name: дозорный "Рассвета"
   components:
   - type: MilitiaOperationActor
     equipment: MilitiaEquipmentScout
@@ -122,7 +123,7 @@
   id: MilitiaOperationRaiderAssault
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: штурмовик «Рассвета»
+  name: штурмовик "Рассвета"
   components:
   - type: MilitiaOperationActor
     equipment: MilitiaEquipmentAssault
@@ -131,7 +132,7 @@
   id: MilitiaOperationRaiderGuard
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: охранник «Рассвета»
+  name: охранник "Рассвета"
   components:
   - type: MilitiaOperationActor
     equipment: MilitiaEquipmentGuard
@@ -141,7 +142,7 @@
   id: MilitiaOperationRaiderSaboteur
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: диверсант «Рассвета»
+  name: диверсант "Рассвета"
   components:
   - type: MilitiaOperationActor
     equipment: MilitiaEquipmentSaboteur
@@ -161,6 +162,7 @@
   - MilitiaOperationScience
   - MilitiaOperationCargo
   - MilitiaOperationFlagship
+  - MilitiaOperationUtilization
   offerNames:
   - militia-operation-random-name-01
   - militia-operation-random-name-02
@@ -251,7 +253,7 @@
 - type: entity
   id: MilitiaOperationRaiderCustodian
   parent: MilitiaOperationRaiderGuard
-  name: хранитель оперативных материалов «Рассвета»
+  name: хранитель оперативных материалов "Рассвета"
   suffix: Враждебный
   description: Старший охранник отряда, отвечающий за сохранность оперативных документов. Материалы находятся в его сумке.
 
@@ -303,11 +305,23 @@
   duration: 90m
   medics: 3
 
+- type: militiaOperation
+  id: MilitiaOperationUtilization
+  name: militia-operation-utilization-name
+  description: militia-operation-utilization-description
+  map: /Maps/_Soyuz/MilitiaOperations/utilization_v1.yml
+  points: 600
+  reputation: 100
+  minimumCrew: 4
+  maximumCrew: 4
+  medics: 1
+  duration: 30m
+
 - type: entity
   id: MilitiaOperationRaiderMedic
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: полевой медик «Рассвета»
+  name: полевой медик "Рассвета"
   description: Полевой медик штурмовой группы. Вооружён и обучен оказывать помощь под огнём.
   components:
   - type: MilitiaOperationActor

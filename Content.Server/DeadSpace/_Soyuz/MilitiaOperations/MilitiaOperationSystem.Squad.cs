@@ -2085,8 +2085,9 @@ public sealed partial class MilitiaOperationSystem
         if (args.Used.Owner == actor.Comp.LaserWeapon &&
                 (actor.Comp.SecondaryDepleted || !SecondaryInRange(actor.Comp, shotOrigin, targetPosition)) ||
             SquadShotBlocked(actor.Owner, ranged.Target, shotOrigin, shotTarget, collision, spread) ||
-            Vector2.DistanceSquared(shotTarget.Position, targetPosition.Position) > 0.01f &&
-            ShotLineBlocked(actor.Owner, ranged.Target, shotOrigin, targetPosition, collision))
+            shotTarget != targetPosition && (collision.Hitscan
+                ? ShotPathBlocked(actor.Owner, ranged.Target, shotOrigin, targetPosition, collision)
+                : ShotLineBlocked(actor.Owner, ranged.Target, shotOrigin, targetPosition, collision)))
         {
             RepositionBlockedFire(actor.Owner, actor.Comp);
             args.Cancel();

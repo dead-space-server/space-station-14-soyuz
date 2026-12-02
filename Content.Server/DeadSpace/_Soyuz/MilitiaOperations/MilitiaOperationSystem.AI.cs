@@ -24,6 +24,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
 using Content.Shared.DeadSpace.Abilities.AutoInjectReagent.Components;
+using Content.Shared.DeadSpace.Carrying;
 using Content.Shared.DoAfter;
 using Content.Shared.Medical.Healing;
 using Content.Shared.Mind.Components;
@@ -73,6 +74,7 @@ public sealed partial class MilitiaOperationSystem
     private void OnActorMapInit(Entity<MilitiaOperationActorComponent> actor, ref MapInitEvent args)
     {
         _squadHostileQueries.Clear();
+        RemComp<CarrySizeComponent>(actor.Owner);
         if (actor.Comp.EquipmentReady)
             return;
         actor.Comp.EquipmentSeed = _random.Next();
@@ -370,24 +372,6 @@ public sealed partial class MilitiaOperationSystem
         if (!HasPlayerMind(actor.Owner) &&
             (!TryComp<StaminaComponent>(actor.Owner, out var stamina) || !stamina.Critical))
             args.Cancelled = true;
-    }
-
-    private void OnActorTerminating(Entity<MilitiaOperationActorComponent> actor, ref EntityTerminatingEvent args)
-    {
-        var transform = Transform(actor);
-        // Let recursive grid deletion remove its contents. Only spill equipment when the actor is being deleted separately.
-        if (!actor.Comp.EquipmentReady || TerminatingOrDeleted(transform.ParentUid) ||
-            !_transform.TryGetMapOrGridCoordinates(actor, out var coordinates, transform))
-            return;
-
-        foreach (var item in _inventory.GetHandOrInventoryEntities(actor.Owner).ToArray())
-        {
-            if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item) || HasComp<VirtualItemComponent>(item) ||
-                !_equipmentContainers.TryGetContainingContainer(item, out var container) || container.Owner != actor.Owner)
-                continue;
-
-            _equipmentContainers.Remove(item, container, force: true, destination: coordinates.Value);
-        }
     }
 
     private void OnActorShutdown(Entity<MilitiaOperationActorComponent> actor, ref ComponentShutdown args)

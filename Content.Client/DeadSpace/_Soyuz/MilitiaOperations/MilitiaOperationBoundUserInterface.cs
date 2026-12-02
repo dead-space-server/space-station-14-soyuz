@@ -428,14 +428,12 @@ public sealed class MilitiaOperationWindow : FancyWindow
         _selected = selected?.Token;
         foreach (var offer in _state.Offers)
         {
-            if (!_prototypes.TryIndex<MilitiaOperationPrototype>(offer.Prototype, out var prototype))
-                continue;
             var button = new ContainerButton { HorizontalExpand = true };
             var card = Column();
             card.MouseFilter = MouseFilterMode.Ignore;
-            card.AddChild(Paragraph(Loc.GetString(offer.Name ?? prototype.Name)));
-            card.AddChild(Text(Loc.GetString("militia-operation-case-meta", ("points", prototype.Points),
-                ("minutes", (int) prototype.Duration.TotalMinutes)), Muted));
+            card.AddChild(Paragraph(Loc.GetString(offer.Name)));
+            card.AddChild(Text(Loc.GetString(offer.Difficulty), Muted));
+            card.AddChild(Text(Loc.GetString("militia-operation-case-meta", ("time", FormatTime(offer.Duration))), Muted));
             button.AddChild(card);
             button.OnPressed += _ => { _selected = offer.Token; ShowDetails(offer); };
             _offerCards[offer.Token] = button;
@@ -452,19 +450,19 @@ public sealed class MilitiaOperationWindow : FancyWindow
     {
         _details.RemoveAllChildren();
         _accept = null;
-        if (_state == null || !_prototypes.TryIndex<MilitiaOperationPrototype>(offer.Prototype, out var prototype))
+        if (_state == null)
             return;
         foreach (var (id, card) in _offerCards)
             card.StyleBoxOverride = PanelStyle(id == offer.Token);
         _details.AddChild(Section(1, "militia-operation-dossier"));
-        var title = Paragraph(Loc.GetString(offer.Name ?? prototype.Name));
+        var title = Paragraph(Loc.GetString(offer.Name));
         title.StyleClasses.Add("LabelHeading");
         _details.AddChild(title);
-        _details.AddChild(Paragraph(Loc.GetString(offer.Description ?? prototype.Description)));
+        _details.AddChild(Paragraph(Loc.GetString(offer.Description)));
         _details.AddChild(Section(2, "militia-operation-assignment"));
         _details.AddChild(Paragraph(Loc.GetString("militia-operation-objectives")));
-        _details.AddChild(Surface(Paragraph(Loc.GetString("militia-operation-reward", ("points", prototype.Points),
-            ("reputation", prototype.Reputation))), accent: true));
+        _details.AddChild(Surface(Paragraph(Loc.GetString("militia-operation-case-meta",
+            ("time", FormatTime(offer.Duration)))), accent: true));
         _accept = Button("militia-operation-accept", () =>
         {
             var state = _state;
@@ -500,8 +498,9 @@ public sealed class MilitiaOperationWindow : FancyWindow
             _active.AddChild(Surface(Paragraph(Loc.GetString(_state?.CleanupPending == true ? "militia-operation-cleanup" : "militia-operation-no-active"))));
             return;
         }
-        if (_prototypes.TryIndex<MilitiaOperationPrototype>(active.Prototype, out var prototype))
-            _active.AddChild(Surface(Paragraph(Loc.GetString(active.Name ?? prototype.Name))));
+        _active.AddChild(Surface(Paragraph(Loc.GetString(active.Name))));
+        _active.AddChild(Surface(Paragraph(Loc.GetString("militia-operation-reward", ("points", active.Points),
+            ("reputation", active.Reputation))), accent: true));
         var contact = Column();
         contact.AddChild(Section(2, "militia-operation-target-position"));
         _coordinates.FontColorOverride = Accent;
@@ -716,10 +715,13 @@ public sealed class MilitiaOperationWindow : FancyWindow
         var remaining = deadline - _timing.CurTime;
         _timer.Text = remaining is { } time && time > TimeSpan.Zero
             ? Loc.GetString(_state?.Active == null ? "militia-operation-cooldown" : "militia-operation-time",
-                ("time", $"{(int) time.TotalMinutes:00}:{time.Seconds:00}")) : string.Empty;
+                ("time", FormatTime(time))) : string.Empty;
         _availability.Visible = _state?.Active == null && _state?.AvailableAt > _timing.CurTime;
         _availability.Text = _timer.Text;
         if (_accept != null && _state != null)
             _accept.Disabled = !CanAccept(_state);
     }
+
+    private static string FormatTime(TimeSpan time)
+        => $"{(int) time.TotalMinutes:00}:{time.Seconds:00}";
 }

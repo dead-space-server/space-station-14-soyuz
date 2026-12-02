@@ -31,13 +31,13 @@ public sealed partial class MilitiaOperationSystem
     private readonly HashSet<MapId> _preparationMaps = new();
 
     private bool TryPrepareOperation(Entity<MilitiaOperationStateComponent> controller, EntityUid console, MilitiaOperationConfigPrototype config,
-        MilitiaOperationPrototype prototype, out MilitiaActiveOperation active)
+        MilitiaOperationPrototype prototype, MilitiaPendingOperation offer, out MilitiaActiveOperation active)
     {
         active = default!;
-        if (prototype.Points <= 0 || prototype.Reputation < 0 || prototype.MinimumCrew < 1 ||
+        if (offer.Points <= 0 || offer.Reputation < 0 || prototype.MinimumCrew < 1 ||
             prototype.MaximumCrew < prototype.MinimumCrew || prototype.MaximumCrew > 24 ||
             prototype.Medics < 1 || prototype.Medics >= prototype.MinimumCrew || !_prototypes.HasIndex(config.Medic) || !_prototypes.HasIndex(config.DocumentGuard) ||
-            prototype.Duration <= TimeSpan.Zero || config.Crew.Count == 0 || config.Crew.Count > 32 ||
+            offer.View.Duration <= TimeSpan.Zero || config.Crew.Count == 0 || config.Crew.Count > 32 ||
             config.Cooldown < TimeSpan.Zero ||
             !TryComp(console, out TransformComponent? consoleXform) || consoleXform.GridUid is not { } sourceGrid ||
             consoleXform.MapUid is not { } sourceMap || consoleXform.MapID == MapId.Nullspace)
@@ -64,7 +64,7 @@ public sealed partial class MilitiaOperationSystem
                 return false;
             gridUid = grid.Owner;
             MarkGrid(gridUid, controller.Owner, idOperation);
-            RestrictOperationLoot(gridUid, config);
+            PrepareOperationLoot(gridUid, config, random);
             if (!FindPlacement(sourceGrid, consoleXform.MapID, grid.Comp.LocalAABB, random, out var position, out var rotation))
                 return false;
 
@@ -115,9 +115,9 @@ public sealed partial class MilitiaOperationSystem
             var prepared = new MilitiaActiveOperation
             {
                 Prototype = prototype.ID, Id = idOperation, Document = documentUid,
-                Seed = seed, Deadline = _timing.CurTime + prototype.Duration, Name = prototype.Name,
-                Description = prototype.Description,
-                Points = prototype.Points, Reputation = prototype.Reputation, Cooldown = config.Cooldown,
+                Seed = seed, Deadline = _timing.CurTime + offer.View.Duration, Name = offer.View.Name,
+                Description = offer.View.Description,
+                Points = offer.Points, Reputation = offer.Reputation, Cooldown = config.Cooldown,
             };
             prepared.Grids.Add(gridUid);
             var assigned = new Dictionary<string, int>();

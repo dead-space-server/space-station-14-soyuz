@@ -45,27 +45,16 @@ public sealed class MilitiaOperationRequest : BoundUserInterfaceMessage
 }
 
 [Serializable, NetSerializable]
-public sealed class MilitiaOperationOffer
-{
-    public readonly Guid Token;
-    public readonly string Prototype;
-    public readonly LocId? Name;
-    public readonly LocId? Description;
+public sealed record MilitiaOperationOffer(Guid Token, LocId Name, LocId Description, LocId Difficulty, TimeSpan Duration);
 
-    public MilitiaOperationOffer(Guid token, string prototype, LocId? name = null, LocId? description = null)
-    {
-        Token = token;
-        Prototype = prototype;
-        Name = name;
-        Description = description;
-    }
-}
+[Serializable, NetSerializable]
+public sealed record MilitiaOperationActiveView(Guid Token, LocId Name, int Points, int Reputation);
 
 [Serializable, NetSerializable]
 public sealed class MilitiaOperationUiState : BoundUserInterfaceState
 {
     public readonly List<MilitiaOperationOffer> Offers;
-    public readonly MilitiaOperationOffer? Active;
+    public readonly MilitiaOperationActiveView? Active;
     public readonly string Coordinates;
     public readonly int Remaining;
     public readonly TimeSpan? Deadline;
@@ -82,7 +71,7 @@ public sealed class MilitiaOperationUiState : BoundUserInterfaceState
     public readonly bool ShopEnabled;
     public readonly bool LaunchBlocked;
 
-    public MilitiaOperationUiState(List<MilitiaOperationOffer> offers, MilitiaOperationOffer? active,
+    public MilitiaOperationUiState(List<MilitiaOperationOffer> offers, MilitiaOperationActiveView? active,
         string coordinates, int remaining, TimeSpan? deadline, TimeSpan availableAt, long points,
         long reputation, int level, string shop, string status, string[] history, bool documentInserted, bool cleanupPending,
         bool evidenceReceived, bool shopEnabled, bool launchBlocked)

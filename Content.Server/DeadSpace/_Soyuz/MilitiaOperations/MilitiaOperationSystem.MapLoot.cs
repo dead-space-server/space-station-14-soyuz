@@ -1,20 +1,25 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
+using System.Linq;
 using Content.Server.Atmos.Components;
 using Content.Shared.Armor;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Contraband;
 using Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
+using Content.Shared.EntityTable;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
 public sealed partial class MilitiaOperationSystem
 {
+    [Dependency] private readonly EntityTableSystem _operationLootTables = default!;
+
     private void RegisterRestrictedGear(EntityUid item, MilitiaContrabandKind kind)
     {
         var gear = EnsureComp<MilitiaRestrictedGearComponent>(item);
@@ -31,10 +36,10 @@ public sealed partial class MilitiaOperationSystem
     }
 
     /// <summary>
-    /// Called once, on the isolated preparation map, after all map and container fills have spawned.
+    /// Called once, on the isolated preparation map, after the mapped containers have been filled.
     /// Never register items merely because a player brings them aboard the operation shuttle.
     /// </summary>
-    private void RestrictOperationLoot(EntityUid root, MilitiaOperationConfigPrototype config)
+    private void PrepareOperationLoot(EntityUid root, MilitiaOperationConfigPrototype config, Random random)
     {
         var pending = new Stack<EntityUid>();
         pending.Push(root);
@@ -42,6 +47,15 @@ public sealed partial class MilitiaOperationSystem
         {
             if (TerminatingOrDeleted(item) || !TryComp(item, out TransformComponent? xform))
                 continue;
+            if (TryComp<MilitiaOperationLootCacheComponent>(item, out var cache))
+            {
+                // The cache replaces its marker with a sibling, outside the pending biocode traversal.
+                var drop = _operationLootTables.GetSpawns(_prototypes.Index(cache.Table), random).Single();
+                var loot = Spawn(drop, xform.Coordinates);
+                _transform.SetLocalRotation(loot, xform.LocalRotation);
+                Del(item);
+                continue;
+            }
             if (MapContrabandKind(item, config) is { } kind)
                 RegisterRestrictedGear(item, kind);
             // Transform children include storage contents, gun magazines and attached suit helmets.
@@ -70,4 +84,11 @@ public sealed partial class MilitiaOperationSystem
         return (clothing.Slots & SlotFlags.OUTERCLOTHING) != 0 && HasComp<PressureProtectionComponent>(item)
             ? MilitiaContrabandKind.Armor : null;
     }
+}
+
+[RegisterComponent]
+public sealed partial class MilitiaOperationLootCacheComponent : Component
+{
+    [DataField(required: true)]
+    public ProtoId<EntityTablePrototype> Table;
 }

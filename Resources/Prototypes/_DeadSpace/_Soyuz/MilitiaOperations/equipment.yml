@@ -2,7 +2,7 @@
   id: MilitiaOperationCombatMedicineBottle
   parent: [BaseChemistryBottleFilled, BaseSyndicateContraband]
   name: флакон боевого регенератора
-  description: Препарат для лечения пулевых ранений и ожогов. На этикетке стоит маркировка полевой медицинской службы «Рассвета».
+  description: Препарат для лечения пулевых ранений и ожогов. На этикетке стоит маркировка полевой медицинской службы "Рассвета".
   suffix: Деритрацин
   components:
   - type: Label
@@ -47,11 +47,26 @@
   components:
   - type: HitscanBasicRaycast
     maxDistance: 18
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 9
+
+- type: entity
+  id: WeaponAdvancedLaserMilitiaOperation
+  parent: WeaponAdvancedLaser
+  name: продвинутый лазерный пистолет "Рассвета"
+  description: Самозарядный лазерный пистолет, который оперативники Рассвета носят как запасное оружие.
+  components:
+  - type: Gun
+    fireRate: 2
+  - type: BatteryAmmoProvider
+    proto: MilitiaOperationLaserRay
 
 - type: entity
   id: ClothingBackpackSatchelMilitiaOperations
   parent: ClothingBackpackSatchelTaipan
-  name: полевая сумка «Рассвета»
+  name: полевая сумка "Рассвета"
   description: Сумка с удлинённым оружейным отделением и карманом для запасного лазера.
   components:
   - type: Storage
@@ -66,7 +81,7 @@
 - type: militiaEquipment
   id: MilitiaEquipmentBase
   abstract: true
-  secondaryWeapon: WeaponAdvancedLaser
+  secondaryWeapon: WeaponAdvancedLaserMilitiaOperation
   secondaryAmmo: MilitiaOperationLaserRay
   equipment:
     ears:
@@ -166,8 +181,6 @@
   supplies:
   - Crowbar
   - MedicatedSuture
-  - MedicatedSuture
-  - RegenerativeMesh
   - RegenerativeMesh
   reloadTime: 2.5s
   grenades:
@@ -419,8 +432,6 @@
   - ChemistryBottleOmnizine
   - ChemistryBottleOmnizine
   - ChemistryBottleOmnizine
-  - MilitiaOperationCombatMedicineBottle
-  - MilitiaOperationCombatMedicineBottle
   - MilitiaOperationCombatMedicineBottle
   - MilitiaOperationHemostaticBottle
   - MilitiaOperationHemostaticBottle

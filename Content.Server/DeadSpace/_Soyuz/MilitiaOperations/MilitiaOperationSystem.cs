@@ -112,7 +112,6 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         SubscribeLocalEvent<Content.Shared.Weapons.Hitscan.Events.HitscanRaycastFiredEvent>(OnThreateningHitscan);
         SubscribeLocalEvent<MilitiaOperationActorComponent, TryingToSleepEvent>(OnActorSleepAttempt);
         SubscribeLocalEvent<MilitiaOperationActorComponent, Content.Shared.Stunnable.KnockDownAttemptEvent>(OnActorKnockDownAttempt);
-        SubscribeLocalEvent<MilitiaOperationActorComponent, EntityTerminatingEvent>(OnActorTerminating);
         SubscribeLocalEvent<MilitiaOperationActorComponent, ComponentShutdown>(OnActorShutdown);
         SubscribeLocalEvent<MilitiaOperationConsoleComponent, EntInsertedIntoContainerMessage>(OnDocumentInserted);
         SubscribeLocalEvent<MilitiaOperationActorComponent, Content.Shared.Weapons.Ranged.Events.ShotAttemptedEvent>(OnSquadShot);
@@ -191,7 +190,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
             !EntityManager.IsQueuedForDeletion(owner) && TryComp<MilitiaOperationStateComponent>(owner, out var existing))
             return (owner, existing);
 
-        var offers = ReplenishOffers(Array.Empty<MilitiaOperationOffer>(), config);
+        var offers = ReplenishOffers(Array.Empty<MilitiaPendingOperation>(), config);
         owner = Spawn(null, MapCoordinates.Nullspace);
         var state = EnsureComp<MilitiaOperationStateComponent>(owner);
         state.Config = configId;
@@ -200,24 +199,35 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         return (owner, state);
     }
 
-    private List<MilitiaOperationOffer> ReplenishOffers(IEnumerable<MilitiaOperationOffer> current,
+    private List<MilitiaPendingOperation> ReplenishOffers(IEnumerable<MilitiaPendingOperation> current,
         MilitiaOperationConfigPrototype config)
     {
         var offers = current.ToList();
         var candidates = config.Operations.Distinct()
-            .Where(id => _prototypes.TryIndex(id, out _) && offers.All(offer => offer.Prototype != id.Id)).ToList();
-        var names = config.OfferNames.Except(offers.Where(offer => offer.Name.HasValue)
-            .Select(offer => offer.Name!.Value)).ToList();
-        var descriptions = config.OfferDescriptions.Except(offers.Where(offer => offer.Description.HasValue)
-            .Select(offer => offer.Description!.Value)).ToList();
+            .Where(id => offers.All(offer => offer.Prototype != id))
+            .Select(id => _prototypes.TryIndex(id, out var prototype) ? prototype : null)
+            .OfType<MilitiaOperationPrototype>().ToList();
+        var names = config.OfferNames.Except(offers.Select(offer => offer.View.Name)).ToList();
+        var descriptions = config.OfferDescriptions.Except(offers.Select(offer => offer.View.Description)).ToList();
         while (offers.Count < 2 && candidates.Count > 0)
         {
             var index = _random.Next(candidates.Count);
             var nameIndex = names.Count > 0 ? _random.Next(names.Count) : -1;
             var descriptionIndex = descriptions.Count > 0 ? _random.Next(descriptions.Count) : -1;
-            offers.Add(new MilitiaOperationOffer(Guid.NewGuid(), candidates[index].Id,
-                nameIndex >= 0 ? (LocId?) names[nameIndex] : null,
-                descriptionIndex >= 0 ? (LocId?) descriptions[descriptionIndex] : null));
+            var prototype = candidates[index];
+            var difficulty = prototype.MaximumCrew switch
+            {
+                <= 7 => "militia-operation-difficulty-low",
+                <= 10 => "militia-operation-difficulty-medium",
+                _ => "militia-operation-difficulty-high",
+            };
+            var duration = TimeSpan.FromSeconds(RandomizeOperationValue((int) prototype.Duration.TotalSeconds));
+            var view = new MilitiaOperationOffer(Guid.NewGuid(),
+                nameIndex >= 0 ? names[nameIndex] : prototype.Name,
+                descriptionIndex >= 0 ? descriptions[descriptionIndex] : prototype.Description,
+                difficulty, duration);
+            offers.Add(new MilitiaPendingOperation(view, prototype.ID,
+                RandomizeOperationValue(prototype.Points), RandomizeOperationValue(prototype.Reputation)));
             if (nameIndex >= 0)
                 names.RemoveAt(nameIndex);
             if (descriptionIndex >= 0)
@@ -225,6 +235,15 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
             candidates.RemoveAt(index);
         }
         return offers;
+    }
+
+    private int RandomizeOperationValue(int value)
+    {
+        if (value <= 0)
+            return value;
+
+        var spread = (int) (value * 15L / 100);
+        return value + _random.Next(-spread, Math.Min(spread, int.MaxValue - value) + 1);
     }
 
     private void OnOpened(Entity<MilitiaOperationConsoleComponent> console, ref BoundUIOpenedEvent args)
@@ -336,9 +355,9 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         var source = Transform(console);
         var sourceGrid = source.GridUid;
         var sourceMap = source.MapID;
-        var offer = state.Offers.FirstOrDefault(o => o.Token == token);
-        if (offer == null || !_prototypes.TryIndex<MilitiaOperationPrototype>(offer.Prototype, out var prototype) ||
-            !TryPrepareOperation(controller, console, config, prototype, out var active))
+        var offer = state.Offers.FirstOrDefault(o => o.View.Token == token);
+        if (offer == null || !_prototypes.TryIndex(offer.Prototype, out var prototype) ||
+            !TryPrepareOperation(controller, console, config, prototype, offer, out var active))
             return false;
 
         if (!Exists(console) || TerminatingOrDeleted(console) || EntityManager.IsQueuedForDeletion(console) ||
@@ -359,8 +378,6 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         active.Station = station;
         active.Console = console;
         active.OfferToken = token;
-        active.Name = offer.Name ?? active.Name;
-        active.Description = offer.Description ?? active.Description;
         state.Active = active;
         state.Status = "militia-operation-in-progress";
         state.Offers.Remove(offer);
@@ -619,7 +636,8 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         }
         var launchBlocked = BlocksOperationStart(GetStationAlert(GetOperationStation(console)));
         _ui.SetUiState(console, MilitiaOperationUiKey.Key, new MilitiaOperationUiState(
-            state.Offers.ToList(), active == null ? null : new MilitiaOperationOffer(active.Id, active.Prototype.Id, active.Name, active.Description),
+            state.Offers.Select(offer => offer.View).ToList(),
+            active == null ? null : new MilitiaOperationActiveView(active.Id, active.Name, active.Points, active.Reputation),
             position, active == null ? 0 : Remaining(active), active?.Deadline, state.AvailableAt,
             _supplyPoints, _reputation, RepairOrderRewardSystem.GetShopLevel(pool, _reputation),
             pool.ID, state.Status, state.History.ToArray(),
@@ -636,11 +654,14 @@ public sealed partial class MilitiaOperationStateComponent : Component
     public TimeSpan AvailableAt;
     public readonly Dictionary<EntityUid, TimeSpan> Requests = new();
     public MilitiaActiveOperation? Active;
-    public readonly List<MilitiaOperationOffer> Offers = new();
+    public readonly List<MilitiaPendingOperation> Offers = new();
     public readonly List<string> History = new();
     public readonly HashSet<EntityUid> Cleanup = new();
     public string Status = "militia-operation-ready";
 }
+
+public sealed record MilitiaPendingOperation(MilitiaOperationOffer View, ProtoId<MilitiaOperationPrototype> Prototype,
+    int Points, int Reputation);
 
 public sealed class MilitiaActiveOperation
 {

@@ -2,10 +2,10 @@ meta:
   format: 7
   category: Grid
   engineVersion: 276.0.0
-  forkId: dspublicfobos
-  forkVersion: 1157d1798d3d4f9a644d7d9b40076663b7db9eea
-  time: 10/20/2026 11:56:02
-  entityCount: 843
+  forkId: ""
+  forkVersion: ""
+  time: 12/02/2026 15:12:22
+  entityCount: 840
 maps: []
 grids:
 - 2
@@ -32,9 +32,7 @@ entities:
     - type: MetaData
       name: grid
     - type: Transform
-      pos: 0,0
       parent: invalid
-      rot: '0'
     - type: MapGrid
       chunks:
         0,0:
@@ -217,15 +215,6 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 5.5,-6.5
       parent: 2
-- proto: ADTClothingShoesBootsMagAdvSynd
-  entities:
-  - uid: 812
-    components:
-    - type: Transform
-      pos: 0.6254432,-1.442661
-      parent: 2
-    - type: Physics
-      canCollide: False
 - proto: ADTLeatherChair
   entities:
   - uid: 790
@@ -2045,13 +2034,6 @@ entities:
     - type: Transform
       pos: -4.5,-8.5
       parent: 2
-- proto: ClosetTaipanMaintenanceFilledRandom
-  entities:
-  - uid: 818
-    components:
-    - type: Transform
-      pos: 0.5,-6.5
-      parent: 2
 - proto: ClosetToolFilled
   entities:
   - uid: 737
@@ -2059,24 +2041,6 @@ entities:
     - type: Transform
       pos: 11.5,-4.5
       parent: 2
-- proto: ClothingBackpackDuffelSyndicateFilledRevolver
-  entities:
-  - uid: 799
-    components:
-    - type: Transform
-      pos: 6.484418,5.554416
-      parent: 2
-    - type: Physics
-      canCollide: False
-- proto: ClothingHandsGlovesCaptainBlack
-  entities:
-  - uid: 843
-    components:
-    - type: Transform
-      pos: 5.5228996,-3.4413056
-      parent: 2
-    - type: Physics
-      canCollide: False
 - proto: ClothingOuterWinterSyndieCapArmored
   entities:
   - uid: 801
@@ -2530,146 +2494,146 @@ entities:
 - proto: FirelockTaipanEdge
   entities:
   - uid: 182
-    missingComponents:
-    - AtmosAlarmable
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 0.5,-5.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 564
-  - uid: 183
     missingComponents:
     - AtmosAlarmable
+  - uid: 183
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: -4.5,-5.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 565
-  - uid: 184
     missingComponents:
     - AtmosAlarmable
+  - uid: 184
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 3.5,-2.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 564
-  - uid: 185
     missingComponents:
     - AtmosAlarmable
+  - uid: 185
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 3.5,-8.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 564
-  - uid: 186
     missingComponents:
     - AtmosAlarmable
+  - uid: 186
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 6.5,-5.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 564
-  - uid: 187
     missingComponents:
     - AtmosAlarmable
+  - uid: 187
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       pos: 3.5,1.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 566
-  - uid: 188
     missingComponents:
     - AtmosAlarmable
+  - uid: 188
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 3.5,-12.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 567
-  - uid: 189
     missingComponents:
     - AtmosAlarmable
+  - uid: 189
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -8.5,-4.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 565
-  - uid: 190
     missingComponents:
     - AtmosAlarmable
+  - uid: 190
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: -8.5,-6.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 565
-  - uid: 568
     missingComponents:
     - AtmosAlarmable
+  - uid: 568
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: -1.5707963267948966 rad
       pos: 8.5,-5.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 563
-  - uid: 569
     missingComponents:
     - AtmosAlarmable
+  - uid: 569
     components:
-    - type: Firelock
-      sensorsEnabled: false
     - type: Transform
       rot: 1.5707963267948966 rad
       pos: 11.5,-5.5
       parent: 2
+    - type: Firelock
+      sensorsEnabled: False
     - type: DeviceNetwork
       deviceLists:
       - 563
+    missingComponents:
+    - AtmosAlarmable
 - proto: FlippoSyndicateLighter
   entities:
   - uid: 800
@@ -3805,6 +3769,30 @@ entities:
       parent: 2
     - type: Physics
       canCollide: False
+- proto: MilitiaOperationCrateLootSpawner
+  entities:
+  - uid: 795
+    components:
+    - type: Transform
+      pos: 0.5,-6.5
+      parent: 2
+- proto: MilitiaOperationSmallLootSpawner
+  entities:
+  - uid: 1
+    components:
+    - type: Transform
+      pos: 1.5,-14.5
+      parent: 2
+  - uid: 799
+    components:
+    - type: Transform
+      pos: 6.5,-9.5
+      parent: 2
+  - uid: 806
+    components:
+    - type: Transform
+      pos: 0.5,-1.5
+      parent: 2
 - proto: PhotocopierSyndicate
   entities:
   - uid: 784
@@ -3992,7 +3980,7 @@ entities:
       parent: 2
     - type: Fixtures
       fixtures: {}
-- proto: Poweredlight
+- proto: PoweredlightSoyuz
   entities:
   - uid: 444
     components:
@@ -4369,24 +4357,6 @@ entities:
     - type: Transform
       pos: 4.5,-8.5
       parent: 2
-- proto: SyndicateIDCard
-  entities:
-  - uid: 795
-    components:
-    - type: Transform
-      pos: 5.48971,3.6130786
-      parent: 2
-    - type: Physics
-      canCollide: False
-- proto: SyndicateJawsOfLife
-  entities:
-  - uid: 806
-    components:
-    - type: Transform
-      pos: 1.5170677,-14.42391
-      parent: 2
-    - type: Physics
-      canCollide: False
 - proto: SyndieFlag
   entities:
   - uid: 839
@@ -4396,13 +4366,6 @@ entities:
       parent: 2
     - type: Fixtures
       fixtures: {}
-- proto: SyndieSabre
-  entities:
-  - uid: 809
-    components:
-    - type: Transform
-      pos: 5.8063564,-9.59812
-      parent: 2
 - proto: TablePlasmaGlass
   entities:
   - uid: 612
@@ -5223,3 +5186,4 @@ entities:
       rot: 1.5707963267948966 rad
       pos: 4.5,-5.5
       parent: 2
+...

@@ -22,14 +22,14 @@
 - type: repairReward
   id: MilitiaSupplyFlashbang
   entity: GrenadeFlashBang
-  cost: 100
+  cost: 75
   maxCount: 3
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyCombatMedkit
   entity: MedkitCombatFilled
-  cost: 125
+  cost: 250
   maxCount: 2
   minimumShopLevel: 1
 
@@ -57,63 +57,63 @@
 - type: repairReward
   id: MilitiaSupplyWeaponRifleLecterXL8
   entity: WeaponRifleLecterXL8
-  cost: 1063
+  cost: 2063
   maxCount: 2
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAk305
   entity: WeaponRifleAk305
-  cost: 1188
+  cost: 3188
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAk
   entity: WeaponRifleAk
-  cost: 875
+  cost: 1875
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAMD76
   entity: WeaponRifleAMD76
-  cost: 1063
+  cost: 2063
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAbakan
   entity: WeaponRifleAbakan
-  cost: 1125
+  cost: 2125
   maxCount: 2
   minimumShopLevel: 2
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleAsValSoyuz
   entity: WeaponRifleAsValSoyuz
-  cost: 1188
+  cost: 2188
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponRifleASH12
   entity: WeaponRifleASH12
-  cost: 1750
+  cost: 5750
   maxCount: 2
   minimumShopLevel: 4
 
 - type: repairReward
   id: MilitiaSupplyWeaponLightMachineGunRPK
   entity: WeaponLightMachineGunRPK
-  cost: 1750
+  cost: 3750
   maxCount: 2
   minimumShopLevel: 3
 
 - type: repairReward
   id: MilitiaSupplyWeaponLightMachineGunRPL20Soyuz
   entity: WeaponLightMachineGunRPL20Soyuz
-  cost: 1875
+  cost: 4875
   maxCount: 2
   minimumShopLevel: 3
 
@@ -141,7 +141,7 @@
 - type: repairReward
   id: MilitiaSupplyWeaponLauncherMGL
   entity: WeaponLauncherMGL
-  cost: 15000
+  cost: 25000
   maxCount: 2
   minimumShopLevel: 5
 

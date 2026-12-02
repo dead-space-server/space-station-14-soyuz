@@ -193,30 +193,6 @@
 - type: entity
   name: распечатанный документ
   parent: Paper
-  id: PaperPrintedUSSPCentcomm
-  description: Лист бумаги с заголовком генерального штаба.
-  suffix: СССП, ГенШтаб
-  components:
-  - type: Sprite
-    sprite: Objects/Misc/bureaucracy.rsi
-    layers:
-    - state: paper
-    - state: paper_words
-      map: ["enum.PaperVisualLayers.Writing"]
-      visible: false
-    - state: paper_stamp-generic
-      map: ["enum.PaperVisualLayers.Stamp"]
-      visible: false
-  - type: PaperVisuals
-    headerImagePath: "/Textures/_DeadSpace/_Soyuz/Paper/paper_head_general_staff.png"
-    backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
-    backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
-    contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
-
-- type: entity
-  name: распечатанный документ
-  parent: Paper
   id: PaperPrintedNukeopsSyndicateToUSSP
   description: Лист бумаги с заголовком синдиката.
   suffix: Синдикат-СССП, Ядерные оперативники

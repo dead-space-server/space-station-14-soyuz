@@ -171,11 +171,6 @@
     - MagazineLightRifleAsValIncendiary
     - MagazineLightRifleAsValUranium
     - MagazineLightRifleAsValTungsten
-    MagazineLightRifleVSS:
-    - MagazineLightRifleVSS
-    - MagazineLightRifleVSSIncendiary
-    - MagazineLightRifleVSSUranium
-    - MagazineLightRifleVSSTungsten
   meleeWeapons:
   - EnergySword
   supplies:
@@ -222,10 +217,6 @@
     magazine: MagazinePistolSubMachineGun
     minimumMagazines: 4
     maximumMagazines: 4
-  - weapon: WeaponRifleEstoc
-    magazine: MagazineRifle
-    minimumMagazines: 4
-    maximumMagazines: 4
   - weapon: WeaponCarbineSKS
     magazine: MagazineCarbineSKS
     minimumMagazines: 4
@@ -234,20 +225,12 @@
     magazine: MagazineR17
     minimumMagazines: 4
     maximumMagazines: 4
-  - weapon: WeaponVSK
-    magazine: MagazineVSK
-    minimumMagazines: 4
-    maximumMagazines: 4
   - weapon: WeaponRiflehkg3a1
     magazine: MagazineCarbineSKS
     minimumMagazines: 4
     maximumMagazines: 4
   - weapon: WeaponRifleAsValSoyuz
     magazine: MagazineLightRifleAsVal
-    minimumMagazines: 4
-    maximumMagazines: 4
-  - weapon: WeaponRifleVSS
-    magazine: MagazineLightRifleVSS
     minimumMagazines: 4
     maximumMagazines: 4
   - weapon: WeaponRifleSG336
@@ -290,10 +273,6 @@
     maximumMagazines: 4
   - weapon: WeaponRifleXC67
     magazine: ADTExtMagazineRifle
-    minimumMagazines: 4
-    maximumMagazines: 4
-  - weapon: WeaponRifleEstoc
-    magazine: MagazineRifle
     minimumMagazines: 4
     maximumMagazines: 4
   - weapon: WeaponCarbineSKS
@@ -391,10 +370,6 @@
     maximumMagazines: 4
   - weapon: WeaponRifleM90GrenadeLauncher
     magazine: MagazineRifle
-    minimumMagazines: 4
-    maximumMagazines: 4
-  - weapon: WeaponVSK
-    magazine: MagazineVSK
     minimumMagazines: 4
     maximumMagazines: 4
 

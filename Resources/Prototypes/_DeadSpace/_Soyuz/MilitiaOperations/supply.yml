@@ -99,7 +99,7 @@
 - type: repairReward
   id: MilitiaSupplyWeaponRifleASH12
   entity: WeaponRifleASH12
-  cost: 5750
+  cost: 7500
   maxCount: 2
   minimumShopLevel: 4
 
@@ -107,13 +107,6 @@
   id: MilitiaSupplyWeaponLightMachineGunRPK
   entity: WeaponLightMachineGunRPK
   cost: 3750
-  maxCount: 2
-  minimumShopLevel: 3
-
-- type: repairReward
-  id: MilitiaSupplyWeaponLightMachineGunRPL20Soyuz
-  entity: WeaponLightMachineGunRPL20Soyuz
-  cost: 4875
   maxCount: 2
   minimumShopLevel: 3
 
@@ -127,7 +120,7 @@
 - type: repairReward
   id: MilitiaSupplyWeaponSniperSV98
   entity: WeaponSniperSV98
-  cost: 10000
+  cost: 15000
   maxCount: 2
   minimumShopLevel: 5
 
@@ -214,14 +207,6 @@
   entity: DrumMagazineLightRifle
   shopName: militia-supply-drummagazinelightrifle
   cost: 238
-  maxCount: 10
-  minimumShopLevel: 3
-
-- type: repairReward
-  id: MilitiaSupplyMagazineLightRifleBox
-  entity: MagazineLightRifleBox
-  shopName: militia-supply-magazinelightriflebox
-  cost: 313
   maxCount: 10
   minimumShopLevel: 3
 
@@ -374,7 +359,6 @@
   - MilitiaSupplyWeaponRifleAsValSoyuz
   - MilitiaSupplyWeaponRifleASH12
   - MilitiaSupplyWeaponLightMachineGunRPK
-  - MilitiaSupplyWeaponLightMachineGunRPL20Soyuz
   - MilitiaSupplyWeaponRifleVSS
   - MilitiaSupplyWeaponSniperSV98
   - MilitiaSupplyWeaponSniperSVD
@@ -388,7 +372,6 @@
   - MilitiaSupplyMagazineLightRifleAsVal
   - MilitiaSupplyMagazineRifleASH
   - MilitiaSupplyDrumMagazineLightRifle
-  - MilitiaSupplyMagazineLightRifleBox
   - MilitiaSupplyMagazineLightRifleVSS
   - MilitiaSupplyMagazineAntiMaterielSV
   - MilitiaSupplyMagazineMagnumSVD

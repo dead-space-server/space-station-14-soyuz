@@ -105,7 +105,6 @@ militia-supply-adtextmagazinerifle = Магазин "Абакан" (45 патр�
 militia-supply-magazinelightrifleasval = Магазин АС "Вал" (20 патронов)
 militia-supply-magazinerifleash = Магазин АШ-12 (20 патронов)
 militia-supply-drummagazinelightrifle = Барабан РПК (75 патронов)
-militia-supply-magazinelightriflebox = Коробчатый магазин РПЛ-20 (100 патронов)
 militia-supply-magazinelightriflevss = Магазин ВСС (10 патронов)
 militia-supply-magazineantimaterielsv = Магазин СВ-98 (5 патронов)
 militia-supply-magazinemagnumsvd = Магазин СВД (10 патронов)

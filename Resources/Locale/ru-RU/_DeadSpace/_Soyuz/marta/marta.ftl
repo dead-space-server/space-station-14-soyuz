@@ -13,4 +13,4 @@ soyuz-marta-mood-annoyed = раздражена
 soyuz-marta-mood-happy = рада
 soyuz-marta-mood-sad = грустит
 
-soyuz-marta-phrase-example = Привет!
+soyuz-marta-phrase-example = Приветствую!

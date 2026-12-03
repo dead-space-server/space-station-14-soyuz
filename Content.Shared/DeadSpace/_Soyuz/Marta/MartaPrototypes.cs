@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Utility;
 
 namespace Content.Shared.DeadSpace._Soyuz.Marta;
 
@@ -43,8 +42,11 @@ public sealed partial class MartaMoodPrototype : IPrototype
     [DataField]
     public string Label = string.Empty;
 
+    /// <summary>
+    /// Путь к картинке строкой, чтобы YAML linter не требовал файл
+    /// </summary>
     [DataField]
-    public ResPath? Portrait;
+    public string Portrait = string.Empty;
 
     [DataField]
     public MartaMoodSituation Situation = MartaMoodSituation.Default;

@@ -341,7 +341,9 @@ public sealed partial class MartaPanel : PanelContainer
 
         _mood = next;
 
-        var texture = next?.Portrait is { } path ? LoadTexture(path) : null;
+        Texture? texture = null;
+        if (next != null && !string.IsNullOrEmpty(next.Portrait))
+            texture = LoadTexture(new ResPath(next.Portrait));
         var accent = next?.Color ?? DefaultAccent;
 
         Portrait.SetPortrait(texture, accent);

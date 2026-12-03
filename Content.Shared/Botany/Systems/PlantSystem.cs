@@ -17,7 +17,6 @@ public sealed partial class PlantSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<PlantComponent, PlantAnalyzerAttemptEvent>(OnPlantAnalyzerAttempt); // DS14-Soyuz
 
         SubscribeLocalEvent<PlantComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<PlantComponent, PlantCrossPollinateEvent>(OnCrossPollinate);
@@ -29,10 +28,11 @@ public sealed partial class PlantSystem : EntitySystem
     // DS14-end
 
     // DS14-start
-    [Dependency] private readonly BotanySystem _botany = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly PlantMutationSystem _mutation = default!;
-    [Dependency] private readonly PlantHolderSystem _plantHolder = default!;
+    [Dependency] private BotanySystem _botany = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private MetaDataSystem _metaData = default!; //DS-14
+    [Dependency] private PlantMutationSystem _mutation = default!;
+    [Dependency] private PlantHolderSystem _plantHolder = default!;
 
     private EntityQuery<PlantHolderComponent> _holderQuery;
     private EntityQuery<PlantTrayComponent> _trayQuery;
@@ -162,14 +162,9 @@ public sealed partial class PlantSystem : EntitySystem
         // Process mutations.
         if (ent.Comp.MutationLevel > 0)
         {
-            // DS14-Soyuz start: consume the dose before species replacement.
-            // Consume the temporary dose before changing species. A forced update of the
-            // newly spawned plant must not roll the same mutation attempt a second time.
-            var severity = Math.Min(ent.Comp.MutationLevel, ent.Comp.MaxMutationLevel);
+            _mutation.CheckRandomMutations(ent.Owner, Math.Min(ent.Comp.MutationLevel, ent.Comp.MaxMutationLevel));
             ent.Comp.MutationLevel = 0;
             DirtyField(ent, ent.Comp, nameof(ent.Comp.MutationLevel));
-            _mutation.CheckRandomMutations(ent.Owner, severity);
-            // DS14-Soyuz end
         }
 
         if (ent.Comp.Health <= 0)
@@ -259,21 +254,6 @@ public sealed partial class PlantSystem : EntitySystem
         DirtyField(ent, nameof(ent.Comp.Yield));
     }
 
-    // DS14-Soyuz start: persistent genetic instability
-    /// <summary>
-    /// Changes the inherited genetic instability without changing the temporary mutation level.
-    /// </summary>
-    [PublicAPI]
-    public void AdjustGeneticInstability(Entity<PlantComponent?> ent, float amount)
-    {
-        if (!Resolve(ent.Owner, ref ent.Comp, false))
-            return;
-
-        ent.Comp.GeneticInstability = MathHelper.Clamp(ent.Comp.GeneticInstability + amount, 0f, 100f);
-        DirtyField(ent, nameof(ent.Comp.GeneticInstability));
-    }
-    // DS14-Soyuz end
-
     /// <summary>
     /// Adjusts the maturation time of a plant component.
     /// Must be at least 1 to prevent divide-by-zero in growth stage calculations.
@@ -355,6 +335,11 @@ public sealed partial class PlantSystem : EntitySystem
 
         plantHolder.Health = healthOverride ?? ent.Comp.Endurance;
         DirtyFields(ent, plantHolder, null, nameof(plantHolder.Health));
+
+        //DS-14 start
+        if (TryComp<PlantDataComponent>(ent.Owner, out var data))
+            _metaData.SetEntityName(ent.Owner, Loc.GetString(data.Name));
+        //DS-14 end
     }
 
     /// <summary>
@@ -375,21 +360,6 @@ public sealed partial class PlantSystem : EntitySystem
 
         if (ent.Comp.MissingGas)
             markup.Add(Loc.GetString("plant-component-gas-missing-warning"));
-
-        // DS14-Soyuz start
-        if (TryGetTray(ent.Owner, out var tray))
-        {
-            if (TryComp<PlantToxinsComponent>(ent.Owner, out var toxins) && tray.Comp.ToxinLevel > toxins.ToxinsTolerance)
-                markup.Add(Loc.GetString("plant-component-toxins-high-warning"));
-            if (TryComp<PlantWeedPestComponent>(ent.Owner, out var weedPest))
-            {
-                if (tray.Comp.WeedLevel > weedPest.WeedTolerance)
-                    markup.Add(Loc.GetString("plant-component-weeds-high-warning"));
-                if (tray.Comp.PestLevel > weedPest.PestTolerance)
-                    markup.Add(Loc.GetString("plant-component-pests-high-warning"));
-            }
-        }
-        // DS14-Soyuz end
 
         return string.Join("\n", markup);
     }

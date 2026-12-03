@@ -55,10 +55,7 @@ public sealed partial class StampCollection : Container
     {
         var availablePixelWidth = GetAvailablePixelWidth(availableSize.X);
         var scale = MathF.Max(UIScale, 0.001f);
-        // DS14-Soyuz-start
-        var stampPixelWidth = MathF.Max(1.0f, MathF.Floor((availablePixelWidth - ColumnGap) / MaxColumns));
-        var cappedAvailableSize = new Vector2(stampPixelWidth / scale, availableSize.Y);
-        // DS14-Soyuz-end
+        var cappedAvailableSize = new Vector2(availablePixelWidth / scale, availableSize.Y);
 
         foreach (var stamp in _stamps)
         {

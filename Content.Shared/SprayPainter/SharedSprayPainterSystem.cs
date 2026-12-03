@@ -22,16 +22,16 @@ namespace Content.Shared.SprayPainter;
 /// System for painting paintable objects using a spray painter.
 /// Pipes are handled serverside since AtmosPipeColorSystem is server only.
 /// </summary>
-public abstract class SharedSprayPainterSystem : EntitySystem
+public abstract partial class SharedSprayPainterSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] protected readonly IPrototypeManager Proto = default!;
-    [Dependency] protected readonly ISharedAdminLogManager AdminLogger = default!;
-    [Dependency] protected readonly SharedAppearanceSystem Appearance = default!;
-    [Dependency] protected readonly SharedAudioSystem Audio = default!;
-    [Dependency] protected readonly SharedChargesSystem Charges = default!;
-    [Dependency] protected readonly SharedDoAfterSystem DoAfter = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] protected IPrototypeManager Proto = default!;
+    [Dependency] protected ISharedAdminLogManager AdminLogger = default!;
+    [Dependency] protected SharedAppearanceSystem Appearance = default!;
+    [Dependency] protected SharedAudioSystem Audio = default!;
+    [Dependency] protected SharedChargesSystem Charges = default!;
+    [Dependency] protected SharedDoAfterSystem DoAfter = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {
@@ -100,11 +100,6 @@ public abstract class SharedSprayPainterSystem : EntitySystem
     // DS14-start
     public IEnumerable<PaintableGroupPrototype> GetAllowedGroups(SprayPainterComponent component)
     {
-        // DS14-Soyuz-start
-        if (component.DecalOnly)
-            yield break;
-        // DS14-Soyuz-end
-
         foreach (var groupProto in Proto.EnumeratePrototypes<PaintableGroupPrototype>())
         {
             bool isAllowed = component.AllowedCategories.Count == 0;
@@ -131,11 +126,6 @@ public abstract class SharedSprayPainterSystem : EntitySystem
 
     public bool IsGroupAllowed(SprayPainterComponent component, string groupId)
     {
-        // DS14-Soyuz-start
-        if (component.DecalOnly)
-            return false;
-        // DS14-Soyuz-end
-
         if (component.AllowedCategories.Count == 0)
             return true;
 
@@ -151,22 +141,6 @@ public abstract class SharedSprayPainterSystem : EntitySystem
         return false;
     }
     // DS14-end
-
-    // DS14-Soyuz-start
-    public bool IsDecalAllowed(SprayPainterComponent component, DecalPrototype decal)
-    {
-        if (decal.Tags.Contains("dirty"))
-            return false;
-
-        foreach (var tag in decal.Tags)
-        {
-            if (component.AllowedDecalTags.Contains(tag))
-                return true;
-        }
-
-        return false;
-    }
-    // DS14-Soyuz-end
 
     private void SetPipeColor(Entity<SprayPainterComponent> ent, string? paletteKey)
     {
@@ -281,8 +255,8 @@ public abstract class SharedSprayPainterSystem : EntitySystem
         if (!TryComp<SprayPainterComponent>(args.Used, out var painter))
             return;
 
-        // DS14-Soyuz-start
-        if (painter.DecalOnly)
+        // DS14-start
+        if (!TryGetPaintableGroup(ent.Comp, painter, out var group, out var selectedStyle, out var targetGroup))
             return;
         // DS14-Soyuz-end
 

@@ -11,18 +11,17 @@ namespace Content.Server.Corvax.TTS;
 // ReSharper disable once InconsistentNaming
 public sealed partial class TTSSystem
 {
-    private const string AllowedTtsCharsPattern = @"[^a-zA-ZäöüÄÖÜßіІїЇа-яА-ЯёЁ0-9,\-+?!. ]";
-    private const string AllowedTtsWordPattern = @"(?<![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ])[a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ]+?(?![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ])";
+    private const string AllowedTtsWordPattern = @"(?<![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ\u0301])[a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ\u0301]+?(?![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ\u0301])"; // DS14: keep NTTS stress marks within their words.
     private const string MultiWordReplacementPattern = @"(?<![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ])(?:big ass|hyvää päivää)(?![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ])";
-    private const string LatinTranslitPattern = @"jsh|je|zh|ch|sh|hh|ih|jh|eh|ju|ja|[a-zA-ZіІїЇ]";
-
-    private void OnTransformSpeech(TransformSpeechEvent args)
+    // DS14-start
+    internal static string ApplyPronunciationDictionary(string text)
     {
-        if (!_isEnabled) return;
-        args.Message = args.Message.Replace("+", "");
+        text = Regex.Replace(text, MultiWordReplacementPattern, ReplaceMatchedWord, RegexOptions.Multiline | RegexOptions.IgnoreCase);
+        return Regex.Replace(text, AllowedTtsWordPattern, ReplaceMatchedWord, RegexOptions.Multiline | RegexOptions.IgnoreCase);
     }
+    // DS14-end
 
-    private string Sanitize(string text)
+    private static string ReplaceMatchedWord(Match word) // DS14
     {
         text = text.Trim();
         // DS14-start
@@ -52,13 +51,6 @@ public sealed partial class TTSSystem
         if (WordReplacement.TryGetValue(word.Value.ToLowerInvariant(), out var replace))
             return replace;
         return word.Value;
-    }
-
-    private string ReplaceWord2Num(Match word)
-    {
-        if (!long.TryParse(word.Value, out var number))
-            return word.Value;
-        return NumberConverter.NumberToText(number);
     }
 
     private static readonly IReadOnlyDictionary<string, string> WordReplacement =

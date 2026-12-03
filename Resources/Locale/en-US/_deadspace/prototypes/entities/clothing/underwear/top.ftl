@@ -84,6 +84,7 @@ ent-ClothingUnderwearTopBraDoctor = бра врача
     .desc = Cтандартное нижнее бельё врача.
 ent-ClothingUnderwearTopBraIntern = бра интерна
     .desc = Cтандартное нижнее бельё интерна.
+# DS14-Soyuz-start
 ent-ClothingUnderwearTopBraParamedic = бра фельдшера
     .desc = Cтандартное нижнее бельё фельдшера.
 ent-ClothingUnderwearTopBraPsychologist = бра психиатра
@@ -114,6 +115,7 @@ ent-ClothingUnderwearTopBraSeniorOfficer = бра старшего милици�
     .desc = Cтандартное нижнее бельё старшего милиционера.
 ent-ClothingUnderwearTopBraWarden = бра старшего следователя
     .desc = Cтандартное нижнее бельё старшего следователя.
+# DS14-Soyuz-end
 ent-ClothingUnderwearTopBraTaipanAtmosphericsEngineer = бра атмосферного инженера
     .desc = Стандартное нижнее бельё атмосферного инженера.
 ent-ClothingUnderwearTopBraTaipanBotanist = бра ботаника

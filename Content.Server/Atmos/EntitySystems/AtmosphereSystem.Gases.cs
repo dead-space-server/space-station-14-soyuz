@@ -11,7 +11,7 @@ namespace Content.Server.Atmos.EntitySystems
 {
     public sealed partial class AtmosphereSystem
     {
-        [Dependency] private readonly IPrototypeManager _protoMan = default!;
+        [Dependency] private IPrototypeManager _protoMan = default!;
 
         private GasReactionPrototype[] _gasReactions = [];
         // DS14-start: most active tiles are normal O2/N2 air; skip reaction scans when no reaction-only gases exist.
@@ -578,14 +578,8 @@ namespace Content.Server.Atmos.EntitySystems
         public ReactionResult React(GasMixture mixture, IGasMixtureHolder? holder)
         {
             var reaction = ReactionResult.NoReaction;
-            // DS14-Soyuz-start
             if (_useReactionFastPath && !HasPossibleReactionOnlyGas(mixture)) // DS14
-            {
-                if (holder is TileAtmosphere inactiveTile)
-                    ProcessSoyuzTile(inactiveTile); // DS14-Soyuz
                 return reaction;
-            }
-            // DS14-Soyuz-end
 
             var temperature = mixture.Temperature;
             var energy = GetThermalEnergy(mixture);

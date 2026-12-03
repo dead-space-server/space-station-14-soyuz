@@ -19,7 +19,7 @@ public sealed partial class TTSVoicePrototype : IPrototype
     [DataField]
     public string Provider { get; set; } = TTSVoices.Silero;
 
-    [DataField(customTypeSerializer: typeof(PrototypeIdValueDictionarySerializer<string, TTSVoicePrototype>))]
+    [DataField]
     public Dictionary<string, string> Fallbacks { get; set; } = new();
     // DS14-end
 

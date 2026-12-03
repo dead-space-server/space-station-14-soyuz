@@ -22,8 +22,10 @@ ent-ClothingUnderwearSocksSeniorSalvage = носки ведущего утили
     .desc = Стандартные носки ведущего утилизатора.
 ent-ClothingUnderwearSocksSeniorCourier = носки ведущего логиста
     .desc = Стандартные носки ведущего логиста.
+# DS14-Soyuz-start
 ent-ClothingUnderwearSocksHeadofPersonnel = носки начальника отдела кадров
     .desc = Стандартные носки начальника отдела кадров.
+# DS14-Soyuz-end
 ent-ClothingUnderwearSocksService = носки сервисного работника
     .desc = Стандартные носки сервисного работника.
 ent-ClothingUnderwearSocksBartender = носки бармена

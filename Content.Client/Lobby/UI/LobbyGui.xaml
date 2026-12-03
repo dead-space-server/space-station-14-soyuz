@@ -8,12 +8,15 @@
     xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:parallax="clr-namespace:Content.Client.Parallax"
-    xmlns:changelog="clr-namespace:Content.Client.Changelog">
+    xmlns:changelog="clr-namespace:Content.Client.Changelog"
+    xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:marta="clr-namespace:Content.Client.DeadSpace._Soyuz.Marta"
+    xmlns:soyuzLobby="clr-namespace:Content.Client.DeadSpace._Soyuz.Lobby">
 
     <TextureRect Access="Public" VerticalExpand="True" HorizontalExpand="True" Name="Background" Stretch="KeepAspectCovered" Visible="False"/>
     <parallax:ParallaxControl ParallaxPrototype="KettleStation" Access="Public" Name="ParallaxControl" VerticalExpand="True" HorizontalExpand="True"/>
 
-    <!-- DS14-start: KSO-styled lobby shell -->
+    <!-- DS14-Soyuz-Start: новое лобби в красных тонах: личное дело и действия слева, фон со ссылками в центре, Марта и чат справа -->
     <BoxContainer Name="MainContainer"
                   VerticalExpand="True"
                   HorizontalExpand="True"
@@ -38,110 +41,19 @@
                           Orientation="Vertical"
                           HorizontalAlignment="Stretch"
                           HorizontalExpand="True"
-                          VerticalExpand="True"
                           VerticalAlignment="Top">
 
                 <PanelContainer Name="TopPanel"
-                                MinWidth="722"
-                                StyleClasses="DeadSpaceWindowTop"
-                                HorizontalExpand="True"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Top">
-                    <LayoutContainer HorizontalExpand="True"
-                                     MinHeight="42">
-                        <BoxContainer Orientation="Horizontal"
-                                      SeparationOverride="5"
-                                      LayoutContainer.AnchorLeft="0"
-                                      LayoutContainer.AnchorTop="0.5"
-                                      LayoutContainer.AnchorRight="0"
-                                      LayoutContainer.AnchorBottom="0.5"
-                                      LayoutContainer.GrowVertical="Both">
+                                HorizontalAlignment="Left">
+                    <soyuzLobby:LobbyTabColumn Orientation="Vertical"
+                                               Margin="0 4 0 0">
+                        <soyuzLobby:LobbyTab Collapsible="False">
                             <Button Name="ShowGUI"
                                     Text="Ø"
                                     ToolTip="{Loc 'ui-lobby-minimize-button'}"
-                                    StyleClasses="DeadSpaceTopAction"
-                                    MinWidth="52"
-                                    VerticalAlignment="Stretch"/>
-                            <Button Name="Rules"
-                                    Text="{Loc 'server-info-rules-button'}"
-                                    StyleClasses="DeadSpaceTopAction"
-                                    MinWidth="100"
-                                    VerticalAlignment="Stretch"/>
-                            <Button Name="Guidebook"
-                                    Text="{Loc 'server-info-guidebook-button'}"
-                                    StyleClasses="DeadSpaceTopAction"
-                                    MinWidth="118"
-                                    VerticalAlignment="Stretch"/>
-                            <changelog:ChangelogButton Name="Changelog"
-                                                       StyleClasses="DeadSpaceTopAction"
-                                                       MinWidth="118"
-                                                       VerticalAlignment="Stretch"/>
-                            <Button Name="Wiki"
-                                    Text="{Loc 'server-info-wiki-button'}"
-                                    StyleClasses="DeadSpaceTopAction"
-                                    MinWidth="64"
-                                    VerticalAlignment="Stretch"/>
-                            <vote:VoteCallMenuButton Name="CallVoteButton"
-                                                     StyleClasses="DeadSpaceTopAction"
-                                                     MinWidth="118"
-                                                     VerticalAlignment="Stretch"/>
-                        </BoxContainer>
-
-                        <TextureRect TextureScale="0.18 0.18"
-                                     Stretch="KeepCentered"
-                                     TexturePath="/Textures/Interface/main_logo.png"
-                                     MinSize="170 34"
-                                     LayoutContainer.AnchorLeft="0.5"
-                                     LayoutContainer.AnchorTop="0.5"
-                                     LayoutContainer.AnchorRight="0.5"
-                                     LayoutContainer.AnchorBottom="0.5"
-                                     LayoutContainer.GrowHorizontal="Both"
-                                     LayoutContainer.GrowVertical="Both"/>
-
-                        <BoxContainer Orientation="Horizontal"
-                                      SeparationOverride="5"
-                                      LayoutContainer.AnchorLeft="1"
-                                      LayoutContainer.AnchorTop="0.5"
-                                      LayoutContainer.AnchorRight="1"
-                                      LayoutContainer.AnchorBottom="0.5"
-                                      LayoutContainer.GrowHorizontal="Begin"
-                                      LayoutContainer.GrowVertical="Both">
-                            <Button Name="Boosty"
-                                    Text="Boosty"
-                                    StyleClasses="DeadSpaceTopAction"
-                                    MinWidth="88"
-                                    VerticalAlignment="Stretch"/>
-                            <Button Name="Discord"
-                                    Text="Discord"
-                                    StyleClasses="DeadSpaceTopAction"
-                                    MinWidth="88"
-                                    VerticalAlignment="Stretch"/>
-                            <Button Name="Telegram"
-                                    Text="Telegram"
-                                    StyleClasses="DeadSpaceTopAction"
-                                    MinWidth="100"
-                                    VerticalAlignment="Stretch"/>
-                            <Button Name="Site"
-                                    Text="{Loc 'server-info-website-button'}"
-                                    StyleClasses="DeadSpaceTopAction"
-                                    MinWidth="120"
-                                    VerticalAlignment="Stretch"/>
-                            <Button Name="AHelpButton"
-                                    Access="Public"
-                                    Text="{Loc 'ui-lobby-ahelp-button'}"
-                                    StyleClasses="DS14MenuTopButton"
-                                    MinWidth="82"
-                                    VerticalAlignment="Stretch"/>
-                            <!-- DS14-Soyuz-Start -->
-                            <Button Name="RoadmapButton" 
-                                    Text="Планы" 
-                                    StyleClasses="DeadSpaceTopAction"
-                                    MinSize="125 10" 
-                                    VerticalAlignment="Stretch" 
-                                    HorizontalAlignment="Stretch"/>
-                            <!-- DS14-Soyuz-End -->   
-                        </BoxContainer>
-                    </LayoutContainer>
+                                    MinSize="56 30"/>
+                        </soyuzLobby:LobbyTab>
+                    </soyuzLobby:LobbyTabColumn>
                 </PanelContainer>
 
                 <BoxContainer Orientation="Horizontal"
@@ -154,28 +66,60 @@
             </BoxContainer>
 
             <PanelContainer Name="BottomContainer"
-                            StyleClasses="DeadSpaceWindow"
                             MinHeight="300"
                             HorizontalExpand="True"
                             VerticalExpand="True">
+                <PanelContainer.PanelOverride>
+                    <graphics:StyleBoxFlat BackgroundColor="#00000000"/>
+                </PanelContainer.PanelOverride>
                 <BoxContainer Orientation="Horizontal"
                               HorizontalExpand="True"
                               VerticalExpand="True"
                               HorizontalAlignment="Stretch"
-                              SeparationOverride="8">
+                              SeparationOverride="0">
 
-                    <PanelContainer Name="LeftPanel"
-                                    MinWidth="400"
-                                    StyleClasses="DeadSpaceSurface"
-                                    HorizontalExpand="True"
-                                    VerticalExpand="True">
+                    <!-- Левая зона: личное дело, информация о сервере, действия и список серверов -->
+                    <soyuzLobby:GlassPanel Name="LeftPanel"
+                                           Tint="#170304"
+                                           TintAlpha="0.62"
+                                           Accent="#6e0d11"
+                                           DrawBorder="True"
+                                           MinWidth="340"
+                                           SizeFlagsStretchRatio="2"
+                                           HorizontalExpand="True"
+                                           VerticalExpand="True">
                         <BoxContainer Orientation="Vertical"
                                       HorizontalExpand="True"
                                       VerticalExpand="True"
                                       VerticalAlignment="Stretch"
+                                      Margin="10"
                                       SeparationOverride="8">
-                            <PanelContainer StyleClasses="DeadSpaceSectionHeader">
+                            <soyuzLobby:GlassPanel Tint="#6e0d11" TintAlpha="0.14" Accent="#6e0d11" BottomLine="True" LeftTick="True" LineAlpha="0.4" TickAlpha="0.5">
                                 <BoxContainer Orientation="Vertical"
+                                              Margin="12 6 8 6"
+                                              SeparationOverride="2">
+                                    <Label Text="{Loc 'soyuz-lobby-character-title'}"
+                                           StyleClasses="DeadSpaceTitle"/>
+                                    <Label Text="{Loc 'soyuz-lobby-character-subtitle'}"
+                                           StyleClasses="DeadSpaceSubtitle"/>
+                                </BoxContainer>
+                            </soyuzLobby:GlassPanel>
+
+                            <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview"
+                                                                Access="Public"
+                                                                HorizontalAlignment="Center"
+                                                                Visible="True"/>
+
+                            <RichTextLabel Name="PlaytimeComment"
+                                           Visible="False"
+                                           Access="Public"
+                                           HorizontalAlignment="Left" />
+
+                            <soyuzLobby:GlassPanel Tint="#6e0d11" TintAlpha="0.5" MinHeight="2"/>
+
+                            <soyuzLobby:GlassPanel Tint="#6e0d11" TintAlpha="0.14" Accent="#6e0d11" BottomLine="True" LeftTick="True" LineAlpha="0.4" TickAlpha="0.5">
+                                <BoxContainer Orientation="Vertical"
+                                              Margin="12 6 8 6"
                                               SeparationOverride="2">
                                     <Label Text="{Loc 'ui-lobby-server-info-block'}"
                                            StyleClasses="DeadSpaceTitle"/>
@@ -184,24 +128,75 @@
                                            StyleClasses="DeadSpaceSubtitle"
                                            HorizontalAlignment="Left"/>
                                 </BoxContainer>
-                            </PanelContainer>
+                            </soyuzLobby:GlassPanel>
 
                             <BoxContainer Orientation="Horizontal"
                                           HorizontalExpand="True">
                                 <info:ServerInfo Name="ServerInfo"
                                                  Access="Public"
                                                  MinSize="0 30"
-                                                 VerticalExpand="True"
                                                  HorizontalExpand="True"
                                                  HorizontalAlignment="Stretch"/>
                             </BoxContainer>
 
-                            <RichTextLabel Name="PlaytimeComment"
-                                           Visible="False"
-                                           Access="Public"
-                                           HorizontalAlignment="Left" />
-
-                            <PanelContainer StyleClasses="DeadSpaceAccentDim" />
+                                <soyuzLobby:LobbyTabColumn Orientation="Vertical"
+                                                           SeparationOverride="6"
+                                                           HorizontalExpand="True">
+                                    <BoxContainer Orientation="Horizontal" SeparationOverride="6" HorizontalExpand="True">
+                                        <soyuzLobby:LobbyTab Collapsible="False" HorizontalExpand="True">
+                                            <Button Name="ReadyButton"
+                                                    Access="Public"
+                                                    ToggleMode="True"
+                                                    Text="{Loc 'ui-lobby-ready-up-button'}"
+                                                    MinHeight="42"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab Collapsible="False" HorizontalExpand="True">
+                                            <cc:UICommandButton Command="observe"
+                                                                Name="ObserveButton"
+                                                                Access="Public"
+                                                                Text="{Loc 'ui-lobby-observe-button'}"
+                                                                WindowType="{x:Type lobbyUi:ObserveWarningWindow}"
+                                                                MinHeight="42"/>
+                                        </soyuzLobby:LobbyTab>
+                                    </BoxContainer>
+                                    <BoxContainer Orientation="Horizontal" SeparationOverride="6" HorizontalExpand="True">
+                                        <soyuzLobby:LobbyTab Collapsible="False" HorizontalExpand="True">
+                                            <Button Name="CharacterSetup"
+                                                    Access="Public"
+                                                    Text="{Loc 'lobby-character-preview-panel-character-setup-button'}"
+                                                    MinHeight="42"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab Collapsible="False" HorizontalExpand="True">
+                                            <Button Name="DonateButton"
+                                                    Access="Public"
+                                                    Text="MK TERMINAL"
+                                                    MinHeight="42"/>
+                                        </soyuzLobby:LobbyTab>
+                                    </BoxContainer>
+                                    <BoxContainer Orientation="Horizontal" SeparationOverride="6" HorizontalExpand="True">
+                                        <soyuzLobby:LobbyTab Collapsible="False" HorizontalExpand="True">
+                                            <Button Name="OptionsButton"
+                                                    Access="Public"
+                                                    Text="{Loc 'ui-lobby-options-button'}"
+                                                    MinHeight="42"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab Collapsible="False" HorizontalExpand="True">
+                                            <Button Name="LeaveButton"
+                                                    Access="Public"
+                                                    Text="{Loc 'ui-lobby-leave-button'}"
+                                                    MinHeight="42"/>
+                                        </soyuzLobby:LobbyTab>
+                                    </BoxContainer>
+                                    <BoxContainer Orientation="Horizontal" SeparationOverride="6" HorizontalExpand="True">
+                                        <soyuzLobby:LobbyTab Collapsible="False" HorizontalExpand="True">
+                                            <Button Name="AshWalkerCancelButton"
+                                                    Access="Public"
+                                                    Visible="False"
+                                                    Text="{Loc 'ash-walker-lobby-cancel'}"
+                                                    MinHeight="42"/>
+                                        </soyuzLobby:LobbyTab>
+                                    </BoxContainer>
+                                </soyuzLobby:LobbyTabColumn>
 
                             <lobbyUi:ServerListBox Name="ServerListBox"
                                                    Access="Public"
@@ -210,120 +205,149 @@
                                                    HorizontalExpand="True"
                                                    HorizontalAlignment="Stretch"/>
 
-                            <PanelContainer StyleClasses="DeadSpaceAccentDim" />
-
-                            <!-- DS14-Soyuz-Start -->
-                            <BoxContainer Orientation="Horizontal" HorizontalAlignment="Left" Margin="3 5 3 3">
-                                <Label Text="♪" FontColorOverride="#a888ff" Margin="0 0 5 0" Name="MusicIcon" Access="Public"/>
-                                <RichTextLabel Name="LobbySong" Access="Public" MaxWidth="380" VerticalAlignment="Center" />
+                            <BoxContainer Orientation="Horizontal" HorizontalAlignment="Left" Margin="3 2 3 0">
+                                <Label Text="♪" FontColorOverride="#b8383c" Margin="0 0 5 0" Name="MusicIcon" Access="Public"/>
+                                <RichTextLabel Name="LobbySong" Access="Public" MaxWidth="300" VerticalAlignment="Center" />
                             </BoxContainer>
-                            <!-- DS14-Soyuz-End -->
                         </BoxContainer>
-                    </PanelContainer>
+                    </soyuzLobby:GlassPanel>
 
+                    <!-- Центральная зона: фон лобби, ссылки справа, таймер раунда внизу -->
                     <PanelContainer Name="CenterPanel"
-                                    StyleClasses="DeadSpaceSurface"
-                                    MinWidth="400"
+                                    MinWidth="300"
+                                    SizeFlagsStretchRatio="4"
                                     HorizontalExpand="True"
                                     VerticalExpand="True">
+                        <PanelContainer.PanelOverride>
+                            <graphics:StyleBoxFlat BackgroundColor="#00000000"
+                                                   BorderColor="#6e0d1166"
+                                                   BorderThickness="1"/>
+                        </PanelContainer.PanelOverride>
                         <BoxContainer Orientation="Vertical"
                                       HorizontalExpand="True"
                                       VerticalExpand="True"
-                                      VerticalAlignment="Center"
-                                      HorizontalAlignment="Center"
                                       SeparationOverride="8">
-                            <PanelContainer Name="StripeBack"
-                                            Access="Public"
-                                            StyleClasses="DeadSpaceRoundStatus"
-                                            HorizontalAlignment="Center">
+                            <Control HorizontalExpand="True"
+                                     VerticalExpand="True">
+                                <TextureRect TextureScale="0.18 0.18"
+                                             Stretch="KeepCentered"
+                                             TexturePath="/Textures/Interface/main_logo.png"
+                                             MinSize="170 34"
+                                             HorizontalAlignment="Center"
+                                             VerticalAlignment="Top"
+                                             Margin="0 14 0 0"/>
+                                <soyuzLobby:LobbyTabColumn Orientation="Vertical"
+                                                           SeparationOverride="4"
+                                                           Margin="0 14 0 0"
+                                                           Mirrored="True"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Top">
+                                        <soyuzLobby:LobbyTab>
+                                            <Button Name="Rules"
+                                                    Text="{Loc 'server-info-rules-button'}"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <Button Name="Guidebook"
+                                                    Text="{Loc 'server-info-guidebook-button'}"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <changelog:ChangelogButton Name="Changelog"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <Button Name="Wiki"
+                                                    Text="{Loc 'server-info-wiki-button'}"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <vote:VoteCallMenuButton Name="CallVoteButton"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <Button Name="Boosty"
+                                                    Text="Boosty"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <Button Name="Discord"
+                                                    Text="Discord"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <Button Name="Telegram"
+                                                    Text="Telegram"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <Button Name="Site"
+                                                    Text="{Loc 'server-info-website-button'}"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <Button Name="AHelpButton"
+                                                    Access="Public"
+                                                    Text="{Loc 'ui-lobby-ahelp-button'}"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                        <soyuzLobby:LobbyTab>
+                                            <Button Name="RoadmapButton"
+                                                    Text="Планы"
+                                                    MinHeight="34"/>
+                                        </soyuzLobby:LobbyTab>
+                                </soyuzLobby:LobbyTabColumn>
+                            </Control>
+
+                            <soyuzLobby:GlassPanel Name="StripeBack"
+                                                   Access="Public"
+                                                   Tint="#170304"
+                                                   TintAlpha="0.78"
+                                                   Accent="#8a1115"
+                                                   DrawBorder="True"
+                                                   BottomLine="True"
+                                                   Chamfer="10"
+                                                   LineAlpha="0.9"
+                                                   HorizontalAlignment="Center"
+                                                   Margin="0 0 0 14">
                                 <BoxContainer Orientation="Vertical"
                                               HorizontalAlignment="Center"
+                                              Margin="26 8 26 8"
                                               SeparationOverride="2">
                                     <Label Text="{Loc 'lobby-state-round-start-title'}"
                                            StyleClasses="DeadSpaceRoundStatusTitle"
+                                           FontColorOverride="#c9a0a0"
                                            HorizontalAlignment="Center"/>
                                     <Label Name="StartTime"
                                            Access="Public"
                                            Align="Center"
                                            StyleClasses="DeadSpaceRoundStatusTime"
+                                           FontColorOverride="#ffffff"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"/>
                                 </BoxContainer>
-                            </PanelContainer>
-
-                            <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview"
-                                                                Access="Public"
-                                                                Visible="True"/>
-
-                            <Button Name="ReadyButton"
-                                    Access="Public"
-                                    ToggleMode="True"
-                                    Text="{Loc 'ui-lobby-ready-up-button'}"
-                                    StyleClasses="DeadSpaceAction DeadSpaceReady"
-                                    HorizontalAlignment="Stretch"
-                                    MinSize="250 50"/>
-                            <Button Name="AshWalkerCancelButton"
-                                    Access="Public"
-                                    Visible="False"
-                                    Text="{Loc 'ash-walker-lobby-cancel'}"
-                                    StyleClasses="DeadSpaceAction"
-                                    HorizontalAlignment="Stretch"
-                                    MinSize="250 42"/>
-                            <cc:UICommandButton Command="observe"
-                                                Name="ObserveButton"
-                                                Access="Public"
-                                                Text="{Loc 'ui-lobby-observe-button'}"
-                                                WindowType="{x:Type lobbyUi:ObserveWarningWindow}"
-                                                StyleClasses="DeadSpaceAction"
-                                                HorizontalAlignment="Stretch"
-                                                MinSize="250 50"/>
-                            <Button Name="DonateButton"
-                                    Access="Public"
-                                    Text="MK TERMINAL"
-                                    StyleClasses="DeadSpaceAction"
-                                    HorizontalAlignment="Stretch"
-                                    MinSize="250 50"/>
-                            <Button Name="CharacterSetup"
-                                    Access="Public"
-                                    Text="{Loc 'lobby-character-preview-panel-character-setup-button'}"
-                                    StyleClasses="DeadSpaceAction"
-                                    HorizontalAlignment="Stretch"
-                                    MinSize="250 50"/>
-                            <Button Name="OptionsButton"
-                                    Access="Public"
-                                    Text="{Loc 'ui-lobby-options-button'}"
-                                    StyleClasses="DeadSpaceAction"
-                                    HorizontalAlignment="Stretch"
-                                    MinSize="250 50"/>
-                            <Button Name="LeaveButton"
-                                    Access="Public"
-                                    Text="{Loc 'ui-lobby-leave-button'}"
-                                    StyleClasses="DeadSpaceAction"
-                                    HorizontalAlignment="Stretch"
-                                    MinSize="250 50" />
+                            </soyuzLobby:GlassPanel>
                         </BoxContainer>
                     </PanelContainer>
 
-                    <PanelContainer StyleClasses="DeadSpaceSurface"
-                                    Name="RightPanel"
-                                    MinWidth="400"
-                                    HorizontalExpand="True"
-                                    VerticalExpand="True">
+                    <!-- Правая зона: Марта и чат -->
+                    <soyuzLobby:GlassPanel Name="RightPanel"
+                                           Tint="#170304"
+                                           TintAlpha="0.62"
+                                           Accent="#6e0d11"
+                                           DrawBorder="True"
+                                           MinWidth="400"
+                                           SizeFlagsStretchRatio="3"
+                                           HorizontalExpand="True"
+                                           VerticalExpand="True">
                         <BoxContainer Orientation="Vertical"
                                       MinWidth="400"
                                       VerticalExpand="True"
                                       HorizontalExpand="True"
                                       HorizontalAlignment="Stretch"
+                                      Margin="10"
                                       SeparationOverride="8">
-                            <PanelContainer StyleClasses="DeadSpaceSectionHeader">
-                                <BoxContainer Orientation="Vertical"
-                                              SeparationOverride="2">
-                                    <Label Text="COMMS"
-                                           StyleClasses="DeadSpaceTitle"/>
-                                    <Label Text="{Loc 'ui-lobby-online-players-block'}"
-                                           StyleClasses="DeadSpaceSubtitle"/>
-                                </BoxContainer>
-                            </PanelContainer>
+                            <marta:MartaPanel Name="MartaPanel" Access="Public"/>
                             <PanelContainer StyleClasses="DeadSpaceInset"
                                             VerticalExpand="True"
                                             HorizontalExpand="True">
@@ -334,10 +358,10 @@
                                                  HorizontalAlignment="Stretch"/>
                             </PanelContainer>
                         </BoxContainer>
-                    </PanelContainer>
+                    </soyuzLobby:GlassPanel>
                 </BoxContainer>
             </PanelContainer>
         </SplitContainer>
     </BoxContainer>
-    <!-- DS14-end -->
+    <!-- DS14-Soyuz-End -->
 </lobbyUi:LobbyGui>

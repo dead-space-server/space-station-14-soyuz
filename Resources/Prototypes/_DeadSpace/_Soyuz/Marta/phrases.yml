@@ -1,0 +1,353 @@
+# Приветствие (в любом состоянии)
+- type: martaPhrase
+  id: SoyuzMartaPhraseGreeting1
+  triggers:
+  - Greeting
+  text: "Добро пожаловать в лобби, товарищ. Я Марта. Пока смена не началась, могу составить вам компанию."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseGreeting2
+  triggers:
+  - Greeting
+  text: "Связь установлена. Вы как раз вовремя, смена ещё не началась."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseGreeting3
+  triggers:
+  - Greeting
+  text: "Здравствуйте, товарищ. У меня всё штатно, если не считать лёгкого гула в серверной."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseGreetingKey
+  triggers:
+  - Greeting
+  text: "soyuz-marta-phrase-example"
+
+# Спокойная Марта: клики и советы
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral1
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Я в норме. Системы работают, чай остыл. Хотя у меня нет чая, но звучит уютно."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral2
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Если что-то непонятно, спрашивайте. Лучше спросить, чем в одиночку открыть шлюз в вакуум."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral3
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Совет: перед сменой загляните в руководство. Кнопка наверху, там много полезного."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral4
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Не бойтесь ошибаться. Станция переживала и не такое."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral5
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Хотите совет? Читайте, что написано на консолях. Серьёзно, там часто написано именно то, что нужно."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral6
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Почта всегда пригодится: ящики, посылки, материалы. Кто следит за почтой, тот следит за станцией."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral7
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Милиция следит за порядком, но и вы следите за порядком. Станция наше общее дело."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral8
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Не знаете, кем играть? Выбирайте профессию, где вам будет интересно, а не где проще."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral9
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Если что-то пошло не так, не паникуйте. Спокойный товарищ спасает больше, чем быстрый."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral10
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "ГШ принимает решения, а станцию на плаву держат работники. Каждый на своём месте."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseNeutral11
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Я всего лишь голос в лобби, но этот голос искренне желает вам хорошей смены."
+
+# Долгое сидение в лобби
+- type: martaPhrase
+  id: SoyuzMartaPhraseIdle1
+  triggers:
+  - Idle
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Вы долго сидите в лобби. Всё в порядке? Если не знаете, чем заняться, могу подсказать."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseIdle2
+  triggers:
+  - Idle
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Может, пора выбрать профессию? Или полюбуйтесь лобби, оно тоже неплохое."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseIdle3
+  triggers:
+  - Idle
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Если смена уже идёт, а вы ещё здесь, нажмите кнопку готовности. Я подожду, но станция ждать не любит."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseIdle4
+  triggers:
+  - Idle
+  moods:
+  - SoyuzMartaMoodNeutral
+  text: "Тишина... Мне нравится слушать, как гудят вентиляторы. Это почти музыка."
+
+# Сонная Марта
+- type: martaPhrase
+  id: SoyuzMartaPhraseSleepy1
+  triggers:
+  - Idle
+  moods:
+  - SoyuzMartaMoodSleepy
+  text: "Хр... то есть я не сплю. Я проверяю системы. С закрытыми глазами."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseSleepy2
+  triggers:
+  - Idle
+  moods:
+  - SoyuzMartaMoodSleepy
+  text: "Вы всё ещё здесь? Кажется, я задремала, пока вы думали."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseSleepy3
+  triggers:
+  - Idle
+  moods:
+  - SoyuzMartaMoodSleepy
+  text: "Жду начала смены. Разбудите, когда будет интересно."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseSleepy4
+  triggers:
+  - Idle
+  moods:
+  - SoyuzMartaMoodSleepy
+  text: "Zzz... Простите, в лобби так тихо, что мои вентиляторы убаюкивают сами себя."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseWake1
+  triggers:
+  - Wake
+  text: "О! Вы вернулись. Я на секунду закрыла глаза, честно."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseWake2
+  triggers:
+  - Wake
+  text: "Доброе утро, товарищ. Или вечер? У меня нет окон."
+
+# Раздражённая Марта (спам кликов)
+- type: martaPhrase
+  id: SoyuzMartaPhraseAnnoyed1
+  triggers:
+  - Spam
+  - Click
+  moods:
+  - SoyuzMartaMoodAnnoyed
+  text: "Эй! Я не кнопка. Ну, то есть кнопка, но с достоинством."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseAnnoyed2
+  triggers:
+  - Spam
+  - Click
+  moods:
+  - SoyuzMartaMoodAnnoyed
+  text: "Если вы так будете тыкать, я перегреюсь."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseAnnoyed3
+  triggers:
+  - Spam
+  - Click
+  moods:
+  - SoyuzMartaMoodAnnoyed
+  text: "Достаточно, товарищ. У меня от ваших кликов голова гудит."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseAnnoyed4
+  triggers:
+  - Spam
+  - Click
+  moods:
+  - SoyuzMartaMoodAnnoyed
+  text: "Тык-тык-тык... Вам нечем заняться? Выберите профессию, например."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseAnnoyed5
+  triggers:
+  - Spam
+  - Click
+  moods:
+  - SoyuzMartaMoodAnnoyed
+  text: "Я понимаю, что хочется. Но давайте без насилия над ассистентом."
+
+# Скоро старт раунда
+- type: martaPhrase
+  id: SoyuzMartaPhraseRoundStart1
+  triggers:
+  - RoundStart
+  text: "Смена вот-вот начнётся! Проверьте профессию и персонажа, пока есть время."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseRoundStart2
+  triggers:
+  - RoundStart
+  text: "Начинаем через несколько секунд. Удачной смены, товарищ!"
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseRoundStart3
+  triggers:
+  - RoundStart
+  text: "Отсчёт идёт. Я немного волнуюсь, но это приятное волнение."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseHappy1
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodHappy
+  text: "Скоро начало! Я так рада, что вы с нами."
+
+# Тревога на станции
+- type: martaPhrase
+  id: SoyuzMartaPhraseAlert1
+  triggers:
+  - Alert
+  moods:
+  - SoyuzMartaMoodWorried
+  text: "Внимание! На станции объявлен повышенный код тревоги. Будьте осторожны, товарищ."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseAlert2
+  triggers:
+  - Alert
+  moods:
+  - SoyuzMartaMoodWorried
+  text: "Станция в тревоге. Я бы на вашем месте внимательно слушала объявления."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseWorried1
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodWorried
+  text: "Мне тревожно. Код на станции повышен, а я даже не могу выйти из лобби."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseWorried2
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodWorried
+  text: "Сейчас лучше не шутить. Слушайте объявления, держитесь вместе и не геройствуйте в одиночку."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseWorried3
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodWorried
+  text: "Если вы новичок, держитесь рядом с опытными товарищами. Когда тревога, так безопаснее."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseWorried4
+  triggers:
+  - Click
+  moods:
+  - SoyuzMartaMoodWorried
+  text: "Мои датчики не любят красный цвет. Давайте надеяться, что всё обойдётся."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseWorriedGamma
+  triggers:
+  - Alert
+  - Click
+  moods:
+  - SoyuzMartaMoodWorried
+  alertLevels:
+  - gamma
+  text: "Гамма... Это серьёзно. Очень серьёзно."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseWorriedDelta
+  triggers:
+  - Alert
+  - Click
+  moods:
+  - SoyuzMartaMoodWorried
+  alertLevels:
+  - delta
+  text: "Дельта. Если вы это читаете, значит, дела совсем плохи."
+
+- type: martaPhrase
+  id: SoyuzMartaPhraseWorriedEpsilon
+  triggers:
+  - Alert
+  - Click
+  moods:
+  - SoyuzMartaMoodWorried
+  alertLevels:
+  - epsilon
+  text: "Эпсилон. Я не помню, когда в последний раз видела такой код."
+
+# Прощание при выключении Марты
+- type: martaPhrase
+  id: SoyuzMartaPhraseFarewell1
+  triggers:
+  - Farewell
+  text: "Как жаль.."

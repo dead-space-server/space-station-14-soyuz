@@ -9722,3 +9722,10 @@ Entries:
     message: Шапки документов, опять
   - type: Fix
     message: Содержание плана на транзит
+- id: 933
+  author: PERed5
+  time: '2026-12-03T21:13:54.856487+00:00'
+  pr: 567
+  changes:
+  - type: Fix
+    message: Автоматический чейнджлог

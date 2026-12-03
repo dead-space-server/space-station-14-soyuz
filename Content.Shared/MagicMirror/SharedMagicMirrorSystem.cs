@@ -150,20 +150,6 @@ public sealed partial class MagicMirrorChangeColorMessage : BoundUserInterfaceMe
 
 // DS14-start
 [Serializable, NetSerializable]
-public sealed class MagicMirrorChangeGradientMessage : BoundUserInterfaceMessage
-{
-    public MagicMirrorChangeGradientMessage(bool enabled, Color color)
-    {
-        Enabled = enabled;
-        Color = color;
-    }
-
-    public bool Enabled { get; }
-    public Color Color { get; }
-}
-// DS14-end
-
-[Serializable, NetSerializable]
 public sealed partial class MagicMirrorChangeGradientMessage : BoundUserInterfaceMessage
 {
     public MagicMirrorChangeGradientMessage(bool enabled, Color color)

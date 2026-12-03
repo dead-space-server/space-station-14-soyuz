@@ -15,8 +15,6 @@ public sealed partial class ConfirmableActionSystem : EntitySystem
 
     private EntityQuery<ActionComponent> _actionQuery; // DS14
 
-    private EntityQuery<ActionComponent> _actionQuery; // DS14
-
     public override void Initialize()
     {
         base.Initialize();

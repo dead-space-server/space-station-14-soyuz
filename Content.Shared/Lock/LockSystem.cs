@@ -36,8 +36,6 @@ public sealed partial class LockSystem : EntitySystem
 
     private readonly LocId _defaultDenyReason = "lock-comp-has-user-access-fail";
 
-    private readonly LocId _defaultDenyReason = "lock-comp-has-user-access-fail";
-
     /// <inheritdoc />
     public override void Initialize()
     {

@@ -1,7 +1,6 @@
 using Content.Shared.Humanoid;
 using Content.Shared.DeadSpace.TTS;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Dictionary;
 
 namespace Content.Shared.Corvax.TTS;
 

@@ -7,7 +7,6 @@ using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.List;
 using Robust.Shared.Utility;
 
 namespace Content.Shared.Maps
@@ -42,12 +41,6 @@ namespace Content.Shared.Maps
 
         [DataField("baseTurf")]
         public ProtoId<ContentTileDefinition>? BaseTurf { get; private set; }
-
-        /// <summary>
-        /// On what tiles this tile can be placed on. BaseTurf is already included.
-        /// </summary>
-        [DataField]
-        public List<ProtoId<ContentTileDefinition>> BaseWhitelist { get; private set; } = new();
 
         /// <summary>
         /// On what tiles this tile can be placed on. BaseTurf is already included.

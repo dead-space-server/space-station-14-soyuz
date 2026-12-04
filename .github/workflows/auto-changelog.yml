@@ -42,7 +42,7 @@ jobs:
           import yaml, re, os
           from datetime import datetime, timezone
 
-          CHANGELOG = "Resources/Changelog/ChangelogDS14.yml"
+          CHANGELOG = "Resources/Changelog/ChangelogDS14Soyuz.yml"
 
           import base64
 

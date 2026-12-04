@@ -13,7 +13,7 @@ namespace Content.Client.DeadSpace._Soyuz.RepairOrders;
 
 public sealed partial class RepairOrderWindow
 {
-    private const string InterfaceTextures = "/Textures/_DeadSpace/_Soyuz/interface/RepairOrders";
+    private const string InterfaceTextures = "/Textures/_DeadSpace/_Soyuz/Interface/RepairOrders";
     private static readonly Color Amber = Color.FromHex("#ECAF4F");
     private static readonly Color Muted = Color.FromHex("#94A6AD");
 

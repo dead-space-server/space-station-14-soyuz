@@ -8,7 +8,7 @@
         <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="10">
             <PanelContainer Name="HeaderPanel">
                 <BoxContainer Margin="12 8" SeparationOverride="12">
-                    <TextureRect TexturePath="/Textures/_DeadSpace/_Soyuz/interface/RepairOrders/service.png"
+                    <TextureRect TexturePath="/Textures/_DeadSpace/_Soyuz/Interface/RepairOrders/service.png"
                                  SetSize="48 48" Stretch="KeepAspectCentered" VerticalAlignment="Center" />
                     <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center">
                         <Label Text="{Loc 'repair-orders-service-title'}" StyleClasses="LabelHeading" FontColorOverride="#ECAF4F" />

@@ -292,7 +292,7 @@ public sealed class MilitiaOperationWindow : FancyWindow
     private TextureRect Icon(int index, int size = 28) => new()
     {
         Texture = new AtlasTexture(_resources.GetResource<TextureResource>(
-            "/Textures/_DeadSpace/_Soyuz/interface/MilitiaOperations/icons.png").Texture,
+            "/Textures/_DeadSpace/_Soyuz/Interface/MilitiaOperations/icons.png").Texture,
             UIBox2.FromDimensions(new Vector2(index * 32, 0), new Vector2(32))),
         SetSize = new Vector2(size), Stretch = TextureRect.StretchMode.KeepAspectCentered,
         MouseFilter = MouseFilterMode.Ignore, VerticalAlignment = VAlignment.Center,

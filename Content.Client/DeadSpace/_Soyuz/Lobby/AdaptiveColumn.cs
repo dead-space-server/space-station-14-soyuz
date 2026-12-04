@@ -22,7 +22,8 @@ public sealed class AdaptiveSlot : Control
 /// и возвращает их, когда место появляется. IgnoreContentHeight = содержимое не раздувает колонку,
 /// она занимает только выделенное ей место
 /// </summary>
-public sealed class AdaptiveColumn : BoxContainer
+[Virtual]
+public class AdaptiveColumn : BoxContainer
 {
     private const float ShowMargin = 24f;
     private const float Cooldown = 0.25f;

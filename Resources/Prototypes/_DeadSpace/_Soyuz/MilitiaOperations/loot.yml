@@ -41,7 +41,7 @@
   components:
   - type: Storage
     grid:
-    - 0,0,7,4
+    - 0,0,7,5
   - type: EntityTableContainerFill
     sort: true
     containers:
@@ -50,7 +50,14 @@
         - !type:NestedSelector
           tableId: MilitiaOperationCaseSupplies
           rolls: !type:RangeNumberSelector
-            range: 3, 6
+            range: 2, 5
+        - !type:GroupSelector
+          children:
+          - !type:NestedSelector
+            tableId: MilitiaOperationCaseSupplies
+            weight: 9
+          - id: MedkitAdvancedFilled
+            weight: 1
         - !type:GroupSelector
           children:
           - !type:NestedSelector
@@ -66,15 +73,23 @@
             weight: 4
           - id: WeaponPistolBerettaM92
             weight: 4
+          - id: WeaponPistolOTS
+            weight: 2
           - id: WeaponPistolN1984
             weight: 2
           - id: WeaponRevolverPython
             weight: 3
+          - id: WeaponRevolverVerdict
+            weight: 3
+          - id: WeaponRevolverSelerat
+            weight: 1.5
           - id: WeaponShotgunSawn
             weight: 3
           - id: WeaponShotgunShorty
             weight: 3
           - id: WeaponSubMachineGunMP5
+            weight: 2
+          - id: WeaponSubMachineGunMP7
             weight: 2
           - id: WeaponPistolGurza
             weight: 4
@@ -93,30 +108,30 @@
   id: MilitiaOperationCaseSupplies
   table: !type:GroupSelector
     children:
-    - id: MagazinePistol
-      weight: 15
-    - id: MagazinePistolCaselessRifle
-      weight: 9
-    - id: MagazineMagnum
-      weight: 4
-    - id: MagazinePistolSubMachineGun
-      weight: 4
-    - id: MagazinePistolSubMachineGunTopMounted
+    - id: MagazinePistolIncendiary
+      weight: 8
+    - id: MagazinePistolUranium
+      weight: 5
+    - id: MagazinePistolCaselessRiflePoisoned
       weight: 3
-    - id: MagazinePistolHighCapacity
+    - id: MagazineMagnumAP
+      weight: 4
+    - id: MagazinePistolSubMachineGunExtended
+      weight: 4
+    - id: MagazinePistolSubMachineGunTopMountedIncendiary
       weight: 3
-    - id: MagazineGurza
-      weight: 6
-    - id: SpeedLoaderMagnum
-      weight: 9
-    - id: BoxLethalshot
+    - id: MagazinePistolHighCapacityUranium
+      weight: 3
+    - id: SpeedLoaderMagnumIncendiary
+      weight: 5
+    - id: SpeedLoaderMagnumUranium
+      weight: 4
+    - id: BoxShotgunIncendiary
       weight: 5
     - id: GrenadeFlashBang
       weight: 7
     - id: SmokeGrenade
       weight: 9
-    - id: EncryptionKeySyndie
-      weight: 5
     - id: FlippoSyndicateLighter
       weight: 7
     - id: SoapSyndie
@@ -145,6 +160,8 @@
       weight: 3
     - id: ChemistryBottleDexalinPlus
       weight: 3
+    - id: ChemistryBottleOmnizine
+      weight: 2
 
 - type: entity
   parent: CrateSyndicateSecure
@@ -158,118 +175,121 @@
       entity_storage: !type:AllSelector
         children:
         - !type:NestedSelector
+          tableId: MilitiaOperationCrateWeapons
+        # Ship gun boards count toward the same two-weapon limit.
+        - !type:GroupSelector
+          prob: 0.15
+          children:
+          - !type:NestedSelector
+            tableId: MilitiaOperationCrateWeapons
+            weight: 18
+          - id: ShuttleGunDusterCircuitboard
+          - id: ShuttleGunFriendshipCircuitboard
+        - !type:NestedSelector
           tableId: MilitiaOperationCrateSupplies
           rolls: !type:RangeNumberSelector
             range: 5, 9
-        - !type:GroupSelector
-          children:
-          - !type:NestedSelector
-            tableId: MilitiaOperationCrateSupplies
-            weight: 82
-          - id: ShuttleGunDusterCircuitboard
-            weight: 15
-          - id: ShuttleGunFriendshipCircuitboard
-            weight: 21
-          - id: WeaponRifleM90GrenadeLauncher
-            weight: 3
-          - id: WeaponSubMachineGunC20r
-            weight: 5
-          - id: WeaponShotgunBulldog
-            weight: 3
-          - id: WeaponShotgunHushpup
-            weight: 4
-          - id: WeaponPistolDesertEagle
-            weight: 4
-          - id: EnergySword
-            weight: 2
-          - id: WeaponRifleAk
-            weight: 4
-          - id: WeaponRifleXC67
-            weight: 4
-          - id: WeaponCarbineSKS
-            weight: 5
-          - id: WeaponRiflehkg3a1
-            weight: 3
-          - id: WeaponRifleEstoc
-            weight: 3
-          - id: WeaponRifleASH12
-            weight: 1.5
-          - id: WeaponLightMachineGunRPL20
-            weight: 1.5
-          - id: WeaponSniperR17
-            weight: 1.5
-          - id: WeaponVSK
-            weight: 3
-          - id: WeaponVeresk
-            weight: 4
-          - id: WeaponSMGTommyGun
-            weight: 3
-          - id: WeaponSubMachineGunAtreides
-            weight: 2
-          - id: WeaponRevolverPythonAP
-            weight: 3
-          - id: WeaponRifleAsValSoyuz
-            weight: 2
-          - id: WeaponRifleVSS
-            weight: 2
-          - id: WeaponRifleSG336
-            weight: 3
-          - id: WeaponRifleAk305
-            weight: 2
-          - id: WeaponRifleAMD76
-            weight: 3
-          - id: WeaponRifleAbakan
-            weight: 2
-          - id: WeaponSubMachineGunMP5SD
-            weight: 3
-          - id: WeaponSubMachineGunDrozd
-            weight: 3
+
+- type: entityTable
+  id: MilitiaOperationCrateWeapons
+  table: !type:GroupSelector
+    children:
+    - id: WeaponRifleM90GrenadeLauncher
+      weight: 3
+    - id: WeaponSubMachineGunC20r
+      weight: 5
+    - id: WeaponShotgunBulldog
+      weight: 3
+    - id: WeaponShotgunHushpup
+      weight: 4
+    - id: WeaponShotgunHammerhead
+      weight: 1.5
+    - id: WeaponPistolDesertEagle
+      weight: 4
+    - id: EnergySword
+      weight: 2
+    - id: WeaponRifleAk
+      weight: 4
+    - id: WeaponRifleXC67
+      weight: 4
+    - id: WeaponCarbineSKS
+      weight: 5
+    - id: WeaponRiflehkg3a1
+      weight: 3
+    - id: WeaponRifleEstoc
+      weight: 3
+    - id: WeaponRifleASH12
+      weight: 1.5
+    - id: WeaponLightMachineGunRPL20
+      weight: 1.5
+    - id: WeaponSniperR17
+      weight: 1.5
+    - id: WeaponVSK
+      weight: 3
+    - id: WeaponVeresk
+      weight: 4
+    - id: WeaponSMGTommyGun
+      weight: 3
+    - id: WeaponSubMachineGunAtreides
+      weight: 2
+    - id: WeaponRevolverPythonAP
+      weight: 3
+    - id: WeaponRifleAsValSoyuz
+      weight: 2
+    - id: WeaponRifleVSS
+      weight: 2
+    - id: WeaponRifleSG336
+      weight: 3
+    - id: WeaponRifleAk305
+      weight: 2
+    - id: WeaponRifleAMD76
+      weight: 3
+    - id: WeaponRifleAbakan
+      weight: 2
+    - id: WeaponSubMachineGunMP5SD
+      weight: 3
+    - id: WeaponSubMachineGunDrozd
+      weight: 3
 
 - type: entityTable
   id: MilitiaOperationCrateSupplies
   table: !type:GroupSelector
     children:
-    - id: MagazineRifle
+    - id: MagazineRifleTungsten
       weight: 12
-    - id: MagazinePistolSubMachineGun
+    - id: MagazinePistolSubMachineGunExtendedUranium
       weight: 10
-    - id: MagazineShotgunSlug
+    - id: MagazineShotgunDrumIncendiary
       weight: 8
-    - id: BoxLethalshot
+    - id: BoxShotgunUranium
       weight: 8
-    - id: MagazineEagle
-      weight: 7
     - id: MagazineEagleAP
-      weight: 3
-    - id: MagazineLightRifle
+      weight: 10
+    - id: MagazineLightRifleTungsten
       weight: 10
     - id: ADTExtMagazineRifle
       weight: 5
-    - id: MagazineCarbineSKS
+    - id: MagazineCarbineSKSUranium
       weight: 9
-    - id: MagazineRifleASH
+    - id: MagazineRifleASHMagnumAP
       weight: 3
-    - id: MagazineRPL20
+    - id: MagazineR17Uranium
       weight: 3
-    - id: MagazineR17
-      weight: 3
-    - id: MagazineVSK
-      weight: 5
-    - id: MagazineCaselessRifle
+    - id: MagazineCaselessRifleUranium
       weight: 7
-    - id: MagazineTommyGun
+    - id: MagazineDrumTommyGun
       weight: 5
-    - id: SpeedLoaderMagnum
+    - id: SpeedLoaderMagnumAP
       weight: 5
-    - id: MagazineLightRifleAsVal
+    - id: MagazineLightRifleAsValTungsten
       weight: 4
-    - id: MagazineLightRifleVSS
+    - id: MagazineLightRifleVSSUranium
       weight: 4
     - id: MagazineLightRifleExtended
       weight: 4
-    - id: MagazineLightRifleAMD
+    - id: MagazineLightRifleAMDIncendiary
       weight: 5
-    - id: MagazineBoxLightRifle
+    - id: MagazineBoxLightRifleUranium
       weight: 4
     - id: MagazineRifleIncendiary
       weight: 3

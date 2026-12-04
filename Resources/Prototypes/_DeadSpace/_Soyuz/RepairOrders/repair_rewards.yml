@@ -497,7 +497,7 @@
 - type: repairReward
   id: RepairOrderReconstructionTabletReward
   entity: RepairReconstructionTablet
-  cost: 5000
+  cost: 3000
   maxCount: 5
   minimumShopLevel: 6
 
@@ -657,7 +657,7 @@
 - type: repairReward
   id: RepairOrderTungstenTlecCanisterReward
   entity: TungstenTlecCanister
-  cost: 6750
+  cost: 5000
   maxCount: 2
   minimumShopLevel: 10
   classified: true

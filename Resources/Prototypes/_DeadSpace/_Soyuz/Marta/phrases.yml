@@ -3,7 +3,7 @@
   id: SoyuzMartaPhraseGreeting1
   triggers:
   - Greeting
-  text: "Добро пожаловать в лобби, товарищ. Я Марта. Пока смена не началась, могу составить вам компанию."
+  text: "Добро пожаловать в лобби, товарищ. Я Марта. Могу составить вам компанию!"
 
 - type: martaPhrase
   id: SoyuzMartaPhraseGreeting2

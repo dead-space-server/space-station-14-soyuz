@@ -16,7 +16,7 @@
     <TextureRect Access="Public" VerticalExpand="True" HorizontalExpand="True" Name="Background" Stretch="KeepAspectCovered" Visible="False"/>
     <parallax:ParallaxControl ParallaxPrototype="KettleStation" Access="Public" Name="ParallaxControl" VerticalExpand="True" HorizontalExpand="True"/>
 
-    <!-- DS14-Soyuz-Start: новое лобби в красных тонах: личное дело и действия слева, фон со ссылками в центре, Марта и чат справа -->
+    <!-- DS14-Soyuz-Start: адаптивное лобби в красных тонах: личное дело и действия слева, фон со ссылками в центре, Марта и чат справа -->
     <BoxContainer Name="MainContainer"
                   VerticalExpand="True"
                   HorizontalExpand="True"
@@ -55,14 +55,6 @@
                         </soyuzLobby:LobbyTab>
                     </soyuzLobby:LobbyTabColumn>
                 </PanelContainer>
-
-                <BoxContainer Orientation="Horizontal"
-                              SeparationOverride="4"
-                              Name="VoteContainer"
-                              Access="Public"
-                              HorizontalAlignment="Left"
-                              VerticalAlignment="Top"
-                              Margin="0 8"/>
             </BoxContainer>
 
             <PanelContainer Name="BottomContainer"
@@ -78,67 +70,73 @@
                               HorizontalAlignment="Stretch"
                               SeparationOverride="0">
 
-                    <!-- Левая зона: личное дело, информация о сервере, действия и список серверов -->
+                    <!-- Левая зона: личное дело, информация о сервере, действия, список серверов -->
                     <soyuzLobby:GlassPanel Name="LeftPanel"
                                            Tint="#170304"
                                            TintAlpha="0.62"
                                            Accent="#6e0d11"
                                            DrawBorder="True"
-                                           MinWidth="340"
+                                           MinWidth="310"
                                            SizeFlagsStretchRatio="2"
                                            HorizontalExpand="True"
                                            VerticalExpand="True">
-                        <BoxContainer Orientation="Vertical"
-                                      HorizontalExpand="True"
-                                      VerticalExpand="True"
-                                      VerticalAlignment="Stretch"
-                                      Margin="10"
-                                      SeparationOverride="8">
-                            <soyuzLobby:GlassPanel Tint="#6e0d11" TintAlpha="0.14" Accent="#6e0d11" BottomLine="True" LeftTick="True" LineAlpha="0.4" TickAlpha="0.5">
-                                <BoxContainer Orientation="Vertical"
-                                              Margin="12 6 8 6"
-                                              SeparationOverride="2">
-                                    <Label Text="{Loc 'soyuz-lobby-character-title'}"
-                                           StyleClasses="DeadSpaceTitle"/>
-                                    <Label Text="{Loc 'soyuz-lobby-character-subtitle'}"
-                                           StyleClasses="DeadSpaceSubtitle"/>
+                        <soyuzLobby:AdaptiveColumn Orientation="Vertical"
+                                                   IgnoreContentHeight="True"
+                                                   HorizontalExpand="True"
+                                                   VerticalExpand="True"
+                                                   VerticalAlignment="Stretch"
+                                                   Margin="10"
+                                                   SeparationOverride="8">
+                            <soyuzLobby:AdaptiveSlot Priority="5">
+                                <soyuzLobby:GlassPanel Tint="#6e0d11" TintAlpha="0.14" Accent="#6e0d11" BottomLine="True" LeftTick="True" LineAlpha="0.4" TickAlpha="0.5">
+                                    <BoxContainer Orientation="Vertical"
+                                                  Margin="12 6 8 6"
+                                                  SeparationOverride="2">
+                                        <Label Text="{Loc 'soyuz-lobby-character-title'}"
+                                               StyleClasses="DeadSpaceTitle"/>
+                                        <Label Text="{Loc 'soyuz-lobby-character-subtitle'}"
+                                               StyleClasses="DeadSpaceSubtitle"/>
+                                    </BoxContainer>
+                                </soyuzLobby:GlassPanel>
+                            </soyuzLobby:AdaptiveSlot>
+                            <soyuzLobby:AdaptiveSlot Priority="6">
+                                <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview"
+                                                                    Access="Public"
+                                                                    HorizontalAlignment="Center"
+                                                                    Visible="True"/>
+                            </soyuzLobby:AdaptiveSlot>
+                            <soyuzLobby:AdaptiveSlot>
+                                <RichTextLabel Name="PlaytimeComment"
+                                               Visible="False"
+                                               Access="Public"
+                                               HorizontalAlignment="Left"/>
+                            </soyuzLobby:AdaptiveSlot>
+                            <soyuzLobby:AdaptiveSlot Priority="4">
+                                <BoxContainer Orientation="Vertical" SeparationOverride="8">
+                                    <soyuzLobby:GlassPanel Tint="#6e0d11" TintAlpha="0.5" MinHeight="2"/>
+                                    <soyuzLobby:GlassPanel Tint="#6e0d11" TintAlpha="0.14" Accent="#6e0d11" BottomLine="True" LeftTick="True" LineAlpha="0.4" TickAlpha="0.5">
+                                        <BoxContainer Orientation="Vertical"
+                                                      Margin="12 6 8 6"
+                                                      SeparationOverride="2">
+                                            <Label Text="{Loc 'ui-lobby-server-info-block'}"
+                                                   StyleClasses="DeadSpaceTitle"/>
+                                            <Label Name="StationTime"
+                                                   Access="Public"
+                                                   StyleClasses="DeadSpaceSubtitle"
+                                                   HorizontalAlignment="Left"/>
+                                        </BoxContainer>
+                                    </soyuzLobby:GlassPanel>
+                                    <BoxContainer Orientation="Horizontal"
+                                                  HorizontalExpand="True">
+                                        <info:ServerInfo Name="ServerInfo"
+                                                         Access="Public"
+                                                         MinSize="0 30"
+                                                         HorizontalExpand="True"
+                                                         HorizontalAlignment="Stretch"/>
+                                    </BoxContainer>
                                 </BoxContainer>
-                            </soyuzLobby:GlassPanel>
-
-                            <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview"
-                                                                Access="Public"
-                                                                HorizontalAlignment="Center"
-                                                                Visible="True"/>
-
-                            <RichTextLabel Name="PlaytimeComment"
-                                           Visible="False"
-                                           Access="Public"
-                                           HorizontalAlignment="Left" />
-
-                            <soyuzLobby:GlassPanel Tint="#6e0d11" TintAlpha="0.5" MinHeight="2"/>
-
-                            <soyuzLobby:GlassPanel Tint="#6e0d11" TintAlpha="0.14" Accent="#6e0d11" BottomLine="True" LeftTick="True" LineAlpha="0.4" TickAlpha="0.5">
-                                <BoxContainer Orientation="Vertical"
-                                              Margin="12 6 8 6"
-                                              SeparationOverride="2">
-                                    <Label Text="{Loc 'ui-lobby-server-info-block'}"
-                                           StyleClasses="DeadSpaceTitle"/>
-                                    <Label Name="StationTime"
-                                           Access="Public"
-                                           StyleClasses="DeadSpaceSubtitle"
-                                           HorizontalAlignment="Left"/>
-                                </BoxContainer>
-                            </soyuzLobby:GlassPanel>
-
-                            <BoxContainer Orientation="Horizontal"
-                                          HorizontalExpand="True">
-                                <info:ServerInfo Name="ServerInfo"
-                                                 Access="Public"
-                                                 MinSize="0 30"
-                                                 HorizontalExpand="True"
-                                                 HorizontalAlignment="Stretch"/>
-                            </BoxContainer>
-
+                            </soyuzLobby:AdaptiveSlot>
+                            <soyuzLobby:AdaptiveSlot>
                                 <soyuzLobby:LobbyTabColumn Orientation="Vertical"
                                                            SeparationOverride="6"
                                                            HorizontalExpand="True">
@@ -197,24 +195,22 @@
                                         </soyuzLobby:LobbyTab>
                                     </BoxContainer>
                                 </soyuzLobby:LobbyTabColumn>
-
-<!--                            <lobbyUi:ServerListBox Name="ServerListBox"
-                                                   Access="Public"
-                                                   MinSize="0 30"
-                                                   VerticalExpand="True"
-                                                   HorizontalExpand="True"
-                                                   HorizontalAlignment="Stretch"/> -->
-
-                            <BoxContainer Orientation="Horizontal" HorizontalAlignment="Left" Margin="3 2 3 0">
-                                <Label Text="♪" FontColorOverride="#b8383c" Margin="0 0 5 0" Name="MusicIcon" Access="Public"/>
-                                <RichTextLabel Name="LobbySong" Access="Public" MaxWidth="300" VerticalAlignment="Center" />
-                            </BoxContainer>
-                        </BoxContainer>
+                            </soyuzLobby:AdaptiveSlot>
+                            <soyuzLobby:AdaptiveSlot Priority="2"
+                                                     VerticalExpand="True">
+                                <lobbyUi:ServerListBox Name="ServerListBox"
+                                                       Access="Public"
+                                                       MinSize="0 60"
+                                                       VerticalExpand="True"
+                                                       HorizontalExpand="True"
+                                                       HorizontalAlignment="Stretch"/>
+                            </soyuzLobby:AdaptiveSlot>
+                        </soyuzLobby:AdaptiveColumn>
                     </soyuzLobby:GlassPanel>
 
-                    <!-- Центральная зона: фон лобби, ссылки справа, таймер раунда внизу -->
+                    <!-- Центральная зона: фон лобби, ссылки справа, голосования, таймер раунда и музыка внизу -->
                     <PanelContainer Name="CenterPanel"
-                                    MinWidth="300"
+                                    MinWidth="170"
                                     SizeFlagsStretchRatio="4"
                                     HorizontalExpand="True"
                                     VerticalExpand="True">
@@ -236,97 +232,150 @@
                                              HorizontalAlignment="Center"
                                              VerticalAlignment="Top"
                                              Margin="0 14 0 0"/>
+                                <BoxContainer Orientation="Vertical"
+                                              SeparationOverride="4"
+                                              Name="VoteContainer"
+                                              Access="Public"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Top"
+                                              Margin="0 56 0 0"/>
                                 <soyuzLobby:LobbyTabColumn Orientation="Vertical"
                                                            SeparationOverride="4"
-                                                           Margin="0 14 0 0"
+                                                           IgnoreContentHeight="True"
+                                                           Margin="0 14 0 6"
                                                            Mirrored="True"
                                                            HorizontalAlignment="Right"
-                                                           VerticalAlignment="Top">
+                                                           VerticalAlignment="Stretch">
+                                    <soyuzLobby:AdaptiveSlot>
                                         <soyuzLobby:LobbyTab>
                                             <Button Name="Rules"
                                                     Text="{Loc 'server-info-rules-button'}"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="2">
                                         <soyuzLobby:LobbyTab>
                                             <Button Name="Guidebook"
                                                     Text="{Loc 'server-info-guidebook-button'}"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="5">
                                         <soyuzLobby:LobbyTab>
                                             <changelog:ChangelogButton Name="Changelog"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="6">
                                         <soyuzLobby:LobbyTab>
                                             <Button Name="Wiki"
                                                     Text="{Loc 'server-info-wiki-button'}"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="4">
                                         <soyuzLobby:LobbyTab>
                                             <vote:VoteCallMenuButton Name="CallVoteButton"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="8">
                                         <soyuzLobby:LobbyTab>
                                             <Button Name="Boosty"
                                                     Text="Boosty"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="3">
                                         <soyuzLobby:LobbyTab>
                                             <Button Name="Discord"
                                                     Text="Discord"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="7">
                                         <soyuzLobby:LobbyTab>
                                             <Button Name="Telegram"
                                                     Text="Telegram"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="9">
                                         <soyuzLobby:LobbyTab>
                                             <Button Name="Site"
                                                     Text="{Loc 'server-info-website-button'}"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="1">
                                         <soyuzLobby:LobbyTab>
                                             <Button Name="AHelpButton"
                                                     Access="Public"
                                                     Text="{Loc 'ui-lobby-ahelp-button'}"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
+                                    <soyuzLobby:AdaptiveSlot Priority="10">
                                         <soyuzLobby:LobbyTab>
                                             <Button Name="RoadmapButton"
                                                     Text="Планы"
                                                     MinHeight="34"/>
                                         </soyuzLobby:LobbyTab>
+                                    </soyuzLobby:AdaptiveSlot>
                                 </soyuzLobby:LobbyTabColumn>
                             </Control>
 
-                            <soyuzLobby:GlassPanel Name="StripeBack"
-                                                   Access="Public"
-                                                   Tint="#170304"
-                                                   TintAlpha="0.78"
-                                                   Accent="#8a1115"
-                                                   DrawBorder="True"
-                                                   BottomLine="True"
-                                                   Chamfer="10"
-                                                   LineAlpha="0.9"
-                                                   HorizontalAlignment="Center"
-                                                   Margin="0 0 0 14">
-                                <BoxContainer Orientation="Vertical"
-                                              HorizontalAlignment="Center"
-                                              Margin="26 8 26 8"
-                                              SeparationOverride="2">
-                                    <Label Text="{Loc 'lobby-state-round-start-title'}"
-                                           StyleClasses="DeadSpaceRoundStatusTitle"
-                                           FontColorOverride="#c9a0a0"
-                                           HorizontalAlignment="Center"/>
-                                    <Label Name="StartTime"
-                                           Access="Public"
-                                           Align="Center"
-                                           StyleClasses="DeadSpaceRoundStatusTime"
-                                           FontColorOverride="#ffffff"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"/>
-                                </BoxContainer>
-                            </soyuzLobby:GlassPanel>
+                            <BoxContainer Orientation="Vertical"
+                                          HorizontalAlignment="Center"
+                                          SeparationOverride="6"
+                                          Margin="0 0 0 14">
+                                <soyuzLobby:GlassPanel Name="StripeBack"
+                                                       Access="Public"
+                                                       Tint="#170304"
+                                                       TintAlpha="0.78"
+                                                       Accent="#8a1115"
+                                                       DrawBorder="True"
+                                                       BottomLine="True"
+                                                       Chamfer="10"
+                                                       LineAlpha="0.9"
+                                                       HorizontalAlignment="Center">
+                                    <BoxContainer Orientation="Vertical"
+                                                  HorizontalAlignment="Center"
+                                                  Margin="26 8 26 8"
+                                                  SeparationOverride="2">
+                                        <Label Text="{Loc 'lobby-state-round-start-title'}"
+                                               StyleClasses="DeadSpaceRoundStatusTitle"
+                                               FontColorOverride="#c9a0a0"
+                                               HorizontalAlignment="Center"/>
+                                        <Label Name="StartTime"
+                                               Access="Public"
+                                               Align="Center"
+                                               StyleClasses="DeadSpaceRoundStatusTime"
+                                               FontColorOverride="#ffffff"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                    </BoxContainer>
+                                </soyuzLobby:GlassPanel>
+                                <soyuzLobby:GlassPanel Tint="#170304"
+                                                       TintAlpha="0.7"
+                                                       Accent="#6e0d11"
+                                                       DrawBorder="True"
+                                                       Chamfer="6"
+                                                       HorizontalAlignment="Center">
+                                    <BoxContainer Orientation="Horizontal"
+                                                  Margin="14 4 14 4"
+                                                  SeparationOverride="6">
+                                        <Label Text="♪"
+                                               Name="MusicIcon"
+                                               Access="Public"
+                                               FontColorOverride="#b8383c"/>
+                                        <RichTextLabel Name="LobbySong"
+                                                       Access="Public"
+                                                       MaxWidth="260"
+                                                       VerticalAlignment="Center"/>
+                                    </BoxContainer>
+                                </soyuzLobby:GlassPanel>
+                            </BoxContainer>
                         </BoxContainer>
                     </PanelContainer>
 
@@ -336,28 +385,33 @@
                                            TintAlpha="0.62"
                                            Accent="#6e0d11"
                                            DrawBorder="True"
-                                           MinWidth="400"
+                                           MinWidth="380"
                                            SizeFlagsStretchRatio="3"
                                            HorizontalExpand="True"
                                            VerticalExpand="True">
-                        <BoxContainer Orientation="Vertical"
-                                      MinWidth="400"
-                                      VerticalExpand="True"
-                                      HorizontalExpand="True"
-                                      HorizontalAlignment="Stretch"
-                                      Margin="10"
-                                      SeparationOverride="8">
-                            <marta:MartaPanel Name="MartaPanel" Access="Public"/>
-                            <PanelContainer StyleClasses="DeadSpaceInset"
-                                            VerticalExpand="True"
-                                            HorizontalExpand="True">
-                                <widgets:ChatBox Name="Chat"
-                                                 Access="Public"
-                                                 VerticalExpand="True"
-                                                 HorizontalExpand="True"
-                                                 HorizontalAlignment="Stretch"/>
-                            </PanelContainer>
-                        </BoxContainer>
+                        <soyuzLobby:AdaptiveColumn Orientation="Vertical"
+                                                   IgnoreContentHeight="True"
+                                                   VerticalExpand="True"
+                                                   HorizontalExpand="True"
+                                                   HorizontalAlignment="Stretch"
+                                                   VerticalAlignment="Stretch"
+                                                   Margin="10"
+                                                   SeparationOverride="8">
+                            <soyuzLobby:AdaptiveSlot Priority="1">
+                                <marta:MartaPanel Name="MartaPanel" Access="Public"/>
+                            </soyuzLobby:AdaptiveSlot>
+                            <soyuzLobby:AdaptiveSlot VerticalExpand="True">
+                                <PanelContainer StyleClasses="DeadSpaceInset"
+                                                VerticalExpand="True"
+                                                HorizontalExpand="True">
+                                    <widgets:ChatBox Name="Chat"
+                                                     Access="Public"
+                                                     VerticalExpand="True"
+                                                     HorizontalExpand="True"
+                                                     HorizontalAlignment="Stretch"/>
+                                </PanelContainer>
+                            </soyuzLobby:AdaptiveSlot>
+                        </soyuzLobby:AdaptiveColumn>
                     </soyuzLobby:GlassPanel>
                 </BoxContainer>
             </PanelContainer>

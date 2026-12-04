@@ -1,0 +1,43 @@
+<!-- Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT -->
+<PanelContainer xmlns="https://spacestation14.io"
+                xmlns:marta="clr-namespace:Content.Client.DeadSpace._Soyuz.Marta"
+                StyleClasses="DeadSpaceInset"
+                HorizontalExpand="True"
+                MinHeight="150">
+    <BoxContainer Orientation="Horizontal"
+                  SeparationOverride="10"
+                  Margin="8">
+        <Control MinSize="132 132"
+                 SetSize="132 132"
+                 VerticalAlignment="Center">
+            <marta:MartaPortrait Name="Portrait"/>
+            <Label Name="NoSignalLabel"
+                   Text="{Loc 'soyuz-marta-no-signal'}"
+                   FontColorOverride="#a888ff"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Visible="False"/>
+        </Control>
+        <BoxContainer Orientation="Vertical"
+                      HorizontalExpand="True"
+                      VerticalExpand="True"
+                      SeparationOverride="4">
+            <BoxContainer Orientation="Horizontal"
+                          SeparationOverride="6">
+                <Label Text="{Loc 'soyuz-marta-title'}"
+                       StyleClasses="DeadSpaceTitle"
+                       HorizontalExpand="True"/>
+                <Button Name="ToggleButton"
+                        StyleClasses="DeadSpaceTopAction"
+                        MinWidth="64"/>
+            </BoxContainer>
+            <Label Name="StatusLabel"
+                   StyleClasses="DeadSpaceSubtitle"/>
+            <PanelContainer StyleClasses="DeadSpaceAccentDim"/>
+            <RichTextLabel Name="PhraseLabel"
+                           HorizontalExpand="True"
+                           VerticalExpand="True"
+                           MinHeight="64"/>
+        </BoxContainer>
+    </BoxContainer>
+</PanelContainer>

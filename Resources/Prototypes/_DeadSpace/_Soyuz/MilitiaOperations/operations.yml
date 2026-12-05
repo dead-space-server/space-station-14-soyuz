@@ -262,7 +262,7 @@
   name: militia-operation-desant-name
   description: militia-operation-desant-description
   map: /Maps/_Soyuz/MilitiaOperations/desantrassvet.yml
-  points: 500
+  points: 600
   reputation: 100
   minimumCrew: 5
   maximumCrew: 7

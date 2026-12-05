@@ -12,8 +12,7 @@ public sealed partial class MilitiaOperationSystem
     private static readonly float[] MeleeApproachAngles = [0.65f, 1.15f, 0f, -0.65f, -1.15f];
 
     private bool MeleePursuit(EntityUid uid, MilitiaOperationActorComponent actor)
-        => DirectContact(uid, actor) && !MedicSupportPriority(uid, actor) &&
-           (!actor.Medic || actor.DamageThreatUntil > _timing.CurTime) &&
+        => DirectContact(uid, actor) && !MedicSupportPriority(actor) &&
            OwnsItem(uid, actor.Backup) && HasComp<MeleeWeaponComponent>(actor.Backup) &&
            DesiredWeapon(uid, actor) == actor.Backup &&
            OnDefensiveGrid(uid, Transform(actor.DirectTarget).Coordinates) &&
@@ -49,7 +48,7 @@ public sealed partial class MilitiaOperationSystem
             var position = new MapCoordinates(target.Position + new Angle(angle * actor.StrafeSide).RotateVec(axis) * radius, target.MapId);
             var coordinates = _transform.ToCoordinates(grid, position);
             if (Vector2.DistanceSquared(origin.Position, position.Position) < 0.0625f ||
-                !OnDefensiveGrid(uid, coordinates) || _turf.GetTileRef(coordinates) is not { } tile || tile.Tile.IsEmpty || _turf.IsSpace(tile.Tile) ||
+                !OnDefensiveGrid(uid, coordinates) || _turf.GetTileRef(coordinates) is not { } tile || tile.Tile.IsEmpty ||
                 Vector2.DistanceSquared(position.Position, home.Position) > actor.DefensiveRange * actor.DefensiveRange ||
                 actor.RejectedSquadPositions.GetValueOrDefault(coordinates) > _timing.CurTime ||
                 occupied.Any(other => other.MapId == position.MapId && Vector2.DistanceSquared(other.Position, position.Position) < 0.81f) ||

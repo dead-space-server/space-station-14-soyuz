@@ -306,8 +306,7 @@
         - id: AirAlarmElectronics
           amount: 2
 
-# Ported visually from DeltaV PR #5846. These variants intentionally use only ordinary Storage:
-# no magnet pickup, toggle, research, recipes, lathe or cargo acquisition is registered.
+# Ported visually from DeltaV PR #5846.
 - type: entity
   parent: BaseStorageItem
   id: ConstructionBag

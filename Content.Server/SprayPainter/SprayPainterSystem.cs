@@ -25,14 +25,14 @@ namespace Content.Server.SprayPainter;
 /// Handles spraying pipes and decals using a spray painter.
 /// Other paintable objects are handled in shared.
 /// </summary>
-public sealed class SprayPainterSystem : SharedSprayPainterSystem
+public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
 {
-    [Dependency] private readonly AtmosPipeColorSystem _pipeColor = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly DecalSystem _decals = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly ChargesSystem _charges = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
+    [Dependency] private AtmosPipeColorSystem _pipeColor = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private DecalSystem _decals = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private ChargesSystem _charges = default!;
+    [Dependency] private TransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -50,13 +50,10 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
     /// </summary>
     private void OnFloorAfterInteract(Entity<SprayPainterComponent> ent, ref AfterInteractEvent args)
     {
-        // DS14-Soyuz-start
-        if (args.Handled || args.Target is { } target &&
-            (!ent.Comp.AllowDecalsOnGrilles || !HasComp<SharedCanBuildWindowOnTopComponent>(target)))
+        if (args.Handled || args.Target != null)
             return;
-        // DS14-Soyuz-end
 
-        if (ent.Comp.DecalColorEditable && ent.Comp.ColorPickerEnabled) // DS14-Soyuz
+        if (ent.Comp.ColorPickerEnabled)
         {
             PickColor(ent, ref args);
             return;
@@ -104,7 +101,7 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
                 return;
             }
 
-            var decals = _decals.GetDecalsInRange(grid, position.Position, validDelegate: decal => IsDecalValid(ent.Comp, decal)); // DS14-Soyuz
+            var decals = _decals.GetDecalsInRange(grid, position.Position, validDelegate: IsDecalValid);
             if (decals.Count <= 0)
             {
                 _popup.PopupEntity(Loc.GetString("spray-painter-interact-nothing-to-remove"), args.User, args.User);
@@ -130,7 +127,7 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
     /// <summary>
     /// Returns whether <paramref name="decal"/> is valid to interact with when a spray painter is used to interact with the floor.
     /// </summary>
-    private bool IsDecalValid(SprayPainterComponent painter, Decal decal)
+    private bool IsDecalValid(Decal decal)
     {
         if (!Proto.TryIndex<DecalPrototype>(decal.Id, out var decalProto))
             return false;
@@ -224,7 +221,7 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
             return;
 
         var clickPos = args.ClickLocation.Position;
-        var decals = _decals.GetDecalsInRange(grid, clickPos, validDelegate: decal => IsDecalValid(ent.Comp, decal)); // DS14-Soyuz
+        var decals = _decals.GetDecalsInRange(grid, clickPos, validDelegate: IsDecalValid);
         if (decals.Count == 0)
         {
             _popup.PopupEntity(Loc.GetString("spray-painter-interact-no-color-pick"), args.User, args.User);

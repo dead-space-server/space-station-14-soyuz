@@ -7,10 +7,16 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.Weapons.Misc;
 
-public sealed class TetherGunSystem : SharedTetherGunSystem
+public sealed partial class TetherGunSystem : SharedTetherGunSystem
 {
-    [Dependency] private readonly PowerCellSystem _cell = default!;
-    [Dependency] private readonly ItemToggleSystem _toggle = default!;
+    [Dependency] private PowerCellSystem _cell = default!;
+    [Dependency] private ItemToggleSystem _toggle = default!;
+
+    // DS14-start
+    [Dependency] private TagSystem _tagSystem = default!;
+
+    private static readonly ProtoId<TagPrototype> CannotTetherTag = "CannotTether";
+    // DS14-end
 
     // DS14-start
     [Dependency] private TagSystem _tagSystem = default!;

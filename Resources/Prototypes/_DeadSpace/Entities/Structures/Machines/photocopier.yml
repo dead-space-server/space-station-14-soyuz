@@ -95,9 +95,9 @@
 - type: entity
   parent: PhotocopierBase
   id: PhotocopierCentcomm
-  name: копировальный аппарат Генштаба
+  name: копировальный аппарат ЦК
   description: От этого копировального аппарата веет понижением зарплаты станции.
-  suffix: Центком
+  suffix: ЦК
   components:
   - type: Photocopier
     paperSlot:
@@ -220,7 +220,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 2.0
 
 - type: entity
   name: распечатанный документ
@@ -244,7 +244,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 2.0
 
 - type: entity
   name: распечатанный документ
@@ -270,7 +270,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 2.0
 
 - type: entity
   name: распечатанный документ
@@ -294,7 +294,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 2.0
 
 - type: entity
   name: распечатанный документ
@@ -318,7 +318,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 2.0
 
 - type: entity
   name: распечатанный документ
@@ -342,7 +342,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 2.0
 
 - type: entity
   name: распечатанный документ
@@ -366,7 +366,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 2.0
 
 - type: entity
   name: распечатанный документ
@@ -390,14 +390,14 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 2.0
 
 - type: entity
   name: распечатанный документ
   parent: Paper
   id: PaperPrintedCentcomm
-  description: Лист бумаги с заголовком центкома. Страшно даже смотреть на него.
-  suffix: NanoTrasen, Центком
+  description: Лист бумаги с заголовком ЦК. Страшно даже смотреть на него.
+  suffix: NanoTrasen, ЦК
   components:
   - type: Sprite
     sprite: Objects/Misc/bureaucracy.rsi
@@ -414,7 +414,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 2.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 2.0
 
 # USSP
 
@@ -440,7 +440,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 4.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 4.0
 # Syndicate
 
 - type: entity
@@ -465,7 +465,7 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 4.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 4.0
 - type: entity
   name: распечатанный документ
   parent: Paper
@@ -488,4 +488,4 @@
     backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
     backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
     contentMargin: 6.0, 6.0, 6.0, 6.0
-    headerMargin: 0.0, 4.0, 0.0, 0.0
+    headerMargin: 0.0, 0.0, 0.0, 4.0

@@ -150,6 +150,115 @@
 
 - type: entity
   parent: IDCardStandard
+  id: SeniorServiceIDCard
+  name: senior service ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - state: idseniorservice
+  - type: PresetIdCard
+    job: SeniorAdministrator
+
+- type: entity
+  parent: EngineeringIDCard
+  id: SeniorEngineerIDCard
+  name: senior engineer ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - state: idseniorengineer
+  - type: PresetIdCard
+    job: SeniorEngineer
+
+- type: entity
+  parent: ResearchIDCard
+  id: SeniorResearcherIDCard
+  name: senior researcher ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - state: idseniorresearcher
+  - type: PresetIdCard
+    job: SeniorResearcher
+
+- type: entity
+  parent: MedicalIDCard
+  id: SeniorPhysicianIDCard
+  name: senior physician ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - state: idseniorphysician
+  - type: PresetIdCard
+    job: SeniorPhysician
+
+- type: entity
+  parent: SecurityIDCard
+  id: SeniorOfficerIDCard
+  name: senior officer ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - state: idseniorofficer
+  - type: PresetIdCard
+    job: SeniorOfficer
+
+- type: entity
+  parent: IDCardStandard
+  id: SeniorSalvageIDCard
+  name: coroner ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - state: idseniorcargo
+  - type: PresetIdCard
+    job: SeniorSalvageSpecialist
+  - type: LavalandMiningPoints
+
+- type: entity
+  parent: IDCardStandard
+  id: CoronerIDCard
+  name: coroner ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - state: idcoroner
+  - type: PresetIdCard
+    job: Coroner
+
+- type: entity
+  parent: IDCardStandard
+  id: SecurityPilotIDCard
+  name: security pilot ID card
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - state: idsecuritypilot
+  - type: PresetIdCard
+    job: SecurityPilot
+
+- type: entity
+  parent: IDCardStandard
+  id: IDCardVirologist
+  name: ID-карта вирусолога
+  components:
+  - type: Sprite
+    layers:
+    - state: default
+    - state: idvirologist
+  - type: PresetIdCard
+    job: Virologist
+
+- type: entity
+  parent: IDCardStandard
   id: BrigmedicIDCard
   name: brigmedic ID card
   components:
@@ -641,3 +750,17 @@
     interfaces:
       enum.AgentIDCardUiKey.Key:
         type: AgentIDCardBoundUserInterface
+
+- type: entity
+  parent: IAAIDCard
+  id: IAAOfficerIDCard
+  name: ID карта офицера ВД
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Objects/Misc/id_cards.rsi
+      state: default
+    - sprite: Objects/Misc/id_cards.rsi
+      state: idiaaofficer
+  - type: PresetIdCard
+    job: IAAOfficer

@@ -12,5 +12,7 @@ ent-ClothingNeckCapeLua = плащ Луа
     .desc = Пахнет сладкой фыркалкой.
 ent-ClothingNeckCapeFlame = пламенный плащ
     .desc = На этом плаще изображено плазменное пламя.
+# DS14-Soyuz-start
 ent-ClothingNeckCapeBlueShield = плащ оперативника КГБ
     .desc = Данный плащ соткан из самой качественной ткани для Оперативника Комитета Государственной Безопасности.
+# DS14-Soyuz-end

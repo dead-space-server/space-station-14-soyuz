@@ -57,15 +57,14 @@ namespace Content.IntegrationTests.Tests
         {
             {"/Maps/Shuttles/ShuttleEvent/honki.yml", ["GoldenBikeHorn", "RubberStampClown"]},
             {"/Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml", ["RubberStampSyndicate"]},
-            // DS14-Soyuz-start
-            // Special comment for markers (Our maps rarely get remapped as it is and will be added during remapping)
-            {"/Maps/_Soyuz/barratry.yml", ["RubberStampCaptain"]},
-            {"/Maps/_Soyuz/cluster.yml", ["RubberStampMime"]},
-            {"/Maps/_Soyuz/ds_silly_snow.yml", ["RubberStampClown", "RubberStampMime"]},
-            {"/Maps/_Soyuz/gemini.yml", ["RubberStampClown"]},
-            {"/Maps/_Soyuz/ds_box.yml", ["RubberStampSyndicate"]},
-            {"/Maps/_Soyuz/S1_deathsquad.yml", ["BoxFolderBlueFilled", "RubberStampCentcomSpecialOperationOfficer", "RubberStampMemeDeny"]},
-            // DS14-Soyuz-end
+            // DS14-start: Add our custom maps to whitelist
+            {"/Maps/barratry.yml", ["RubberStampCaptain"]},
+            {"/Maps/cluster.yml", ["RubberStampMime"]},
+            {"/Maps/corvax_pilgrim.yml", ["ClothingHeadHatCatEars", "BoxFolderCentCom"]},
+            {"/Maps/ds_silly.yml", ["RubberStampClown", "RubberStampMime"]},
+            {"/Maps/ds_silly_snow.yml", ["RubberStampClown", "RubberStampMime"]},
+            {"/Maps/gemini.yml", ["RubberStampClown"]},
+            // DS14-end
         };
 
         /// <summary>
@@ -115,25 +114,26 @@ namespace Content.IntegrationTests.Tests
             "Bagel",
             "Barratry",
             "Box",
-            "Cluster", // DS14-Soyuz
+            // "Cluster", // invalid EntityUid reference in Storage
             "Cog",
             "Convex",
             "Core",
-            // "CorvaxAstra", // DS14-Soyuz disabled
-            // "CorvaxAvrite", // DS14-Soyuz disabled
-            // "CorvaxChloris", // DS14-Soyuz disabled
-            // "CorvaxDelta", // DS14-Soyuz disabled
+            "CorvaxAstra",
+            "CorvaxAvrite",
+            "CorvaxChloris",
+            "CorvaxDelta",
             "CorvaxPaper",
             "CorvaxPearl",
-            // "CorvaxGlacier", // DS14-Soyuz disabled
-            "SoyuzSilly", // DS14-Soyuz
-            // "CorvaxSpectrum", // DS14-Soyuz disabled
+            "CorvaxGlacier",
+            "CorvaxSilly",
+            "CorvaxSpectrum",
             "Elkridge",
             "Fland",
             "Gate",
             "Ishimura",
             // "Gemini", // map load failure
-            "Loop", // DS14-Soyuz
+            // "Loop", // map load failure
+            // "Loop",
             "Marathon",
             "Meta",
             "Oasis",
@@ -142,8 +142,7 @@ namespace Content.IntegrationTests.Tests
             "Packed",
             "Plasma",
             "Reach",
-            "Ishimura",
-            "SoyuzSaltern", // DS14-Soyuz
+            "Saltern",
             "Snowball",
             "Serpentcrest",
             "Train",
@@ -152,11 +151,9 @@ namespace Content.IntegrationTests.Tests
 
         private static readonly string[] GameMapsExcludedFromTests =
         {
-            // DS14-Soyuz-start
-            // "Aspid",
-            // "Cluster",
-            // "Loop",
-            // DS14-Soyuz-end
+            "Aspid", // remap in progress
+            "Cluster", // invalid EntityUid reference in Storage
+            "Loop", // invalid EntityUid reference in Storage
             "Gemini", // map load failure
         };
         /// <summary>
@@ -432,7 +429,7 @@ namespace Content.IntegrationTests.Tests
             });
             var server = pair.Server;
 
-            var mapManager = server.ResolveDependency<IMapManager>();
+            var mapManager = server.System<SharedMapSystem>();
             var entManager = server.ResolveDependency<IEntityManager>();
             var mapLoader = entManager.System<MapLoaderSystem>();
             var mapSystem = entManager.System<SharedMapSystem>();

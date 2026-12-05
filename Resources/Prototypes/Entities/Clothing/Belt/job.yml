@@ -223,6 +223,7 @@
       - Injector
       - Pill
       - HandLabeler
+      - SurgeryMarker # DS14
   - type: ItemMapper
     sprite: *BeltOverlay
     mapLayers:
@@ -282,6 +283,7 @@
   - type: Storage
     whitelist:
       tags:
+      - PlantAnalyzer
       - BotanyShovel
       - BotanyHatchet
       - PlantBGone
@@ -290,7 +292,6 @@
       - CigPack
       - Dropper
       components:
-      - PlantAnalyzer # DS14-Soyuz
       - BotanySampleTaker
       - BotanyHoe
       - Seed
@@ -441,6 +442,9 @@
       - DoorRemote
       - Whistle
       - BalloonPopper
+      - Ensnaring # DS14
+      - SwitchableWeapon # DS 14
+      - Blocking # DS 14
   - type: ItemMapper
     sprite: *BeltOverlay
     mapLayers:

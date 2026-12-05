@@ -93,6 +93,7 @@
     sprintModifier: 0.90
 
 - type: entity
+<<<<<<< HEAD
   parent: [ ClothingHeadHelmetHardsuitSecurityRed, BaseHardsuitHelmetBluespaceMassScanner ] # DS14-Soyuz
   id: ClothingHeadHelmetERTAmberLeader
   name: шлем скафандра лидера Эмбер
@@ -557,3 +558,789 @@
     clothingPrototype: ClothingHeadHelmetHardsuitTaipanCO
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
+||||||| 5faf7aa9b0
+=======
+  parent: [ClothingHeadHelmetHardsuitSecurityRed]
+  id: ClothingHeadHelmetERTAmberLeader
+  name: шлем скафандра лидера Эмбер
+  description: Надеюсь оно спасёт от стержня мага.
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_leader.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_leader.rsi
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurityRed
+  id: ClothingOuterHardsuitERTRedLeader
+  name: скафандр лидера ОБР «Красного Кода»
+  description: Защитный скафандр Отряда Быстрого Реагирования Красного кода. Легче чем скафандры Гаммы, однако предоставляют меньшую защиту.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertleader.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertleader.rsi
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetERTRedLeader
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: HardsuitIdentification
+
+- type: entity
+  parent: [ClothingHeadHelmetHardsuitSecurityRed]
+  id: ClothingHeadHelmetERTRedLeader
+  name: шлем скафандра лидера ОБР «Красного Кода»
+  description: Надеюсь оно спасёт от стержня мага.
+  components:
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertleader.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertleader.rsi
+
+# Security
+
+- type: entity
+  parent: ClothingOuterRIGSecurityAdvanced
+  id: ClothingOuterHardsuitERTAmberSecurity
+  name: скафандр офицера Эмбер
+  description: Защитный скафандр, используемый лидерами отряда быстрого реагирования.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Suit/ert_security.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Suit/ert_security.rsi
+    equipSound: /Audio/_DeadSpace/Misc/rig_equip.ogg
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetERTAmberSecurity
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+        Caustic: 0.6
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+
+- type: entity
+  parent: [ClothingHeadHelmetRIGSecurityAdvanced]
+  id: ClothingHeadHelmetERTAmberSecurity
+  name: шлем скафандра офицера Эмбер
+  description: Надеюсь оно спасёт от стержня мага.
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_security.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_security.rsi
+
+- type: entity
+  parent: ClothingOuterRIGSecurityAdvanced
+  id: ClothingOuterHardsuitERTRedSecurity
+  name: скафандр офицера ОБР «Красного Кода»
+  description: Защитный скафандр Отряда Быстрого Реагирования Красного кода. Легче чем скафандры Гаммы, однако предоставляют меньшую защиту.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertsecurity.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertsecurity.rsi
+    equipSound: /Audio/Effects/rustle1.ogg
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetERTRedSecurity
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: HardsuitIdentification
+
+- type: entity
+  parent: [ClothingHeadHelmetHardsuitSecurityRed]
+  id: ClothingHeadHelmetERTRedSecurity
+  name: шлем скафандра офицера ОБР «Красного Кода»
+  description: Надеюсь оно спасёт от стержня мага.
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertsecurity.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertsecurity.rsi
+
+# Medic
+- type: entity
+  parent: ClothingOuterRIGSecurity
+  id: ClothingOuterHardsuitERTAmberMedic
+  name: скафандр медика Эмбер
+  description: Защитный скафандр, используемый медиками отряда быстрого реагирования.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Suit/ert_medic.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Suit/ert_medic.rsi
+    equipSound: /Audio/_DeadSpace/Misc/rig_equip.ogg
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetERTAmberMedic
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.7
+        Heat: 0.7
+        Caustic: 0.6
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+
+- type: entity
+  parent: [ClothingHeadHelmetHardsuitMedChemEVA]
+  id: ClothingHeadHelmetERTAmberMedic
+  name: шлем скафандра медика Эмбер
+  description: Надеюсь оно спасёт от стержня мага.
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_medic.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_medic.rsi
+
+- type: entity
+  parent: ClothingOuterRIGSecurity
+  id: ClothingOuterHardsuitERTRedMedic
+  name: скафандр медика ОБР «Красного Кода»
+  description: Защитный скафандр Отряда Быстрого Реагирования Красного кода. Легче чем скафандры Гаммы, однако предоставляют меньшую защиту.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertmedical.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertmedical.rsi
+    equipSound: /Audio/Effects/rustle1.ogg
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetERTRedMedic
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: HardsuitIdentification
+
+- type: entity
+  parent: [ClothingHeadHelmetHardsuitMedChemEVA]
+  id: ClothingHeadHelmetERTRedMedic
+  name: шлем скафандра медика ОБР «Красного Кода»
+  description: Надеюсь оно спасёт от стержня мага.
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertmedical.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertmedical.rsi
+
+#Engineer
+
+- type: entity
+  parent: ClothingOuterRIGSecurity
+  id: ClothingOuterHardsuitERTAmberEngineer
+  name: скафандр инженера Эмбер
+  description: Защитный скафандр, используемый инженерами отряда быстрого реагирования.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Suit/ert_engineer.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Suit/ert_engineer.rsi
+    equipSound: /Audio/_DeadSpace/Misc/rig_equip.ogg
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetERTAmberEngineer
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.55
+        Shock: 0.8
+        Caustic: 0.5
+        Radiation: 0.2
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+
+- type: entity
+  parent: [ClothingHeadHelmetRIGEngineer]
+  id: ClothingHeadHelmetERTAmberEngineer
+  name: шлем скафандра инженера Эмбер
+  description: Надеюсь оно спасёт от кирпича.
+  components:
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_engineer.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_engineer.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.08
+    lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+        Radiation: 0.2
+
+- type: entity
+  parent: ClothingOuterRIGSecurity
+  id: ClothingOuterHardsuitERTRedEngineer
+  name: скафандр инженера ОБР «Красного Кода»
+  description: Защитный скафандр Отряда Быстрого Реагирования Красного кода. Легче чем скафандры Гаммы, однако предоставляют меньшую защиту.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertengineer.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertengineer.rsi
+    equipSound: /Audio/Effects/rustle1.ogg
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetERTRedEngineer
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: ExplosionResistance
+    damageCoefficient: 0.4
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.65
+        Shock: 0.8
+        Caustic: 0.5
+        Radiation: 0.2
+  - type: HardsuitIdentification
+
+- type: entity
+  parent: [ClothingHeadHelmetRIGEngineer]
+  id: ClothingHeadHelmetERTRedEngineer
+  name: шлем скафандра инженера ОБР «Красного Кода»
+  description: Надеюсь оно спасёт от стержня мага.
+  components:
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertengineer.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertengineer.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+        Radiation: 0.2
+
+# Janitor
+- type: entity
+  parent: ClothingOuterRIGSecurityAdvanced
+  id: ClothingOuterHardsuitERTAmberJanitor
+  name: скафандр уборщика Эмбер
+  description: Защитный скафандр, используемый элитными уборщиками отряда быстрого реагирования.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Suit/ert_janitor.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Suit/ert_janitor.rsi
+    equipSound: /Audio/_DeadSpace/Misc/rig_equip.ogg
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetERTAmberJanitor
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+        Caustic: 0.6
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+
+- type: entity
+  parent: [ClothingHeadHelmetRIGSecurityAdvanced]
+  id: ClothingHeadHelmetERTAmberJanitor
+  name: шлем скафандра офицера Эмбер
+  description: Надеюсь оно спасёт от стержня мага.
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_janitor.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Amber/ERT_rig/Head/ert_janitor.rsi
+
+- type: entity
+  parent: ClothingOuterRIGSecurityAdvanced
+  id: ClothingOuterHardsuitERTRedJanitor
+  name: скафандр уборщика ОБР «Красного Кода»
+  description: Защитный скафандр Отряда Быстрого Реагирования Красного кода. Легче чем скафандры Гаммы, однако предоставляют меньшую защиту.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertjanitor.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERTSuits/ertjanitor.rsi
+    equipSound: /Audio/Effects/rustle1.ogg
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetERTRedJanitor
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: HardsuitIdentification
+
+- type: entity
+  parent: [ClothingHeadHelmetRIGSecurityAdvanced]
+  id: ClothingHeadHelmetERTRedJanitor
+  name: шлем скафандра уборщика ОБР «Красного Кода»
+  description: Надеюсь оно спасёт от стержня мага.
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertjanitor.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/ERT/ERT_Red/ERThelmets/ertjanitor.rsi
+
+# Taipan
+
+- type: entity
+  parent: ClothingOuterHardsuitAtmos
+  id: ClothingOuterHardsuitTaipanAtmosphericsEngineer
+  name: скафандр атмосферного инженера
+  description: Герметичный скафандр, защищающий как от перепада давления, так и от температур.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_atmospherics.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_atmospherics.rsi
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitTaipanAtmosphericsEngineer
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingOuterHardsuitSalvage
+  id: ClothingOuterHardsuitTaipanCargotech
+  name: скафандр карготехника
+  description: Специальный укреплённый скафандр, предназначенный для работы в космосе.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_cargotech.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_cargotech.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.8
+        Piercing: 0.7
+        Radiation: 0.3
+        Caustic: 0.7
+  - type: ClothingSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.75
+  - type: HeldSpeedModifier
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitTaipanCargotech
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingOuterHardsuitEngineering
+  id: ClothingOuterHardsuitTaipanTechnician
+  name: скафандр ремонтника
+  description: Специальный скафандр, защищающий в опасных условиях при низком давлении. Имеет встроенную защиту от радиации.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_technician.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_technician.rsi
+  - type: HeldSpeedModifier
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitTaipanTechnician
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingOuterHardsuitBrigmedic
+  id: ClothingOuterHardsuitTaipanParamedic
+  name: скафандр парамедика
+  description: Special hardsuit of the guardian angel of the brig. It is the medical version of the security hardsuit.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_medical.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_medical.rsi
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitTaipanParamedic
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurity
+  id: ClothingOuterHardsuitTaipanRecruit
+  name: скафандр рекрута
+  description: Укреплённый скафандр с бронепластинами, предназначенный для работы в космосе.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_patrol.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_patrol.rsi
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitTaipanRecruit
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurityRed
+  id: ClothingOuterHardsuitTaipanCommunicationsOfficer
+  name: скафандр офицера телекоммуникаций
+  description: Специальный костюм, защищающий от опасных сред с низким давлением. Имеет дополнительный слой брони.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_co.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/taipan_co.rsi
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitTaipanCO
+  - type: Tag
+    tags: [] # ignore "WhitelistChameleon" tag
+
+# Blueshields
+
+- type: entity
+  parent: ClothingOuterHardsuitBase
+  id: ClothingOuterHardsuitBlueShield
+  name: скафандр офицера "Синий Щит"
+  description: Скафандр предназначенный для защитника командования.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/blueshield.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/blueshield.rsi
+    equipSound: /Audio/_DeadSpace/Misc/rig_equip.ogg
+  - type: PressureProtection
+    highPressureMultiplier: 0.45
+    lowPressureMultiplier: 1000
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.6
+        Radiation: 0.5
+        Caustic: 0.6
+  - type: StaminaResistance
+    damageCoefficient: 0.7
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 0.95
+  - type: HideLayerClothing
+    clothingSlots: 
+    - jumpsuit
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitBlueShield
+  - type: Item
+    size: Huge
+
+- type: entity
+  parent: ClothingOuterHardsuitBase
+  id: ClothingOuterHardsuitRedSword
+  name: скафандр офицера "Красный Меч"
+  description: Скафандр предназначенный для спасителя.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/redsword.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/redsword.rsi
+    equipSound: /Audio/_DeadSpace/Misc/rig_equip.ogg
+  - type: PressureProtection
+    highPressureMultiplier: 0.45
+    lowPressureMultiplier: 1000
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.4
+        Heat: 0.5
+        Radiation: 0.5
+        Caustic: 0.5
+  - type: StaminaResistance
+    damageCoefficient: 0.7
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1.1
+  - type: HideLayerClothing
+    clothingSlots: 
+    - jumpsuit
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitRedSword
+  - type: Item
+    size: Huge
+
+- type: entity
+  parent: ClothingOuterHardsuitBase
+  id: ClothingOuterHardsuitGreenBeret
+  name: скафандр офицера "Зелёный Берет"
+  description: Скафандр предназначенный для защитника важных шишек.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/greenberet.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/greenberet.rsi
+    equipSound: /Audio/_DeadSpace/Misc/rig_equip.ogg
+  - type: PressureProtection
+    highPressureMultiplier: 0.45
+    lowPressureMultiplier: 1000
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.4
+        Slash: 0.4
+        Piercing: 0.4
+        Heat: 0.4
+        Radiation: 0.5
+        Caustic: 0.4
+  - type: StaminaResistance
+    damageCoefficient: 0.7
+  - type: ClothingSpeedModifier
+    walkModifier: 0.7
+    sprintModifier: 0.7
+  - type: HideLayerClothing
+    clothingSlots: 
+    - jumpsuit
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitGreenBeret
+  - type: Item
+    size: Huge
+
+# OSO
+
+- type: entity
+  parent: ClothingOuterHardsuitBase
+  id: ClothingOuterHardsuitCentcomBlack
+  name: скафандр Полевого Офицера
+  description: Скафандр предназначенный для элитного офицера КСО.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/centcom_officer_black.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/centcom_officer_black.rsi
+    equipSound: /Audio/_DeadSpace/Misc/rig_equip.ogg
+  - type: PressureProtection
+    highPressureMultiplier: 0.45
+    lowPressureMultiplier: 1000
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.4
+        Slash: 0.4
+        Piercing: 0.3
+        Heat: 0.4
+        Radiation: 0.1
+        Caustic: 0.1
+  - type: StaminaResistance
+    damageCoefficient: 0.3
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1.1
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitCentcomBlack
+  - type: Item
+    size: Huge
+
+# FSCP
+
+- type: entity
+  parent: ClothingOuterHardsuitBase
+  id: ClothingOuterHardsuitFSCP
+  name: cкафандр штурмовой армии КПСК
+  description: Стандартный штурмовой скафандр КПСК.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/fscp.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/fscp.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.5
+    lowPressureMultiplier: 1000
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.8
+        Radiation: 0.6
+        Caustic: 0.6
+  - type: StaminaResistance
+    damageCoefficient: 0.65
+  - type: ClothingSpeedModifier
+    walkModifier: 0.75
+    sprintModifier: 0.75
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitFSCP
+
+# Pilot
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurity
+  id: ClothingOuterHardsuitPilot
+  name: pilot hardsuit
+  description: The second skin of those who love speed and stars.
+  components:
+  - type: Sprite
+    sprite: _ADT/Clothing/OuterClothing/Hardsuits/pilotsuit.rsi
+  - type: Clothing
+    sprite: _ADT/Clothing/OuterClothing/Hardsuits/pilotsuit.rsi
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitPilot
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurity
+  id: ClothingOuterHardsuitSecurityPilot
+  name: security pilot hardsuit
+  description: For keepers of order among the stars.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/pilotsuitsec.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/pilotsuitsec.rsi
+  - type: ClothingSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitSecurityPilot
+
+# Cargo
+
+- type: entity
+  parent: ClothingOuterHardsuitSalvage
+  id: ClothingOuterHardsuitQM
+  name: скафандр квартирмейстера
+  description: Его имя мидас. Это скафандр квартирмейстера.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/qm.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/qm.rsi
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitQM
+
+- type: entity
+  parent: ClothingOuterHardsuitSalvage
+  id: ClothingOuterHardsuitSeniorSalvage
+  name: senior salvage hardsuit
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Hardsuits/seniorsalvage.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Hardsuits/seniorsalvage.rsi
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitSeniorSalvage
+
+# Sec
+
+- type: entity
+  parent: ClothingOuterHardsuitSecurity
+  id: ClothingOuterHardsuitSeniorOfficer
+  name: скафандр инструктора СБ
+  description: Скафандр инструктора службы безопасности представляет собой усовершенствованную версию стандартного скафандра службы безопасности. На левом наплечнике выбито "Инструктор СБ", а под ним выбиты мелкими буквами "Speysov Weapons Company".
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/senior_officer.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/OuterClothing/Hardsuits/senior_officer.rsi
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: ClothingSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: ToggleableClothing
+    clothingPrototype: ClothingHeadHelmetHardsuitSeniorOfficer
+>>>>>>> upstreaam/master

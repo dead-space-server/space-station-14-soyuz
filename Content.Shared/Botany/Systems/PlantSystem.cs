@@ -18,7 +18,6 @@ public sealed partial class PlantSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PlantComponent, PlantAnalyzerAttemptEvent>(OnPlantAnalyzerAttempt); // DS14-Soyuz
-
         SubscribeLocalEvent<PlantComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<PlantComponent, PlantCrossPollinateEvent>(OnCrossPollinate);
         SubscribeLocalEvent<PlantComponent, PlantGrowEvent>(OnPlantGrow);
@@ -29,10 +28,11 @@ public sealed partial class PlantSystem : EntitySystem
     // DS14-end
 
     // DS14-start
-    [Dependency] private readonly BotanySystem _botany = default!;
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
-    [Dependency] private readonly PlantMutationSystem _mutation = default!;
-    [Dependency] private readonly PlantHolderSystem _plantHolder = default!;
+    [Dependency] private BotanySystem _botany = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private MetaDataSystem _metaData = default!; //DS-14
+    [Dependency] private PlantMutationSystem _mutation = default!;
+    [Dependency] private PlantHolderSystem _plantHolder = default!;
 
     private EntityQuery<PlantHolderComponent> _holderQuery;
     private EntityQuery<PlantTrayComponent> _trayQuery;
@@ -162,14 +162,14 @@ public sealed partial class PlantSystem : EntitySystem
         // Process mutations.
         if (ent.Comp.MutationLevel > 0)
         {
-            // DS14-Soyuz start: consume the dose before species replacement.
+            // DS14-Soyuz-start
             // Consume the temporary dose before changing species. A forced update of the
             // newly spawned plant must not roll the same mutation attempt a second time.
             var severity = Math.Min(ent.Comp.MutationLevel, ent.Comp.MaxMutationLevel);
             ent.Comp.MutationLevel = 0;
             DirtyField(ent, ent.Comp, nameof(ent.Comp.MutationLevel));
             _mutation.CheckRandomMutations(ent.Owner, severity);
-            // DS14-Soyuz end
+            // DS14-Soyuz-end
         }
 
         if (ent.Comp.Health <= 0)
@@ -355,6 +355,11 @@ public sealed partial class PlantSystem : EntitySystem
 
         plantHolder.Health = healthOverride ?? ent.Comp.Endurance;
         DirtyFields(ent, plantHolder, null, nameof(plantHolder.Health));
+
+        //DS-14 start
+        if (TryComp<PlantDataComponent>(ent.Owner, out var data))
+            _metaData.SetEntityName(ent.Owner, Loc.GetString(data.Name));
+        //DS-14 end
     }
 
     /// <summary>

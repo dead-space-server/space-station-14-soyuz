@@ -34,9 +34,6 @@ public sealed partial class InteractionOutlineSystem : EntitySystem
     private EntityQuery<InteractionOutlineComponent> _outlineQuery;
     private EntityQuery<SpriteComponent> _spriteQuery;
 
-    private EntityQuery<InteractionOutlineComponent> _outlineQuery;
-    private EntityQuery<SpriteComponent> _spriteQuery;
-
     /// <summary>
     ///     Whether to currently draw the outline. The outline may be temporarily disabled by other systems
     /// </summary>

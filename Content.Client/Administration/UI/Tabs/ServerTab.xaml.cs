@@ -18,14 +18,6 @@ namespace Content.Client.Administration.UI.Tabs
         [Dependency] private IClientConsoleHost _console = default!;
 
         // DS14-start
-        [Dependency] private IClientAdminManager _admin = default!;
-        [Dependency] private IUserInterfaceManager _ui = default!;
-
-        private AutoMapVoteAdminState? _autoMapVoteState;
-        private AutoMapVoteConfigWindow? _autoMapVoteWindow;
-        // DS14-end
-
-        // DS14-start
         [Dependency] private readonly IClientAdminManager _admin = default!;
         [Dependency] private readonly IUserInterfaceManager _ui = default!;
 

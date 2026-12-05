@@ -26,9 +26,6 @@ namespace Content.Client.Administration.UI
         private AnnouncementTemplatesWindow? _templatesWindow;
         // DS14-end
 
-        // DS14-start
-        private AnnouncementTemplatesWindow? _templatesWindow;
-        // DS14-end
 
         private readonly List<TTSVoicePrototype> _voices; // Corvax-TTS
         private readonly List<LanguagePrototype> _languages; // DS14-Languages

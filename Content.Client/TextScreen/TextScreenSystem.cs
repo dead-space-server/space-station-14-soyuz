@@ -34,11 +34,6 @@ public sealed partial class TextScreenSystem : VisualizerSystem<TextScreenVisual
     private EntityQuery<TextScreenTimerComponent> _screenTimerQuery;
     // DS14-end
 
-    // DS14-start - injected EntityQuery fields are unavailable on the current engine baseline.
-    private EntityQuery<SpriteComponent> _spriteQuery;
-    private EntityQuery<TextScreenTimerComponent> _screenTimerQuery;
-    // DS14-end
-
     /// <summary>
     /// Contains char/state Key/Value pairs. <br/>
     /// The states in Textures/Effects/text.rsi that special character should be replaced with.

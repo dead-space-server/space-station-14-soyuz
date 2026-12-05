@@ -83,29 +83,22 @@ public sealed partial class SprayPainterDecals : Control
             };
             button.OnPressed += DecalButtonOnPressed;
 
-            // DS14-Soyuz: Match the preview to the decal color enforced by the server.
-            button.Modulate = _fixedDecalColor ?? (UseCustomColorCheckBox.Pressed ? ColorSelector.Color : Color.White);
+            button.Modulate = _fixedDecalColor ?? (UseCustomColorCheckBox.Pressed ? ColorSelector.Color : Color.White); // DS14-Soyuz
 
-            // DS14-Soyuz-start: Every grid cell has the same border and size.
+            // DS14-Soyuz-start
             // Only its color changes on selection, so selecting an icon cannot reflow the grid.
             var panelContainer = new PanelContainer
             {
                 PanelOverride = new StyleBoxFlat
                 {
-                    // DS14-start: the wrapper is a functional selection frame, not a local color surface.
-                    StyleClasses = { StyleClass.BackgroundPanel },
-                    // DS14-end
-                    Children =
-                    {
-                        button,
-                    },
-                };
-                DecalsGrid.AddChild(panelContainer);
-            }
-            else
-            {
-                DecalsGrid.AddChild(button);
-            }
+                    BackgroundColor = Color.Transparent,
+                    BorderColor = _selectedDecal == decal.Name ? Color.FromHex("#E8D374") : Color.Transparent,
+                    BorderThickness = new Thickness(1),
+                },
+            };
+            panelContainer.AddChild(button);
+            DecalsGrid.AddChild(panelContainer);
+            // DS14-Soyuz-end
         }
     }
 
@@ -158,7 +151,7 @@ public sealed partial class SprayPainterDecals : Control
     public void SetSelectedDecal(string name)
     {
         _selectedDecal = name;
-        SelectedDecalName.Text = name;
+        SelectedDecalName.Text = _decals.FirstOrDefault(decal => decal.Name == name)?.DisplayName ?? name; // DS14-Soyuz
 
         if (_sprite is null)
             return;

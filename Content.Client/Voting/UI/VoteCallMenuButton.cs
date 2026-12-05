@@ -14,8 +14,6 @@ namespace Content.Client.Voting.UI
 
         private VoteCallMenu? _voteCallMenu;
 
-        private VoteCallMenu? _voteCallMenu;
-
         public VoteCallMenuButton()
         {
             IoCManager.InjectDependencies(this);

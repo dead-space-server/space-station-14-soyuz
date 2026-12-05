@@ -15,7 +15,6 @@ public sealed partial class BeforeLightTargetOverlay : Overlay
 
     private readonly OverlayResourceCache<CachedResources> _resources = new();
 
-    private readonly OverlayResourceCache<CachedResources> _resources = new();
 
     public Box2Rotated EnlargedBounds;
 

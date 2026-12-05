@@ -11,9 +11,10 @@ using Robust.Client.UserInterface.Controllers;
 namespace Content.Client.UserInterface.Systems.Ghost;
 
 // TODO hud refactor BEFORE MERGE fix ghost gui being too far up
-public sealed partial class GhostUIController : UIController, IOnSystemChanged<GhostSystem>, IOnSystemChanged<NewLifeSystem>
+public sealed class GhostUIController : UIController, IOnSystemChanged<GhostSystem>, IOnSystemChanged<NewLifeSystem>
 {
-    [Dependency] private IEntityNetworkManager _net = default!;
+    [Dependency] private readonly IEntityNetworkManager _net = default!;
+    [Dependency] private readonly IEntityManager _entManager = default!; // DS14-Soyuz
 
     [UISystemDependency] private readonly GhostSystem? _system = default;
     [UISystemDependency] private readonly NewLifeSystem? _newLife = default;
@@ -193,4 +194,11 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         _net.SendSystemNetworkMessage(msg);
     }
     // DS14-End
+
+    // DS14-Soyuz-start
+    private void GhostBarPressed()
+    {
+        _entManager.System<GhostBarSystem>().RequestJoin();
+    }
+    // DS14-Soyuz-end
 }

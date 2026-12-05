@@ -67,7 +67,7 @@
 - type: entity
   id: MilitiaOperationDocument
   parent: BaseItem
-  name: оперативные материалы "Рассвета"
+  name: оперативные материалы "Легиона"
   description: Пакет служебных материалов с контрольной пломбой. Представляет интерес для следствия.
   components:
   - type: Sprite
@@ -87,7 +87,7 @@
   id: MilitiaOperationRaiderBase
   parent: MobSyndicateFootsoldier
   abstract: true
-  name: боевик "Рассвета"
+  name: боевик "Легиона"
   suffix: Враждебный
   description: Вооружённый участник нелегальной группы.
   components:
@@ -113,7 +113,7 @@
   id: MilitiaOperationRaiderScout
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: дозорный "Рассвета"
+  name: дозорный "Легиона"
   components:
   - type: MilitiaOperationActor
     equipment: MilitiaEquipmentScout
@@ -123,7 +123,7 @@
   id: MilitiaOperationRaiderAssault
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: штурмовик "Рассвета"
+  name: штурмовик "Легиона"
   components:
   - type: MilitiaOperationActor
     equipment: MilitiaEquipmentAssault
@@ -132,7 +132,7 @@
   id: MilitiaOperationRaiderGuard
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: охранник "Рассвета"
+  name: охранник "Легиона"
   components:
   - type: MilitiaOperationActor
     equipment: MilitiaEquipmentGuard
@@ -142,7 +142,7 @@
   id: MilitiaOperationRaiderSaboteur
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: диверсант "Рассвета"
+  name: диверсант "Легиона"
   components:
   - type: MilitiaOperationActor
     equipment: MilitiaEquipmentSaboteur
@@ -253,7 +253,7 @@
 - type: entity
   id: MilitiaOperationRaiderCustodian
   parent: MilitiaOperationRaiderGuard
-  name: хранитель оперативных материалов "Рассвета"
+  name: хранитель оперативных материалов "Легиона"
   suffix: Враждебный
   description: Старший охранник отряда, отвечающий за сохранность оперативных документов. Материалы находятся в его сумке.
 
@@ -321,7 +321,7 @@
   id: MilitiaOperationRaiderMedic
   suffix: Враждебный
   parent: MilitiaOperationRaiderBase
-  name: полевой медик "Рассвета"
+  name: полевой медик "Легиона"
   description: Полевой медик штурмовой группы. Вооружён и обучен оказывать помощь под огнём.
   components:
   - type: MilitiaOperationActor

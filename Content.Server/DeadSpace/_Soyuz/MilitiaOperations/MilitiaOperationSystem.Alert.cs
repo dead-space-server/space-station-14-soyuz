@@ -28,7 +28,7 @@ public sealed partial class MilitiaOperationSystem
     {
         if (!TryComp<MilitiaOperationActorComponent>(args.Target, out var actor) || !args.Damage.AnyPositive())
             return;
-        var threat = DamageSourcePosition(args.Target, projectile.Comp.Weapon) ?? DamageSourcePosition(args.Target, args.Shooter);
+        var threat = DamageSourcePosition(args.Target, args.Shooter) ?? DamageSourcePosition(args.Target, projectile.Comp.Weapon);
         if (threat == null)
         {
             var velocity = _squadPhysics.GetMapLinearVelocity(new EntityCoordinates(projectile.Owner, Vector2.Zero));
@@ -106,7 +106,8 @@ public sealed partial class MilitiaOperationSystem
             _turf.GetTileRef(_transform.ToCoordinates(source))?.GridUid == grid;
         // Being able to answer with a laser does not make a blocked primary firing lane safe.
         var weapon = UsingSecondary(actor.Comp) ? actor.Comp.PrimaryWeapon : actor.Comp.Weapon;
-        if (Vector2.DistanceSquared(position.Position, source.Position) <= actor.Comp.SquadVision * actor.Comp.SquadVision &&
+        var range = attacker is { } shooter ? CombatVision(actor.Comp, shooter) : CombatVision(actor.Comp);
+        if (Vector2.DistanceSquared(position.Position, source.Position) <= range * range &&
             sameGrid && !FindTransparentBarrier(position, source, includeGirders: true).IsValid() &&
             !SquadShotBlocked(actor.Owner, EntityUid.Invalid, position, source, GetShotCollision(weapon), 0f))
             return;
@@ -126,7 +127,7 @@ public sealed partial class MilitiaOperationSystem
             actor.Comp.NextRangedRetreatSearch = TimeSpan.Zero;
             actor.Comp.RetreatRetryAfter = TimeSpan.Zero;
             actor.Comp.NextBreakoutAttempt = TimeSpan.Zero;
-            InterruptActor(actor.Owner);
+            InterruptActor(actor.Owner, preserveRangedFire: true);
         }
     }
 

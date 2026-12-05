@@ -50,7 +50,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 9
+        Heat: 10
 
 - type: entity
   id: WeaponAdvancedLaserMilitiaOperation

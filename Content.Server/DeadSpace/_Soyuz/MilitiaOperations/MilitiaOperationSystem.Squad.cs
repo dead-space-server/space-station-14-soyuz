@@ -1597,11 +1597,20 @@ public sealed partial class MilitiaOperationSystem
         return HTNOperatorStatus.Continuing;
     }
 
-    public void EndGuard(EntityUid uid)
+    private bool KeepReturnFire(EntityUid uid, MilitiaOperationActorComponent actor)
+        => actor.DamageThreatUntil > _timing.CurTime &&
+           TryComp<NPCRangedCombatComponent>(uid, out var ranged) && ranged.Target == actor.DirectTarget &&
+           DirectContact(uid, actor);
+
+    public void EndGuard(EntityUid uid, bool preserveRangedFire = false)
     {
-        RemComp<NPCRangedCombatComponent>(uid);
+        TryComp<MilitiaOperationActorComponent>(uid, out var actor);
         RemComp<NPCMeleeCombatComponent>(uid);
-        if (TryComp<MilitiaOperationActorComponent>(uid, out var actor) && TryComp<GunComponent>(actor.Weapon, out var gun))
+        if (preserveRangedFire && actor != null && KeepReturnFire(uid, actor))
+            return;
+
+        RemComp<NPCRangedCombatComponent>(uid);
+        if (actor != null && TryComp<GunComponent>(actor.Weapon, out var gun))
             _guns.StopExecutionShooting((actor.Weapon, gun));
         _combat.SetInCombatMode(uid, false);
     }
@@ -1810,7 +1819,7 @@ public sealed partial class MilitiaOperationSystem
         if (order.Task == MilitiaSquadTask.Retreat)
             actor.ReturningFromPeek = false;
         _steering.Unregister(uid);
-        EndGuard(uid);
+        EndGuard(uid, preserveRangedFire: true);
         if (order.Task == MilitiaSquadTask.BreachGirder)
             EndGirderBreach(uid, actor, order);
     }
@@ -2063,10 +2072,10 @@ public sealed partial class MilitiaOperationSystem
         if (!SquadMember(actor.Owner) || BarrierClimbBusy(actor.Owner) || actor.Comp.InLockerFootprint || actor.Comp.MedicalRefill != null || actor.Comp.DoorPry != null || actor.Comp.ReloadUntil != null || actor.Comp.Patient.IsValid() || ReceivingTreatment(actor.Owner) ||
             MedicSupportPriority(actor.Comp) || actor.Comp.RunningSquadOrder?.Task == MilitiaSquadTask.BreachGirder ||
             !TryComp<NPCRangedCombatComponent>(actor.Owner, out var ranged) ||
-            args.Used.Comp.Target != ranged.Target || UnsafeRangedTarget(actor.Comp, ranged.Target) ||
+            args.Used.Owner != actor.Comp.Weapon || args.Used.Comp.Target != ranged.Target || UnsafeRangedTarget(actor.Comp, ranged.Target) ||
             NeedsMeleeCounter(actor.Owner, actor.Comp, ranged.Target) ||
             !SquadVisible(actor.Owner, ranged.Target, CombatVision(actor.Comp, ranged.Target)) ||
-            args.Used.Comp.ShootCoordinates is not { } aim || !aim.IsValid(EntityManager))
+            (args.AimOverride ?? args.Used.Comp.ShootCoordinates) is not { } aim || !aim.IsValid(EntityManager))
         {
             args.Cancel();
             _guns.StopExecutionShooting(args.Used);
@@ -2074,20 +2083,17 @@ public sealed partial class MilitiaOperationSystem
             return;
         }
         var shotOrigin = _transform.GetMapCoordinates(actor.Owner);
-        var shotTarget = _transform.ToMapCoordinates(aim);
+        var predictedTarget = _transform.ToMapCoordinates(aim);
+        var shotTarget = predictedTarget;
         var ammo = new GetAmmoCountEvent();
         RaiseLocalEvent(args.Used, ref ammo);
         var spread = ReflectionShotSpread(args.Used, in ammo);
         var collision = GetShotCollision(in ammo);
-        var targetPosition = _transform.GetMapCoordinates(ranged.Target);
-        // Leading a moving target can put the aim point in front of an obstruction while the
-        // target itself is already behind it. Recheck the target at shot time, not just on squad ticks.
+        var targetCoordinates = Transform(ranged.Target).Coordinates;
+        var targetPosition = _transform.ToMapCoordinates(targetCoordinates);
         if (args.Used.Owner == actor.Comp.LaserWeapon &&
                 (actor.Comp.SecondaryDepleted || !SecondaryInRange(actor.Comp, shotOrigin, targetPosition)) ||
-            SquadShotBlocked(actor.Owner, ranged.Target, shotOrigin, shotTarget, collision, spread) ||
-            shotTarget != targetPosition && (collision.Hitscan
-                ? ShotPathBlocked(actor.Owner, ranged.Target, shotOrigin, targetPosition, collision)
-                : ShotLineBlocked(actor.Owner, ranged.Target, shotOrigin, targetPosition, collision)))
+            !TryResolveSquadAim(actor.Owner, ranged.Target, shotOrigin, targetPosition, collision, spread, ref shotTarget))
         {
             RepositionBlockedFire(actor.Owner, actor.Comp);
             args.Cancel();
@@ -2105,10 +2111,32 @@ public sealed partial class MilitiaOperationSystem
             RemComp<NPCRangedCombatComponent>(actor.Owner);
             return;
         }
+        if (shotTarget != predictedTarget)
+            args.AimOverride = targetCoordinates;
+
         actor.Comp.FireBlockedUntil = TimeSpan.Zero;
         actor.Comp.AlertUntil = _timing.CurTime + TimeSpan.FromSeconds(12);
         if (args.Used.Owner == actor.Comp.PrimaryWeapon)
             actor.Comp.RecentPrimaryAim = (ranged.Target, args.Used.Owner, _timing.CurTime + RecentContactDuration);
+    }
+
+    private bool TryResolveSquadAim(EntityUid uid, EntityUid target, MapCoordinates origin, MapCoordinates targetPosition,
+        ShotCollision collision, float spread, ref MapCoordinates aim)
+    {
+        if (SquadShotBlocked(uid, target, origin, aim, collision, spread))
+        {
+            // A bad lead can point into an obstacle even when the target is exposed.
+            if (collision.Hitscan || aim == targetPosition || SquadShotBlocked(uid, target, origin, targetPosition, collision, spread))
+                return false;
+
+            aim = targetPosition;
+            return true;
+        }
+
+        // Check the actual target too, so leading does not let the bot fire at someone already behind a wall.
+        return aim == targetPosition || !(collision.Hitscan
+            ? ShotPathBlocked(uid, target, origin, targetPosition, collision)
+            : ShotLineBlocked(uid, target, origin, targetPosition, collision));
     }
 
     private bool SquadFireLaneBlocked(EntityUid uid, EntityUid target, MapCoordinates origin, MapCoordinates destination,
@@ -2242,6 +2270,8 @@ public sealed partial class MilitiaOperationSystem
         if (!TryComp<MilitiaOperationActorComponent>(uid, out var actor) || actor.SquadHoldUntil == TimeSpan.Zero)
             return;
         actor.SquadHoldUntil = TimeSpan.Zero;
+        if (KeepReturnFire(uid, actor))
+            return;
         if (TryComp<GunComponent>(actor.Weapon, out var gun))
             _guns.StopExecutionShooting((actor.Weapon, gun));
         RemComp<NPCRangedCombatComponent>(uid);

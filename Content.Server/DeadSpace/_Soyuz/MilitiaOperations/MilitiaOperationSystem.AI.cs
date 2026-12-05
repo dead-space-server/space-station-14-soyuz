@@ -300,9 +300,8 @@ public sealed partial class MilitiaOperationSystem
              RememberedWindowThreats(actor.Comp).Any(known => known.MapId == incoming.MapId &&
                  System.Numerics.Vector2.DistanceSquared(known.Position, incoming.Position) <= 4f)))
             RememberWindowThreat(actor.Owner, actor.Comp, incoming);
-        // Refresh threats urgently without dropping the current pursuit between AI updates.
-        if (actor.Comp.SquadOrder is not { Task: MilitiaSquadTask.Melee } pursuit || pursuit.Target != actor.Comp.DirectTarget)
-            actor.Comp.ThreatScanValidUntil = TimeSpan.Zero;
+        // Request a new scan without expiring an existing contact between updates.
+        // Each shot still checks its target and firing lane.
         _actorNpcs.KeepMilitiaCombatActive(actor.Owner);
         _urgentSquadOrders.Add(actor.Owner);
         _urgentThreatScans.Add(actor.Owner);
@@ -338,7 +337,7 @@ public sealed partial class MilitiaOperationSystem
            patient.TreatingMedic.IsValid() && SquadMember(patient.TreatingMedic) &&
            TryComp<MilitiaOperationActorComponent>(patient.TreatingMedic, out var medic) && medic.Patient == uid && medic.HealingDoAfter != null;
 
-    private void InterruptActor(EntityUid uid)
+    private void InterruptActor(EntityUid uid, bool preserveRangedFire = false)
     {
         _squadHostileQueries.Clear();
         if (TryComp<HTNComponent>(uid, out var htn))
@@ -354,11 +353,7 @@ public sealed partial class MilitiaOperationSystem
         EndSquadOrder(uid);
         EndSquadHold(uid);
         _steering.Unregister(uid);
-        RemComp<NPCRangedCombatComponent>(uid);
-        RemComp<NPCMeleeCombatComponent>(uid);
-        if (TryComp<MilitiaOperationActorComponent>(uid, out var actor) && TryComp<GunComponent>(actor.Weapon, out var gun))
-            _guns.StopExecutionShooting((actor.Weapon, gun));
-        _combat.SetInCombatMode(uid, false);
+        EndGuard(uid, preserveRangedFire);
     }
 
     private void OnActorSleepAttempt(Entity<MilitiaOperationActorComponent> actor, ref TryingToSleepEvent args)
@@ -1021,6 +1016,7 @@ public sealed partial class MilitiaOperationActorComponent : Component
     public TimeSpan LastDirectAt;
     public TimeSpan NextRecentTargetCheck;
     public (EntityUid Target, EntityUid Weapon, TimeSpan Until) RecentPrimaryAim;
+    public (EntityUid Target, EntityCoordinates Position, TimeSpan SampledAt, System.Numerics.Vector2 LastMovement, TimeSpan DirectUntil) RangedAim;
     public EntityUid[] Grenades = Array.Empty<EntityUid>();
     public readonly List<EntityUid> PersonalGrenades = new();
     public TimeSpan NextGrenade;
@@ -1318,7 +1314,7 @@ public sealed partial class MilitiaSupportOperator : HTNOperator
         if (Kind is MilitiaSupportKind.Squad or MilitiaSupportKind.Retreat or MilitiaSupportKind.Evade)
             _operations.EndSquadOrder(owner);
         if (Kind == MilitiaSupportKind.Guard)
-            _operations.EndGuard(owner);
+            _operations.EndGuard(owner, preserveRangedFire: true);
         if (Kind == MilitiaSupportKind.Hold)
             _operations.EndSquadHold(owner);
         if (Kind == MilitiaSupportKind.ApproachTreatment)
@@ -1336,7 +1332,7 @@ public sealed partial class MilitiaSupportOperator : HTNOperator
         if (Kind is MilitiaSupportKind.Squad or MilitiaSupportKind.Retreat or MilitiaSupportKind.Evade)
             _operations.EndSquadOrder(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner));
         if (Kind == MilitiaSupportKind.Guard)
-            _operations.EndGuard(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner));
+            _operations.EndGuard(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner), preserveRangedFire: true);
         if (Kind == MilitiaSupportKind.Hold)
             _operations.EndSquadHold(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner));
     }

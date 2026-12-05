@@ -364,6 +364,17 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (prevention.Cancelled)
             return false;
 
+        // DS14-Soyuz-start
+        if (prevention.AimOverride is { } aim)
+        {
+            if (!TryGetShootMapDirection(fromCoordinates, aim, out _, out _))
+                return false;
+
+            toCoordinates = aim;
+            gun.Comp.ShootCoordinates = aim;
+        }
+        // DS14-Soyuz-end
+
         // Need to do this to play the clicking sound for empty automatic weapons
         // but not play anything for burst fire.
         if (gun.Comp.NextFire > curTime)

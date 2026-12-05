@@ -8,13 +8,26 @@ namespace Content.Client.DeadSpace._Soyuz.Lobby;
 
 /// <summary>
 /// Обёртка для элемента адаптивной колонки. Priority = 0 никогда не скрывается,
-/// чем больше число, тем раньше элемент скрывается, когда не хватает места
+/// чем больше число, тем раньше элемент скрывается, когда не хватает места.
+/// MinFit = сколько высоты достаточно для гибкого элемента (например, списка с прокруткой)
 /// </summary>
 public sealed class AdaptiveSlot : Control
 {
     public int Priority { get; set; }
 
-    public float KnownHeight { get; set; } = 60f;
+    public float MinFit { get; set; }
+
+    /// <summary>Высота, которая нужна элементу целиком, без обрезки под доступное место</summary>
+    public float NaturalHeight { get; private set; } = 60f;
+
+    public float FitHeight => MinFit > 0f ? System.Math.Min(NaturalHeight, MinFit) : NaturalHeight;
+
+    protected override Vector2 MeasureOverride(Vector2 availableSize)
+    {
+        var size = base.MeasureOverride(new Vector2(availableSize.X, float.PositiveInfinity));
+        NaturalHeight = size.Y;
+        return size;
+    }
 }
 
 /// <summary>
@@ -57,9 +70,6 @@ public class AdaptiveColumn : BoxContainer
             {
                 if (slot.Visible)
                 {
-                    if (slot.DesiredSize.Y > 0f)
-                        slot.KnownHeight = slot.DesiredSize.Y;
-
                     if (slot.Priority > 0 && (hide == null || slot.Priority > hide.Priority))
                         hide = slot;
                 }
@@ -72,7 +82,7 @@ public class AdaptiveColumn : BoxContainer
             if (!child.Visible)
                 continue;
 
-            total += child.DesiredSize.Y;
+            total += child is AdaptiveSlot fit ? fit.FitHeight : child.DesiredSize.Y;
             visible++;
         }
 
@@ -94,7 +104,7 @@ public class AdaptiveColumn : BoxContainer
             return;
         }
 
-        if (show != null && total + show.KnownHeight + separation + ShowMargin <= available)
+        if (show != null && total + show.FitHeight + separation + ShowMargin <= available)
         {
             show.Visible = true;
             _cooldown = Cooldown;

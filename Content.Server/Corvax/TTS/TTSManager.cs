@@ -81,20 +81,17 @@ public sealed partial class TTSManager
     }
 
     // DS14-start
-    public async Task<byte[]?> ConvertTextToSpeech(string provider, string speaker, string text,
-        TtsAudioProfile profile = TtsAudioProfile.Natural)
+    public async Task<byte[]?> ConvertSileroTextToSpeech(string speaker, string ssml)
     {
-        if (provider is not (TTSVoices.Ntts or TTSVoices.Silero))
-            return null;
-
-        var ntts = provider == TTSVoices.Ntts;
-        var url = ntts ? _cfg.GetCVar(TTSProviderCVars.NttsApiUrl) : _apiUrl;
-        var token = ntts ? _cfg.GetCVar(TTSProviderCVars.NttsApiToken) : _apiToken;
         var generation = _cache.Generation;
-        var key = new AudioKey(provider, url, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))),
-            speaker, text);
-        using var deadline = ntts ? new CancellationTokenSource(TimeSpan.FromSeconds(_cfg.GetCVar(CCCVars.TTSApiTimeout))) : null;
-        var cancellation = deadline?.Token ?? _sileroRequests.Token;
+        var url = _apiUrl;
+        var token = _apiToken;
+        var key = new AudioKey(TTSVoices.Silero, url, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))),
+            speaker, ssml);
+        var roundCancellation = _sileroRequests.Token;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(roundCancellation);
+        deadline.CancelAfter(TimeSpan.FromSeconds(_cfg.GetCVar(CCCVars.TTSApiTimeout)));
+        var cancellation = deadline.Token;
         WantedCount.Inc();
         var cacheKey = GenerateCacheKey($"{provider}/{apiUrl}/{apiToken}/{speaker}/pauses-v3/{pauses}", text); // DS14
         // DS14-start
@@ -121,57 +118,38 @@ public sealed partial class TTSManager
         var reqTime = DateTime.UtcNow;
         try
         {
-            Task<byte[]?> audio;
-            bool reused;
-            if (ntts)
-            {
-                var executable = await GetFfmpegAsync().WaitAsync(cancellation).ConfigureAwait(false);
-                if (executable is null)
-                    return null;
-
-                var processedKey = key with { Profile = profile, Executable = executable };
-                audio = _cache.GetOrCreate(processedKey, generation,
-                    () => ProcessNttsAsync(key, token, executable, profile, generation, cancellation), out reused);
-            }
-            // DS14-end
-
-            // DS14-start
-            var cachedAfterRequest = false;
-            byte[] returnData;
-            lock (_cacheLock)
-            {
-                if (_cache.TryGetValue(cacheKey, out var cachedData))
-                {
-                    cachedAfterRequest = true;
-                    returnData = cachedData;
-                }
-                else
-                {
-                    _cache[cacheKey] = soundData;
-                    _cacheKeysSeq.Add(cacheKey);
-                    if (_cache.Count > _maxCachedCount)
-                    {
-                        var firstKey = _cacheKeysSeq.First();
-                        _cache.Remove(firstKey);
-                        _cacheKeysSeq.Remove(firstKey);
-                    }
-
-                    returnData = soundData;
-                }
-            }
-
-            if (cachedAfterRequest)
-            {
+            var audio = _cache.GetOrCreate(key, generation,
+                () => MeasureAsync(() => RequestSileroAsync(_sileroClient, url, token, speaker, ssml, cancellation),
+                    "Silero", roundCancellation), out var reused);
+            if (reused)
                 ReusedCount.Inc();
-                _sawmill.Verbose($"Use cached sound for '{text}' speech by '{speaker}' speaker after concurrent request");
-            }
-            else
-            {
-                audio = _cache.GetOrCreate(key, generation,
-                    () => MeasureAsync(() => RequestSileroAsync(_sileroClient, key.Url, token, key.Speaker, key.Text, cancellation), "Silero"), out reused);
-            }
-            // DS14-end
+            return await audio.WaitAsync(cancellation).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+    }
 
+    public async Task<byte[]?> ConvertNttsTextToSpeech(string speaker, string text, TtsAudioProfile profile)
+    {
+        var url = _cfg.GetCVar(TTSProviderCVars.NttsApiUrl);
+        var token = _cfg.GetCVar(TTSProviderCVars.NttsApiToken);
+        var generation = _cache.Generation;
+        var key = new AudioKey(TTSVoices.Ntts, url, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))),
+            speaker, text);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(_cfg.GetCVar(CCCVars.TTSApiTimeout)));
+        var cancellation = deadline.Token;
+        WantedCount.Inc();
+        try
+        {
+            var executable = await GetFfmpegAsync().WaitAsync(cancellation).ConfigureAwait(false);
+            if (executable is null)
+                return null;
+
+            var processedKey = key with { Profile = profile, Executable = executable };
+            var audio = _cache.GetOrCreate(processedKey, generation,
+                () => ProcessNttsAsync(key, token, executable, profile, generation, cancellation), out var reused);
             if (reused)
                 ReusedCount.Inc();
             return await audio.WaitAsync(cancellation).ConfigureAwait(false);
@@ -260,7 +238,7 @@ public sealed partial class TTSManager
         return audio.Length > 0 ? audio : throw new InvalidDataException("Silero returned empty audio");
     }
 
-    private async Task<byte[]?> MeasureAsync(Func<Task<byte[]>> generate, string stage)
+    private async Task<byte[]?> MeasureAsync(Func<Task<byte[]>> generate, string stage, CancellationToken roundCancellation = default)
     {
         var started = Stopwatch.GetTimestamp();
         var result = "Error";
@@ -272,7 +250,7 @@ public sealed partial class TTSManager
         }
         catch (OperationCanceledException)
         {
-            if (stage == "Silero")
+            if (roundCancellation.IsCancellationRequested)
                 result = "Canceled";
             else
             {
@@ -312,13 +290,13 @@ public sealed partial class TTSManager
         public string Speaker { get; set; } = "";
 
         [JsonPropertyName("ssml")]
-        public bool SSML => false; // DS14
+        public bool SSML { get; private set; } = true;
 
         [JsonPropertyName("word_ts")]
         public bool WordTS { get; private set; } = false;
 
         [JsonPropertyName("put_accent")]
-        public bool PutAccent => false; // DS14
+        public bool PutAccent { get; private set; } = true;
 
         [JsonPropertyName("put_yo")]
         public bool PutYo { get; private set; } = false;

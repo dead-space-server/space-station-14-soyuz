@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using Content.Server.Chat.Systems;
 using Content.Shared.Chat;
 using Content.Shared.DeadSpace.TTS;
 
@@ -11,8 +10,11 @@ namespace Content.Server.Corvax.TTS;
 // ReSharper disable once InconsistentNaming
 public sealed partial class TTSSystem
 {
+    private const string AllowedTtsCharsPattern = @"[^a-zA-ZäöüÄÖÜßіІїЇа-яА-ЯёЁ0-9,\-+?!. ]";
     private const string AllowedTtsWordPattern = @"(?<![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ\u0301])[a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ\u0301]+?(?![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ\u0301])"; // DS14: keep NTTS stress marks within their words.
     private const string MultiWordReplacementPattern = @"(?<![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ])(?:big ass|hyvää päivää)(?![a-zA-ZäöüÄÖÜßіІїЇа-яёА-ЯЁ])";
+    private const string LatinTranslitPattern = @"jsh|je|zh|ch|sh|hh|ih|jh|eh|ju|ja|[a-zA-ZіІїЇ]";
+
     // DS14-start
     internal static string ApplyPronunciationDictionary(string text)
     {
@@ -51,6 +53,40 @@ public sealed partial class TTSSystem
         if (WordReplacement.TryGetValue(word.Value.ToLowerInvariant(), out var replace))
             return replace;
         return word.Value;
+    }
+
+    private void OnTransformSpeech(TransformSpeechEvent args)
+    {
+        if (_isEnabled && _cfg.GetCVar(TTSProviderCVars.Provider) == TTSVoices.Silero) // DS14
+            args.Message = args.Message.Replace("+", "");
+    }
+
+    // DS14-start
+    internal static string? PrepareSileroText(string text, bool isWhisper = false)
+    {
+        text = Regex.Replace(text.Trim(), AllowedTtsCharsPattern, "");
+        text = ApplyPronunciationDictionary(text);
+        text = Regex.Replace(text, LatinTranslitPattern, ReplaceLat2Cyr, RegexOptions.Multiline | RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"(?<=[1-90])(\.|,)(?=[1-90])", " целых ");
+        text = Regex.Replace(text, @"\d+", ReplaceWord2Num).Trim();
+        if (text.Length == 0)
+            return null;
+        if (char.IsLetter(text[^1]))
+            text += ".";
+
+        var prosody = isWhisper ? "pitch=\"x-low\"" : "rate=\"fast\"";
+        return $"<speak><prosody {prosody}>{text}</prosody></speak>";
+    }
+    // DS14-end
+
+    private static string ReplaceLat2Cyr(Match oneChar) // DS14
+    {
+        return ReverseTranslit.TryGetValue(oneChar.Value.ToLowerInvariant(), out var replace) ? replace : oneChar.Value;
+    }
+
+    private static string ReplaceWord2Num(Match word) // DS14
+    {
+        return long.TryParse(word.Value, out var number) ? NumberConverter.NumberToText(number) : word.Value;
     }
 
     private static readonly IReadOnlyDictionary<string, string> WordReplacement =

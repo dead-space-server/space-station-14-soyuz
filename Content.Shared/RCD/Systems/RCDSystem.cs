@@ -3,7 +3,6 @@ using Content.Shared.DeadSpace.RCD; //DS-14
 using Content.Shared.Charges.Systems;
 using Content.Shared.Construction;
 using Content.Shared.Database;
-using Content.Shared.DeadSpace._Soyuz.Construction;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
@@ -614,15 +613,9 @@ public sealed partial class RCDSystem : EntitySystem
                     if (!fixture.Hard || fixture.CollisionLayer <= 0 || (fixture.CollisionLayer & (int)prototype.CollisionMask) == 0)
                         continue;
 
-                    var intersects = prototype.CollisionPolygon != null
-                        ? DoesCustomBoundsIntersectWithFixture(prototype.CollisionPolygon, component.ConstructionTransform, ent, fixture)
-                        : _tileCenterCollision.FixtureContainsTileCenter(
-                            (gridUid, mapGrid),
-                            position,
-                            ent,
-                            fixture);
-
-                    if (!intersects)
+                    // Continue if our custom collision bounds are not intersected
+                    if (prototype.CollisionPolygon != null &&
+                        !DoesCustomBoundsIntersectWithFixture(prototype.CollisionPolygon, component.ConstructionTransform, ent, fixture))
                         continue;
 
                     // Collision was detected
@@ -652,12 +645,7 @@ public sealed partial class RCDSystem : EntitySystem
             }
 
             // The tile has a structure sitting on it
-            // DS14-Soyuz
-            if (TryComp<MapGridComponent>(tile.GridUid, out var grid) &&
-                _tileCenterCollision.IsBlocked(
-                    (tile.GridUid, grid),
-                    tile.GridIndices,
-                    collisionMask: (int) CollisionGroup.Impassable))
+            if (_turf.IsTileBlocked(tile, CollisionGroup.MobMask))
             {
                 if (popMsgs)
                     _popup.PopupClient(Loc.GetString("rcd-component-tile-obstructed-message"), uid, user);

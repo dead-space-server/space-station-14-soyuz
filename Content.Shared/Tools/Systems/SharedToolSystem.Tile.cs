@@ -1,5 +1,4 @@
 using Content.Shared.Database;
-using Content.Shared.DeadSpace._Soyuz.Construction;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
@@ -49,11 +48,7 @@ public abstract partial class SharedToolSystem
 
         var tileRef = _maps.GetTileRef(gridUid, grid, args.GridTile);
         var coords = _maps.ToCoordinates(tileRef, grid);
-        // DS14-Soyuz
-        if (comp.RequiresUnobstructed && _tileCenterCollision.IsBlocked(
-                (gridUid, grid),
-                tileRef.GridIndices,
-                collisionMask: (int) CollisionGroup.Impassable))
+        if (comp.RequiresUnobstructed && _turfs.IsTileBlocked(gridUid, tileRef.GridIndices, CollisionGroup.MobMask))
             return;
 
         if (!TryDeconstructWithToolQualities(tileRef, tool.Qualities))
@@ -88,11 +83,7 @@ public abstract partial class SharedToolSystem
         if (string.IsNullOrWhiteSpace(tileDef.BaseTurf))
             return false;
 
-        // DS14-Soyuz
-        if (comp.RequiresUnobstructed && _tileCenterCollision.IsBlocked(
-                (gridUid, mapGrid),
-                tileRef.GridIndices,
-                collisionMask: (int) CollisionGroup.Impassable))
+        if (comp.RequiresUnobstructed && _turfs.IsTileBlocked(gridUid, tileRef.GridIndices, CollisionGroup.MobMask))
             return false;
 
         var coordinates = _maps.GridTileToLocal(gridUid, mapGrid, tileRef.GridIndices);

@@ -18,8 +18,6 @@ public abstract partial class SharedTemperatureSystem : EntitySystem
 
     protected EntityQuery<TemperatureComponent> TemperatureQuery;
 
-    protected EntityQuery<TemperatureComponent> TemperatureQuery;
-
     /// <summary>
     /// Band-aid for unpredicted atmos. Delays the application for a short period so that laggy clients can get the replicated temperature.
     /// </summary>

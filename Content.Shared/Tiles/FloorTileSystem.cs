@@ -3,7 +3,6 @@ using System.Linq;
 using System.Numerics;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
-using Content.Shared.DeadSpace._Soyuz.Construction;
 using Content.Shared.Interaction;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
@@ -15,6 +14,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -39,6 +39,11 @@ public sealed partial class FloorTileSystem : EntitySystem
 
     private static readonly Vector2 CheckRange = new(1f, 1f);
 
+    /// <summary>
+    ///     A recycled hashset used to check for walls when trying to place tiles on turfs.
+    /// </summary>
+    private readonly HashSet<EntityUid> _turfCheck = [];
+
     public override void Initialize()
     {
         base.Initialize();
@@ -62,6 +67,7 @@ public sealed partial class FloorTileSystem : EntitySystem
         if (locationMap.MapId == MapId.Nullspace)
             return;
 
+        var physicQuery = GetEntityQuery<PhysicsComponent>();
         var transformQuery = GetEntityQuery<TransformComponent>();
 
         TryComp<MapGridComponent>(location.EntityId, out var mapGrid);
@@ -104,14 +110,17 @@ public sealed partial class FloorTileSystem : EntitySystem
         // otherwise check it isn't blocked by a wall
         if (!canAccessCenter && _turf.TryGetTileRef(location, out var tileRef))
         {
-            // DS14-Soyuz
-            if (TryComp<MapGridComponent>(tileRef.Value.GridUid, out var tileGrid) &&
-                _tileCenterCollision.IsBlocked(
-                    (tileRef.Value.GridUid, tileGrid),
-                    tileRef.Value.GridIndices,
-                    collisionMask: (int) CollisionGroup.Impassable))
+            _turfCheck.Clear();
+            _lookup.GetEntitiesInTile(tileRef.Value, _turfCheck);
+            foreach (var ent in _turfCheck)
             {
-                return;
+                if (physicQuery.TryGetComponent(ent, out var phys) &&
+                    phys.BodyType == BodyType.Static &&
+                    phys.Hard &&
+                    (phys.CollisionLayer & (int)CollisionGroup.Impassable) != 0)
+                {
+                    return;
+                }
             }
         }
         foreach (var currentTile in component.Outputs)

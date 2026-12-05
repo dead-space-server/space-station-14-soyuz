@@ -88,7 +88,7 @@ public abstract partial class SharedGasTileOverlaySystem : EntitySystem
         [ViewVariables] public readonly byte ByteGasPressure;
         // DS14-end
 
-        public GasOverlayData(byte fireState, byte[] opacity, ThermalByte byteTemp, byte bytePressure = 0) // DS14
+        public GasOverlayData(byte fireState, byte[] opacity, ThermalByte byteTemp, byte bytePressure = 0, byte soyuzTlecStage = 0, byte soyuzFireColor = 0, byte soyuzDarkness = 0) // DS14-Soyuz
         {
             FireState = fireState;
             Opacity = opacity;

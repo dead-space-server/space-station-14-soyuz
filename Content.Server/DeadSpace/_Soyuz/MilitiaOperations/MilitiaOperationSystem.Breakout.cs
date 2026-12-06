@@ -160,7 +160,9 @@ public sealed partial class MilitiaOperationSystem
         actor.NextBreakoutAttempt = _timing.CurTime + TimeSpan.FromSeconds(2);
         var weapon = BreakoutWeapon(uid, actor);
         var target = actor.DirectTarget;
-        if (!target.IsValid() || !GirderAssault(actor, target) || !BreakoutNeeded(uid, actor, target, weapon))
+        if (!CanJoinAssault(uid, actor))
+            target = EntityUid.Invalid;
+        else if (!target.IsValid() || !GirderAssault(actor, target) || !BreakoutNeeded(uid, actor, target, weapon))
         {
             target = EntityUid.Invalid;
             foreach (var enemy in SquadCombatHostiles(uid, actor, actor.ThreatRange)

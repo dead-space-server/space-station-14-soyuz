@@ -14,7 +14,7 @@ public sealed partial class MilitiaOperationSystem
     private bool MeleePursuit(EntityUid uid, MilitiaOperationActorComponent actor)
         => DirectContact(uid, actor) && !MedicSupportPriority(actor) &&
            OwnsItem(uid, actor.Backup) && HasComp<MeleeWeaponComponent>(actor.Backup) &&
-           DesiredWeapon(uid, actor) == actor.Backup &&
+           (actor.PrimaryAmmoExhausted || DesiredWeapon(uid, actor) == actor.Backup) &&
            OnDefensiveGrid(uid, Transform(actor.DirectTarget).Coordinates) &&
            SquadLineClear(uid, actor.DirectTarget);
 
@@ -53,8 +53,7 @@ public sealed partial class MilitiaOperationSystem
                 actor.RejectedSquadPositions.GetValueOrDefault(coordinates) > _timing.CurTime ||
                 occupied.Any(other => other.MapId == position.MapId && Vector2.DistanceSquared(other.Position, position.Position) < 0.81f) ||
                 !SquadPositionAvailable(uid, coordinates) || !SquadPositionClear(uid, position) ||
-                !SquadLineClear(position, target) ||
-                !SquadRouteClear(uid, origin, position, entity => entity == actor.DirectTarget || CanCrossHolographicBarrier(uid, entity)))
+                !SquadLineClear(position, target))
                 continue;
             positions.Add(coordinates);
         }

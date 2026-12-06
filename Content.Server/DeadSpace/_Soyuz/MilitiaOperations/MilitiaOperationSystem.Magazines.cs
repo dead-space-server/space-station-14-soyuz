@@ -16,35 +16,36 @@ public sealed partial class MilitiaOperationSystem
 {
     [Dependency] private readonly EntityWhitelistSystem _magazineWhitelist = default!;
 
-    private static MilitiaWeaponSet RandomWeapon(MilitiaEquipmentPrototype profile, Random random)
+    private static T RandomEquipment<T>(IReadOnlyList<T> options, Func<T, float> weight, Random random, string profile)
     {
         double total = 0;
-        foreach (var weapon in profile.Weapons)
+        foreach (var option in options)
         {
-            if (!float.IsFinite(weapon.Weight) || weapon.Weight <= 0)
-                throw new InvalidOperationException($"Invalid weapon weight in {profile.ID}.");
-            total += weapon.Weight;
+            var value = weight(option);
+            if (!float.IsFinite(value) || value <= 0)
+                throw new InvalidOperationException($"Invalid equipment weight in {profile}.");
+            total += value;
         }
         var roll = random.NextDouble() * total;
-        foreach (var weapon in profile.Weapons)
+        foreach (var option in options)
         {
-            roll -= weapon.Weight;
+            roll -= weight(option);
             if (roll < 0)
-                return weapon;
+                return option;
         }
-        return profile.Weapons[^1];
+        return options[^1];
     }
 
     private static EntProtoId RandomMagazine(MilitiaEquipmentPrototype profile, MilitiaWeaponSet weapon, Random random)
         => profile.MagazineVariants.TryGetValue(weapon.Magazine, out var choices) && choices.Count > 0
             ? choices[random.Next(choices.Count)] : weapon.Magazine;
 
-    private bool CompatibleMagazine(EntityUid uid, MilitiaOperationActorComponent actor, EntityUid item)
+    private bool CompatibleMagazine(EntityUid uid, EntityUid weapon, EntityUid item)
     {
         if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item) || !HasComp<BallisticAmmoProviderComponent>(item) ||
-            !_slots.TryGetSlot(actor.Weapon, SharedGunSystem.MagazineSlot, out var slot) ||
-            !_slots.CanInsert(actor.Weapon, item, uid, slot, swap: true) ||
-            !_slots.TryGetSlot(actor.Weapon, SharedGunSystem.ChamberSlot, out var chamber))
+            !_slots.TryGetSlot(weapon, SharedGunSystem.MagazineSlot, out var slot) ||
+            !_slots.CanInsert(weapon, item, uid, slot, swap: true) ||
+            !_slots.TryGetSlot(weapon, SharedGunSystem.ChamberSlot, out var chamber))
             return false;
         var ammo = new GetAmmoCountEvent();
         RaiseLocalEvent(item, ref ammo);
@@ -86,28 +87,28 @@ public sealed partial class MilitiaOperationSystem
     }
 
     private EntityUid FindMagazine(EntityUid uid, MilitiaOperationActorComponent actor)
+        => UsingSecondary(actor) ? EntityUid.Invalid : FindMagazine(uid, actor, actor.Weapon);
+
+    private EntityUid FindMagazine(EntityUid uid, MilitiaOperationActorComponent actor, EntityUid weapon)
     {
-        // The self-charging sidearm has no magazine slot; do not search every storage for it.
-        if (UsingSecondary(actor))
-            return EntityUid.Invalid;
         if (!OwnsItem(uid, actor.Webbing) || !TryComp<StorageComponent>(actor.Webbing, out var webbing))
             return EntityUid.Invalid;
         foreach (var item in webbing.Container.ContainedEntities)
         {
-            if (CompatibleMagazine(uid, actor, item))
+            if (CompatibleMagazine(uid, weapon, item))
                 return item;
         }
         if (OwnsItem(uid, actor.Backpack) && TryComp<StorageComponent>(actor.Backpack, out var bag))
         {
             foreach (var item in bag.Container.ContainedEntities)
             {
-                if (CompatibleMagazine(uid, actor, item) && _storage.CanInsert(actor.Webbing, item, out _))
+                if (CompatibleMagazine(uid, weapon, item) && _storage.CanInsert(actor.Webbing, item, out _))
                     return item;
             }
         }
         foreach (var item in _hands.EnumerateHeld(uid))
         {
-            if (CompatibleMagazine(uid, actor, item) && _storage.CanInsert(actor.Webbing, item, out _))
+            if (CompatibleMagazine(uid, weapon, item) && _storage.CanInsert(actor.Webbing, item, out _))
                 return item;
         }
         return EntityUid.Invalid;

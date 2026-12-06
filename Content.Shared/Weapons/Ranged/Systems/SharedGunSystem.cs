@@ -371,7 +371,6 @@ public abstract partial class SharedGunSystem : EntitySystem
                 return false;
 
             toCoordinates = aim;
-            gun.Comp.ShootCoordinates = aim;
         }
         // DS14-Soyuz-end
 

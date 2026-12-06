@@ -50,7 +50,7 @@
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 10
+        Heat: 11
 
 - type: entity
   id: WeaponAdvancedLaserMilitiaOperation
@@ -62,6 +62,19 @@
     fireRate: 2
   - type: BatteryAmmoProvider
     proto: MilitiaOperationLaserRay
+
+- type: entity
+  id: ClothingShoesBootsMagMilitiaOperation
+  parent: ClothingShoesBootsMagSyndie
+  name: магнитные ботинки "Легиона"
+  description: Ботинки для передвижения по корпусам шаттлов в невесомости.
+  suffix: Операции милиции
+  components:
+  - type: ItemToggle
+    activated: true
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
 
 - type: entity
   id: ClothingBackpackSatchelMilitiaOperations
@@ -100,8 +113,7 @@
     belt:
     - ClothingBeltMilitaryWebbing
     shoes:
-    - ClothingShoesBootsMagSyndie
-    - ClothingShoesBootsCombat
+    - ClothingShoesBootsMagMilitiaOperation
     id:
     - SyndiPDA
     eyes:
@@ -298,15 +310,12 @@
     helmet: ClothingHeadHelmetHardsuitSyndieCommander
   - suit: ClothingOuterHardsuitJuggernaut
     helmet: ClothingHeadHelmetHardsuitCybersun
+    weight: 0.04
   - suit: ADTClothingOuterHardsuitCybersunBodyGuard
     helmet: ADTClothingHeadHelmetHardsuitCybersunBodyGuard
   - suit: ClothingOuterArmorRaid
     helmet: ClothingHeadHelmetRaid
   weapons:
-  - weapon: WeaponLightMachineGunL6
-    magazine: MagazineLightRifleBox
-    minimumMagazines: 4
-    maximumMagazines: 4
   - weapon: WeaponSniperR17
     magazine: MagazineR17
     minimumMagazines: 4
@@ -317,10 +326,6 @@
     maximumMagazines: 2
   - weapon: WeaponRifleASH12
     magazine: MagazineRifleASH
-    minimumMagazines: 4
-    maximumMagazines: 4
-  - weapon: WeaponLightMachineGunRPL20
-    magazine: MagazineRPL20
     minimumMagazines: 4
     maximumMagazines: 4
   reloadTime: 3.5s

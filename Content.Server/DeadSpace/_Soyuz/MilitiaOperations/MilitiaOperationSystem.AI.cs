@@ -122,7 +122,7 @@ public sealed partial class MilitiaOperationSystem
                 throw new InvalidOperationException($"Empty militia equipment slot {slot} in {profile.ID}.");
             equipment[slot] = choices[random.Next(choices.Count)];
         }
-        var protection = profile.Protection[random.Next(profile.Protection.Count)];
+        var protection = RandomEquipment(profile.Protection, static choice => choice.Weight, random, profile.ID);
         equipment["head"] = protection.Helmet;
         equipment["outerClothing"] = protection.Suit;
         foreach (var slot in new[] { "head", "outerClothing", "back", "belt", "shoes", "gloves", "mask", "jumpsuit", "id" })
@@ -151,7 +151,7 @@ public sealed partial class MilitiaOperationSystem
             throw new InvalidOperationException("Militia actor has no backpack or body armor.");
         actor.Backpack = backpack.Value;
         actor.Webbing = webbing.Value;
-        var weapon = RandomWeapon(profile, random);
+        var weapon = RandomEquipment(profile.Weapons, static choice => choice.Weight, random, profile.ID);
         if (weapon.MinimumMagazines < 0 || weapon.MaximumMagazines < weapon.MinimumMagazines || weapon.MaximumMagazines > 6)
             throw new InvalidOperationException($"Invalid militia ammunition allowance in {profile.ID}.");
         actor.Weapon = Spawn(weapon.Weapon, Transform(uid).Coordinates);
@@ -163,7 +163,7 @@ public sealed partial class MilitiaOperationSystem
             throw new InvalidOperationException($"Unsupported militia weapon {weapon.Weapon}.");
         var loaded = Spawn(RandomMagazine(profile, weapon, random), Transform(uid).Coordinates);
         actor.CreatedEquipment.Add(loaded);
-        if (!CompatibleMagazine(uid, actor, loaded))
+        if (!CompatibleMagazine(uid, actor.Weapon, loaded))
             throw new InvalidOperationException($"Incompatible militia starting magazine in {profile.ID}.");
         if (magazineSlot.Item is { } original)
         {
@@ -178,7 +178,7 @@ public sealed partial class MilitiaOperationSystem
         for (var i = 0; i < count; i++)
         {
             var magazine = PackItem(uid, actor, RandomMagazine(profile, weapon, random), actor.Webbing);
-            if (!CompatibleMagazine(uid, actor, magazine))
+            if (!CompatibleMagazine(uid, actor.Weapon, magazine))
                 throw new InvalidOperationException($"Incompatible or empty militia magazine for {weapon.Weapon}.");
         }
         var reservePrimary = actor.Medic || profile.SecondaryWeapon != null;
@@ -429,13 +429,14 @@ public sealed partial class MilitiaOperationSystem
     }
 
     private bool CanEquipOwnedItem(EntityUid uid, MilitiaOperationActorComponent actor, EntityUid item, bool wield,
-        out EntityUid[] stow, bool freeHands = false)
+        out EntityUid[] stow, bool freeHands = false, EntityUid? offhandSword = null)
     {
         stow = Array.Empty<EntityUid>();
-        if (actor.EquipmentRollback != null || !OwnsItem(uid, item))
+        if (actor.EquipmentRollback != null || !OwnsItem(uid, item) ||
+            offhandSword is { } sword && !OwnsItem(uid, sword))
             return false;
         var clearHands = freeHands || wield && TryComp<WieldableComponent>(item, out var target) && target.FreeHandsRequired > 0;
-        stow = _hands.EnumerateHeld(uid).Where(entity => entity != item && !HasComp<VirtualItemComponent>(entity) &&
+        stow = _hands.EnumerateHeld(uid).Where(entity => entity != item && entity != offhandSword && !HasComp<VirtualItemComponent>(entity) &&
             (entity != actor.Weapon || clearHands)).ToArray();
         if (stow.Length > 0 && !OwnsItem(uid, actor.Backpack))
             return false;
@@ -445,22 +446,24 @@ public sealed partial class MilitiaOperationSystem
     private bool IsActiveEnergySword(EntityUid uid)
         => HasComp<EnergySwordComponent>(uid) && TryComp<ItemToggleComponent>(uid, out var toggle) && toggle.Activated;
 
-    private bool EquipOwnedItem(EntityUid uid, MilitiaOperationActorComponent actor, EntityUid item, bool wield, bool freeHands = false)
+    private bool EquipOwnedItem(EntityUid uid, MilitiaOperationActorComponent actor, EntityUid item, bool wield,
+        bool freeHands = false, EntityUid? offhandSword = null)
     {
         _squadHostileQueries.Clear();
-        if (!CanEquipOwnedItem(uid, actor, item, wield, out var stow, freeHands))
+        if (!CanEquipOwnedItem(uid, actor, item, wield, out var stow, freeHands, offhandSword))
             return false;
-        if (stow.Length == 0 && _hands.GetActiveItem(uid) == item &&
+        var offhandReady = offhandSword is not { } sword || _hands.IsHolding(uid, sword, out _) && IsActiveEnergySword(sword);
+        if (offhandReady && stow.Length == 0 && _hands.GetActiveItem(uid) == item &&
             (!wield || !TryComp<WieldableComponent>(item, out var ready) || ready.Wielded) &&
             (item != actor.Backup || !HasComp<EnergySwordComponent>(item) || IsActiveEnergySword(item)))
             return true;
         if (wield && actor.WeaponRetries.GetValueOrDefault(item) > _timing.CurTime)
             return false;
-        if (stow.Length == 0 && _hands.GetActiveItem(uid) == item && wield &&
+        if (offhandReady && stow.Length == 0 && _hands.GetActiveItem(uid) == item && wield &&
             TryComp<WieldableComponent>(item, out var grip) && !grip.Wielded &&
             (item != actor.Backup || !HasComp<EnergySwordComponent>(item) || IsActiveEnergySword(item)))
             return TryArmWield(uid, actor, item, grip);
-        if (CaptureEquipment(uid, item) is not { } snapshot)
+        if (CaptureEquipment(uid, offhandSword is { } other ? [item, other] : [item]) is not { } snapshot)
             return false;
         var committed = false;
         try
@@ -478,11 +481,17 @@ public sealed partial class MilitiaOperationSystem
                 return false;
             if (_hands.GetActiveHand(uid) != hand && !_hands.SetActiveHand(uid, hand))
                 return false;
+            if (offhandSword is { } backup &&
+                ((!_hands.IsHolding(uid, backup, out _) &&
+                  (!_hands.TryGetEmptyHand(uid, out var offhand) || !_hands.TryPickup(uid, backup, offhand, animate: false))) ||
+                 (!IsActiveEnergySword(backup) && !_equipmentToggle.TryActivate(backup, uid, showPopup: false))))
+                return false;
             if (item == actor.Backup && HasComp<EnergySwordComponent>(item) &&
                 !_equipmentToggle.TryActivate(item, uid, showPopup: false))
                 return false;
             committed = (!wield || !TryComp<WieldableComponent>(item, out var wieldable) || wieldable.Wielded ||
-                TryArmWield(uid, actor, item, wieldable)) && OwnsItem(uid, item) && _hands.GetActiveItem(uid) == item;
+                TryArmWield(uid, actor, item, wieldable)) && OwnsItem(uid, item) && _hands.GetActiveItem(uid) == item &&
+                (offhandSword is not { } heldSword || _hands.IsHolding(uid, heldSword, out _) && IsActiveEnergySword(heldSword));
             if (committed)
                 actor.WeaponRetries.Remove(item);
             return committed;
@@ -898,6 +907,7 @@ public sealed partial class MilitiaOperationSystem
         actor.ReloadMagazine = magazine;
         actor.ReloadUntil = _timing.CurTime + actor.ReloadTime;
         _supportWork.Add(uid);
+        _squadSpeech.StartReload(uid);
         StartReloadStep(uid, actor);
     }
 
@@ -924,7 +934,7 @@ public sealed partial class MilitiaOperationSystem
     public HTNOperatorStatus ReloadActor(EntityUid uid)
     {
         if (!AvailableActor(uid, out var actor) || actor.ReloadUntil == null ||
-            !MagazineInWebbing(uid, actor, actor.ReloadMagazine) || !CompatibleMagazine(uid, actor, actor.ReloadMagazine) ||
+            !MagazineInWebbing(uid, actor, actor.ReloadMagazine) || !CompatibleMagazine(uid, actor.Weapon, actor.ReloadMagazine) ||
             _hands.GetActiveItem(uid) != actor.Weapon)
             return HTNOperatorStatus.Failed;
         if (_timing.CurTime < actor.ReloadUntil.Value)
@@ -963,6 +973,7 @@ public sealed partial class MilitiaOperationSystem
                 !_blocker.CanInteract(uid, actor.Weapon) || !_blocker.CanUseHeldEntity(uid, actor.Weapon))
                 return HTNOperatorStatus.Failed;
             committed = true;
+            _squadSpeech.FinishReload(uid, completed: true);
             return HTNOperatorStatus.Finished;
         }
         catch (Exception exception)
@@ -983,6 +994,8 @@ public sealed partial class MilitiaOperationSystem
         if (TryComp<MilitiaOperationActorComponent>(uid, out var actor))
         {
             var moving = actor.ReloadUntil != null;
+            if (moving)
+                _squadSpeech.FinishReload(uid, completed: false);
             actor.ReloadUntil = null;
             actor.ReloadMagazine = EntityUid.Invalid;
             if (moving)
@@ -1004,13 +1017,16 @@ public sealed partial class MilitiaOperationActorComponent : Component
     [DataField] public float TreatmentRange = 12;
     [DataField] public TimeSpan TreatmentCooldown = TimeSpan.FromSeconds(4);
     [DataField] public float ThreatRange = 24;
-    [DataField] public TimeSpan TreatmentSafetyDelay = TimeSpan.FromSeconds(8);
+    [DataField] public TimeSpan TreatmentSafetyDelay = TimeSpan.FromSeconds(4);
     [DataField] public MilitiaSquadRole SquadRole;
     [DataField] public float SquadVision = 12f;
     [DataField] public float SquadRange = 24f;
     [DataField] public TimeSpan ContactMemory = TimeSpan.FromSeconds(6);
     [DataField] public float DefensiveRange = 24f;
     public EntityCoordinates DefensivePosition;
+    internal MilitiaAssaultRoster? AssaultRoster;
+    internal TimeSpan NextDefensivePatrol;
+    internal EntProtoId? PendingDeathLootCase;
     public EntityUid DirectTarget;
     public EntityUid LastDirectTarget;
     public TimeSpan LastDirectAt;
@@ -1089,6 +1105,7 @@ public sealed partial class MilitiaOperationActorComponent : Component
     public EntityUid Weapon;
     public EntityUid PrimaryWeapon;
     public EntityUid LaserWeapon;
+    public bool PrimaryAmmoExhausted;
     public bool SecondaryDepleted;
     public TimeSpan NextSecondaryCheck;
     public TimeSpan NextRangedWeaponSwitch;
@@ -1176,6 +1193,8 @@ public sealed partial class MilitiaSupportOperator : HTNOperator
                     continue;
                 if (_operations.PrepareDirectSquadPath(owner, order, position) is { } directPlan)
                     return (true, new Dictionary<string, object> { [SquadPlanKey] = directPlan });
+                if (order.Task == MilitiaSquadTask.Patrol)
+                    continue;
                 if (!_entities.TryGetComponent(owner, out TransformComponent? transform))
                     return (false, null);
                 var path = await _pathfinding.GetPath(owner, transform.Coordinates, position, 0.6f,

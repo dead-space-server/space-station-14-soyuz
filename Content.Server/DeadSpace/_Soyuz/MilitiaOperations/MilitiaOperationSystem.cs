@@ -20,6 +20,7 @@ using Content.Shared.DeadSpace._Soyuz.RepairOrders;
 using Content.Shared.Interaction;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.StepTrigger.Systems;
@@ -53,6 +54,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
     [Dependency] private readonly RepairOrderRewardSystem _rewards = default!;
     [Dependency] private readonly RepairOrderRewardDeliverySystem _delivery = default!;
     [Dependency] private readonly ShuttleSystem _shuttles = default!;
+    [Dependency] private readonly MilitiaSquadSpeechSystem _squadSpeech = default!;
 
     private ISawmill _log = default!;
     private TimeSpan _nextUpdate;
@@ -106,6 +108,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         SubscribeLocalEvent<MilitiaOperationGridComponent, GridSplitEvent>(OnSplit);
         SubscribeLocalEvent<MilitiaOperationTargetComponent, EntityTerminatingEvent>(OnTargetTerminating);
         SubscribeLocalEvent<MilitiaOperationActorComponent, DamageChangedEvent>(OnActorDamaged);
+        SubscribeLocalEvent<MilitiaOperationActorComponent, MobStateChangedEvent>(OnActorDeathLoot);
         SubscribeLocalEvent<DamageOnTriggerComponent, StepTriggerAttemptEvent>(OnActorShardStep);
         SubscribeLocalEvent<Content.Shared.Projectiles.ProjectileComponent, Content.Shared.Projectiles.ProjectileHitEvent>(OnActorProjectileHit);
         SubscribeLocalEvent<MilitiaOperationActorComponent, Content.Shared.Weapons.Hitscan.Events.HitscanRaycastStrikeEvent>(OnActorHitscanHit);

@@ -43,6 +43,9 @@ public sealed partial class MilitiaOperationSystem
     private MilitiaSquadOrder? PlanLockerSweep(EntityUid uid, MilitiaOperationActorComponent actor,
         MilitiaSquadContact[] contacts, HashSet<EntityUid> assigned, List<MapCoordinates> occupied)
     {
+        if (!CanJoinAssault(uid, actor))
+            return null;
+
         if (actor.SquadOrder is { Task: MilitiaSquadTask.SweepLocker } running && running.Until > _timing.CurTime &&
             !assigned.Contains(running.Locker) && ValidLockerSweep(uid, running) &&
             running.Positions.Any(position => SquadPositionAvailable(uid, position)))

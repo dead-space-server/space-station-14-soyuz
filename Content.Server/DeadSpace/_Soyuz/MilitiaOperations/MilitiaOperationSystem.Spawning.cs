@@ -120,6 +120,8 @@ public sealed partial class MilitiaOperationSystem
                 Points = offer.Points, Reputation = offer.Reputation, Cooldown = config.Cooldown,
             };
             prepared.Grids.Add(gridUid);
+            // Match the high-difficulty tier shown on the operation console.
+            var assaultRoster = new MilitiaAssaultRoster(prototype.MaximumCrew > 10 ? 4 : 2);
             var assigned = new Dictionary<string, int>();
             for (var i = 0; i < crewCount; i++)
             {
@@ -138,6 +140,8 @@ public sealed partial class MilitiaOperationSystem
                 if (!Comp<MilitiaOperationActorComponent>(enemy).EquipmentReady)
                     throw new InvalidOperationException($"Militia actor {enemy} was not equipped during initialization.");
                 var actor = Comp<MilitiaOperationActorComponent>(enemy);
+                _squadSpeech.Register(enemy, idOperation, i, actor);
+                actor.AssaultRoster = assaultRoster;
                 actor.DefensivePosition = TileCoordinates(gridUid, grid.Comp, free[i]);
                 actor.DefensiveRange = grid.Comp.LocalAABB.Size.Length() + 1f;
                 htn.Blackboard.SetValue("VisionRadius", MathF.Min(actor.DefensiveRange, 72f));
@@ -154,6 +158,9 @@ public sealed partial class MilitiaOperationSystem
             {
                 if (!Exists(enemy) || Terminating(enemy) || _mobs.IsDead(enemy))
                     return false;
+                if (random.NextDouble() < DeathLootCaseChance)
+                    Comp<MilitiaOperationActorComponent>(enemy).PendingDeathLootCase =
+                        random.NextDouble() < PremiumDeathLootCaseChance ? PremiumDeathLootCase : DeathLootCase;
             }
 
             var xform = Transform(gridUid);

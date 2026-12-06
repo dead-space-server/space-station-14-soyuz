@@ -17,6 +17,7 @@ using Content.Shared.Atmos.Components;
 using Content.Shared.Body.Components;
 using Content.Shared.Armor;
 using Content.Shared.CombatMode;
+using Content.Shared.Corvax.TTS;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Stunnable;
 using Content.Shared.Chemistry.Components;
@@ -75,6 +76,7 @@ public sealed partial class MilitiaOperationSystem
     {
         _squadHostileQueries.Clear();
         RemComp<CarrySizeComponent>(actor.Owner);
+        RemComp<TTSComponent>(actor.Owner);
         if (actor.Comp.EquipmentReady)
             return;
         actor.Comp.EquipmentSeed = _random.Next();

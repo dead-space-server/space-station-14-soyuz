@@ -9,12 +9,14 @@
   - type: Clothing
     sprite: Clothing/Mask/gas.rsi
   - type: BreathMask
+  - type: PsychogenFilter
   - type: IngestionBlocker
   - type: IdentityBlocker
   - type: Tag
     tags:
     - HamsterWearable
     - WhitelistChameleon
+    - gasmask
   - type: HideLayerClothing
     layers:
       Snout: Mask
@@ -798,17 +800,22 @@
   description: A close-fitting nano-enhanced mask that acts both as an air filter and a post-modern fashion statement.
   components:
   - type: Sprite
-    sprite: Clothing/Mask/ninja.rsi
+    sprite: _DeadSpace/Clothing/Mask/spaceninja.rsi
   - type: Clothing
-    sprite: Clothing/Mask/ninja.rsi
+    sprite: _DeadSpace/Clothing/Mask/spaceninja.rsi
   - type: Item
     storedRotation: -90
+  - type: NinjaAppearanceItem
+  - type: NinjaSuitItem
   - type: EyeProtection
   - type: BreathMask
   - type: IdentityBlocker
+  - type: HideLayerClothing
+    clothingSlots:
+    - eyes
 
 - type: entity
-  parent: ClothingMaskGas
+  parent: [ClothingMaskGas, WeldingMaskBase]
   id: ClothingMaskWeldingGas
   name: welding gas mask
   description: A gas mask with built in welding goggles and face shield. Looks like a skull, clearly designed by a nerd.
@@ -818,12 +825,6 @@
     state: icon
   - type: Clothing
     sprite: Clothing/Mask/welding-gas.rsi
-  - type: FlashImmunity
-  - type: EyeProtection
-  - type: PhysicalComposition
-    materialComposition:
-      Steel: 200
-      Glass: 100
   - type: StaticPrice
     price: 100
   - type: Tag

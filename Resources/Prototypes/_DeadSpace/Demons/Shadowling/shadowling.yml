@@ -7,10 +7,13 @@
   - MobCombat
   - MobDamageable
   - BaseMob
+  - StripableInventoryBase
   name: Тенеморф
   suffix: Тенеморф
   description: Жуткий.
   components:
+  - type: Stripping
+
   - type: MovementSpeedModifier
     baseWalkSpeed: 4
     baseSprintSpeed: 4
@@ -52,12 +55,16 @@
   - type: ShowJobIcons
   - type: ShowMindShieldIcons
   - type: Hands
+  - type: Inventory
+    templateId: shadowling
+  - type: Loadout
+    prototypes: [ShadowlingGear]
   - type: ComplexInteraction
   - type: CombatMode
   - type: InteractionPopup
   - type: Puller
-  - type: Strippable
   - type: NoSlip
+  - type: ProtectedFromStepTriggers
   - type: Speech
   - type: Emoting
   - type: ZombieImmune
@@ -176,6 +183,7 @@
     tags:
       - CannotSuicide
       - DoorBumpOpener
+
   - type: Language
     selectedLanguage: GeneralLanguage
     knownLanguages:
@@ -221,6 +229,7 @@
   description: Призрак. Черный.
   categories: [ HideSpawnMenu ]
   components:
+  - type: CameraArchiveIgnore
   - type: Sprite
     sprite: _DeadSpace/Demons/shadowling.rsi
     layers:
@@ -279,6 +288,7 @@
   name: Вознесенный
   description: Совершенная форма тьмы.
   components:
+
   - type: Sprite
     noRot: true
     overrideContainerOcclusion: true

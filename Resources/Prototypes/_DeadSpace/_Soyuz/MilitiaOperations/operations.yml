@@ -1,0 +1,333 @@
+- type: entity
+  id: MilitiaOperationConsole
+  parent: BaseComputer
+  name: терминал оперативного обеспечения милиции
+  description: Ведомственный терминал для проведения операций, передачи изъятых документов и заказа снабжения.
+  components:
+  - type: MilitiaOperationConsole
+    config: MilitiaOperations
+  - type: Sprite
+    sprite: Structures/Machines/computers.rsi
+    layers:
+    - map:
+      - computerLayerBody
+      state: computer
+    - map:
+      - computerLayerKeyboard
+      state: generic_keyboard
+    - map:
+      - computerLayerScreen
+      state: security
+    - map:
+      - computerLayerKeys
+      state: security_key
+    - map:
+      - enum.WiresVisualLayers.MaintenancePanel
+      visible: false
+      state: generic_panel_open
+  - type: ActivatableUI
+    key: enum.MilitiaOperationUiKey.Key
+  - type: ActivatableUIRequiresAccess
+  - type: UserInterface
+    interfaces:
+      enum.MilitiaOperationUiKey.Key:
+        type: MilitiaOperationBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: AccessReader
+    access:
+    - - Security
+    - - HeadOfSecurity
+  - type: ItemSlots
+    slots:
+      operationDocument:
+        name: militia-operation-document-slot
+        whitelist:
+          components:
+          - MilitiaOperationDocument
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+        ents: []
+      operationDocument: !type:ContainerSlot {}
+  - type: Computer
+    board: MilitiaOperationComputerCircuitboard
+
+- type: entity
+  id: MilitiaOperationComputerCircuitboard
+  parent: BaseComputerCircuitboard
+  name: плата терминала оперативного обеспечения милиции
+  description: Печатная плата ведомственного терминала милиции.
+  components:
+  - type: Sprite
+    state: cpu_security
+  - type: ComputerBoard
+    prototype: MilitiaOperationConsole
+
+- type: entity
+  id: MilitiaOperationDocument
+  parent: BaseItem
+  name: оперативные материалы "Легиона"
+  description: Пакет служебных материалов с контрольной пломбой. Представляет интерес для следствия.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/MilitiaOperations/document.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: MilitiaOperationDocument
+
+- type: entity
+  id: MilitiaOperationSupplyCrate
+  parent: CrateSecgear
+  name: ящик ведомственного снабжения
+  description: Имущество, выделенное милиции по заявке оперативного подразделения.
+
+- type: entity
+  id: MilitiaOperationRaiderBase
+  parent: MobSyndicateFootsoldier
+  abstract: true
+  name: боевик "Легиона"
+  suffix: Враждебный
+  description: Вооружённый участник нелегальной группы.
+  components:
+  - type: DestructionResistance
+  - type: WeaponRetention
+  - type: MilitiaOperative
+  - type: Loadout
+    prototypes: []
+  - type: AutoImplant
+    implants: []
+  - type: HTN
+    rootTask:
+      task: MilitiaCombatCompound
+    blackboard:
+      MeleeMissChance: !type:Single 0.08
+      VisionRadius: !type:Single 12
+      AggroVisionRadius: !type:Single 12
+      NavInteract: !type:Bool true
+      NavPry: !type:Bool true
+      NavClimb: !type:Bool true
+
+- type: entity
+  id: MilitiaOperationRaiderScout
+  suffix: Враждебный
+  parent: MilitiaOperationRaiderBase
+  name: дозорный "Легиона"
+  components:
+  - type: MilitiaOperationActor
+    equipment: MilitiaEquipmentScout
+    squadRole: Flanker
+
+- type: entity
+  id: MilitiaOperationRaiderAssault
+  suffix: Враждебный
+  parent: MilitiaOperationRaiderBase
+  name: штурмовик "Легиона"
+  components:
+  - type: MilitiaOperationActor
+    equipment: MilitiaEquipmentAssault
+
+- type: entity
+  id: MilitiaOperationRaiderGuard
+  suffix: Враждебный
+  parent: MilitiaOperationRaiderBase
+  name: охранник "Легиона"
+  components:
+  - type: MilitiaOperationActor
+    equipment: MilitiaEquipmentGuard
+    squadRole: Support
+
+- type: entity
+  id: MilitiaOperationRaiderSaboteur
+  suffix: Враждебный
+  parent: MilitiaOperationRaiderBase
+  name: диверсант "Легиона"
+  components:
+  - type: MilitiaOperationActor
+    equipment: MilitiaEquipmentSaboteur
+    squadRole: Flanker
+
+- type: militiaOperationConfig
+  id: MilitiaOperations
+  documentGuard: MilitiaOperationRaiderCustodian
+  document: MilitiaOperationDocument
+  crew:
+  - MilitiaOperationRaiderScout
+  - MilitiaOperationRaiderAssault
+  - MilitiaOperationRaiderGuard
+  - MilitiaOperationRaiderSaboteur
+  operations:
+  - MilitiaOperationDesant
+  - MilitiaOperationScience
+  - MilitiaOperationCargo
+  - MilitiaOperationFlagship
+  - MilitiaOperationUtilization
+  offerNames:
+  - militia-operation-random-name-01
+  - militia-operation-random-name-02
+  - militia-operation-random-name-03
+  - militia-operation-random-name-04
+  - militia-operation-random-name-05
+  - militia-operation-random-name-06
+  - militia-operation-random-name-07
+  - militia-operation-random-name-08
+  - militia-operation-random-name-09
+  - militia-operation-random-name-10
+  - militia-operation-random-name-11
+  - militia-operation-random-name-12
+  - militia-operation-random-name-13
+  - militia-operation-random-name-14
+  - militia-operation-random-name-15
+  - militia-operation-random-name-16
+  - militia-operation-random-name-17
+  - militia-operation-random-name-18
+  - militia-operation-random-name-19
+  - militia-operation-random-name-20
+  - militia-operation-random-name-21
+  - militia-operation-random-name-22
+  - militia-operation-random-name-23
+  - militia-operation-random-name-24
+  - militia-operation-random-name-25
+  offerDescriptions:
+  - militia-operation-random-description-01
+  - militia-operation-random-description-02
+  - militia-operation-random-description-03
+  - militia-operation-random-description-04
+  - militia-operation-random-description-05
+  - militia-operation-random-description-06
+  - militia-operation-random-description-07
+  - militia-operation-random-description-08
+  - militia-operation-random-description-09
+  - militia-operation-random-description-10
+  - militia-operation-random-description-11
+  - militia-operation-random-description-12
+  - militia-operation-random-description-13
+  - militia-operation-random-description-14
+  - militia-operation-random-description-15
+  - militia-operation-random-description-16
+  - militia-operation-random-description-17
+  - militia-operation-random-description-18
+  - militia-operation-random-description-19
+  - militia-operation-random-description-20
+  - militia-operation-random-description-21
+  - militia-operation-random-description-22
+  - militia-operation-random-description-23
+  - militia-operation-random-description-24
+  - militia-operation-random-description-25
+  shop: MilitiaOperationSupplyPool
+  shopEnabled: true
+  contrabandRewards:
+    Firearm: { points: 125, reputation: 90 }
+    Melee: { points: 50, reputation: 45 }
+    Armor: { points: 100, reputation: 45 }
+    Helmet: { points: 25, reputation: 45 }
+    Boots: { points: 25, reputation: 45 }
+    Hypospray: { points: 50, reputation: 45 }
+  mapContraband:
+    EnergySword: Melee
+    EnergySwordDouble: Melee
+    EnergyCutlass: Melee
+    EnergyDagger: Melee
+    SyndieSabre: Melee
+    CombatKnife: Melee
+    FireAxe: Melee
+    Claymore: Melee
+    Machete: Melee
+    Spear: Melee
+    Shiv: Melee
+    BaseBallBat: Melee
+    Bola: Melee
+    CyberPen: Melee
+    ClothingHandsKnuckleDusters: Melee
+    ClothingHandsKnuckleDustersSyndicate: Melee
+    EnergyShield: Melee
+    ClothingHeadHelmetHardsuitSyndie: Helmet
+    ClothingHeadHelmetHardsuitCybersun: Helmet
+    ClothingHeadHelmetHardsuitTaipanCargotech: Helmet
+    ClothingHeadHelmetHardsuitTaipanTechnician: Helmet
+    ADTCyberHypospray: Hypospray
+  cooldown: 5m
+  medic: MilitiaOperationRaiderMedic
+
+- type: entity
+  id: MilitiaOperationRaiderCustodian
+  parent: MilitiaOperationRaiderGuard
+  name: хранитель оперативных материалов "Легиона"
+  suffix: Враждебный
+  description: Старший охранник отряда, отвечающий за сохранность оперативных документов. Материалы находятся в его сумке.
+
+- type: militiaOperation
+  id: MilitiaOperationDesant
+  name: militia-operation-desant-name
+  description: militia-operation-desant-description
+  map: /Maps/_Soyuz/MilitiaOperations/desantrassvet.yml
+  points: 600
+  reputation: 100
+  minimumCrew: 5
+  maximumCrew: 7
+  medics: 1
+  duration: 60m
+
+- type: militiaOperation
+  id: MilitiaOperationScience
+  name: militia-operation-science-name
+  description: militia-operation-science-description
+  map: /Maps/_Soyuz/MilitiaOperations/ksenirassvet.yml
+  points: 800
+  reputation: 150
+  minimumCrew: 7
+  maximumCrew: 10
+  medics: 2
+  duration: 75m
+
+- type: militiaOperation
+  id: MilitiaOperationCargo
+  name: militia-operation-cargo-name
+  description: militia-operation-cargo-description
+  map: /Maps/_Soyuz/MilitiaOperations/cargorassvet.yml
+  points: 600
+  reputation: 100
+  minimumCrew: 7
+  maximumCrew: 10
+  medics: 2
+  duration: 60m
+
+- type: militiaOperation
+  id: MilitiaOperationFlagship
+  name: militia-operation-flagship-name
+  description: militia-operation-flagship-description
+  map: /Maps/_Soyuz/MilitiaOperations/bigshiprassvet.yml
+  points: 1800
+  reputation: 300
+  minimumCrew: 15
+  maximumCrew: 18
+  duration: 90m
+  medics: 3
+
+- type: militiaOperation
+  id: MilitiaOperationUtilization
+  name: militia-operation-utilization-name
+  description: militia-operation-utilization-description
+  map: /Maps/_Soyuz/MilitiaOperations/utilization_v1.yml
+  points: 600
+  reputation: 100
+  minimumCrew: 4
+  maximumCrew: 4
+  medics: 1
+  duration: 30m
+
+- type: entity
+  id: MilitiaOperationRaiderMedic
+  suffix: Враждебный
+  parent: MilitiaOperationRaiderBase
+  name: полевой медик "Легиона"
+  description: Полевой медик штурмовой группы. Вооружён и обучен оказывать помощь под огнём.
+  components:
+  - type: MilitiaOperationActor
+    equipment: MilitiaEquipmentMedic
+    medic: true
+    treatmentThreshold: 15
+    treatmentRange: 14
+    treatmentCooldown: 2s
+    treatmentSafetyDelay: 3s

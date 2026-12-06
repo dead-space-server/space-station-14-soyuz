@@ -19,6 +19,7 @@ namespace Content.Server.Atmos.EntitySystems
         private readonly float[] _reactionFastPathMinimumMoles = new float[Atmospherics.TotalNumberOfGases];
         private bool _useReactionFastPath;
         // DS14-end
+        private readonly GasMixture _scrubBuffer = new(); // DS14
 
         /// <summary>
         ///     List of gas reactions ordered by priority.
@@ -278,9 +279,15 @@ namespace Content.Server.Atmos.EntitySystems
         /// <summary>
         ///     Scrubs specified gases from a gas mixture into a <see cref="destination"/> gas mixture.
         /// </summary>
-        public void ScrubInto(GasMixture mixture, GasMixture destination, IReadOnlyCollection<Gas> filterGases)
+        public void ScrubInto(GasMixture mixture, GasMixture destination, HashSet<Gas> filterGases) // DS14
         {
-            var buffer = new GasMixture(mixture.Volume){Temperature = mixture.Temperature};
+            // DS14-start
+            // Reuse one mixture and mole array; atmos devices run serially.
+            var buffer = _scrubBuffer;
+            buffer.Clear();
+            buffer.Volume = mixture.Volume;
+            buffer.Temperature = mixture.Temperature;
+            // DS14-end
             var ipritDecayDeadline = mixture.IpritDecayDeadline; // Kofeecheks Iprit decay: LicenseRef-Kofeecheks
 
             foreach (var gas in filterGases)
@@ -571,8 +578,14 @@ namespace Content.Server.Atmos.EntitySystems
         public ReactionResult React(GasMixture mixture, IGasMixtureHolder? holder)
         {
             var reaction = ReactionResult.NoReaction;
+            // DS14-Soyuz-start
             if (_useReactionFastPath && !HasPossibleReactionOnlyGas(mixture)) // DS14
+            {
+                if (holder is TileAtmosphere inactiveTile)
+                    ProcessSoyuzTile(inactiveTile); // DS14-Soyuz
                 return reaction;
+            }
+            // DS14-Soyuz-end
 
             var temperature = mixture.Temperature;
             var energy = GetThermalEnergy(mixture);
@@ -599,11 +612,15 @@ namespace Content.Server.Atmos.EntitySystems
                 if (!doReaction)
                     continue;
 
-                reaction = prototype.React(mixture, holder, this, HeatScale);
+                reaction = Content.Server.DeadSpace._Soyuz.Atmos.Reactions.SoyuzProductionModifiers.React(prototype, mixture, holder, this, HeatScale); // DS14-Soyuz
                 if(reaction.HasFlag(ReactionResult.StopReactions))
                     break;
             }
 
+            // DS14-Soyuz-start
+            if (holder is TileAtmosphere tile)
+                ProcessSoyuzTile(tile); // DS14-Soyuz
+            // DS14-Soyuz-end
             return reaction;
         }
 

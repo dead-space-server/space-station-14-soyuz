@@ -1,0 +1,780 @@
+# Add classified: true to a reward to conceal its name, icon and price until minimumShopLevel.
+- type: repairReward
+  id: RepairOrderCreditsReward
+  entity: SpaceCash1000
+  cost: 5
+  maxCount: 100
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderRodsReward
+  entity: PartRodMetal
+  cost: 5
+  maxCount: 15
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderCableReward
+  entity: CableApcStack
+  cost: 5
+  maxCount: 4
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderCableMvReward
+  entity: CableMVStack
+  cost: 5
+  maxCount: 4
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderCableHvReward
+  entity: CableHVStack
+  cost: 5
+  maxCount: 4
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderSteelReward
+  entity: SheetSteel
+  cost: 7
+  maxCount: 40
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderGlassReward
+  entity: SheetGlass
+  cost: 7
+  maxCount: 5
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderWoodPlankReward
+  entity: MaterialWoodPlank
+  cost: 7
+  maxCount: 15
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderClothReward
+  entity: MaterialCloth
+  cost: 7
+  maxCount: 15
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderIngotTungstenReward
+  entity: IngotTungsten
+  cost: 7
+  maxCount: 15
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderPlasteelReward
+  entity: SheetPlasteel
+  cost: 8
+  maxCount: 25
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderPlasmaGlassReward
+  entity: SheetPGlass
+  cost: 9
+  maxCount: 10
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderPlasmaReward
+  entity: SheetPlasma
+  cost: 10
+  maxCount: 10
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderUraniumGlassReward
+  entity: SheetUGlass
+  cost: 10
+  maxCount: 10
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderReinforcedGlassReward
+  entity: SheetRGlass
+  cost: 10
+  maxCount: 10
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderTungstenReward
+  entity: SheetTungsten
+  cost: 10
+  maxCount: 15
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderSilverReward
+  entity: IngotSilver
+  cost: 11
+  maxCount: 10
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderRcdAmmoReward
+  entity: RCDAmmo
+  cost: 13
+  maxCount: 9
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderShuttleConsoleBoardReward
+  entity: ShuttleConsoleCircuitboard
+  cost: 13
+  maxCount: 2
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderPowerConsoleBoardReward
+  entity: PowerComputerCircuitboard
+  cost: 13
+  maxCount: 2
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderMassScannerConsoleBoardReward
+  entity: RadarConsoleCircuitboard
+  cost: 13
+  maxCount: 2
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderWallmountSubstationFlatpackReward
+  entity: RepairOrderWallmountSubstationFlatpack
+  cost: 13
+  maxCount: 5
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderGoldReward
+  entity: IngotGold
+  cost: 14
+  maxCount: 10
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderRocketThrusterFlatpackReward
+  entity: RepairOrderThrusterMediumFlatpack
+  cost: 19
+  maxCount: 3
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderSubstationFlatpackReward
+  entity: RepairOrderSubstationFlatpack
+  cost: 19
+  maxCount: 5
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderMiniGravityFlatpackReward
+  entity: GravityGenMiniFlatpack
+  cost: 25
+  maxCount: 1
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderUraniumReward
+  entity: SheetUranium
+  cost: 28
+  maxCount: 10
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderApuFlatpackReward
+  entity: RepairOrderApuFlatpack
+  cost: 31
+  maxCount: 10
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderRtgFlatpackReward
+  entity: RepairOrderRtgFlatpack
+  cost: 31
+  maxCount: 5
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderShuttleBoardBundleReward
+  entity: RepairOrderShuttleBoardBundle
+  cost: 31
+  maxCount: 10
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderLiquidNitrogenCanisterReward
+  entity: LiquidNitrogenCanister
+  cost: 31
+  maxCount: 5
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderLiquidOxygenCanisterReward
+  entity: LiquidOxygenCanister
+  cost: 31
+  maxCount: 5
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderAutolatheFlatpackReward
+  entity: RepairOrderAutolatheFlatpack
+  cost: 63
+  maxCount: 5
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderFixiriumCanisterReward
+  entity: FixiriumCanister
+  cost: 63
+  maxCount: 5
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderMassScannerReward
+  entity: BluespaceHandHeldMassScanner
+  cost: 126
+  maxCount: 1
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: RepairOrderPlasticReward
+  entity: SheetPlastic
+  cost: 8
+  maxCount: 3
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: RepairOrderThrusterFlatpackReward
+  entity: ThrusterFlatpack
+  cost: 13
+  maxCount: 10
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: RepairOrderGyroscopeFlatpackReward
+  entity: GyroscopeFlatpack
+  cost: 13
+  maxCount: 2
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: RepairOrderSmesBasicFlatpackReward
+  entity: RepairOrderSmesBasicFlatpack
+  cost: 19
+  maxCount: 5
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: RepairOrderConstructionBagReward
+  entity: ConstructionBag
+  cost: 32
+  maxCount: 10
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: RepairOrderEngineeringBoardBundleReward
+  entity: RepairOrderEngineeringBoardBundle
+  cost: 32
+  maxCount: 10
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: RepairOrderVoidJetpackReward
+  entity: JetpackVoidFilled
+  cost: 38
+  maxCount: 1
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: RepairOrderBlindingMagbootsReward
+  entity: ClothingShoesBootsMagBlinding
+  cost: 38
+  maxCount: 1
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: RepairOrderFilledConstructionBagReward
+  entity: ConstructionBagRandomFilled
+  cost: 63
+  maxCount: 10
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: RepairOrderSmesAdvancedFlatpackReward
+  entity: RepairOrderSmesAdvancedFlatpack
+  cost: 38
+  maxCount: 3
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: RepairOrderRcdReward
+  entity: RCD
+  cost: 38
+  maxCount: 1
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: RepairOrderPowerDrillReward
+  entity: PowerDrill
+  cost: 64
+  maxCount: 1
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: RepairOrderJawsOfLifeReward
+  entity: JawsOfLife
+  cost: 76
+  maxCount: 1
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: RepairOrderAdvancedWelderReward
+  entity: WelderExperimental
+  cost: 98
+  maxCount: 1
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: RepairOrderToolBraceletReward
+  entity: ToolSelectionBracelet
+  cost: 95
+  maxCount: 2
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: RepairOrderClothingOuterHardsuitTaipanAtmosphericsEngineerReward
+  entity: ClothingOuterHardsuitTaipanAtmosphericsEngineer
+  cost: 126
+  maxCount: 1
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: RepairOrderRestorerGogglesReward
+  entity: ClothingEyesGlassesRepairRestorer
+  cost: 127
+  maxCount: 5
+  minimumShopLevel: 3
+  classified: true
+
+- type: repairReward
+  id: RepairOrderClothingBackpackRIGEngineerReward
+  entity: ClothingBackpackRIGEngineer
+  cost: 282
+  maxCount: 1
+  minimumShopLevel: 3
+  classified: true
+
+- type: repairReward
+  id: RepairOrderTitaniumReward
+  entity: SheetTitanium
+  cost: 10
+  maxCount: 15
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: RepairOrderPlastitaniumReward
+  entity: SheetPlastitanium
+  cost: 15
+  maxCount: 15
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: RepairOrderHighPowerCellReward
+  entity: PowerCellHigh
+  cost: 96
+  maxCount: 2
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: RepairOrderMicroreactorCellReward
+  entity: PowerCellMicroreactor
+  cost: 321
+  maxCount: 1
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: RepairOrderMeteorDefenseTargetingModuleReward
+  entity: MeteorDefenseTargetingModule
+  cost: 385
+  maxCount: 1
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: RepairOrderHydrogenCanisterReward
+  entity: HydrogenCanister
+  cost: 1283
+  maxCount: 5
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: RepairOrderHolofanProjectorReward
+  entity: HolofanProjector
+  cost: 13
+  maxCount: 1
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: RepairOrderRCDSyndicateReward
+  entity: RCDSyndicate
+  cost: 65
+  maxCount: 1
+  minimumShopLevel: 5
+  classified: true
+  emagOnly: true
+
+- type: repairReward
+  id: RepairOrderHandCuttingMachineReward
+  entity: HandCuttingMachine
+  cost: 129
+  maxCount: 1
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: RepairOrderBluespaceConstructionBagReward
+  entity: ConstructionBagOfHolding
+  cost: 195
+  maxCount: 1
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: RepairOrderTritiumCanisterReward
+  entity: TritiumCanister
+  cost: 324
+  maxCount: 5
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: RepairOrderFilledBluespaceConstructionBagReward
+  entity: ConstructionBagOfHoldingRandomFilled
+  cost: 372
+  maxCount: 1
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: RepairOrderFrezonCanisterReward
+  entity: FrezonCanister
+  cost: 647
+  maxCount: 5
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: RepairOrderReconstructionCartridgeReward
+  entity: RepairReconstructionCartridge
+  cost: 33
+  maxCount: 10
+  minimumShopLevel: 6
+
+- type: repairReward
+  id: RepairOrderClothingBackpackRIGERTEngineerReward
+  entity: ClothingBackpackRIGERTEngineer
+  cost: 435
+  maxCount: 1
+  minimumShopLevel: 6
+  emagOnly: true
+
+- type: repairReward
+  id: RepairOrderNitriatiumCanisterReward
+  entity: NitriatiumCanister
+  cost: 653
+  maxCount: 5
+  minimumShopLevel: 6
+
+- type: repairReward
+  id: RepairOrderHyperNobliumCanisterReward
+  entity: HyperNobliumCanister
+  cost: 979
+  maxCount: 5
+  minimumShopLevel: 6
+
+- type: repairReward
+  id: RepairOrderReconstructionTabletReward
+  entity: RepairReconstructionTablet
+  cost: 3000
+  maxCount: 5
+  minimumShopLevel: 6
+
+- type: repairReward
+  id: RepairOrderClothingNeckCloakCeReward
+  entity: ClothingNeckCloakCe
+  cost: 29
+  maxCount: 1
+  minimumShopLevel: 7
+  classified: true
+
+- type: repairReward
+  id: RepairOrderClothingNeckCloakCatReward
+  entity: ClothingNeckCloakCat
+  cost: 29
+  maxCount: 1
+  minimumShopLevel: 7
+  classified: true
+
+- type: repairReward
+  id: RepairOrderClothingNeckCloakSrReward
+  entity: ClothingNeckCloakSr
+  cost: 43
+  maxCount: 1
+  minimumShopLevel: 7
+  classified: true
+
+- type: repairReward
+  id: RepairOrderClothingNeckCloakPirateCapReward
+  entity: ClothingNeckCloakPirateCap
+  cost: 58
+  maxCount: 1
+  minimumShopLevel: 7
+  classified: true
+
+- type: repairReward
+  id: RepairOrderRepairCrewPowerDrillReward
+  entity: RepairCrewPowerDrill
+  cost: 66
+  maxCount: 1
+  minimumShopLevel: 7
+
+- type: repairReward
+  id: RepairOrderRepairCrewWelderReward
+  entity: RepairCrewWelder
+  cost: 66
+  maxCount: 1
+  minimumShopLevel: 7
+
+- type: repairReward
+  id: RepairOrderRepairCrewJawsOfLifeReward
+  entity: RepairCrewJawsOfLife
+  cost: 99
+  maxCount: 1
+  minimumShopLevel: 7
+
+- type: repairReward
+  id: RepairOrderClothingEyesHudGreenBeretReward
+  entity: ClothingEyesHudGreenBeret
+  cost: 266
+  maxCount: 1
+  minimumShopLevel: 7
+  classified: true
+
+- type: repairReward
+  id: RepairOrderClothingOuterHardsuitRepairOrderEngineerReward
+  entity: ClothingOuterHardsuitRepairOrderEngineer
+  cost: 658
+  maxCount: 1
+  minimumShopLevel: 7
+  classified: true
+
+- type: repairReward
+  id: RepairOrderRepairCrewMagbootsReward
+  entity: ClothingShoesBootsMagRepairCrew
+  cost: 133
+  maxCount: 1
+  minimumShopLevel: 8
+
+- type: repairReward
+  id: RepairOrderRepairCrewRcdReward
+  entity: RepairCrewRCD
+  cost: 166
+  maxCount: 1
+  minimumShopLevel: 8
+
+- type: repairReward
+  id: RepairOrderOxygenGasMinerMachineCircuitboardReward
+  entity: OxygenGasMinerMachineCircuitboard
+  cost: 398
+  maxCount: 1
+  minimumShopLevel: 8
+  classified: true
+
+- type: repairReward
+  id: RepairOrderNitrogenGasMinerMachineCircuitboardReward
+  entity: NitrogenGasMinerMachineCircuitboard
+  cost: 398
+  maxCount: 1
+  minimumShopLevel: 8
+  classified: true
+
+- type: repairReward
+  id: RepairOrderPlasmaGasMinerMachineCircuitboardReward
+  entity: PlasmaGasMinerMachineCircuitboard
+  cost: 398
+  maxCount: 1
+  minimumShopLevel: 8
+  classified: true
+
+- type: repairReward
+  id: RepairOrderRepairCrewBeltReward
+  entity: ClothingBeltRepairCrewFilled
+  shopName: repair-orders-shop-filled-repair-belt
+  shopIcon:
+  - sprite: _DeadSpace/_Soyuz/Clothing/Belt/repair_crew.rsi
+    state: icon
+  - sprite: _DeadSpace/_Soyuz/Clothing/Belt/repair_crew_overlay.rsi
+    state: drill
+  - sprite: _DeadSpace/_Soyuz/Clothing/Belt/repair_crew_overlay.rsi
+    state: jaws
+  - sprite: _DeadSpace/_Soyuz/Clothing/Belt/repair_crew_overlay.rsi
+    state: multitool
+  cost: 398
+  maxCount: 1
+  minimumShopLevel: 8
+
+- type: repairReward
+  id: RepairOrderGasMinerNitrogenIndustrialCoreReward
+  entity: GasMinerNitrogenIndustrialCore
+  cost: 531
+  maxCount: 1
+  minimumShopLevel: 8
+
+- type: repairReward
+  id: RepairOrderGasMinerOxygenIndustrialCoreReward
+  entity: GasMinerOxygenIndustrialCore
+  cost: 531
+  maxCount: 1
+  minimumShopLevel: 8
+
+- type: repairReward
+  id: RepairOrderGasMinerIndustrialCoreReward
+  entity: GasMinerIndustrialCore
+  cost: 664
+  maxCount: 1
+  minimumShopLevel: 8
+
+- type: repairReward
+  id: RepairOrderRestorerCloakReward
+  entity: ClothingNeckCloakRepairRestorer
+  cost: 133
+  maxCount: 1
+  minimumShopLevel: 9
+  classified: true
+
+- type: repairReward
+  id: RepairOrderTungstenTlecCanisterReward
+  entity: TungstenTlecCanister
+  cost: 5000
+  maxCount: 2
+  minimumShopLevel: 10
+  classified: true
+
+- type: repairRewardPool
+  id: RepairOrderEngineeringRewardPool
+  deliveryContainer: RepairOrderRewardCrate
+  shopLevelThresholds: [0, 100, 200, 350, 500, 650, 800, 1000, 1200, 1400]
+  baseReputationByDifficulty: [100, 150, 200, 350, 450, 600, 800, 1000, 2000, 5000]
+  qualityBands:
+  - minPercent: 0
+    maxPercent: 39
+    multiplierPercent: 0
+  - minPercent: 40
+    maxPercent: 59
+    multiplierPercent: 50
+  - minPercent: 60
+    maxPercent: 74
+    multiplierPercent: 75
+  - minPercent: 75
+    maxPercent: 89
+    multiplierPercent: 100
+  - minPercent: 90
+    maxPercent: 99
+    multiplierPercent: 115
+  - minPercent: 100
+    maxPercent: 100
+    multiplierPercent: 130
+  rewards:
+  - RepairOrderCreditsReward
+  - RepairOrderRodsReward
+  - RepairOrderCableReward
+  - RepairOrderCableMvReward
+  - RepairOrderCableHvReward
+  - RepairOrderSteelReward
+  - RepairOrderGlassReward
+  - RepairOrderWoodPlankReward
+  - RepairOrderClothReward
+  - RepairOrderIngotTungstenReward
+  - RepairOrderPlasteelReward
+  - RepairOrderPlasmaGlassReward
+  - RepairOrderPlasmaReward
+  - RepairOrderUraniumGlassReward
+  - RepairOrderReinforcedGlassReward
+  - RepairOrderTungstenReward
+  - RepairOrderSilverReward
+  - RepairOrderRcdAmmoReward
+  - RepairOrderShuttleConsoleBoardReward
+  - RepairOrderPowerConsoleBoardReward
+  - RepairOrderMassScannerConsoleBoardReward
+  - RepairOrderWallmountSubstationFlatpackReward
+  - RepairOrderGoldReward
+  - RepairOrderRocketThrusterFlatpackReward
+  - RepairOrderSubstationFlatpackReward
+  - RepairOrderMiniGravityFlatpackReward
+  - RepairOrderUraniumReward
+  - RepairOrderApuFlatpackReward
+  - RepairOrderRtgFlatpackReward
+  - RepairOrderShuttleBoardBundleReward
+  - RepairOrderLiquidNitrogenCanisterReward
+  - RepairOrderLiquidOxygenCanisterReward
+  - RepairOrderAutolatheFlatpackReward
+  - RepairOrderFixiriumCanisterReward
+  - RepairOrderMassScannerReward
+  - RepairOrderPlasticReward
+  - RepairOrderThrusterFlatpackReward
+  - RepairOrderGyroscopeFlatpackReward
+  - RepairOrderSmesBasicFlatpackReward
+  - RepairOrderConstructionBagReward
+  - RepairOrderEngineeringBoardBundleReward
+  - RepairOrderVoidJetpackReward
+  - RepairOrderBlindingMagbootsReward
+  - RepairOrderFilledConstructionBagReward
+  - RepairOrderSmesAdvancedFlatpackReward
+  - RepairOrderRcdReward
+  - RepairOrderPowerDrillReward
+  - RepairOrderJawsOfLifeReward
+  - RepairOrderToolBraceletReward
+  - RepairOrderAdvancedWelderReward
+  - RepairOrderClothingOuterHardsuitTaipanAtmosphericsEngineerReward
+  - RepairOrderRestorerGogglesReward
+  - RepairOrderClothingBackpackRIGEngineerReward
+  - RepairOrderTitaniumReward
+  - RepairOrderPlastitaniumReward
+  - RepairOrderHighPowerCellReward
+  - RepairOrderMicroreactorCellReward
+  - RepairOrderMeteorDefenseTargetingModuleReward
+  - RepairOrderHydrogenCanisterReward
+  - RepairOrderHolofanProjectorReward
+  - RepairOrderRCDSyndicateReward
+  - RepairOrderHandCuttingMachineReward
+  - RepairOrderBluespaceConstructionBagReward
+  - RepairOrderTritiumCanisterReward
+  - RepairOrderFilledBluespaceConstructionBagReward
+  - RepairOrderFrezonCanisterReward
+  - RepairOrderReconstructionCartridgeReward
+  - RepairOrderClothingBackpackRIGERTEngineerReward
+  - RepairOrderNitriatiumCanisterReward
+  - RepairOrderHyperNobliumCanisterReward
+  - RepairOrderReconstructionTabletReward
+  - RepairOrderClothingNeckCloakCeReward
+  - RepairOrderClothingNeckCloakCatReward
+  - RepairOrderClothingNeckCloakSrReward
+  - RepairOrderClothingNeckCloakPirateCapReward
+  - RepairOrderRepairCrewPowerDrillReward
+  - RepairOrderRepairCrewWelderReward
+  - RepairOrderRepairCrewJawsOfLifeReward
+  - RepairOrderClothingEyesHudGreenBeretReward
+  - RepairOrderClothingOuterHardsuitRepairOrderEngineerReward
+  - RepairOrderRepairCrewMagbootsReward
+  - RepairOrderRepairCrewRcdReward
+  - RepairOrderOxygenGasMinerMachineCircuitboardReward
+  - RepairOrderNitrogenGasMinerMachineCircuitboardReward
+  - RepairOrderPlasmaGasMinerMachineCircuitboardReward
+  - RepairOrderRepairCrewBeltReward
+  - RepairOrderGasMinerNitrogenIndustrialCoreReward
+  - RepairOrderGasMinerOxygenIndustrialCoreReward
+  - RepairOrderGasMinerIndustrialCoreReward
+  - RepairOrderRestorerCloakReward
+  - RepairOrderTungstenTlecCanisterReward

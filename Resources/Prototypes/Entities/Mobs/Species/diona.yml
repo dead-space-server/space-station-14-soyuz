@@ -7,6 +7,10 @@
   components:
   - type: HumanoidAppearance
     species: Diona
+  # DS14-start
+  - type: CorpseBurning
+    messageType: plant
+  # DS14-end
   - type: Satiation
     satiations:
       Hunger:
@@ -124,7 +128,6 @@
     - GeneralLanguage
     - DionaLanguage
   # DS14-Languages-end
-
 
 - type: entity
   parent: BaseSpeciesDummy

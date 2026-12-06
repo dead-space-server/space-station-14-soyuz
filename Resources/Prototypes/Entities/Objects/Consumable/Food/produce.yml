@@ -317,6 +317,7 @@
   - type: Extractable
     grindableSolutionName: food
   - type: DamageOnInteract
+    speciesBlacklist: [ Skeleton ] # DS14
     damage:
       types:
         Heat: 4
@@ -2262,7 +2263,7 @@
   - type: Sprite
     sprite: Objects/Specific/Hydroponics/holymelon.rsi
   - type: Produce
-    plantId: WatermelonPlants
+    plantId: HolymelonPlants # DS14-Soyuz
   - type: Extractable
     juiceSolution:
       reagents:

@@ -1,5 +1,3 @@
-# DS14 ERT
-
 # Leader
 ## Amber
 - type: job
@@ -33,12 +31,12 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
+      isHead: true
 #DS14-Soyuz-end
   ranks:
     NKVBRankCaptain:
@@ -81,6 +79,7 @@
     - CriminalRecordsMonitor
     - HandheldCrewMonitor
     - MedkitCombatFilled
+    - EvacZoneTabletSobr # DS14-Soyuz    
 
 ## Red
 - type: job
@@ -114,12 +113,12 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
+      isHead: true
 #DS14-Soyuz-end
   ranks:
     NKVBRankCaptain:
@@ -152,10 +151,13 @@
     pocket2: DoorRemoteCustom
   storage:
     back:
+    # DS14-Soyuz-start
     - ERTloadoutRedPrimaryLeader
     - ERTloadoutRedSecondaryLeader
     - ERTloadoutRedSupport
     - UplinkERTRed
+    - EvacZoneTabletSobr
+    # DS14-Soyuz-end
     - BoxCardboardERT
     - PinpointerNuclear
     - CrowbarRed
@@ -195,12 +197,12 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
+      isHead: true
 #DS14-Soyuz-end
   ranks:
     NKVBRankCaptain:
@@ -233,11 +235,13 @@
     pocket2: DoorRemoteCustom
   storage:
     back:
+    # DS14-Soyuz-start
     - ERTloadoutGammaPrimaryLeader
     - ERTloadoutGammaSecondaryLeader
     - ERTloadoutGammaSupport
-    - ERTloadoutMelee
     - UplinkERTGamma
+    - EvacZoneTabletSobr
+    # DS14-Soyuz-end
     - BoxCardboardERT
     - PinpointerNuclear
     - CrowbarRed
@@ -274,12 +278,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -290,11 +293,7 @@
     - !type:RoleTimeRequirement
       role: JobERTSecurityAmber
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTSecurityAmber
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -357,12 +356,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -373,11 +371,7 @@
     - !type:RoleTimeRequirement
       role: JobERTSecurityRed
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTSecurityRed
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -386,9 +380,9 @@
     jumpsuit: ClothingUniformJumpsuitERTSecurity
     back: ClothingBackpackERTSecurity
     eyes: ClothingEyesHudERT
-    ears: ClothingHeadsetCentCom
+    ears: ClothingHeadsetAltAERT
     gloves: ClothingHandsGlovesCombat
-    outerClothing: ClothingOuterHardsuitERTRedSecurity
+    outerClothing: ClothingOuterHardsuitERTSecurity
     suitstorage: JetpackSecurityFilled
     shoes: ADTClothingShoesBootsMagERT
     id: ERTSecurityRedPDA
@@ -399,14 +393,13 @@
     back:
     - ERTloadoutRedPrimary
     - ERTloadoutRedSecondary
-    - ERTloadoutMelee
+    - UplinkERTRed # DS14-Soyuz
     - BoxCardboardERT
     - CrowbarRed
     - PinpointerNuclear
     - MedkitCombatFilled
     - InjectorCaseERTFilled
     - WeaponDisabler
-    - UplinkERTRed
 
 ## Gamma
 - type: job
@@ -436,12 +429,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -452,11 +444,7 @@
     - !type:RoleTimeRequirement
       role: JobERTSecurityGamma
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTSecurityGamma
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -478,15 +466,16 @@
     back:
     - ERTloadoutGammaPrimary
     - ERTloadoutGammaSecondary
+    # DS14-Soyuz-start
     - ERTloadoutGammaSupport
-    - ERTloadoutMelee
-    - BoxCardboardERTGamma
+    - UplinkERTGamma
+    # DS14-Soyuz-end
+    - BoxCardboardERT
     - CrowbarRed
     - PinpointerNuclear
     - BSAACombatKitFilled
     - InjectorCaseERTFilled
     - WeaponDisabler
-    - UplinkERTGamma
 
 # Medical
 ## Amber
@@ -517,12 +506,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -533,11 +521,7 @@
     - !type:RoleTimeRequirement
       role: JobERTMedicalAmber
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTMedicalAmber
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -602,12 +586,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -618,11 +601,7 @@
     - !type:RoleTimeRequirement
       role: JobERTMedicalRed
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTMedicalRed
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -631,9 +610,9 @@
     jumpsuit: ClothingUniformJumpsuitERTMedic
     back: ClothingBackpackERTMedical
     eyes: ClothingEyesHudERTGamma
-    ears: ClothingHeadsetCentCom
+    ears: ClothingHeadsetAltAERT
     gloves: ClothingHandsGlovesCombat
-    outerClothing: ClothingOuterHardsuitERTRedMedic
+    outerClothing: ClothingOuterHardsuitERTMedical
     suitstorage: JetpackSecurityFilled
     shoes: ADTClothingShoesBootsMagERT
     id: ERTMedicRedPDA
@@ -644,8 +623,7 @@
     back:
     - ERTloadoutRedPrimary
     - ERTloadoutRedSecondary
-    - ERTloadoutRedSupport
-    - ERTloadoutMelee
+    - UplinkERTRed # DS14-Soyuz
     - BoxCardboardERT
     - DefibrillatorCompact
     - PinpointerNuclear
@@ -686,12 +664,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -702,11 +679,7 @@
     - !type:RoleTimeRequirement
       role: JobERTMedicalGamma
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTMedicalGamma
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -729,9 +702,8 @@
     - ERTloadoutGammaPrimary
     - ERTloadoutGammaSecondary
     - ERTloadoutGammaSupport
-    - UplinkERTGamma
-    - ERTloadoutMelee
-    - BoxCardboardERTGamma
+    - UplinkERTGamma # DS14-Soyuz
+    - BoxCardboardERT
     - DefibrillatorCompact
     - PinpointerNuclear
     - JugTheCircleOmnizine
@@ -769,12 +741,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -785,11 +756,7 @@
     - !type:RoleTimeRequirement
       role: JobERTEngineerAmber
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTEngineerAmber
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -854,12 +821,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -870,11 +836,7 @@
     - !type:RoleTimeRequirement
       role: JobERTEngineerRed
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTEngineerRed
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -934,12 +896,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -950,11 +911,7 @@
     - !type:RoleTimeRequirement
       role: JobERTEngineerGamma
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTEngineerGamma
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -1014,12 +971,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -1030,11 +986,7 @@
     - !type:RoleTimeRequirement
       role: JobERTJanitorAmber
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTJanitorAmber
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -1092,12 +1044,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -1108,11 +1059,7 @@
     - !type:RoleTimeRequirement
       role: JobERTJanitorRed
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTJanitorRed
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear
@@ -1169,12 +1116,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -1185,11 +1131,7 @@
     - !type:RoleTimeRequirement
       role: JobERTJanitorGamma
       time: 54000 # 15 hours
-    NKVBRankSergeant:
-    - !type:RoleTimeRequirement
-      role: JobERTJanitorGamma
-      time: 27000 # 7.5 hours
-    NKVBRankPilot: []
+    NKVBRankSergeant: []
 #DS14-Soyuz-end
 
 - type: startingGear

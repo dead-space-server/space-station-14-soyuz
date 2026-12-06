@@ -21,8 +21,6 @@
     - type: NpcFactionMember
       factions:
       - CentralCommand
-    - type: Skill
-      group: ALL
   supervisors: job-supervisors-centcom-administrator
 
 - type: startingGear
@@ -40,7 +38,6 @@
     back: ClothingBackpackMilitarySatchel
     shoes: ClothingShoesBootsJackFilled
     eyes: ClothingEyesGlassesHiddenSecurity
-    suitstorage: WeaponRifleAKMCY
     pocket1: TelescopicShield
     pocket2: WeaponPistolX01
   storage:
@@ -49,3 +46,18 @@
      - MagazineLightRifle
      - MagazineLightRifle
      - MagazineLightRifle
+     - WeaponRifleAKMCY
+
+- type: chameleonOutfit
+  id: OfficerGSChameleonOutfit
+  job: OfficerGS
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitCentcomOfficer
+    shoes: ClothingShoesBootsJackFilled
+    head: ClothingHeadHatBeretCentcomNaval
+    mask: ClothingMaskGasSecurity
+    eyes: ClothingEyesGlassesHiddenSecurity
+    gloves: ClothingHandsGlovesCombat
+    outerClothing: ClothingOuterCoatCentcomOfficer
+    ears: ClothingHeadsetAltCentCom
+    back: ClothingBackpackMilitarySatchel

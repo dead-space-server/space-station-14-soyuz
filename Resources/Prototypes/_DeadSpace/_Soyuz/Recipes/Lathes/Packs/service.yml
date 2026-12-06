@@ -4,3 +4,17 @@
   - CloningConsoleComputerCircuitboardSoyuz
   - ExperimentalCloningPodMachineCircuitboard
   - MedicalScannerMachineCircuitboardSoyuz
+
+- type: latheRecipePack
+  id: PolaroidCamera
+  recipes:
+  - PolaroidCamera
+  - PolaroidCartridge
+
+- type: latheRecipePack
+  id: SoyuzOrderBoards
+  recipes:
+  - RepairOrdersComputerCircuitboard
+  - SoyuzMedicalPatientReceiverMachineCircuitboard
+  - SoyuzMedicalPatientSenderMachineCircuitboard
+  - SoyuzMedicalReagentOrderMachineCircuitboard

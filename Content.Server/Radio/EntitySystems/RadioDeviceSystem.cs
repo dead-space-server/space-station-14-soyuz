@@ -14,7 +14,10 @@ using Content.Shared.Speech;
 using Content.Shared.Speech.Components;
 using Robust.Shared.Prototypes;
 using Content.Shared.DeadSpace.Languages.Components;
-
+using Content.Shared.Verbs;// DS14
+using Content.Shared.Database;// DS14
+using Robust.Shared.Player;// DS14
+using Content.Shared.DeadSpace._Soyuz.Radio; // DS14-Soyuz
 namespace Content.Server.Radio.EntitySystems;
 
 /// <summary>
@@ -30,7 +33,7 @@ public sealed class RadioDeviceSystem : SharedRadioDeviceSystem
     [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
 
     // Used to prevent a shitter from using a bunch of radios to spam chat.
-    private HashSet<(string, EntityUid, RadioChannelPrototype)> _recentlySent = new();
+    private HashSet<(string, EntityUid, RadioChannelPrototype, int)> _recentlySent = new(); // DS14-Soyuz
 
     public override void Initialize()
     {
@@ -50,6 +53,8 @@ public sealed class RadioDeviceSystem : SharedRadioDeviceSystem
         SubscribeLocalEvent<IntercomComponent, ToggleIntercomMicMessage>(OnToggleIntercomMic);
         SubscribeLocalEvent<IntercomComponent, ToggleIntercomSpeakerMessage>(OnToggleIntercomSpeaker);
         SubscribeLocalEvent<IntercomComponent, SelectIntercomChannelMessage>(OnSelectIntercomChannel);
+
+        SubscribeLocalEvent<RadioMicrophoneComponent, GetVerbsEvent<Verb>>(OnGetVerb); // DS14
     }
 
     public override void Update(float frameTime)
@@ -141,10 +146,14 @@ public sealed class RadioDeviceSystem : SharedRadioDeviceSystem
             return;
 
         var proto = _protoMan.Index<RadioChannelPrototype>(component.BroadcastChannel);
+        // DS14-Soyuz start
+        var frequency = component.BroadcastChannel == TunableRadioComponent.Channel &&
+            TryComp<TunableRadioComponent>(uid, out var tuning) ? tuning.Frequency : proto.Frequency;
+        // DS14-Soyuz end
 
         using (args.PushGroup(nameof(RadioMicrophoneComponent)))
         {
-            args.PushMarkup(Loc.GetString("handheld-radio-component-on-examine", ("frequency", proto.Frequency)));
+            args.PushMarkup(Loc.GetString("handheld-radio-component-on-examine", ("frequency", frequency))); // DS14-Soyuz
             args.PushMarkup(Loc.GetString("handheld-radio-component-chennel-examine",
                 ("channel", proto.LocalizedName)));
         }
@@ -152,11 +161,15 @@ public sealed class RadioDeviceSystem : SharedRadioDeviceSystem
 
     private void OnListen(EntityUid uid, RadioMicrophoneComponent component, ListenEvent args)
     {
-        if (HasComp<RadioSpeakerComponent>(args.Source))
+        if (!component.Enabled || HasComp<RadioSpeakerComponent>(args.Source)) // DS14-Soyuz
             return; // no feedback loops please.
 
         var channel = _protoMan.Index<RadioChannelPrototype>(component.BroadcastChannel)!;
-        if (_recentlySent.Add((args.Message, args.Source, channel)))
+        // DS14-Soyuz start
+        var frequency = component.BroadcastChannel == TunableRadioComponent.Channel &&
+            TryComp<TunableRadioComponent>(uid, out var tuning) ? tuning.Frequency : channel.Frequency;
+        // DS14-Soyuz end
+        if (_recentlySent.Add((args.Message, args.Source, channel, frequency))) // DS14-Soyuz
             _radio.SendRadioMessage(args.Source, args.Message, channel, uid);
     }
 
@@ -171,7 +184,7 @@ public sealed class RadioDeviceSystem : SharedRadioDeviceSystem
 
     private void OnReceiveRadio(EntityUid uid, RadioSpeakerComponent component, ref RadioReceiveEvent args)
     {
-        if (uid == args.RadioSource)
+        if (!component.Enabled || uid == args.RadioSource) // DS14-Soyuz
             return;
 
         var nameEv = new TransformSpeakerNameEvent(args.MessageSource, Name(args.MessageSource));
@@ -253,4 +266,62 @@ public sealed class RadioDeviceSystem : SharedRadioDeviceSystem
             speaker.Channels = new() { channel.Value };
         Dirty(ent);
     }
+
+    // DS14-start
+    //Не совсем правильная реализация, но быстро и не нужно много переделывать.
+    private void OnGetVerb(EntityUid uid, RadioMicrophoneComponent component, GetVerbsEvent<Verb> args)
+    {
+        if (HasComp<ActorComponent>(uid) ||
+                !args.CanAccess ||
+                !args.CanInteract ||
+                !args.CanComplexInteract)
+            return;
+
+        if (!component.ToggleOnInteract)
+            return;
+
+        if (!component.Enabled)
+            return;
+
+        if (component.PowerRequired && !this.IsPowered(uid, EntityManager))
+            return;
+
+        var on = HasComp<ActiveListenerComponent>(uid);
+        args.Verbs.Add(new Verb
+        {
+            Priority = 1,
+            Disabled = on,
+            Category = VerbCategory.Microphone,
+            Text = Loc.GetString("handheld-radio-component-mic-on-set"),
+            Impact = LogImpact.Low,
+            DoContactInteraction = false,
+            CloseMenu = true,
+            Act = () =>
+            {
+                var state = Loc.GetString(!on ? "handheld-radio-component-mic-on-state" : "handheld-radio-component-mic-off-state");
+                var message = Loc.GetString("handheld-radio-component-mic-change", ("microphonState", state));
+                _popup.PopupEntity(message, args.User, args.User);
+                EnsureComp<ActiveListenerComponent>(uid).Range = component.ListenRange;
+            },
+        });
+
+        args.Verbs.Add(new Verb
+        {
+            Priority = 0,
+            Disabled = !on,
+            Category = VerbCategory.Microphone,
+            Text = Loc.GetString("handheld-radio-component-mic-off-set"),
+            Impact = LogImpact.Low,
+            DoContactInteraction = false,
+            CloseMenu = true,
+            Act = () =>
+            {
+                var state = Loc.GetString(!on ? "handheld-radio-component-mic-on-state" : "handheld-radio-component-mic-off-state");
+                var message = Loc.GetString("handheld-radio-component-mic-change", ("microphonState", state));
+                _popup.PopupEntity(message, args.User, args.User);
+                RemCompDeferred<ActiveListenerComponent>(uid);
+            }
+        });
+    }
+    // DS14-end
 }

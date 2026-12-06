@@ -54,6 +54,7 @@ public abstract partial class SharedStunSystem
         // Startup and Shutdown
         SubscribeLocalEvent<KnockedDownComponent, ComponentInit>(OnKnockInit);
         SubscribeLocalEvent<KnockedDownComponent, ComponentShutdown>(OnKnockShutdown);
+        SubscribeLocalEvent<DeferredKnockdownRemovalEvent>(OnDeferredKnockdownRemoval); // DS14-Soyuz
 
         // Action blockers
         SubscribeLocalEvent<KnockedDownComponent, BuckleAttemptEvent>(OnBuckleAttempt);
@@ -116,7 +117,10 @@ public abstract partial class SharedStunSystem
     {
         if (HasComp<StunImmuneComponent>(entity.Owner))
         {
-            RemCompDeferred<KnockedDownComponent>(entity);
+            // DS14-Soyuz-start: let component initialization finish before requesting removal.
+            if (!GameTiming.ApplyingState)
+                QueueLocalEvent(new DeferredKnockdownRemovalEvent(entity));
+            // DS14-Soyuz-end
             return;
         }
 
@@ -379,10 +383,14 @@ public abstract partial class SharedStunSystem
         return !ev.Cancelled;
     }
 
-    private bool StandingBlocked(Entity<KnockedDownComponent> entity)
+    // DS14-start
+    private bool StandingBlocked(Entity<KnockedDownComponent> entity, bool force = false)
+    // DS14-end
     {
-        if (!TryStand(entity))
+        // DS14-start
+        if (force ? !CanForceStandNow(entity) : !TryStand(entity))
             return true;
+        // DS14-end
 
         if (!IntersectingStandingColliders(entity.Owner))
             return false;
@@ -392,6 +400,27 @@ public abstract partial class SharedStunSystem
         return true;
 
     }
+
+    // DS14-start
+    private bool CanForceStandNow(Entity<KnockedDownComponent> entity)
+    {
+        // Damage extends NextUpdate to interrupt normal standing. A force stand still respects
+        // movement blockers, but deliberately ignores that extension.
+        if (!Blocker.CanMove(entity))
+            return false;
+
+        var ev = new StandUpAttemptEvent(entity.Comp.AutoStand);
+        RaiseLocalEvent(entity, ref ev);
+
+        if (ev.Autostand != entity.Comp.AutoStand)
+            SetAutoStand((entity.Owner, entity.Comp), ev.Autostand);
+
+        if (ev.Message != null)
+            _popup.PopupClient(ev.Message.Value.Item1, entity, entity, ev.Message.Value.Item2);
+
+        return !ev.Cancelled;
+    }
+    // DS14-end
 
     private void OnForceStandup(ForceStandUpEvent msg, EntitySessionEventArgs args)
     {
@@ -409,8 +438,10 @@ public abstract partial class SharedStunSystem
         // That way if we fail to stand, the game will try to stand for us when we are able to
         SetAutoStand(entity, true);
 
-        if (StandingBlocked((entity, entity.Comp)))
+        // DS14-start
+        if (StandingBlocked((entity, entity.Comp), force: true))
             return;
+        // DS14-end
 
         if (!_hands.TryGetEmptyHand(entity.Owner, out _))
             return;
@@ -452,7 +483,9 @@ public abstract partial class SharedStunSystem
         var ev = new TryForceStandEvent(entity.Comp.ForceStandStamina);
         RaiseLocalEvent(entity, ref ev);
 
-        if (!Stamina.TryTakeStamina(entity, ev.Stamina, entity.Comp, visual: true))
+        // DS14-start
+        if (!Stamina.TryTakeStamina(entity, ev.Stamina, entity.Comp, visual: true, ignoreResist: true))
+        // DS14-end
         {
             _popup.PopupClient(Loc.GetString("knockdown-component-pushup-failure"), entity, entity, PopupType.MediumCaution);
             return false;
@@ -532,15 +565,41 @@ public abstract partial class SharedStunSystem
 
     private void OnWeightlessnessChanged(Entity<KnockedDownComponent> entity, ref WeightlessnessChangedEvent args)
     {
-        // I probably don't need this check since weightless -> non-weightless you shouldn't be knocked down
-        // But you never know.
-        if (!args.Weightless)
+        // DS14-Soyuz-start: gravity can change while a component is starting or being synchronized.
+        if (!args.Weightless || GameTiming.ApplyingState || entity.Comp.LifeStage >= ComponentLifeStage.Stopping ||
+            TerminatingOrDeleted(entity))
             return;
 
-        // Targeted moth attack
-        CancelKnockdownDoAfter((entity, entity.Comp));
-        RemCompDeferred<KnockedDownComponent>(entity);
+        if (entity.Comp.LifeStage < ComponentLifeStage.Running)
+        {
+            QueueLocalEvent(new DeferredKnockdownRemovalEvent(entity));
+            return;
+        }
+
+        ClearInvalidKnockdown(entity);
     }
+
+    private void OnDeferredKnockdownRemoval(DeferredKnockdownRemovalEvent args)
+    {
+        var target = args.Target;
+        if (target.Comp.LifeStage != ComponentLifeStage.Running || TerminatingOrDeleted(target))
+            return;
+
+        if (HasComp<StunImmuneComponent>(target) || TryComp<GravityAffectedComponent>(target, out var gravity) && gravity.Weightless)
+            ClearInvalidKnockdown(target);
+    }
+
+    private void ClearInvalidKnockdown(Entity<KnockedDownComponent> entity)
+    {
+        CancelKnockdownDoAfter((entity, entity.Comp));
+        RemCompDeferred(entity.Owner, entity.Comp);
+    }
+
+    private sealed class DeferredKnockdownRemovalEvent(Entity<KnockedDownComponent> target) : EntityEventArgs
+    {
+        public readonly Entity<KnockedDownComponent> Target = target;
+    }
+    // DS14-Soyuz-end
 
     private void OnHandEquipped(Entity<KnockedDownComponent> entity, ref DidEquipHandEvent args)
     {

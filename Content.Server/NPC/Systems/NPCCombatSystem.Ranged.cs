@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server.DeadSpace._Soyuz.MilitiaOperations; // DS14-Soyuz
 using Content.Server.NPC.Components;
 using Content.Shared.Prototypes;
 using Content.Shared.CombatMode;
@@ -72,12 +73,24 @@ public sealed partial class NPCCombatSystem
             if (comp.Status == CombatStatus.Unspecified)
                 continue;
 
-            if (_steeringQuery.TryGetComponent(uid, out var steering) && steering.Status == SteeringStatus.NoPath)
+            // DS14-Soyuz-start
+            if (IsInactiveMechTarget(comp.Target))
             {
                 comp.Status = CombatStatus.TargetUnreachable;
                 comp.ShootAccumulator = 0f;
                 continue;
             }
+            // DS14-Soyuz-end
+
+            // DS14-Soyuz-start: militia validates every shot independently of its movement path.
+            if (_steeringQuery.TryGetComponent(uid, out var steering) && steering.Status == SteeringStatus.NoPath &&
+                !HasComp<MilitiaOperationActorComponent>(uid))
+            {
+                comp.Status = CombatStatus.TargetUnreachable;
+                comp.ShootAccumulator = 0f;
+                continue;
+            }
+            // DS14-Soyuz-end
 
             if (!_xformQuery.TryGetComponent(comp.Target, out var targetXform) ||
                 !_physicsQuery.TryGetComponent(comp.Target, out var targetBody))
@@ -167,7 +180,12 @@ public sealed partial class NPCCombatSystem
                 continue;
             }
 
+            // DS14-Soyuz-start
             var targetSpot = GetRangedTargetSpot(gun, targetPos, targetBody.LinearVelocity, distance);
+            if (targetSpot != targetPos && TryComp<MilitiaOperationActorComponent>(uid, out var actor) &&
+                AimDirectlyAtErraticTarget(actor, comp.Target, targetXform.Coordinates))
+                targetSpot = targetPos;
+            // DS14-Soyuz-end
 
             // If we have a max rotation speed then do that.
             var goalRotation = (targetSpot - worldPos).ToWorldAngle();
@@ -202,12 +220,7 @@ public sealed partial class NPCCombatSystem
 
             comp.Status = CombatStatus.Normal;
 
-            if (gun.Comp.NextFire > _timing.CurTime)
-            {
-                return;
-            }
-
-            _gun.AttemptShoot(uid, gun, targetCordinates, comp.Target);
+            _gun.AttemptShoot(uid, gun, targetCordinates, comp.Target, holdTrigger: comp.HoldAutomaticTrigger); // DS14-Soyuz
         }
     }
 
@@ -223,8 +236,36 @@ public sealed partial class NPCCombatSystem
         return targetPos + targetVelocity * distance / projectileSpeed;
     }
 
+    // DS14-Soyuz-start
+    private bool AimDirectlyAtErraticTarget(MilitiaOperationActorComponent actor, EntityUid target, EntityCoordinates position)
+    {
+        var now = _timing.CurTime;
+        ref var aim = ref actor.RangedAim;
+        if (aim.Target != target || aim.Position.EntityId != position.EntityId)
+        {
+            aim = (target, position, now, Vector2.Zero, TimeSpan.Zero);
+            return false;
+        }
+
+        // Tiny steps can report normal walking velocity despite nearly zero displacement.
+        var movement = position.Position - aim.Position.Position;
+        var minimumMovement = (float) (now - aim.SampledAt).TotalSeconds * 0.5f;
+        aim.Position = position;
+        aim.SampledAt = now;
+        if (movement.LengthSquared() <= minimumMovement * minimumMovement)
+            return true;
+
+        if (Vector2.Dot(aim.LastMovement, movement) < 0f)
+            aim.DirectUntil = now + TimeSpan.FromSeconds(0.35);
+
+        aim.LastMovement = movement;
+        return aim.DirectUntil > now;
+    }
+    // DS14-Soyuz-end
+
     private bool UsesHitscanAmmo(Entity<GunComponent> gun)
     {
+        if (TryGetNextHitscanAmmo(gun, out var hitscan)) return hitscan; // DS14-Soyuz
         if (TryComp<BatteryAmmoProviderComponent>(gun.Owner, out var battery))
             return IsHitscanAmmoPrototype(battery.Prototype);
 

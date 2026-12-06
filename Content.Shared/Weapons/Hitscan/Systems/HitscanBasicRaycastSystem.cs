@@ -72,7 +72,7 @@ public sealed class HitscanBasicRaycastSystem : EntitySystem
         // DS14: visuals are fired after the hit attempt so reflected traces can be rendered together.
 
         // Admin logging
-        if (result?.HitEntity != null)
+        if (result?.HitEntity != null && !HasComp<HitscanBasicDamageComponent>(ent.Owner)) // DS14
         {
             _log.Add(LogType.HitScanHit,
                 $"{ToPrettyString(shooter):user} hit {ToPrettyString(result.Value.HitEntity):target}"
@@ -104,7 +104,7 @@ public sealed class HitscanBasicRaycastSystem : EntitySystem
         }
 
         var hitEvent = new HitscanRaycastFiredEvent { Data = data };
-        RaiseLocalEvent(ent, ref hitEvent);
+        RaiseLocalEvent(ent, ref hitEvent, broadcast: true); // DS14-Soyuz
 
         if (data.HitEntity != null)
         {

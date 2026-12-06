@@ -1,4 +1,5 @@
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Map; // DS14-Soyuz
 
 namespace Content.Shared.Weapons.Ranged.Events;
 
@@ -19,6 +20,13 @@ public record struct ShotAttemptedEvent
     /// </summary>
     public Entity<GunComponent> Used;
 
+    // DS14-Soyuz-start
+    /// <summary>
+    /// Optional replacement for the aim point of this shot.
+    /// </summary>
+    public EntityCoordinates? AimOverride;
+    // DS14-Soyuz-end
+
     public bool Cancelled { get; private set; }
 
     /// </summary>
@@ -37,3 +45,9 @@ public record struct ShotAttemptedEvent
         Cancelled = false;
     }
 }
+
+// DS14-Soyuz-start
+/// <summary>Raised on the intended target when a gun fires a round at it.</summary>
+[ByRefEvent]
+public readonly record struct GunShotAtTargetEvent(EntityUid Shooter);
+// DS14-Soyuz-end

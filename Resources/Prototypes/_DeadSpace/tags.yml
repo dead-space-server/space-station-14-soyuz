@@ -14,6 +14,9 @@
   id: AnimateSpellBlacklist
 
 - type: Tag
+  id: Ashtray
+
+- type: Tag
   id: BatteryWeaponFireModesSprites
 
 - type: Tag
@@ -45,6 +48,9 @@
 
 - type: Tag
   id: BluespaceHandHeldMassScanner
+
+- type: Tag
+  id: BlueShieldHatUpdateArmor
 
 - type: Tag
   id: DarkFlower
@@ -90,6 +96,9 @@
 
 - type: Tag
   id: CloningPodMachineCircuitboard
+  
+- type: Tag
+  id: CorruptTeleportItem
 
 - type: Tag
   id: CompactDefibrillator
@@ -129,6 +138,12 @@
 
 - type: Tag
   id: DockCentcommERTOfficialShuttle
+
+- type: Tag
+  id: DockCentcommERTFieldOfficerShuttle
+
+- type: Tag
+  id: SealWearable
 
 - type: Tag
   id: DonkCo
@@ -278,6 +293,9 @@
   id: MagazineCarbineSKS
 
 - type: Tag
+  id: MagazineSmartWeaponShingen
+
+- type: Tag
   id: Magmite
 
 - type: Tag
@@ -288,6 +306,7 @@
 
 - type: Tag
   id: MagazineEagleAP
+
 
 - type: Tag
   id: MagazineGurza
@@ -321,6 +340,12 @@
 
 - type: Tag
   id: Medipen
+
+- type: Tag
+  id: MaskGasVoice
+
+- type: Tag
+  id: gasmask
 
 - type: Tag
   id: MukhtarWearable
@@ -479,6 +504,9 @@
   id: VulpkaninEmotes
 
 - type: Tag
+  id: voicesensor 
+
+- type: Tag
   id: WeldingMaskFlame
 
 - type: Tag
@@ -500,6 +528,18 @@
   id: WriteReWrite
 
 - type: Tag
+  id: WeaponRevolverBlueShieldKR19
+
+- type: Tag
   id: YellowFlower
+
+- type: Tag
+  id: GasGrenadeShell
+
+- type: Tag
+  id: GasGrenadeShellRed
+
+- type: Tag
+  id: GasGrenadeShellBlue
 
   # Обязательно в алфавитном порядке

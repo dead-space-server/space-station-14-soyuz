@@ -88,8 +88,8 @@
 - type: entity
   parent: ClothingShoesBootsJackFilled
   id: ClothingShoesBootsBlueShield
-  name: подкованные сапоги оперативника КГБ
-  description: Обувь оперативника КГБ, для боевых операций или боевых действий. Борьба — всё, борьба — всегда.
+  name: подкованные сапоги офицера "Синий Щит"
+  description: Обувь Офицера "Синий Щит", для боевых операций или боевых действий. Борьба — всё, борьба — всегда.
   components:
     - type: Sprite
       sprite: _DeadSpace/Clothing/Shoes/Boots/blueshield_boots.rsi
@@ -101,6 +101,20 @@
   id: ClothingShoesBootsGreenBeret
   name: подкованные сапоги офицера "Зелёный Берет"
   description: Обувь Офицера "Зелёный Берет", для боевых операций или боевых действий. Борьба — всё, борьба — всегда.
+
+- type: entity
+  parent: ClothingShoesBootsBlueShield
+  id: ClothingShoesBootsShinobi
+  name: сапоги "Синоби"
+  description: "Обувь офицера \"Синий Щит\" с усиленным сцеплением: снижает замедление от луж и не даёт поскользнуться, но замедляет на скользких поверхностях."
+  components:
+  - type: NoSlip
+  - type: SlowedOverSlippery
+    slowdownModifier: 0.8
+  - type: SpeedModifierContactCapClothing
+    slowdownResistance: 0.7
+    maxContactWalkSlowdown: 0.8
+    maxContactSprintSlowdown: 0.8
 
 - type: entity
   parent: ClothingShoesBootsJack
@@ -126,3 +140,14 @@
   - type: ClothingSpeedModifier
     walkModifier: 1.15
     sprintModifier: 1.15
+
+- type: entity
+  parent: ClothingShoesBaseButcherable
+  id: ClothingBootsSamurai
+  name: сапоги самурая
+  description: Пара потрёпаных временем, тем не менее, стильных.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/Shoes/Boots/samurai_boots.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/Shoes/Boots/samurai_boots.rsi

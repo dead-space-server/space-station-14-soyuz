@@ -2,11 +2,13 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Construction.Components;
+using Content.Server.DeadSpace.Construction; // DS14
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
 using Content.Shared.Coordinates;
+using Content.Shared.DeadSpace._Soyuz.Nutrition; // DS14-Soyuz
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.Components;
@@ -167,6 +169,10 @@ namespace Content.Server.Construction
 
             var steps = new List<ConstructionGraphStep>();
             var used = new HashSet<EntityUid>();
+            // DS14-Soyuz start: an initial digging step uses the held shovel without consuming it.
+            var heldTool = _handsSystem.GetActiveItem(user);
+            var usesTool = false;
+            // DS14-Soyuz end
 
             foreach (var step in edge.Steps)
             {
@@ -176,6 +182,12 @@ namespace Content.Server.Construction
 
                 switch (step)
                 {
+                    // DS14-Soyuz start
+                    case ToolConstructionGraphStep toolStep:
+                        handled = heldTool is { } tool && _toolSystem.HasQuality(tool, toolStep.Tool);
+                        usesTool = true;
+                        break;
+                    // DS14-Soyuz end
                     case MaterialConstructionGraphStep materialStep:
                         foreach (var entity in EnumerateNearby(user))
                         {
@@ -257,7 +269,9 @@ namespace Content.Server.Construction
             {
                 BreakOnDamage = true,
                 BreakOnMove = true,
-                NeedHand = false,
+                // DS14-Soyuz start
+                NeedHand = usesTool,
+                // DS14-Soyuz end
                 // allow simultaneously starting several construction jobs using the same stack of materials.
                 CancelDuplicate = false,
                 BlockDuplicate = false,
@@ -269,6 +283,13 @@ namespace Content.Server.Construction
                 return null;
             }
 
+            // DS14-Soyuz-start
+            var soyFood = EntityManager.System<SoyFoodSystem>();
+            var foodOrigin = default(SoyFoodOrigin);
+            foreach (var ingredient in container.ContainedEntities)
+                foodOrigin = foodOrigin.Merge(soyFood.GetOrigin(ingredient));
+            // DS14-Soyuz-end
+
             var newEntityProto = graph.Nodes[edge.Target].Entity.GetId(null, user, new(EntityManager));
             var newEntity = SpawnAttachedTo(newEntityProto, coords, rotation: angle);
 
@@ -278,6 +299,9 @@ namespace Content.Server.Construction
                 Del(newEntity); // Screw you, make proper construction graphs.
                 return null;
             }
+
+            soyFood.Apply(newEntity, foodOrigin, true); // DS14-Soyuz
+            EnsureComp<PlayerConstructedComponent>(newEntity); // DS14
 
             // We attempt to set the pathfinding target.
             SetPathfindingTarget(newEntity, targetNode.Name, construction);
@@ -519,8 +543,11 @@ namespace Content.Server.Construction
                         if (entityInsert.EntityValid(holding, EntityManager, Factory))
                             valid = true;
                         break;
-                    case ToolConstructionGraphStep _:
-                        throw new InvalidDataException("Invalid first step for item recipe!");
+                    // DS14-Soyuz start: shovel-first ground construction is validated like other tool steps.
+                    case ToolConstructionGraphStep toolStep:
+                        valid = _toolSystem.HasQuality(holding, toolStep.Tool);
+                        break;
+                    // DS14-Soyuz end
                 }
 
                 if (valid)

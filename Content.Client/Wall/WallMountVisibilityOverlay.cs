@@ -4,6 +4,7 @@ using Content.Client.Wall.Systems;
 using Content.Shared.Wall;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.Player;
 using Robust.Shared.Enums;
 using Robust.Shared.Graphics;
 using Robust.Shared.Map.Components;
@@ -19,6 +20,7 @@ public sealed class WallMountVisibilityOverlay : Overlay
 {
     [Dependency] private readonly IEntityManager _entManager = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly IPlayerManager _player = default!; //DS-14
 
     private readonly SharedMapSystem _map;
     private readonly SpriteSystem _sprite;
@@ -58,6 +60,8 @@ public sealed class WallMountVisibilityOverlay : Overlay
     /// </summary>
     private readonly List<EntityUid> _toRemove = [];
 
+    private readonly HashSet<Entity<WallMountComponent, TransformComponent>> _visibleEntities = []; // DS14
+
     /// <summary>
     /// Alpha change per second during fade.
     /// </summary>
@@ -74,6 +78,11 @@ public sealed class WallMountVisibilityOverlay : Overlay
             return;
 
         var viewportState = _fadeCache.GetForViewport(args.Viewport, _ => new ViewportFadeState(_sprite, _spriteQuery));
+
+        // DS14-start
+        _visibleEntities.Clear();
+        _tree.QueryAabb(_visibleEntities, args.MapId, args.WorldBounds);
+        // DS14-end
 
         if (!eye.DrawFov)
         {
@@ -117,9 +126,9 @@ public sealed class WallMountVisibilityOverlay : Overlay
         }
 
         // Restore alpha modified by other viewports.
-        foreach (var entity in _tree.QueryAabb(args.MapId, args.WorldBounds))
+        foreach (var entity in _visibleEntities) // DS14
         {
-            var uid = entity.Uid;
+            var uid = entity.Owner; // DS14
             if (!_spriteQuery.TryGetComponent(uid, out var sprite))
                 continue;
 
@@ -135,10 +144,9 @@ public sealed class WallMountVisibilityOverlay : Overlay
     /// </summary>
     private void ProcessVisibleEntities(in OverlayDrawArgs args, IEye eye, Matrix3x2 matrix, float fadeStep, ViewportFadeState viewportState)
     {
-        foreach (var entity in _tree.QueryAabb(args.MapId, args.WorldBounds))
+        foreach (var entity in _visibleEntities) // DS14
         {
-            var (wallmount, xform) = entity;
-            var uid = entity.Uid;
+            var (uid, wallmount, xform) = entity; // DS14
 
             if (!_spriteQuery.TryGetComponent(uid, out var sprite))
                 continue;
@@ -149,7 +157,7 @@ public sealed class WallMountVisibilityOverlay : Overlay
 
             viewportState.SeenThisFrame.Add(uid);
 
-            var targetAlpha = ComputeTargetAlpha(wallmount, xform, eye, matrix);
+            var targetAlpha = ComputeTargetAlpha(uid, wallmount, xform, eye, matrix);
             UpdateFadeState(uid, originalAlpha, targetAlpha, fadeStep, viewportState);
         }
     }
@@ -157,10 +165,15 @@ public sealed class WallMountVisibilityOverlay : Overlay
     /// <summary>
     /// Returns 1 if the entity is within its facing arc relative to the eye, 0 otherwise.
     /// </summary>
-    private float ComputeTargetAlpha(WallMountComponent wallmount, TransformComponent xform, IEye eye, Matrix3x2 matrix)
+    private float ComputeTargetAlpha(EntityUid uid, WallMountComponent wallmount, TransformComponent xform, IEye eye, Matrix3x2 matrix)
     {
         if (!wallmount.DirectionalVisibility || wallmount.Arc >= Math.Tau)
             return 1f;
+
+        //DS-14 start
+        if (_player.LocalEntity is { } player && _xform.ContainsEntity(uid, player))
+            return 1f;
+        //DS-14 end
 
         if (xform.GridUid is not { } gridUid || !_gridQuery.TryGetComponent(gridUid, out var grid))
             return 1f;
@@ -265,6 +278,7 @@ public sealed class WallMountVisibilityOverlay : Overlay
         _fadeCache.Dispose();
         _originalAlphas.Clear();
         _toRemove.Clear();
+        _visibleEntities.Clear(); // DS14
     }
 
     protected override void DisposeBehavior()

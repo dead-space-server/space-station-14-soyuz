@@ -30,7 +30,7 @@ DISCORD_WEBHOOK_URL_DEADSPACE = os.environ.get("CHANGELOG_DISCORD_WEBHOOK_DEADSP
 DISCORD_USERNAME = "Последние изменения Союз-1 ☭"
 DISCORD_AVATAR_URL = "https://github.com/PERed5/soyuz/blob/main/soyuz.png?raw=true"
 
-CHANGELOG_FILE = "Resources/Changelog/ChangelogDS14Soyuz.yml"
+CHANGELOG_FILE = "Resources/Changelog/ChangelogDS14.yml"
 MOSCOW_TZ = timezone(timedelta(hours=3))
 
 TYPE_ORDER = ("Add", "Remove", "Tweak", "Fix")
@@ -55,7 +55,7 @@ SECTION_TITLE_TO_TYPE = {
 UNKNOWN_TYPE_LABEL = "❓ Прочее"
 
 ChangelogEntry = dict[str, Any]
-GroupedChanges = dict[str, dict[str, list[tuple[str, str]]]]  # author -> type -> list of (message, pr_url)
+GroupedChanges = dict[str, dict[str, list[str]]]
 
 
 def main():
@@ -83,7 +83,7 @@ def main():
         print("No changelog changes found since the last publish")
         return
 
-    messages = changelog_entries_to_messages(diff)
+    messages = changelog_entries_to_messages(diff, last_publish_date)
     send_messages(messages, last_publish_date)
 
 
@@ -96,6 +96,8 @@ def get_most_recent_workflow(
         if run["id"] == workflow_run["id"]:
             continue
         return run
+    return None
+
     return None
 
 
@@ -163,6 +165,9 @@ def get_last_changelog_by_sha(
 def diff_changelog(
     old: dict[str, Any], cur: dict[str, Any]
 ) -> Iterable[ChangelogEntry]:
+    """
+    Find all new entries not present in the previous publish.
+    """
     old_entry_ids = {entry.get("id") for entry in old.get("Entries", [])}
     for entry in cur.get("Entries", []):
         if entry.get("id") not in old_entry_ids:
@@ -351,7 +356,10 @@ def send_discord_webhook(webhook_url: str, content: str):
         "content": content,
         "allowed_mentions": {"parse": []},
     }
-    
+
+
+def send_discord_webhook(description: str, last_publish_date: str, include_footer: bool):
+    body = get_discord_body(description, last_publish_date, include_footer)
     retry_attempt = 0
     try:
         response = requests.post(webhook_url, json=body, timeout=10)

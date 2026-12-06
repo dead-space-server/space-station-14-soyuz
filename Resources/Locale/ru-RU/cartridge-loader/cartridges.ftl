@@ -1,4 +1,5 @@
 device-pda-slot-component-slot-name-cartridge = Картридж
+device-pda-slot-component-slot-name-tool = Инструмент
 default-program-name = Программа
 notekeeper-program-name = Заметки
 nano-task-program-name = Партийные Задачи
@@ -23,6 +24,51 @@ log-probe-printout-entry = #{ $number } / { $time } / { $accessor }
 astro-nav-program-name = АстроНав
 med-tek-program-name = МедТек
 snake-cartridge-program-name = Змейка
+pda-arcade-program-name = Игры
+pda-arcade-menu = Игры
+pda-arcade-board = Таблица лидеров
+pda-arcade-back = Назад
+pda-arcade-act = Действие
+pda-arcade-score = Счёт: { $score }
+pda-arcade-over = Записано: { $score }
+pda-arcade-empty = Завершённых игр пока нет
+pda-arcade-game-snake = Змейка
+pda-arcade-game-tiles = Плитки
+pda-arcade-game-blocks = Блоки
+pda-arcade-game-rocks = Обломки
+pda-arcade-game-flap = Прыжок
+pda-arcade-game-match = Три в ряд
+pda-arcade-game-deck = Коридоры
+pda-arcade-game-road = Трасса
+pda-arcade-game-cross = Крестики-нолики
+pda-arcade-game-ships = Морской бой
+pda-arcade-game-pong = Пинг-понг
+pda-arcade-game-chess = Шахматы
+pda-arcade-game-checks = Шашки
+pda-arcade-game-casino = Казино
+pda-arcade-together = Вместе
+pda-arcade-solo = Один
+pda-arcade-roll-sides = Кто выкинет больше, ходит первым
+pda-arcade-your-die = Вы
+pda-arcade-their-die = Соперник
+pda-arcade-your-field = Ваше поле
+pda-arcade-their-field = Поле соперника
+pda-arcade-pick = { $game }: кто рядом
+pda-arcade-nobody = Рядом никого нет
+pda-arcade-invite-title = Вызов
+pda-arcade-invite-text = { $name } вызывает на «{ $game }»
+pda-arcade-accept = Принять
+pda-arcade-deny = Отказаться
+pda-arcade-invited = Вызов отправлен { $name }
+pda-arcade-declined = Вызов отклонён
+pda-arcade-busy = Кто-то уже играет
+pda-arcade-interrupted = Игра прервана
+pda-arcade-finish = Завершить
+pda-arcade-pause = Пауза
+pda-arcade-again = Ещё раз
+pda-arcade-victor = КПК: победил { $name }
+pda-arcade-win = Победа
+pda-arcade-lose = Поражение
 
 # NanoTask cartridge
 
@@ -94,7 +140,9 @@ wanted-list-history-table-time-col = Время
 wanted-list-history-table-reason-col = Преступление
 wanted-list-history-table-initiator-col = Инициатор
 
-messenger-cartridge-program-name = NanoChat
+# DS14-Soyuz-start
+messenger-cartridge-program-name = Redline
+# DS14-Soyuz-end
 messenger-cartridge-taipan-program-name = SyndiChat
 messenger-status-connecting = Подключение...
 messenger-status-connection-lost = Ошибка!

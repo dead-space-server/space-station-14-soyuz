@@ -1,0 +1,21 @@
+- type: entity
+  parent: [ClothingUniformBase, BaseCommandContraband]
+  id: ClothingUniformJumpsuitPolitRukSkirt
+  name: юбка-комбинезон политического отдела
+  description: Красивая бордовая юбка-комбинезон.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Clothing/Uniforms/Jumpskirt/politrukskirt.rsi
+  - type: Clothing
+    sprite: _DeadSpace/_Soyuz/Clothing/Uniforms/Jumpskirt/politrukskirt.rsi
+
+- type: entity
+  parent: ClothingUniformSkirtBase
+  id: ClothingUniformJumpskirtPOSA
+  name: юбка системного агента прокуратуры 
+  description: Смотря на человека в этой юбке, вы понимаете, что она ваш последний шанс не оказаться со старшим следователем и его паяльником в допросной.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Clothing/Uniforms/Jumpskirt/posa.rsi
+  - type: Clothing
+    sprite: _DeadSpace/_Soyuz/Clothing/Uniforms/Jumpskirt/posa.rsi

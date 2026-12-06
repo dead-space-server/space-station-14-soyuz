@@ -45,6 +45,7 @@
   - Coroner
   - Hydroponics
   - Salvage
+  - BlueShield
   - NKVB # DS14-Soyuz
   #start-backmen: currency
   minBankBalance: 800
@@ -61,10 +62,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-    - type: Skill
-      group: BlueShield
+    - type: Callsign
+      base: Око
 #DS14-Soyuz-end
   ranks:
     SGMRankLieutenant:
@@ -90,7 +92,7 @@
     # mask: ClothingMaskGasBlueShield # DS14-Soyuz disabled
     eyes: ClothingEyesGlassesSecurity # DS14-Soyuz
     ears: ClothingHeadsetAltCommand
-    shoes: ClothingShoesOKGB
+    shoes: ClothingShoesBootsBlueShield
     socks: ClothingUnderwearSocksBlueShieldOfficer
     # outerClothing: ClothingOuterArmorBasicBlueShield
     belt: ClothingBeltMilitaryWebbingBlueShieldFilled
@@ -99,7 +101,7 @@
     pocket1: PistolBlueShield
 
 - type: entity
-  parent: BasePDA
+  parent: SoyuzBasePDA # DS14-Soyuz
   id: BlueShieldOfficerPDA
   components:
   - type: Pda
@@ -130,6 +132,7 @@
   id: BlueShieldOfficerIDCard
   components:
     - type: Sprite
+      sprite: _DeadSpace/_Soyuz/Objects/Misc/id_cards.rsi
       layers:
         - state: NKVBCard
         - state: idokgb

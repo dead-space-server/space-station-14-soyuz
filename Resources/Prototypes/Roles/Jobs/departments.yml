@@ -48,7 +48,7 @@
   - CentralCommandOfficer
   # - BlueShieldOfficer # DS14-Soyuz
   - Magistrat
-  editorHidden: false
+  editorHidden: true # DS14-Soyuz
   weight: 120
 
 - type: department
@@ -158,5 +158,6 @@
   color: "#d98b71"
   roles:
   - IAA
+  - IAAOfficer # DS14
   - Lawyer
   accountNumber: 1323  #backmen: currency

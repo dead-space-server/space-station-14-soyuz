@@ -403,10 +403,6 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
             _sprite.LayerSetVisible((entity.Owner, sprite), layerId, visible);
             _sprite.LayerSetScale((entity.Owner, sprite), layerId, markingLayer.Scale); // DS14
 
-            // DS-14 Soyuz
-            if (markingPrototype.Shader != null)
-                sprite.LayerSetShader(layerId, markingPrototype.Shader);
-
             if (!visible || setting == null) // this is kinda implied
                 continue;
 
@@ -421,6 +417,18 @@ public sealed class HumanoidAppearanceSystem : SharedHumanoidAppearanceSystem
             if (humanoid.MarkingsDisplacement.TryGetValue(markingPrototype.BodyPart, out var displacementData) && markingPrototype.CanBeDisplaced)
                 _displacement.TryAddDisplacement(displacementData, (entity.Owner, sprite), targetLayer + j + 1, layerId, out _);
         }
+    }
+
+    /// <summary>
+    ///     Rebuilds the humanoid sprite layers from the current appearance data. Used when external code
+    ///     has tampered with the sprite (e.g. the ninja disguise) and needs to restore the humanoid parts.
+    /// </summary>
+    public void RefreshAppearance(EntityUid uid, HumanoidAppearanceComponent? humanoid = null)
+    {
+        if (!Resolve(uid, ref humanoid, false) || !TryComp<SpriteComponent>(uid, out var sprite))
+            return;
+
+        UpdateSprite((uid, humanoid, sprite));
     }
 
     public override void SetSkinColor(EntityUid uid, Color skinColor, bool sync = true, bool verify = true, HumanoidAppearanceComponent? humanoid = null)

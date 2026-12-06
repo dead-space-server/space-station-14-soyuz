@@ -1,13 +1,25 @@
 ﻿using System.Linq;
 using Content.Server.Atmos.EntitySystems;
+// DS14-Soyuz start
+using Content.Server.Atmos.Monitor.Components;
 using Content.Shared.Atmos;
+using Content.Shared.Atmos.Monitor;
+using Content.Shared.Atmos.Piping.Unary.Components;
 using Content.Shared.Atmos.Prototypes;
+using Content.Shared.Chemistry.Reagent;
+using Robust.Shared.Prototypes;
+// DS14-Soyuz end
 
 namespace Content.IntegrationTests.Tests.Atmos;
 
 [TestOf(typeof(Atmospherics))]
 public sealed class ConstantsTest
 {
+    // DS14-Soyuz start
+    private static readonly EntProtoId AirSensorId = "AirSensor";
+    private static readonly EntProtoId AirSensorVoxId = "AirSensorVox";
+    // DS14-Soyuz end
+
     [Test]
     public async Task TotalGasesTest()
     {

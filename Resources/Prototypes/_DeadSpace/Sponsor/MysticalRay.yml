@@ -172,7 +172,7 @@
 
 # Mask
 - type: entity
-  parent: ClothingMaskGas
+  parent: ClothingMaskGasSponsor
   id: ClothingMaskMysticalRay
   name: Заслон CriticalForce
   description: Вы недостойны смотреть ему в глаза.

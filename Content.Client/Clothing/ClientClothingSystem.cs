@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Numerics; // DS14
 using Content.Client.DisplacementMap;
 using Content.Client.Inventory;
 using Content.Shared.Clothing;
@@ -111,6 +112,11 @@ public sealed class ClientClothingSystem : ClothingSystem
         if (inventory.SpeciesId != null)
             item.ClothingVisuals.TryGetValue($"{args.Slot}-{inventory.SpeciesId}", out layers);
 
+        //DS-14-Soyuz start
+        if (layers == null && args.Slot == "head" && inventory.SpeciesId == "plaf")
+            item.ClothingVisuals.TryGetValue("head-reptilian", out layers);
+        //DS-14-Soyuz end
+
         // if that returned nothing, attempt to find generic data
         if (layers == null && !item.ClothingVisuals.TryGetValue(args.Slot, out layers))
         {
@@ -173,6 +179,10 @@ public sealed class ClientClothingSystem : ClothingSystem
         // species specific
         if (speciesId != null && rsi.TryGetState($"{state}-{speciesId}", out _))
             state = $"{state}-{speciesId}";
+        //DS-14-Soyuz start
+        else if (slot == "head" && speciesId == "plaf" && rsi.TryGetState($"{state}-reptilian", out _))
+            state = $"{state}-reptilian";
+        //DS-14-Soyuz end
         else if (!rsi.TryGetState(state, out _))
             return false;
 
@@ -231,9 +241,10 @@ public sealed class ClientClothingSystem : ClothingSystem
         RenderEquipment(args.Equipee, uid, args.Slot, clothingComponent: component);
     }
 
-    private void RenderEquipment(EntityUid equipee, EntityUid equipment, string slot,
+    // DS14-start
+    public void RenderEquipment(EntityUid equipee, EntityUid equipment, string slot,
         InventoryComponent? inventory = null, SpriteComponent? sprite = null, ClothingComponent? clothingComponent = null,
-        InventorySlotsComponent? inventorySlots = null)
+        InventorySlotsComponent? inventorySlots = null, Vector2? slotOffset = null)
     {
         if (!Resolve(equipee, ref inventory, ref sprite, ref inventorySlots) ||
            !Resolve(equipment, ref clothingComponent, false))
@@ -241,8 +252,15 @@ public sealed class ClientClothingSystem : ClothingSystem
             return;
         }
 
-        if (!_inventorySystem.TryGetSlot(equipee, slot, out var slotDef, inventory))
-            return;
+        if (slotOffset == null)
+        {
+            if (_inventorySystem.TryGetSlot(equipee, slot, out var slotDef, inventory))
+            {
+                slotOffset = slotDef.Offset;
+            }
+            else return;
+        }
+        // DS14-end
 
         // Remove old layers. We could also just set them to invisible, but as items may add arbitrary layers, this
         // may eventually bloat the player with lots of invisible layers.
@@ -336,13 +354,17 @@ public sealed class ClientClothingSystem : ClothingSystem
             }
 
             _sprite.LayerSetData((equipee, sprite), index, layerData);
-            _sprite.LayerSetOffset(layer, layer.Offset + slotDef.Offset);
+            _sprite.LayerSetOffset(layer, layer.Offset + slotOffset.Value); // DS14
 
             if (displacementData is not null)
             {
                 //Checking that the state is not tied to the current race. In this case we don't need to use the displacement maps.
-                if (layerData.State is not null && inventory.SpeciesId is not null && layerData.State.EndsWith(inventory.SpeciesId))
+                //DS-14-Soyuz start
+                if (layerData.State is not null && inventory.SpeciesId is not null &&
+                    (layerData.State.EndsWith(inventory.SpeciesId) ||
+                     (slot == "head" && inventory.SpeciesId == "plaf" && layerData.State.EndsWith("-reptilian"))))
                     continue;
+                //DS-14-Soyuz end
 
                 if (_displacement.TryAddDisplacement(displacementData, (equipee, sprite), index, key, out var displacementKey))
                 {

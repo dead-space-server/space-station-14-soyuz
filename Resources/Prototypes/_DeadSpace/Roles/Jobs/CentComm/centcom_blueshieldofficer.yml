@@ -22,6 +22,7 @@
   - AllAccess
   access:
   - CentralCommand
+  - BlueShield
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant, DeathRattleImplantCentcomm ]
@@ -32,6 +33,12 @@
     - type: NpcFactionMember
       factions:
       - CentralCommand
+# DS14-Soyuz-start
+  - !type:AddComponentSpecial
+    components:
+    - type: Callsign
+      base: Око
+# DS14-Soyuz-end
 
 - type: entity
   parent: BasePDA
@@ -201,9 +208,10 @@
   - AllAccess
   access:
   - CentralCommand
+  - BlueShield
   special:
   - !type:AddImplantSpecial
-    implants: [ MindShieldImplant, TrackingImplant, DeathRattleImplantCentcomm ]
+    implants: [ MindShieldImplant, TrackingImplant, DeathRattleImplantCentcomm, RadioImplantSOC, RezervImplant ]
   - !type:AddComponentSpecial
     components:
     - type: AntagImmune
@@ -260,6 +268,7 @@
     eyes: ClothingEyesHudERTGamma
     ears: ClothingHeadsetAltCentCom
     gloves: ClothingHandsGlovesCombat
+    suitstorage: JetpackVoidFilled
     shoes: ADTClothingShoesBootsMagERT
     id: RedSwordOfficerPDA
     pocket1: FlashlightSeclite
@@ -269,11 +278,14 @@
     back:
     - BoxCardboardERTGamma
     - ERTloadoutGammaPrimary
+    - ERTloadoutGammaSecondary
+    - ERTloadoutMelee
     - BSAACombatKitFilled
-    - PinpointerNuclear
     - InjectorCaseERTFilled
+    - PinpointerNuclear
     - TelescopicShield
-    - TelescopicShield
+    - BodyBagFolded
+    - DefibrillatorCompact
 
 - type: chameleonOutfit
   id: CentcomRedSwordGearChameleonOutfit

@@ -25,6 +25,7 @@ namespace Content.Server.Power.EntitySystems
         [Dependency] private readonly IConfigurationManager _cfg = default!;
         [Dependency] private readonly IParallelManager _parMan = default!;
         [Dependency] private readonly BatterySystem _battery = default!;
+        [Dependency] private readonly Content.Server.DeadSpace._Soyuz.Atmos.SoyuzImpulseSystem _soyuzImpulse = default!; // DS14-Soyuz
 
         private readonly PowerState _powerState = new();
         private readonly HashSet<PowerNet> _powerNetReconnectQueue = new();
@@ -99,6 +100,7 @@ namespace Content.Server.Power.EntitySystems
 
         private void ApcPowerReceiverInit(EntityUid uid, ApcPowerReceiverComponent component, ComponentInit args)
         {
+            component.NetworkLoad.Paused = Paused(uid); // DS14
             AllocLoad(component.NetworkLoad);
             // DS14-start
             _apcReceiverLoads[component.NetworkLoad.Id] = uid;
@@ -157,6 +159,7 @@ namespace Content.Server.Power.EntitySystems
 
         private void BatteryInit(EntityUid uid, PowerNetworkBatteryComponent component, ComponentInit args)
         {
+            component.NetworkBattery.Paused = Paused(uid); // DS14
             AllocBattery(component.NetworkBattery);
             _networkBatteries[component.NetworkBattery.Id] = uid; // DS14
         }
@@ -183,6 +186,7 @@ namespace Content.Server.Power.EntitySystems
         private void PowerConsumerInit(EntityUid uid, PowerConsumerComponent component, ComponentInit args)
         {
             _powerNetConnector.BaseNetConnectorInit(component);
+            component.NetworkLoad.Paused = Paused(uid); // DS14
             AllocLoad(component.NetworkLoad);
             _powerConsumerLoads[component.NetworkLoad.Id] = uid; // DS14
         }
@@ -209,11 +213,13 @@ namespace Content.Server.Power.EntitySystems
         private void PowerSupplierInit(EntityUid uid, PowerSupplierComponent component, ComponentInit args)
         {
             _powerNetConnector.BaseNetConnectorInit(component);
+            component.NetworkSupply.Paused = Paused(uid); // DS14
             AllocSupply(component.NetworkSupply);
         }
 
         private void PowerSupplierShutdown(EntityUid uid, PowerSupplierComponent component, ComponentShutdown args)
         {
+            _soyuzImpulse.RemoveSupplier(uid, component); // DS14-Soyuz
             _powerState.DetachSupply(component.NetworkSupply); // DS14
             _powerState.Supplies.Free(component.NetworkSupply.Id);
         }

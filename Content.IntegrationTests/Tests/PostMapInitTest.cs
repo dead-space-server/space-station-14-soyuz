@@ -35,13 +35,13 @@ namespace Content.IntegrationTests.Tests
 
         private static readonly string[] NoSpawnMaps =
         {
-            "CentComm",
+            // "CentComm", // DS14-Soyuz
             "Dart"
         };
 
         private static readonly string[] Grids =
         {
-            "/Maps/_Soyuz/centcomm.yml",
+            // "/Maps/centcomm.yml", // DS14: CentComm is covered by GameMaps as a full station map.
             AdminTestArenaSystem.ArenaMapPath
         };
 
@@ -57,16 +57,15 @@ namespace Content.IntegrationTests.Tests
         {
             {"/Maps/Shuttles/ShuttleEvent/honki.yml", ["GoldenBikeHorn", "RubberStampClown"]},
             {"/Maps/Shuttles/ShuttleEvent/syndie_evacpod.yml", ["RubberStampSyndicate"]},
-            // DS14-start: Add our custom maps to whitelist // Replaced to /_Soyuz/ directory for DS14-Soyuz 
+            // DS14-Soyuz-start
+            // Special comment for markers (Our maps rarely get remapped as it is and will be added during remapping)
             {"/Maps/_Soyuz/barratry.yml", ["RubberStampCaptain"]},
             {"/Maps/_Soyuz/cluster.yml", ["RubberStampMime"]},
-            {"/Maps/_Soyuz/corvax_pilgrim.yml", ["ClothingHeadHatCatEars", "BoxFolderCentCom"]},
-            // {"/Maps/_Soyuz/ds_silly.yml", ["RubberStampClown", "RubberStampMime"]},
             {"/Maps/_Soyuz/ds_silly_snow.yml", ["RubberStampClown", "RubberStampMime"]},
             {"/Maps/_Soyuz/gemini.yml", ["RubberStampClown"]},
             {"/Maps/_Soyuz/ds_box.yml", ["RubberStampSyndicate"]},
-            {"/Maps/_Soyuz/Shuttles/GenStaff/GenStaffShuttle.yml", ["BoxFolderCentCom"]}
-            // DS14-end // DS14-Soyuz end
+            {"/Maps/_Soyuz/S1_deathsquad.yml", ["BoxFolderBlueFilled", "RubberStampCentcomSpecialOperationOfficer", "RubberStampMemeDeny"]},
+            // DS14-Soyuz-end
         };
 
         /// <summary>
@@ -78,13 +77,20 @@ namespace Content.IntegrationTests.Tests
         /// </remarks>
         private static readonly string[] DoNotMapWhitelist =
         {
-            "/Maps/_Soyuz/centcomm.yml", // DS14-Soyuz path
-            "/Maps/_Soyuz/generalstaff.yml", // DS14-Soyuz
+            "/Maps/centcomm.yml",
             "/Maps/Shuttles/AdminSpawn/**", // admin gaming
             // DS14-start
-            "/Maps/_Soyuz/ds_taipan.yml", // Taipan // DS14-Soyuz path
+            "/Maps/ds_taipan.yml", // Taipan
             "/Maps/Shuttles/ERT/**", // ERT shuttle
             // DS14-end
+            // DS14-Soyuz-start
+            "/Maps/_Soyuz/centcomm.yml",
+            "/Maps/_Soyuz/S1_GeneralStaff.yml",
+            "/Maps/_Soyuz/generalstaff.yml",
+            "/Maps/_Soyuz/Shuttles/**",
+            "/Maps/_Soyuz/Shuttles/Pilot/**",
+            "/Maps/_Soyuz/Shuttles/GenStaff/**",
+            // DS14-Soyuz-end
         };
 
         /// <summary>
@@ -94,41 +100,40 @@ namespace Content.IntegrationTests.Tests
             .Select(glob => new Regex(GlobToRegex(glob), RegexOptions.IgnoreCase | RegexOptions.Compiled))
             .ToArray();
 
-        // DS14-start: Add our custom game maps 
+        // DS14-start: Add our custom game maps
         private static readonly string[] GameMaps =
         {
             "Dev",
             "TestTeg",
-            "CentComm",
+            // "CentComm", //DS14-Soyuz
             "MeteorArena",
             "dm01-entryway",
             "DSTaipan",
             "DsTram2",
             "Amber",
-            // "Aspid", // remap in progress
+            "Aspid", // DS14-Soyuz
             "Bagel",
             "Barratry",
             "Box",
-            // "Cluster", // invalid EntityUid reference in Storage
+            "Cluster", // DS14-Soyuz
             "Cog",
             "Convex",
             "Core",
-            "CorvaxAstra",
-            "CorvaxAvrite",
-            "CorvaxChloris",
-            "CorvaxDelta",
+            // "CorvaxAstra", // DS14-Soyuz disabled
+            // "CorvaxAvrite", // DS14-Soyuz disabled
+            // "CorvaxChloris", // DS14-Soyuz disabled
+            // "CorvaxDelta", // DS14-Soyuz disabled
             "CorvaxPaper",
             "CorvaxPearl",
-            "CorvaxGlacier",
-            "CorvaxSilly",
-            "CorvaxSpectrum",
+            // "CorvaxGlacier", // DS14-Soyuz disabled
+            "SoyuzSilly", // DS14-Soyuz
+            // "CorvaxSpectrum", // DS14-Soyuz disabled
             "Elkridge",
             "Fland",
             "Gate",
             "Ishimura",
             // "Gemini", // map load failure
-            // "Loop", // map load failure
-            // "Loop",
+            "Loop", // DS14-Soyuz
             "Marathon",
             "Meta",
             "Oasis",
@@ -138,18 +143,20 @@ namespace Content.IntegrationTests.Tests
             "Plasma",
             "Reach",
             "Ishimura",
-            "Saltern",
+            "SoyuzSaltern", // DS14-Soyuz
             "Snowball",
             "Serpentcrest",
             "Train",
-            "GeneralStaff",
+            "GeneralStaff", // DS14-Soyuz
         };
 
         private static readonly string[] GameMapsExcludedFromTests =
         {
-            "Aspid", // remap in progress
-            "Cluster", // invalid EntityUid reference in Storage
-            "Loop", // invalid EntityUid reference in Storage
+            // DS14-Soyuz-start
+            // "Aspid",
+            // "Cluster",
+            // "Loop",
+            // DS14-Soyuz-end
             "Gemini", // map load failure
         };
         /// <summary>
@@ -161,6 +168,7 @@ namespace Content.IntegrationTests.Tests
             "Boxer",
             "Zookeeper",
             "Lawyer",
+            "IAAOfficer",
         };
         // DS14-end
 

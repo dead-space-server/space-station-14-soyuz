@@ -661,16 +661,15 @@
             - tool: Cutting
               doAfter: 1
 
+        # DS14-Soyuz start: Preserve the diagonal shuttle wall's rotation when adding tungsten.
         - to: tungstendiagonalWall
-          completed:
-            - !type:SnapToGrid
-              southRotation: true
           conditions:
             - !type:EntityAnchored { }
           steps:
             - material: SheetTungsten
               amount: 3
               doAfter: 1
+        # DS14-Soyuz end
 
 
     - node: wallrust
@@ -718,6 +717,70 @@
             - tool: Cutting
               doAfter: 5
         - to: reinforcedWall
+          steps:
+            - tool: Brushing
+              doAfter: 12
+
+    - node: reinforcedWallDark
+      entity: WallReinforcedSolidDark
+      edges:
+        - to: reinforcedGirder
+          completed:
+            - !type:SpawnPrototype
+              prototype: SheetPlasteel1
+              amount: 2
+          steps:
+            - tool: Cutting
+              doAfter: 1
+              completed:
+                - !type:VisualizerDataInt
+                  key: "enum.ReinforcedWallVisuals.DeconstructionStage"
+                  data: 5
+            - tool: Screwing
+              doAfter: 1
+            - tool: Welding
+              doAfter: 5
+              completed:
+                - !type:VisualizerDataInt
+                  key: "enum.ReinforcedWallVisuals.DeconstructionStage"
+                  data: 4
+            - tool: Prying
+              doAfter: 1
+            - tool: Anchoring
+              doAfter: 1
+              completed:
+                - !type:VisualizerDataInt
+                  key: "enum.ReinforcedWallVisuals.DeconstructionStage"
+                  data: 3
+            - tool: Welding
+              doAfter: 10
+              completed:
+                - !type:VisualizerDataInt
+                  key: "enum.ReinforcedWallVisuals.DeconstructionStage"
+                  data: 2
+            - tool: Prying
+              doAfter: 1
+              completed:
+                - !type:VisualizerDataInt
+                  key: "enum.ReinforcedWallVisuals.DeconstructionStage"
+                  data: 1
+            - tool: Screwing
+              doAfter: 1
+              completed:
+                - !type:VisualizerDataInt
+                  key: "enum.ReinforcedWallVisuals.DeconstructionStage"
+                  data: 0
+            - tool: Cutting
+              doAfter: 1
+
+    - node: reinforcedWallDarkRust
+      entity: WallReinforcedSolidDarkRust
+      edges:
+        - to: reinforcedWallDark
+          steps:
+            - tool: Welding
+              doAfter: 5
+        - to: reinforcedWallDark
           steps:
             - tool: Brushing
               doAfter: 12

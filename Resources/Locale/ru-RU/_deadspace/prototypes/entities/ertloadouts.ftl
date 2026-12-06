@@ -121,6 +121,8 @@ ert-loadout-category-pistolbsupgradekit-description =
 ert-loadout-category-mk58-name = Пистолет ТТ и Станнер
 ert-loadout-category-mk58-description =
     Дешёвый и распространённый пистолет.
+    Дешёвый и распространённый пистолет,
+    производимый дочерней компанией NanoTrasen.
     Использует патроны калибра 9х19 мм.
     Содержит два дополнительных магазина.
 ert-loadout-category-berettam92-name = Beretta M92
@@ -135,6 +137,12 @@ ert-loadout-category-cqcbs-description =
     Во время концетрации трудно одновременно стрелять и сражаться врукопашную.
     Набор содержит личный щит Штаба НКВБ, М92 и книгу искусства CQC.
     К пистолету идут 3 расширенных магазина, что использует патроны калибра 9х19. 
+ert-loadout-category-duelistbs-name = Набор "Дуэлянт"
+ert-loadout-category-duelistbs-description =
+    Пора вспомнить былые времена, битвы и перестрелки в пустыне.
+    Не забудьте закурить сигарету, ведь ваша служба уже началась.
+    Набор содержит пончо с подсумками, шляпу, кобуру и 2 пистолета КР-19.
+    К револьверам КР-19 идут несколько спидлоадеров и коробка .45 магнум.
 ert-loadout-category-mk79tactical-name = МК-79 "tactical"
 ert-loadout-category-mk79tactical-description =
     Точность, скорострельность, надёжность! 
@@ -168,6 +176,7 @@ ert-loadout-category-advancedlaser-name = Продвинутый лазерны�
 ert-loadout-category-advancedlaser-description =
     Экспериментальный лазерный пистолет.
     Батарея этого оружия подзаряжается сама со временем.
+ert-loadout-category-advancedlaserert-name = Продвинутый лазерный пистолет ОБР
 ert-loadout-category-energymagnum-name = Энергетический магнум
 ert-loadout-category-energymagnum-description =
     Экспериментальная разработка КСО на основе микроядерного синтеза, благодаря

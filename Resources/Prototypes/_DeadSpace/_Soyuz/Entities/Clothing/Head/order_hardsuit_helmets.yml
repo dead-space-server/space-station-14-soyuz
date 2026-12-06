@@ -1,0 +1,66 @@
+# Шлема
+
+- type: entity
+  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, BaseHardsuitHelmetMassScanner ]
+  id: ClothingHeadHelmetHardsuitRepairOrderEngineer
+  name: шлем скафандра ремонтной бригады
+  description: Герметичный шлем ремонтной службы СССП со встроенными фонарём и обычным сканером масс. Фонарь освещает рабочую зону в обесточенных отсеках и на внешней обшивке, а визор защищает глаза при сварке.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Clothing/Head/Hardsuits/repair_order_engineer.rsi
+  - type: Clothing
+    sprite: _DeadSpace/_Soyuz/Clothing/Head/Hardsuits/repair_order_engineer.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.08
+  - type: FlashbangProtection
+    reduction: 1
+  - type: Tag
+    tags: []
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+        Radiation: 0.5
+  - type: EyeProtection
+  - type: PointLight
+    color: "#FFE0B3"
+    radius: 10
+    energy: 7
+
+- type: entity
+  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
+  id: ClothingHeadHelmetHardsuitMedicalOrderMedic
+  name: шлем скафандра медицинской эвакуации
+  description: Герметичный шлем медицинской эвакуационной службы СССП со встроенным фонарём для поиска пострадавших в аварийных отсеках. Медицинский визор отображает состояние здоровья пациентов.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Clothing/Head/Hardsuits/medical_order_medic.rsi
+  - type: Clothing
+    sprite: _DeadSpace/_Soyuz/Clothing/Head/Hardsuits/medical_order_medic.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.08
+  - type: FlashbangProtection
+    reduction: 2
+  - type: Tag
+    tags: []
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+        Radiation: 0.9
+        Caustic: 0.8
+        Poison: 0.8
+  - type: ShowHealthBars
+  - type: ShowHealthIcons
+  - type: PointLight
+    color: "#FFFFFF"
+    radius: 7
+    energy: 5

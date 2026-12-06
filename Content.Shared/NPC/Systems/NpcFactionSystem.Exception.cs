@@ -56,7 +56,7 @@ public sealed partial class NpcFactionSystem
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return ent.Comp.Ignored.Contains(target);
+        return ent.Comp.Ignored.Contains(target) || ent.Comp.Ignored.Contains(GetFactionOwner(target)); // DS14-Soyuz
     }
 
     /// <summary>
@@ -93,6 +93,20 @@ public sealed partial class NpcFactionSystem
             IgnoreEntity(ent, ignore);
         }
     }
+
+    // DS14-start
+    /// <summary>
+    /// Lets an entity ignored with <see cref="IgnoreEntity"/> be attacked again.
+    /// </summary>
+    public void UnignoreEntity(Entity<FactionExceptionComponent?> ent, EntityUid target)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.Ignored.Remove(target))
+            return;
+
+        if (_trackerQuery.TryGetComponent(target, out var tracker))
+            tracker.Entities.Remove(ent);
+    }
+    // DS14-end
 
     /// <summary>
     /// Makes an entity always be considered hostile.

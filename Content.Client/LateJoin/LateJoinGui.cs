@@ -98,7 +98,9 @@ namespace Content.Client.LateJoin
             if (!_gameTicker.DisallowedLateJoin && _gameTicker.StationNames.Count == 0)
                 _sawmill.Warning("No stations exist, nothing to display in late-join GUI");
 
-            foreach (var (id, name) in _gameTicker.StationNames)
+            // DS14-start: the station first (opened), lavaland with the ash walkers below it
+            foreach (var (id, name) in _gameTicker.StationNames.OrderBy(pair => IsLavalandOnly(pair.Key) ? 1 : 0).ToList())
+            // DS14-end
             {
                 var jobList = new BoxContainer
                 {
@@ -358,6 +360,22 @@ namespace Content.Client.LateJoin
         }
 
         // DS14-start
+        private static readonly ProtoId<DepartmentPrototype> LavalandDepartment = "Lavaland";
+
+        /// <summary>A "station" whose every job is of the Lavaland department (the ash walkers).</summary>
+        private bool IsLavalandOnly(NetEntity station)
+        {
+            if (!_gameTicker.JobsAvailable.TryGetValue(station, out var jobs) || jobs.Count == 0 ||
+                !_prototypeManager.TryIndex(LavalandDepartment, out var lavaland))
+            {
+                return false;
+            }
+
+            return jobs.Keys.All(job => lavaland.Roles.Contains(job));
+        }
+        // DS14-end
+
+        // DS14-start
         internal static string GetJobRowStyleClass(int rowIndex)
         {
             // Every row must use identical list geometry. Previously only odd rows received a list class, so even
@@ -387,6 +405,13 @@ namespace Content.Client.LateJoin
 
         private void JobsAvailableUpdated(IReadOnlyDictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>> updatedJobs)
         {
+            if (!_jobButtons.Keys.ToHashSet().SetEquals(updatedJobs.Keys) ||
+                updatedJobs.Any(station => station.Value.Keys.Any(job => !_jobButtons[station.Key].ContainsKey(job))))
+            {
+                RebuildUI();
+                return;
+            }
+
             foreach (var stationEntries in updatedJobs)
             {
                 if (_jobButtons.ContainsKey(stationEntries.Key))
@@ -404,8 +429,18 @@ namespace Content.Client.LateJoin
                                 if (matchingJobButton.Amount != updatedJobValue)
                                 {
                                     matchingJobButton.RefreshLabel(updatedJobValue);
-                                    matchingJobButton.Disabled |= matchingJobButton.Amount == 0;
+                                    matchingJobButton.Disabled = matchingJobButton.Amount == 0 ||
+                                        !_jobRequirements.IsAllowed(_prototypeManager.Index<JobPrototype>(matchingJobButton.JobId),
+                                            (HumanoidCharacterProfile?)_preferencesManager.Preferences?.SelectedCharacter, out _);
                                 }
+                            }
+                        }
+                        else
+                        {
+                            foreach (var matchingJobButton in existingJobEntry.Value)
+                            {
+                                matchingJobButton.RefreshLabel(0);
+                                matchingJobButton.Disabled = true;
                             }
                         }
                     }

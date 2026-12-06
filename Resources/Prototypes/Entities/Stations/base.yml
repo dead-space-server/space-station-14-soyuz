@@ -69,7 +69,7 @@
             - /Maps/Shuttles/trading_outpost.yml
           nameDataset: NamesTradingOutpost # DS14
         # Spawn last
-        #DS14-Soyuz-enabled-Start
+        #DS14-Start
         ruins: !type:GridSpawnGroup
           hide: true
           nameGrid: true
@@ -92,6 +92,7 @@
           - /Maps/Ruins/whiteship_bluespacejumper.yml
           - /Maps/Ruins/wrecklaimer.yml
           - /Maps/Ruins/displaced_telescience.yml
+        # DS14-Soyuz-start
         wrecks: !type:DungeonSpawnGroup
           minimumDistance: 150
           maximumDistance: 300
@@ -122,7 +123,7 @@
             inherent: true
           protos:
           - VGRoid
-        #DS14-Soyuz-enabled-end
+        # DS14-Soyuz-end
 
 - type: entity
   id: BaseStationCentcomm

@@ -3,6 +3,7 @@ using Content.Server.Atmos.EntitySystems;
 using Content.Server.Body.Systems;
 using Content.Server.Mech.Components;
 using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components; // DS14-Soyuz
 using Content.Shared.Damage.Systems; // DS14 - Current engine keeps DamageChangedEvent in this namespace.
 using Content.Shared.DoAfter;
 using Content.Shared.FixedPoint;
@@ -309,6 +310,14 @@ public sealed partial class MechSystem : SharedMechSystem
 
     public override void BreakMech(EntityUid uid, MechComponent? component = null)
     {
+        // DS14-Soyuz-start
+        if (!Resolve(uid, ref component))
+            return;
+
+        var pilot = component.PilotSlot.ContainedEntity;
+        var fireStacks = TryComp(uid, out FlammableComponent? fire) && fire.OnFire ? fire.FireStacks : 0f;
+        // DS14-Soyuz-end
+
         base.BreakMech(uid, component);
 
         _ui.CloseUi(uid, MechUiKey.Key);

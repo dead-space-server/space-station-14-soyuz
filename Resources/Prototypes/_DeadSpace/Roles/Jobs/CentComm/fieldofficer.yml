@@ -12,7 +12,7 @@
   - AllAccess
   access:
   - CentralCommand
-  - SOD
+  # - SOD # DS14-Soyuz
   - ErtTeamLeader
   - NKVB # DS14-Soyuz
   special:
@@ -25,9 +25,10 @@
     - type: NpcFactionMember
       factions:
       - CentralCommand
-    - type: Skill
-      group: ALL
-#DS14-Soyuz-end
+# DS14-Soyuz-start
+    - type: Callsign
+      base: Око
+      isHead: True
   ranks:
     NKVBRankLieutenantColonel:
     - !type:OverallPlaytimeRequirement

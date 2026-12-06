@@ -69,7 +69,10 @@ public sealed partial class MilitiaOperationSystem
                 return false;
 
             var free = new List<Vector2i>();
-            var interior = FindInteriorTiles(gridUid, grid.Comp);
+            var interior = FindInteriorTiles(gridUid, grid.Comp, out var interiorDoorways);
+            var operationGrid = Comp<MilitiaOperationGridComponent>(gridUid);
+            operationGrid.InteriorTiles = interior;
+            operationGrid.InteriorDoorways = interiorDoorways;
             var tiles = _maps.GetAllTilesEnumerator(gridUid, grid.Comp);
             while (tiles.MoveNext(out var tileRef))
             {
@@ -228,9 +231,10 @@ public sealed partial class MilitiaOperationSystem
     private bool HasFloor(EntityUid uid, MapGridComponent grid, Vector2i indices)
         => _maps.TryGetTileRef(uid, grid, indices, out var tile) && !tile.Tile.IsEmpty && !_turf.IsSpace(tile.Tile);
 
-    private HashSet<Vector2i> FindInteriorTiles(EntityUid gridUid, MapGridComponent grid)
+    private HashSet<Vector2i> FindInteriorTiles(EntityUid gridUid, MapGridComponent grid, out HashSet<Vector2i> interiorDoorways)
     {
         var floors = new HashSet<Vector2i>();
+        var doorways = new HashSet<Vector2i>();
         var barriers = new Dictionary<Vector2i, AtmosDirection>();
         var tiles = _maps.GetAllTilesEnumerator(gridUid, grid);
         while (tiles.MoveNext(out var tileRef))
@@ -244,7 +248,10 @@ public sealed partial class MilitiaOperationSystem
             while (entities.MoveNext(out var entity))
             {
                 if (HasComp<DoorComponent>(entity))
+                {
                     blocked |= AtmosDirection.All;
+                    doorways.Add(tile.GridIndices);
+                }
                 else if (TryComp<AirtightComponent>(entity, out var airtight) && airtight.AirBlocked)
                     blocked |= airtight.AirBlockedDirection;
             }
@@ -283,6 +290,14 @@ public sealed partial class MilitiaOperationSystem
             }
             if (enclosed)
                 interior.UnionWith(room);
+        }
+        interiorDoorways = new HashSet<Vector2i>();
+        foreach (var door in doorways)
+        {
+            if (floors.Contains(door) &&
+                (interior.Contains(door + new Vector2i(1, 0)) && interior.Contains(door - new Vector2i(1, 0)) ||
+                 interior.Contains(door + new Vector2i(0, 1)) && interior.Contains(door - new Vector2i(0, 1))))
+                interiorDoorways.Add(door);
         }
         return interior;
     }

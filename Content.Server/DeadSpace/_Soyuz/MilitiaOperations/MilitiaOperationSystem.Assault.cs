@@ -23,6 +23,32 @@ public sealed partial class MilitiaOperationSystem
     private static void ReserveAssault(EntityUid uid, MilitiaOperationActorComponent actor)
         => actor.AssaultRoster?.Members.Add(uid);
 
+    private bool IsOperationInterior(TileRef tile, bool includeDoorways = false)
+        => !tile.Tile.IsEmpty && !_turf.IsSpace(tile.Tile) &&
+           TryComp<MilitiaOperationGridComponent>(tile.GridUid, out var operation) &&
+           (operation.InteriorTiles.Contains(tile.GridIndices) ||
+            includeDoorways && operation.InteriorDoorways.Contains(tile.GridIndices));
+
+    private bool IsInteriorPosition(EntityUid grid, EntityCoordinates position, bool includeDoorways = false)
+        => TryComp<MapGridComponent>(grid, out var mapGrid) &&
+           _maps.TryGetTileRef(grid, mapGrid, position, out var tile) && IsOperationInterior(tile, includeDoorways);
+
+    private bool IsInteriorContact(MilitiaSquadContact contact)
+        => contact.Expires > _timing.CurTime && contact.Position.IsValid(EntityManager) &&
+           TryComp<TransformComponent>(contact.Target, out var intruder) && intruder.GridUid is { } grid &&
+           grid == contact.Position.EntityId && IsInteriorPosition(grid, contact.Position, includeDoorways: true) &&
+           IsInteriorPosition(grid, intruder.Coordinates, includeDoorways: true);
+
+    private bool ValidInteriorDefense(EntityUid uid, MilitiaSquadOrder order)
+    {
+        if (!SquadThreat(uid, order.Target) || Transform(uid).GridUid is not { } grid)
+            return false;
+        var intruder = Transform(order.Target);
+        return intruder.GridUid == grid && IsInteriorPosition(grid, intruder.Coordinates, includeDoorways: true) &&
+               Comp<MilitiaOperationActorComponent>(uid).SquadContacts.Any(contact => contact.Target == order.Target &&
+                   contact.Expires > _timing.CurTime && contact.Position.EntityId == grid);
+    }
+
     private EntityCoordinates[] DefensivePatrolPositions(EntityUid uid, MilitiaOperationActorComponent actor,
         List<MapCoordinates> occupied, List<(EntityUid Owner, MapCoordinates Position)> reservations)
     {
@@ -42,7 +68,7 @@ public sealed partial class MilitiaOperationSystem
             var direction = SquadAdjacent[(start + index) % SquadAdjacent.Length];
             var offset = index < SquadAdjacent.Length ? 3 : 1;
             var tile = _maps.GetTileRef(grid, mapGrid, center + direction * offset);
-            if (tile.Tile.IsEmpty)
+            if (!IsOperationInterior(tile))
                 continue;
             var coordinates = _maps.GridTileToLocal(grid, mapGrid, tile.GridIndices);
             var position = _transform.ToMapCoordinates(coordinates);

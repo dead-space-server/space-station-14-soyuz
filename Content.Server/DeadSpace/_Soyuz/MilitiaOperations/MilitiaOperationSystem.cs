@@ -533,6 +533,10 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         foreach (var fragment in args.NewGrids)
         {
             MarkGrid(fragment, grid.Comp.Controller, grid.Comp.Operation);
+            // Split grids retain the original local tile indices. Consumers also check that the tile still exists.
+            var marker = Comp<MilitiaOperationGridComponent>(fragment);
+            marker.InteriorTiles = grid.Comp.InteriorTiles;
+            marker.InteriorDoorways = grid.Comp.InteriorDoorways;
             if (TryComp<MilitiaOperationStateComponent>(grid.Comp.Controller, out var state))
             {
                 if (state.Active is { } active && active.Id == grid.Comp.Operation)
@@ -693,6 +697,8 @@ public sealed partial class MilitiaOperationGridComponent : Component
 {
     public EntityUid Controller;
     public Guid Operation;
+    internal IReadOnlySet<Vector2i> InteriorTiles = new HashSet<Vector2i>();
+    internal IReadOnlySet<Vector2i> InteriorDoorways = new HashSet<Vector2i>();
 }
 
 [RegisterComponent]

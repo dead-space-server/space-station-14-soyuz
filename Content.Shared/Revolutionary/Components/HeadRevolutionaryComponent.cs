@@ -23,7 +23,7 @@ public sealed partial class HeadRevolutionaryComponent : Component
     [DataField, ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan StunTime = TimeSpan.FromSeconds(8);
 
-    [DataField("headRevConvertAction", customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>))]
+    [DataField("headRevConvertAction")]
     public string HeadRevConvertAction = "ActionHeadRevConvert";
 
     [DataField("actionEntity")] public EntityUid HeadRevConvertActionEntity;

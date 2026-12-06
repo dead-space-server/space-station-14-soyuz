@@ -175,7 +175,7 @@
   - type: NinjaAiHackCondition
 
 - type: entity
-  parent: [BaseNinjaObjective, BaseCodeObjective]
+  parent: [BaseNinjaObjective]
   id: NinjaInfoScanObjective
   name: Сканирование целей
   description: Просканируйте необходимые объекты или персонал станции с помощью своего инфо-сканера для сбора разведданных.
@@ -185,9 +185,32 @@
       sprite: _DeadSpace/Objects/Devices/pinpointer.rsi
       state: pinpointer-black
   - type: NinjaInfoCondition
+    filters: 
+    - !type:BlacklistedJobsMindFilter
+      blacklist:
+      - Passenger
+      - TaipanAtmosphericsEngineer
+      - TaipanBotanist
+      - TaipanCargotech
+      - TaipanChef
+      - TaipanCommunicationsOfficer
+      - TaipanMedic
+      - TaipanParamedic
+      - TaipanRecruit
+      - TaipanResearchDirector
+      - TaipanResearcher
+      - TaipanTechnician
+      - TaipanTechnicalOperationsSupervisor
+      - CentralCommandOperator
+      - CentralCommandSpecialOperationsOfficer
+      - CentralCommandOfficer
+      - CentralCommandOfficerAlt
+      - CentralCommandOfficerArmored
+      - CentralCommandAdministrator
+      - Magistrat
 
 - type: entity
-  parent: [BaseNinjaObjective, BaseCodeObjective]
+  parent: [BaseNinjaObjective]
   id: NinjaStealMoneyObjective
   components:
   - type: Objective

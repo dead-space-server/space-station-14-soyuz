@@ -105,7 +105,7 @@ public sealed class AreaEchoTest
 
             try
             {
-                var grid = client.ResolveDependency<IMapManager>().CreateGridEntity(mapId);
+                var grid = client.System<SharedMapSystem>().CreateGridEntity(mapId);
                 entMan.EnsureComponent<ImplicitRoofComponent>(grid);
                 var floor = new Tile(client.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
                 var tiles = new List<(Vector2i, Tile)>();
@@ -211,7 +211,7 @@ public sealed class AreaEchoTest
                     Assert.That(preset, Is.EqualTo(-1), "Music must not enter the room reverb send.");
                     sound.Gain = 0f;
                     sound.Volume = float.NegativeInfinity;
-                    client.System<Content.Client.DeadSpace._Soyuz.Jukebox.JukeboxSystem>().FrameUpdate(0.016f); // DS14-Soyuz
+                    client.System<Content.Client.Audio.Jukebox.JukeboxSystem>().FrameUpdate(0.016f);
                     Assert.That(sound.Volume, Is.EqualTo(float.NegativeInfinity), "Music volume must not resurrect an out-of-range engine stream.");
                     entMan.DeleteEntity(uid);
                 }
@@ -386,7 +386,7 @@ public sealed class AreaEchoTest
             var map = maps.CreateMap(out var mapId);
             try
             {
-                var grid = client.ResolveDependency<IMapManager>().CreateGridEntity(mapId);
+                var grid = client.System<SharedMapSystem>().CreateGridEntity(mapId);
                 entities.EnsureComponent<ImplicitRoofComponent>(grid);
                 var floor = new Tile(client.ResolveDependency<ITileDefinitionManager>()["Plating"].TileId);
                 var tiles = new List<(Vector2i, Tile)>();

@@ -33,11 +33,9 @@
   - Omega
   # - Origin # remap in progress
   - Packed
-  - Plasma
-  # DS14-soyuz-start 
+  - Plasma 
   - Reach
-  - SoyuzSaltern
-  - Snowball
-  # DS14-soyuz-end
   # - Exo # map prototype is commented out
+  - Saltern
+  # - Snowball #DS14
   - Train

@@ -1,4 +1,4 @@
-## DS14-Soyuz full change localization
+# DS14-Soyuz-start
 names-blue-shield-dataset-1 = Оперативник Альфа
 names-blue-shield-dataset-2 = Оперативник Гранит
 names-blue-shield-dataset-3 = Оперативник Вихрь
@@ -24,3 +24,4 @@ names-blue-shield-dataset-22 = Оперативник Виски
 names-blue-shield-dataset-23 = Оперативник Зодиак
 names-blue-shield-dataset-24 = Оперативник Янки
 names-blue-shield-dataset-25 = Оперативник Варяг
+# DS14-Soyuz-end

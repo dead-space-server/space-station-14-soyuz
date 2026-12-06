@@ -418,6 +418,9 @@ ui-options-save-button = Сохранить
 ui-options-function-open-language-menu = Открыть меню выбора языка
 ui-options-function-use-world-target-action = Использовать способность по кнопке
 ui-options-function-parry = Парирование
+ui-options-function-salute = Отдать честь
+ui-options-function-limb-doll = Кукла прицела
+ui-options-function-aim-shot = Прицельная стрельба
 ##DS14-end
 ui-options-function-switch-component-mode = Переключить режим компонентов предмета
 ui-options-function-switch-gun-ammo-mode = Переключить тип выстрела оружия

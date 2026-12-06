@@ -475,25 +475,6 @@ public sealed partial class StampWidget : PanelContainer
         return availableWidth;
     }
 
-    // DS14-Soyuz-start
-    private void DrawCentralCommandText(DrawingHandleScreen handle)
-    {
-        if (_stampTexture == null || _stampFont == null || _stampMainText == null || _stampTextureModulate == null)
-            return;
-
-        var size = _stampTextureSize == Vector2.Zero ? _stampTexture.Size * _stampScale : _stampTextureSize;
-        var scale = size.X / _stampTexture.Size.X;
-        var textArea = UIBox2.FromDimensions(new Vector2(46, 86) * scale, new Vector2(177, 34) * scale);
-        var fontScale = GetFittedTextScale(_stampFont, _stampMainText, scale, textArea.Width);
-        var textWidth = MeasureText(_stampFont, _stampMainText, FontOversampleScale * fontScale);
-        var inkBounds = GetTextInkBounds(_stampFont, _stampMainText, FontOversampleScale * fontScale);
-        var topLeft = new Vector2(textArea.Left + (textArea.Width - textWidth) * 0.5f,
-            textArea.Top + textArea.Height * 0.5f - (inkBounds.X + inkBounds.Y) * 0.5f);
-        var pivot = size * UIScale * 0.5f;
-        DrawText(handle, _stampFont, _stampMainText, topLeft, _stampTextureModulate.Value,
-            fontScale, UIScale, pivot, GlobalPosition * UIScale + pivot, Orientation);
-    }
-    // DS14-Soyuz-end
     private Vector2 ClampToAvailableWidth(Vector2 size, float availableWidth)
     {
         var maxWidth = GetAvailableControlWidth(availableWidth);
@@ -580,23 +561,15 @@ public sealed partial class StampWidget : PanelContainer
                 alignGlyphTops: true);
         }
 
-        // DS14-Soyuz-start
+        var fontHeight = _stampFont.GetHeight(mainLayoutFontScale);
         var textAreaTop = GetMainTextAreaTop(textureScale);
         var textAreaBottom = GetMainTextAreaBottom(patternSize, textureScale);
+        var textAreaHeight = MathF.Max(fontHeight, textAreaBottom - textAreaTop);
         var lineHeight = GetMainTextLineHeight(patternSize, textureScale, mainLayoutFontScale);
-        var inkTop = float.PositiveInfinity;
-        var inkBottom = float.NegativeInfinity;
-        for (var i = 0; i < _stampTextLines.Length; i++)
-        {
-            var bounds = GetTextInkBounds(_stampFont, _stampTextLines[i], mainLayoutFontScale);
-            inkTop = MathF.Min(inkTop, i * lineHeight + bounds.X);
-            inkBottom = MathF.Max(inkBottom, i * lineHeight + bounds.Y);
-        }
-
-        var y = _stampTextLines.Length == 0
-            ? textAreaTop
-            : (textAreaTop + textAreaBottom - inkTop - inkBottom) * 0.5f;
-        // DS14-Soyuz-end
+        var textBlockHeight = _stampTextLines.Length <= 1
+            ? fontHeight
+            : fontHeight + ((_stampTextLines.Length - 1) * lineHeight);
+        var y = textAreaTop + MathF.Max(0.0f, (textAreaHeight - textBlockHeight) * 0.5f);
         var horizontalInset = _patternTextHorizontalInset * textureScale;
         var availableTextWidth = MathF.Max(1.0f, patternSize.X - horizontalInset * 2.0f);
 
@@ -675,14 +648,6 @@ public sealed partial class StampWidget : PanelContainer
 
     private float GetMainTextAreaTop(float textureScale)
     {
-        // DS14-Soyuz-start
-        if (_isHeadDepartmentPattern)
-            return HeadDepartmentTextTop * textureScale;
-
-        if (_isDepartmentForcePattern)
-            return DepartmentForceTextTop * textureScale;
-        // DS14-Soyuz-end
-
         if (_isLowPattern)
             return 0.0f;
 
@@ -694,14 +659,6 @@ public sealed partial class StampWidget : PanelContainer
 
     private float GetMainTextAreaBottom(Vector2 patternSize, float textureScale)
     {
-        // DS14-Soyuz-start
-        if (_isHeadDepartmentPattern)
-            return HeadDepartmentTextBottom * textureScale;
-
-        if (_isDepartmentForcePattern)
-            return DepartmentForceTextBottom * textureScale;
-        // DS14-Soyuz-end
-
         if (_isLowPattern)
             return MathF.Min(patternSize.Y, LowPatternTextBottom * textureScale);
 
@@ -723,31 +680,6 @@ public sealed partial class StampWidget : PanelContainer
 
         return Math.Clamp(baseFontScale * (maxWidth / textWidth), PatternTextMinScale, baseFontScale);
     }
-
-    // DS14-Soyuz-start
-    private static Vector2 GetTextInkBounds(Font font, string text, float scale)
-    {
-        var top = float.PositiveInfinity;
-        var bottom = float.NegativeInfinity;
-        var ascent = font.GetAscent(scale);
-
-        foreach (var rune in text.EnumerateRunes())
-        {
-            if (Rune.IsWhiteSpace(rune))
-                continue;
-
-            var metrics = font.GetCharMetrics(rune, scale);
-            if (metrics == null || metrics.Value.Height <= 0)
-                continue;
-
-            var glyphTop = ascent - metrics.Value.BearingY;
-            top = MathF.Min(top, glyphTop);
-            bottom = MathF.Max(bottom, glyphTop + metrics.Value.Height);
-        }
-
-        return float.IsPositiveInfinity(top) ? new Vector2(0, font.GetHeight(scale)) : new Vector2(top, bottom);
-    }
-    // DS14-Soyuz-end
 
     private static void DrawText(
         DrawingHandleScreen handle,

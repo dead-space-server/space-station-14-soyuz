@@ -1033,7 +1033,7 @@ public sealed partial class MilitiaOperationActorComponent : Component
     public EntityUid LastDirectTarget;
     public TimeSpan LastDirectAt;
     public TimeSpan NextRecentTargetCheck;
-    public (EntityUid Target, EntityUid Weapon, TimeSpan Until) RecentPrimaryAim;
+    internal (EntityUid Target, EntityUid Weapon, TimeSpan Until, float Elapsed) RecentRangedAim;
     public (EntityUid Target, EntityCoordinates Position, TimeSpan SampledAt, System.Numerics.Vector2 LastMovement, TimeSpan DirectUntil) RangedAim;
     public EntityUid[] Grenades = Array.Empty<EntityUid>();
     public readonly List<EntityUid> PersonalGrenades = new();

@@ -69,8 +69,9 @@ public sealed partial class MilitiaOperationSystem
     private bool _reuseSquadQueries;
     private const CollisionGroup SquadSight = CollisionGroup.Impassable | CollisionGroup.InteractImpassable;
     private static readonly TimeSpan RecentTargetCheckInterval = TimeSpan.FromSeconds(0.1);
-    private static readonly TimeSpan RecentContactDuration = TimeSpan.FromSeconds(1.5);
+    internal static readonly TimeSpan RecentContactDuration = TimeSpan.FromSeconds(1.5);
     private const float SquadFireReactionDelay = 0.25f;
+    internal const float MaximumRememberedAim = SquadFireReactionDelay - 0.10f;
     private const float SquadAimSpreadDegrees = 2.5f;
 
     private bool SquadMember(EntityUid uid)
@@ -1591,11 +1592,16 @@ public sealed partial class MilitiaOperationSystem
             _guns.TrySelectFireMode(gun, SelectiveFire.FullAuto);
 
         var ranged = EnsureComp<NPCRangedCombatComponent>(uid);
-        if (ranged.Target != target || !ranged.TargetInLOS)
+        ref var memory = ref actor.RecentRangedAim;
+        var sameAim = memory.Target == target && memory.Weapon == gun.Owner;
+        if (!sameAim || ranged.Target != target || !ranged.TargetInLOS)
         {
             if (ranged.Target.IsValid())
                 _guns.StopExecutionShooting(gun);
-            ranged.ShootAccumulator = 0f;
+            var now = _timing.CurTime;
+            var elapsed = sameAim && memory.Until > now ? memory.Elapsed : 0f;
+            ranged.ShootAccumulator = elapsed;
+            memory = (target, gun.Owner, now + RecentContactDuration, elapsed);
         }
 
         ranged.UseOpaqueForLOSChecks = gun.Owner == actor.LaserWeapon;
@@ -1607,16 +1613,14 @@ public sealed partial class MilitiaOperationSystem
         ranged.Status = CombatStatus.Normal;
     }
 
-    private bool HasRecentPrimaryAim(MilitiaOperationActorComponent actor, EntityUid target, EntityUid weapon)
-        => weapon == actor.PrimaryWeapon && actor.RecentPrimaryAim.Target == target &&
-           actor.RecentPrimaryAim.Weapon == weapon && actor.RecentPrimaryAim.Until > _timing.CurTime;
-
     private void TryResumePrimaryFire(EntityUid uid, MilitiaOperationActorComponent actor)
     {
         var now = _timing.CurTime;
         var target = actor.LastDirectTarget;
+        var memory = actor.RecentRangedAim;
         if (now < actor.NextRecentTargetCheck || now >= actor.ThreatScanValidUntil ||
-            !RecentContact(actor, target) || !HasRecentPrimaryAim(actor, target, actor.Weapon) ||
+            !RecentContact(actor, target) || memory.Target != target || memory.Weapon != actor.PrimaryWeapon ||
+            actor.Weapon != actor.PrimaryWeapon || memory.Until <= now ||
             actor.DirectTarget.IsValid() && actor.DirectTarget != target ||
             TryComp<NPCRangedCombatComponent>(uid, out var ranged) && (ranged.Target != target || ranged.TargetInLOS))
             return;
@@ -2249,8 +2253,6 @@ public sealed partial class MilitiaOperationSystem
 
         actor.Comp.FireBlockedUntil = TimeSpan.Zero;
         actor.Comp.AlertUntil = _timing.CurTime + TimeSpan.FromSeconds(12);
-        if (args.Used.Owner == actor.Comp.PrimaryWeapon)
-            actor.Comp.RecentPrimaryAim = (ranged.Target, args.Used.Owner, _timing.CurTime + RecentContactDuration);
     }
 
     private bool TryResolveSquadAim(EntityUid uid, EntityUid target, MapCoordinates origin, MapCoordinates targetPosition,

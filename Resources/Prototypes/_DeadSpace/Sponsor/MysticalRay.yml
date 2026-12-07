@@ -45,6 +45,7 @@
     - id: PlushieMysticalRay
     - id: MedkitAdvancedFilled
     - id: DoubleEmergencyOxygenTankMysticalRay
+    - id: BinocularsMysticalRay
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
@@ -68,6 +69,8 @@
       - id: RCDMysticalRay
       - id: HolofanProjectorMysticalRay
       - id: MultitoolMysticalRay
+  - type: Item
+    size: Huge
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
@@ -100,7 +103,7 @@
     tags: [] # ignore "WhitelistChameleon" tag
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitCriticalForceMedic
+  parent: ClothingHeadHelmetHardsuitDominator
   id: ClothingHeadHelmetHardsuitMysticalRay
   categories: [ HideSpawnMenu ]
   name: шлем скафандра CriticalForce
@@ -108,6 +111,8 @@
   components:
   - type: PointLight
     color: "#ebebeb"
+    radius: 7
+    energy: 3
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
@@ -178,6 +183,15 @@
     scale: 0.5, 0.5
   - type: Clothing
     sprite: _DeadSpace/Sponsor/MysticalRay/unknown.rsi
+  - type: Item
+    size: Tiny
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
@@ -277,7 +291,7 @@
     tags: [] # ignore "WhitelistChameleon" tag
 
 - type: entity
-  parent: ClothingNeckBase
+  parent: [ClothingNeckBase, AccessoryMedalBase]
   id: ClothingBeltHolsterMysticalRay2
   name: медаль CriticalForce 
   description: Высшая награда за проявленную работу среди сотрудников CriticalForce.
@@ -290,7 +304,28 @@
     slots:
     - neck
   - type: Tag
-    tags: [] # ignore "WhitelistChameleon" tag
+    tags: 
+      - Medal
+      - WhitelistChameleon
+
+# Бинокль
+
+- type: entity
+  name: бинокль CriticalForce
+  parent: Binoculars
+  id: BinocularsMysticalRay
+  description: Самое то для разведки обстановки.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Sponsor/MysticalRay/binoculars.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _DeadSpace/Sponsor/MysticalRay/binoculars.rsi
+    quickEquip: false
+    slots:
+    - Neck
 
 #Свисток
 - type: entity

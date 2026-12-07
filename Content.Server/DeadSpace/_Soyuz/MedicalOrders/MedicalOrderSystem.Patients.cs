@@ -45,7 +45,7 @@ public sealed partial class MedicalOrderSystem
     {
         return Exists(receiver) && !Terminating(receiver) && !EntityManager.IsQueuedForDeletion(receiver) &&
             TryComp<EntityStorageComponent>(receiver, out var storage) && !storage.Open &&
-            storage.Contents.ContainedEntities.Count == 0;
+            storage.Contents is { ContainedEntities.Count: 0 };
     }
 
     private MedicalOrderActive? PreparePatient(EntityUid station, EntityUid receiver, EntityUid actor,
@@ -162,12 +162,12 @@ public sealed partial class MedicalOrderSystem
     {
         error = "medical-orders-error-no-patient";
         if (!TryComp<EntityStorageComponent>(sender, out var storage) || storage.Open ||
-            storage.Contents.ContainedEntities.Count != 1)
+            storage.Contents is not { ContainedEntities.Count: 1 } contents)
             return false;
 
         error = "medical-orders-error-wrong-patient";
         if (active.Patient is not { } body || IsPatientMissing(active) ||
-            !storage.Contents.ContainedEntities.Contains(body) ||
+            !contents.ContainedEntities.Contains(body) ||
             !TryComp<MedicalOrderPatientComponent>(body, out var marker) || marker.Station != station ||
             marker.RuntimeId != active.Offer.RuntimeId || marker.SpecialRuntimeId != specialRuntimeId)
             return false;

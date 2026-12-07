@@ -372,8 +372,11 @@ public abstract partial class SharedGunSystem : EntitySystem
         {
             var burst = gun.Comp.BurstFireRate;
             // DS14-start
-            if (TryComp<LimbAimComponent>(user, out var aim) && aim.Aiming
+            // DS14-Soyuz-start
+            // Rename variable aim>>aimComp
+            if (TryComp<LimbAimComponent>(user, out var aimComp) && aimComp.Aiming
                 && (!TryComp<InputMoverComponent>(user, out var mover) || LimbWoundRules.AimIsPrecise(mover.HasDirectionalMovement, mover.Sprinting)))
+            // DS14-Soyuz-end
                 burst *= LimbWoundRules.AimFireRate;
             // DS14-end
             fireRate = TimeSpan.FromSeconds(1f / burst);

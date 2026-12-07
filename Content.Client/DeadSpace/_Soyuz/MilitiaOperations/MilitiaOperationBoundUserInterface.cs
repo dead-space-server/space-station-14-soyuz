@@ -292,7 +292,7 @@ public sealed class MilitiaOperationWindow : FancyWindow
     private TextureRect Icon(int index, int size = 28) => new()
     {
         Texture = new AtlasTexture(_resources.GetResource<TextureResource>(
-            "/Textures/_DeadSpace/_Soyuz/interface/MilitiaOperations/icons.png").Texture,
+            "/Textures/_DeadSpace/_Soyuz/Interface/MilitiaOperations/icons.png").Texture,
             UIBox2.FromDimensions(new Vector2(index * 32, 0), new Vector2(32))),
         SetSize = new Vector2(size), Stretch = TextureRect.StretchMode.KeepAspectCentered,
         MouseFilter = MouseFilterMode.Ignore, VerticalAlignment = VAlignment.Center,
@@ -350,7 +350,7 @@ public sealed class MilitiaOperationWindow : FancyWindow
 
     public void UpdateState(MilitiaOperationUiState state)
     {
-        if (_state?.Status != state.Status)
+        if (_state?.Status != state.Status || _state?.LaunchBlocked != state.LaunchBlocked)
             _notice.Visible = false;
         _state = state;
         if (_accepting is { } pending && (state.Active != null || state.Offers.All(offer => offer.Token != pending)))
@@ -370,7 +370,7 @@ public sealed class MilitiaOperationWindow : FancyWindow
                 ? Loc.GetString("militia-operation-clearance-progress", ("remaining", Math.Max(0, required - state.Reputation)))
                 : Loc.GetString("militia-operation-clearance-max");
         }
-        _status.Text = Loc.GetString(state.Status);
+        _status.Text = Loc.GetString(state.Active == null && state.LaunchBlocked ? "militia-operation-alert-blocked" : state.Status);
         var catalog = state.Shop + state.ShopEnabled + state.Level + string.Join(",", state.Offers.Select(o => o.Token)) +
                       (state.Active != null) + state.CleanupPending;
         if (catalog != _catalog)
@@ -378,6 +378,8 @@ public sealed class MilitiaOperationWindow : FancyWindow
             _catalog = catalog;
             RenderOffers();
         }
+        if (_accept != null)
+            _accept.Disabled = !CanAccept(state);
         var shopKey = $"{state.Shop}:{state.ShopEnabled}:{state.Level}";
         if (shopKey != _shopKey)
         {
@@ -426,14 +428,12 @@ public sealed class MilitiaOperationWindow : FancyWindow
         _selected = selected?.Token;
         foreach (var offer in _state.Offers)
         {
-            if (!_prototypes.TryIndex<MilitiaOperationPrototype>(offer.Prototype, out var prototype))
-                continue;
             var button = new ContainerButton { HorizontalExpand = true };
             var card = Column();
             card.MouseFilter = MouseFilterMode.Ignore;
-            card.AddChild(Paragraph(Loc.GetString(prototype.Name)));
-            card.AddChild(Text(Loc.GetString("militia-operation-case-meta", ("points", prototype.Points),
-                ("minutes", (int) prototype.Duration.TotalMinutes)), Muted));
+            card.AddChild(Paragraph(Loc.GetString(offer.Name)));
+            card.AddChild(Text(Loc.GetString(offer.Difficulty), Muted));
+            card.AddChild(Text(Loc.GetString("militia-operation-case-meta", ("time", FormatTime(offer.Duration))), Muted));
             button.AddChild(card);
             button.OnPressed += _ => { _selected = offer.Token; ShowDetails(offer); };
             _offerCards[offer.Token] = button;
@@ -450,24 +450,23 @@ public sealed class MilitiaOperationWindow : FancyWindow
     {
         _details.RemoveAllChildren();
         _accept = null;
-        if (_state == null || !_prototypes.TryIndex<MilitiaOperationPrototype>(offer.Prototype, out var prototype))
+        if (_state == null)
             return;
         foreach (var (id, card) in _offerCards)
             card.StyleBoxOverride = PanelStyle(id == offer.Token);
         _details.AddChild(Section(1, "militia-operation-dossier"));
-        var title = Paragraph(Loc.GetString(prototype.Name));
+        var title = Paragraph(Loc.GetString(offer.Name));
         title.StyleClasses.Add("LabelHeading");
         _details.AddChild(title);
-        _details.AddChild(Paragraph(Loc.GetString(prototype.Description)));
+        _details.AddChild(Paragraph(Loc.GetString(offer.Description)));
         _details.AddChild(Section(2, "militia-operation-assignment"));
         _details.AddChild(Paragraph(Loc.GetString("militia-operation-objectives")));
-        _details.AddChild(Surface(Paragraph(Loc.GetString("militia-operation-reward", ("points", prototype.Points),
-            ("reputation", prototype.Reputation))), accent: true));
+        _details.AddChild(Surface(Paragraph(Loc.GetString("militia-operation-case-meta",
+            ("time", FormatTime(offer.Duration)))), accent: true));
         _accept = Button("militia-operation-accept", () =>
         {
             var state = _state;
-            if (_accepting != null || state == null || state.Active != null || state.CleanupPending ||
-                _timing.CurTime < state.AvailableAt)
+            if (state == null || !CanAccept(state))
                 return;
             _accepting = offer.Token;
             _acceptTimeout = _timing.RealTime + TimeSpan.FromSeconds(30);
@@ -478,9 +477,13 @@ public sealed class MilitiaOperationWindow : FancyWindow
             _notice.Visible = true;
             OnRequest?.Invoke(new(MilitiaOperationAction.Accept, offer.Token));
         });
-        _accept.Disabled = _accepting != null || _state.Active != null || _state.CleanupPending || _timing.CurTime < _state.AvailableAt;
+        _accept.Disabled = !CanAccept(_state);
         _details.AddChild(_accept);
     }
+
+    private bool CanAccept(MilitiaOperationUiState state)
+        => _accepting == null && state.Active == null && !state.CleanupPending && !state.LaunchBlocked &&
+           _timing.CurTime >= state.AvailableAt;
 
     private void RenderActive()
     {
@@ -495,8 +498,9 @@ public sealed class MilitiaOperationWindow : FancyWindow
             _active.AddChild(Surface(Paragraph(Loc.GetString(_state?.CleanupPending == true ? "militia-operation-cleanup" : "militia-operation-no-active"))));
             return;
         }
-        if (_prototypes.TryIndex<MilitiaOperationPrototype>(active.Prototype, out var prototype))
-            _active.AddChild(Surface(Paragraph(Loc.GetString(prototype.Name))));
+        _active.AddChild(Surface(Paragraph(Loc.GetString(active.Name))));
+        _active.AddChild(Surface(Paragraph(Loc.GetString("militia-operation-reward", ("points", active.Points),
+            ("reputation", active.Reputation))), accent: true));
         var contact = Column();
         contact.AddChild(Section(2, "militia-operation-target-position"));
         _coordinates.FontColorOverride = Accent;
@@ -711,10 +715,13 @@ public sealed class MilitiaOperationWindow : FancyWindow
         var remaining = deadline - _timing.CurTime;
         _timer.Text = remaining is { } time && time > TimeSpan.Zero
             ? Loc.GetString(_state?.Active == null ? "militia-operation-cooldown" : "militia-operation-time",
-                ("time", $"{(int) time.TotalMinutes:00}:{time.Seconds:00}")) : string.Empty;
+                ("time", FormatTime(time))) : string.Empty;
         _availability.Visible = _state?.Active == null && _state?.AvailableAt > _timing.CurTime;
         _availability.Text = _timer.Text;
         if (_accept != null && _state != null)
-            _accept.Disabled = _accepting != null || _state.Active != null || _state.CleanupPending || _timing.CurTime < _state.AvailableAt;
+            _accept.Disabled = !CanAccept(_state);
     }
+
+    private static string FormatTime(TimeSpan time)
+        => $"{(int) time.TotalMinutes:00}:{time.Seconds:00}";
 }

@@ -63,7 +63,7 @@ public sealed partial class MedicalOrderWindow
     }
 
     private string IconPath(string name) =>
-        $"/Textures/_DeadSpace/_Soyuz/interface/{(IsExchange ? "MedicalExchange" : "MedicalOrders")}/{name}.png";
+        $"/Textures/_DeadSpace/_Soyuz/Interface/{(IsExchange ? "MedicalExchange" : "MedicalOrders")}/{name}.png";
 
     private TextureRect InterfaceIcon(string name, int size = 32, bool themed = false)
     {

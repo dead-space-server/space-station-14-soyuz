@@ -8,50 +8,56 @@ public sealed partial class MilitiaSquadSpeechSystem
 {
     private string Compose(MilitiaSpeechSquad squad, MilitiaSquadSpeechComponent speaker, MilitiaSpeechLine line, EntityUid listener)
     {
+        const int standardVariants = 4;
+        var kind = line.Key.Kind;
         var recipient = squad.Members.GetValueOrDefault(listener)?.Callsign;
-        var location = Direction(line.Speaker, line.Position);
-        var detailed = speaker.Style == MilitiaSpeechStyle.Formal ||
-            speaker.Style == MilitiaSpeechStyle.Medic && line.Key.Kind is MilitiaSpeechKind.Treating or MilitiaSpeechKind.Treated;
-        var variant = speaker.PhraseVariant++ % 2 == (detailed ? 1 : 0);
-        var phrase = Build(variant);
-        if (phrase == speaker.LastLine)
-            phrase = Build(!variant);
-        speaker.LastLine = phrase;
-        return phrase;
+        var variant = _random.Next(standardVariants + 1);
+        if (variant == standardVariants)
+            variant = speaker.PreferredPhraseVariant;
+        if (kind is MilitiaSpeechKind.Contact or MilitiaSpeechKind.BlockedSector or MilitiaSpeechKind.Reloading
+            or MilitiaSpeechKind.Reloaded or MilitiaSpeechKind.Covering or MilitiaSpeechKind.Retreating
+            or MilitiaSpeechKind.Wounded or MilitiaSpeechKind.Treating or MilitiaSpeechKind.NoPath
+            && _random.Next(20) == 0)
+            variant = standardVariants;
+        if (speaker.LastPhraseKind == kind && speaker.LastPhraseVariant == variant)
+            variant = (variant + _random.Next(1, standardVariants)) % standardVariants;
+        speaker.LastPhraseKind = kind;
+        speaker.LastPhraseVariant = variant;
 
-        string Build(bool alternate)
+        LocId key = kind switch
         {
-            var phrase = line.Key.Kind switch
-            {
-                MilitiaSpeechKind.Contact => alternate ? Clause("see", Word("hostile-object")) : Word("contact"),
-                MilitiaSpeechKind.LostContact => alternate ? Clause("lost", Word("contact-object")) : Word("last-contact"),
-                MilitiaSpeechKind.Grenade => Word("grenade"),
-                MilitiaSpeechKind.UnderFire => Word("under-fire"),
-                MilitiaSpeechKind.ThroughGlass => Clause("under-fire", Word("through-glass")),
-                MilitiaSpeechKind.BlockedSector => alternate ? Word("sector-blocked") : Clause("cant-fire", Word("in-sector")),
-                MilitiaSpeechKind.Reloading => alternate ? Clause("changing", Word("magazine")) : Word("reloading"),
-                MilitiaSpeechKind.Reloaded => alternate ? Word("weapon-ready") : Word("ready"),
-                MilitiaSpeechKind.Covering => alternate ? Clause("holding", Word("sector-object")) : Word("covering"),
-                MilitiaSpeechKind.Retreating => alternate ? Clause("withdrawing", Word("to-cover")) : Word("withdrawing"),
-                MilitiaSpeechKind.Wounded => alternate ? Clause("need", Word("help-object")) : Word("wounded"),
-                MilitiaSpeechKind.Approaching => Clause("approaching", recipient == null ? Word("to-patient") : Word("toward-you")),
-                MilitiaSpeechKind.Treating => alternate ? Clause("treating", Word("wound-object")) : Word("treatment-active"),
-                MilitiaSpeechKind.Treated => alternate ? Word("treatment-done") : Word("help-given"),
-                MilitiaSpeechKind.NoPath => Clause("cant-reach", recipient == null ? Word("to-patient") : Word("toward-you")),
-                _ => Word("ready"),
-            };
-            if (location != null)
-                phrase = Loc.GetString("militia-speech-locate", ("statement", phrase), ("where", location));
-            if (line.Key.Kind == MilitiaSpeechKind.Approaching && line.Call?.Delivered == true && recipient != null)
-                phrase = Loc.GetString("militia-speech-ack", ("acknowledgment", Word(alternate ? "understood" : "received")), ("statement", phrase));
-            if (recipient != null)
-                phrase = Loc.GetString("militia-speech-address", ("recipient", recipient), ("statement", phrase));
-            return phrase + (line.Urgent ? "!" : ".");
-        }
+            MilitiaSpeechKind.Contact => "militia-speech-contact",
+            MilitiaSpeechKind.LostContact => "militia-speech-lost-contact",
+            MilitiaSpeechKind.Grenade => "militia-speech-grenade",
+            MilitiaSpeechKind.UnderFire => "militia-speech-under-fire",
+            MilitiaSpeechKind.ThroughGlass => "militia-speech-through-glass",
+            MilitiaSpeechKind.BlockedSector => "militia-speech-blocked-sector",
+            MilitiaSpeechKind.Reloading => "militia-speech-reloading",
+            MilitiaSpeechKind.Reloaded => "militia-speech-reloaded",
+            MilitiaSpeechKind.Covering => "militia-speech-covering",
+            MilitiaSpeechKind.Retreating => "militia-speech-retreating",
+            MilitiaSpeechKind.Wounded => "militia-speech-wounded",
+            MilitiaSpeechKind.Approaching => "militia-speech-approaching",
+            MilitiaSpeechKind.Treating => "militia-speech-treating",
+            MilitiaSpeechKind.Treated => "militia-speech-treated",
+            MilitiaSpeechKind.NoPath => "militia-speech-no-path",
+            _ => "militia-speech-reloaded",
+        };
+        var phrase = kind is MilitiaSpeechKind.Approaching or MilitiaSpeechKind.NoPath
+            ? Loc.GetString(key, ("variant", variant),
+                ("toward", Loc.GetString(recipient == null ? "militia-speech-to-patient" : "militia-speech-toward-you")))
+            : Loc.GetString(key, ("variant", variant));
 
-        string Word(string key) => Loc.GetString("militia-speech-word-" + key);
-        string Clause(string verb, string argument)
-            => Loc.GetString("militia-speech-clause", ("verb", Word(verb)), ("argument", argument));
+        var location = Direction(line.Speaker, line.Position);
+        if (location != null)
+            phrase = Loc.GetString("militia-speech-locate", ("statement", phrase), ("where", location));
+        if (recipient != null)
+        {
+            if (kind == MilitiaSpeechKind.Approaching && line.Call?.Delivered == true)
+                phrase = Loc.GetString("militia-speech-ack", ("variant", variant), ("statement", phrase));
+            phrase = Loc.GetString("militia-speech-address", ("recipient", recipient), ("statement", phrase));
+        }
+        return phrase + (line.Urgent ? "!" : ".");
     }
 
     private string? Direction(EntityUid speaker, MapCoordinates? position)

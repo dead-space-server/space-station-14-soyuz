@@ -208,8 +208,6 @@
     helmet: ClothingHeadHelmetHardsuitAgentForestGhost
   - suit: ClothingOuterArmorRaid
     helmet: ClothingHeadHelmetRaid
-  - suit: ClothingOuterHardsuitTaipanRecruit
-    helmet: ClothingHeadHelmetHardsuitTaipanRecruit
   weapons:
   - weapon: WeaponPistolGurza
     magazine: MagazineGurza
@@ -266,10 +264,6 @@
     helmet: ClothingHeadHelmetHardsuitAgentForestGhost
   - suit: ClothingOuterArmorRaid
     helmet: ClothingHeadHelmetRaid
-  - suit: ClothingOuterHardsuitTaipanRecruit
-    helmet: ClothingHeadHelmetHardsuitTaipanRecruit
-  - suit: ADTClothingOuterHardsuitCybersunBodyGuard
-    helmet: ADTClothingHeadHelmetHardsuitCybersunBodyGuard
   weapons:
   - weapon: WeaponSubMachineGunC20r
     magazine: MagazinePistolSubMachineGun
@@ -311,8 +305,6 @@
   - suit: ClothingOuterHardsuitJuggernaut
     helmet: ClothingHeadHelmetHardsuitCybersun
     weight: 0.04
-  - suit: ADTClothingOuterHardsuitCybersunBodyGuard
-    helmet: ADTClothingHeadHelmetHardsuitCybersunBodyGuard
   - suit: ClothingOuterArmorRaid
     helmet: ClothingHeadHelmetRaid
   weapons:
@@ -342,8 +334,6 @@
     helmet: ClothingHeadHelmetHardsuitAgentForestGhost
   - suit: ClothingOuterArmorRaid
     helmet: ClothingHeadHelmetRaid
-  - suit: ClothingOuterHardsuitTaipanRecruit
-    helmet: ClothingHeadHelmetHardsuitTaipanRecruit
   weapons:
   - weapon: WeaponPistolGurza
     magazine: MagazineGurza

@@ -94,6 +94,9 @@
   - type: DestructionResistance
   - type: WeaponRetention
   - type: MilitiaOperative
+  - type: RandomMetadata
+    nameSegments:
+    - NamesSyndicateNormal
   - type: Loadout
     prototypes: []
   - type: AutoImplant

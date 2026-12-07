@@ -1,46 +1,146 @@
-militia-speech-clause = { $verb } { $argument }
-militia-speech-locate = { $statement } { $where }
-militia-speech-address = { $recipient }. { $statement }
-militia-speech-ack = { $acknowledgment }. { $statement }
-militia-speech-north = севернее
-militia-speech-south = южнее
-militia-speech-east = восточнее
-militia-speech-west = западнее
-militia-speech-nearby = рядом
+militia-speech-locate = { $statement }. { $where }
+militia-speech-address = { $recipient }! { $statement }
+militia-speech-north = К северу от меня
+militia-speech-south = К югу от меня
+militia-speech-east = К востоку от меня
+militia-speech-west = К западу от меня
+militia-speech-nearby = Совсем рядом
+militia-speech-to-patient = к раненому
+militia-speech-toward-you = к тебе
 
-militia-speech-word-contact = Контакт
-militia-speech-word-contact-object = контакта
-militia-speech-word-see = Вижу
-militia-speech-word-hostile-object = противника
-militia-speech-word-lost = Потеря
-militia-speech-word-last-contact = Последний контакт
-militia-speech-word-grenade = Граната
-militia-speech-word-under-fire = Обстрел
-militia-speech-word-through-glass = через стекло
-militia-speech-word-sector-blocked = Сектор перекрыт
-militia-speech-word-cant-fire = Не могу стрелять
-militia-speech-word-in-sector = в этом секторе
-militia-speech-word-changing = Меняю
-militia-speech-word-magazine = магазин
-militia-speech-word-reloading = Перезаряжаюсь
-militia-speech-word-weapon-ready = Оружие готово
-militia-speech-word-ready = Готово
-militia-speech-word-holding = Держу
-militia-speech-word-sector-object = сектор
-militia-speech-word-covering = Прикрываю
-militia-speech-word-withdrawing = Отхожу
-militia-speech-word-to-cover = в укрытие
-militia-speech-word-need = Нужна
-militia-speech-word-help-object = помощь
-militia-speech-word-wounded = Ранение
-militia-speech-word-approaching = Иду
-militia-speech-word-to-patient = к раненому
-militia-speech-word-toward-you = к тебе
-militia-speech-word-treating = Обрабатываю
-militia-speech-word-treatment-active = Оказываю помощь
-militia-speech-word-wound-object = рану
-militia-speech-word-treatment-done = Лечение завершено
-militia-speech-word-help-given = Помощь оказана
-militia-speech-word-cant-reach = Не могу пройти
-militia-speech-word-understood = Ясно
-militia-speech-word-received = Принято
+militia-speech-ack =
+    { $variant ->
+       *[0] Слышу. { $statement }
+        [1] Принял. { $statement }
+        [2] Я на связи. { $statement }
+        [3] Понял тебя. { $statement }
+    }
+
+militia-speech-contact =
+    { $variant ->
+       *[0] Вижу противника
+        [1] Есть контакт
+        [2] Наши гости показались
+        [3] Внимание, вижу чужого
+        [4] Смерть СССП! Вижу противника
+    }
+
+militia-speech-lost-contact =
+    { $variant ->
+       *[0] Потерял цель
+        [1] Больше не вижу. Последняя отметка
+        [2] Ушёл из виду. Смотрите, где мелькнул
+        [3] С глаз пропал. Там мелькал в последний раз
+    }
+
+militia-speech-grenade =
+    { $variant ->
+       *[0] Граната, берегись
+        [1] Граната! В укрытие
+        [2] Граната! Разбегайтесь
+        [3] Внимание, граната
+    }
+
+militia-speech-under-fire =
+    { $variant ->
+       *[0] По мне стреляют
+        [1] Меня держат под огнём
+        [2] Вот чёрт, по мне работают
+        [3] Огонь по моей позиции
+    }
+
+militia-speech-through-glass =
+    { $variant ->
+       *[0] Бьют через стекло
+        [1] Стекло простреливают
+        [2] Чёрт, стекло их не держит
+        [3] По мне через стекло стреляют
+    }
+
+militia-speech-blocked-sector =
+    { $variant ->
+       *[0] Отсюда не достану
+        [1] С этой позиции выстрел перекрыт
+        [2] Да что ж такое. Сюда не прострелить
+        [3] Цель вижу, выстрела нет
+        [4] Тут бы монтировку, как у того физика. Отсюда не достану
+    }
+
+militia-speech-reloading =
+    { $variant ->
+       *[0] Меняю магазин
+        [1] Пауза, перезаряжаюсь
+        [2] Секунду, сменю магазин
+        [3] Держите глаза открытыми. Перезаряжаюсь
+        [4] Где бензопила, когда она нужна? Секунду, меняю магазин
+    }
+
+militia-speech-reloaded =
+    { $variant ->
+       *[0] Готово
+        [1] Магазин на месте
+        [2] Всё, снова могу стрелять
+        [3] Перезарядился, я с вами
+        [4] Магазин на месте. Легион ещё повоюет
+    }
+
+militia-speech-covering =
+    { $variant ->
+       *[0] Я прикрываю
+        [1] Держу сектор, меняй магазин
+        [2] Меняй спокойно, я смотрю
+        [3] Давай, этот сектор на мне
+        [4] Меняй магазин. Бутерброд потом, сейчас я прикрываю
+    }
+
+militia-speech-retreating =
+    { $variant ->
+       *[0] Ухожу в укрытие
+        [1] Меняю позицию, отхожу
+        [2] Тут жарко. Я отхожу
+        [3] Отхожу, буду за укрытием
+        [4] Отхожу. Легиону я ещё нужен
+    }
+
+militia-speech-wounded =
+    { $variant ->
+       *[0] Ранен. Нужен медик
+        [1] Док, нужна помощь
+        [2] Мне досталось, глянь меня
+        [3] Док, можешь подойти? Меня зацепило
+        [4] Док, меня зацепило. Крышками примешь?
+    }
+
+militia-speech-approaching =
+    { $variant ->
+       *[0] Иду { $toward }
+        [1] Двигаюсь { $toward }
+        [2] Уже бегу { $toward }
+        [3] Сейчас подойду { $toward }
+    }
+
+militia-speech-treating =
+    { $variant ->
+       *[0] Начинаю перевязку
+        [1] Занимаюсь раной
+        [2] Потерпи, сейчас займусь раной
+        [3] Дай секунду, обрабатываю
+        [4] Сейчас бы панацелин. Потерпи, я уже начал
+    }
+
+militia-speech-treated =
+    { $variant ->
+       *[0] Готово, закончил
+        [1] С этой раной закончил
+        [2] Всё, с этим разобрались
+        [3] Готово. Держись там
+    }
+
+militia-speech-no-path =
+    { $variant ->
+       *[0] Не могу пройти { $toward }
+        [1] Нет прохода { $toward }
+        [2] Чёрт, { $toward } не пробраться
+        [3] Отсюда { $toward } не добраться
+        [4] Тут бы портальную пушку. Не могу пройти { $toward }
+    }

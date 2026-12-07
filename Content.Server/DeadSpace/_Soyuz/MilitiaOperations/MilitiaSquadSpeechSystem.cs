@@ -7,6 +7,7 @@ using Content.Server.Radio;
 using Content.Server.Radio.EntitySystems;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Chat;
+using Content.Shared.Dataset;
 using Content.Shared.DeadSpace._Soyuz.StationSpecialization;
 using Content.Shared.GameTicking;
 using Content.Shared.Mind.Components;
@@ -18,6 +19,7 @@ using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
@@ -32,8 +34,12 @@ public sealed partial class MilitiaSquadSpeechSystem : EntitySystem
     [Dependency] private readonly LanguageSystem _language = default!;
     [Dependency] private readonly ActionBlockerSystem _blocker = default!;
     [Dependency] private readonly MobStateSystem _mobs = default!;
+    [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
     private static readonly ProtoId<RadioChannelPrototype> DawnRadio = "Syndicate";
+    private static readonly ProtoId<LocalizedDatasetPrototype> OperativeCallsigns = "NamesSyndicateNormal";
     private static readonly TimeSpan SquadInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan SpeakerInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan UrgentInterval = TimeSpan.FromSeconds(0.75);
@@ -42,7 +48,6 @@ public sealed partial class MilitiaSquadSpeechSystem : EntitySystem
     private readonly Dictionary<Guid, MilitiaSpeechSquad> _squads = new();
     private readonly HashSet<MilitiaSpeechSquad> _pending = new();
     private readonly List<MilitiaSpeechSquad> _updateSquads = new();
-    private int _nextSquad;
     private bool _enabled;
     private TimeSpan _nextUpdate;
     private MilitiaSpeechTransmission? _transmission;
@@ -69,7 +74,6 @@ public sealed partial class MilitiaSquadSpeechSystem : EntitySystem
             _squads.Clear();
             _pending.Clear();
             _nextUpdate = TimeSpan.Zero;
-            _nextSquad = 0;
         });
         SubscribeLocalEvent<MilitiaSquadSpeechComponent, ComponentShutdown>(OnSpeakerShutdown);
         SubscribeLocalEvent<MilitiaSquadSpeechComponent, EntitySpokeEvent>(OnVoice);
@@ -80,15 +84,37 @@ public sealed partial class MilitiaSquadSpeechSystem : EntitySystem
     internal void Register(EntityUid uid, Guid operation, int index, MilitiaOperationActorComponent actor)
     {
         if (!_squads.TryGetValue(operation, out var squad))
-            _squads.Add(operation, squad = new MilitiaSpeechSquad(operation, ++_nextSquad));
+            _squads.Add(operation, squad = new MilitiaSpeechSquad(operation));
         var member = EnsureComp<MilitiaSquadSpeechComponent>(uid);
         member.Squad = squad;
-        member.Callsign = $"Л-{squad.Number:00}-{index + 1:00}";
-        member.Style = actor.Medic ? MilitiaSpeechStyle.Medic :
-            actor.SquadRole == MilitiaSquadRole.Support ? MilitiaSpeechStyle.Formal :
-            MilitiaSpeechStyle.Brief;
-        member.PhraseVariant = index % 2;
+        member.Callsign = ReserveCallsign(squad, uid, index);
+        member.PreferredPhraseVariant = actor.Medic ? 2 : actor.SquadRole == MilitiaSquadRole.Support ? 1 : 0;
         squad.Members.Add(uid, member);
+    }
+
+    private string ReserveCallsign(MilitiaSpeechSquad squad, EntityUid uid, int index)
+    {
+        // RandomMetadata already assigned a callsign at map initialization, including for F5 spawns.
+        var callsign = Name(uid);
+        if (squad.Callsigns.Add(callsign))
+            return callsign;
+
+        var names = _prototypes.Index(OperativeCallsigns).Values;
+        var start = _random.Next(names.Count);
+        for (var offset = 0; offset < names.Count; offset++)
+        {
+            var candidate = Loc.GetString(names[(start + offset) % names.Count]);
+            if (!squad.Callsigns.Add(candidate))
+                continue;
+
+            _metaData.SetEntityName(uid, candidate);
+            return candidate;
+        }
+
+        callsign = $"{callsign}-{index + 1}";
+        squad.Callsigns.Add(callsign);
+        _metaData.SetEntityName(uid, callsign);
+        return callsign;
     }
 
     private void OnSpeakerShutdown(Entity<MilitiaSquadSpeechComponent> member, ref ComponentShutdown args)
@@ -343,10 +369,11 @@ public sealed partial class MilitiaSquadSpeechSystem : EntitySystem
         };
         if (listener == line.Speaker || !squad.Members.ContainsKey(listener) || TerminatingOrDeleted(listener))
             listener = EntityUid.Invalid;
-        var message = Compose(squad, speaker, line, listener);
-        var voice = line.Urgent || listener.IsValid() && CanHearVoice(line.Speaker, listener);
+        var canHear = listener.IsValid() && CanHearVoice(line.Speaker, listener);
+        var voice = line.Urgent || canHear;
         if (!voice && TryRadio(line.Speaker, out var radio) && (!listener.IsValid() || TryRadio(listener, out _)))
         {
+            var message = Compose(squad, speaker, line, listener);
             var transmission = new MilitiaSpeechTransmission(line, listener, radio, message);
             _transmission = transmission;
             try
@@ -361,9 +388,9 @@ public sealed partial class MilitiaSquadSpeechSystem : EntitySystem
             }
             return;
         }
-        if (listener.IsValid() && !CanHearVoice(line.Speaker, listener))
-            message = Compose(squad, speaker, line, EntityUid.Invalid);
-        var local = new MilitiaSpeechTransmission(line, listener, null, $"{speaker.Callsign}. {message}");
+        if (!canHear)
+            listener = EntityUid.Invalid;
+        var local = new MilitiaSpeechTransmission(line, listener, null, Compose(squad, speaker, line, listener));
         _transmission = local;
         try
         {
@@ -468,9 +495,9 @@ public sealed partial class MilitiaSquadSpeechComponent : Component
 {
     internal MilitiaSpeechSquad? Squad;
     internal string Callsign = string.Empty;
-    internal MilitiaSpeechStyle Style;
-    internal int PhraseVariant;
-    internal string? LastLine;
+    internal int PreferredPhraseVariant;
+    internal MilitiaSpeechKind? LastPhraseKind;
+    internal int LastPhraseVariant;
     internal TimeSpan NextSpeech;
     internal EntityUid Contact;
     internal MapCoordinates? ContactPosition;
@@ -493,11 +520,11 @@ public sealed partial class MilitiaSquadSpeechComponent : Component
     }
 }
 
-internal sealed class MilitiaSpeechSquad(Guid operation, int number)
+internal sealed class MilitiaSpeechSquad(Guid operation)
 {
     public const int Capacity = 8;
     public readonly Guid Operation = operation;
-    public readonly int Number = number;
+    public readonly HashSet<string> Callsigns = new(StringComparer.Ordinal);
     public readonly Dictionary<EntityUid, MilitiaSquadSpeechComponent> Members = new();
     public readonly List<MilitiaSpeechLine> Queue = new(Capacity);
     public readonly Dictionary<MilitiaSpeechKey, TimeSpan> Recent = new();
@@ -505,7 +532,6 @@ internal sealed class MilitiaSpeechSquad(Guid operation, int number)
     public TimeSpan NextUrgent;
 }
 
-internal enum MilitiaSpeechStyle : byte { Brief, Formal, Medic }
 internal enum MilitiaSpeechKind : byte
 {
     Contact, LostContact, Grenade, UnderFire, ThroughGlass, BlockedSector, Reloading, Reloaded, Covering, Retreating,

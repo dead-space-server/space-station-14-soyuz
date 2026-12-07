@@ -35,7 +35,7 @@ public sealed partial class MilitiaOperationSystem
 
     private bool IsInteriorContact(MilitiaSquadContact contact)
         => contact.Expires > _timing.CurTime && contact.Position.IsValid(EntityManager) &&
-           TryComp<TransformComponent>(contact.Target, out var intruder) && intruder.GridUid is { } grid &&
+           TryComp(contact.Target, out TransformComponent? intruder) && intruder.GridUid is { } grid &&
            grid == contact.Position.EntityId && IsInteriorPosition(grid, contact.Position, includeDoorways: true) &&
            IsInteriorPosition(grid, intruder.Coordinates, includeDoorways: true);
 

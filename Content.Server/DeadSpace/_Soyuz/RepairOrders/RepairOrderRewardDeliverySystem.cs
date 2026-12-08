@@ -25,7 +25,7 @@ public sealed class RepairOrderRewardDeliverySystem : EntitySystem
 
     [Dependency] private readonly EntityStorageSystem _entityStorage = default!;
     [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly SharedMapSystem _mapManager = default!;
     [Dependency] private readonly IPrototypeManager _prototype = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;

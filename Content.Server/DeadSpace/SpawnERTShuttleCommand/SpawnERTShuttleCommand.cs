@@ -29,12 +29,6 @@ public sealed partial class SpawnERTShuttleCommand : LocalizedCommands
     private const double DockLineBucketSize = 0.25;
     private static readonly ProtoId<TagPrototype> DefaultDockTag = "DockCentcommERT";
 
-    private const string DockTagPrefix = "DockCentcommERT";
-    private const int DockPairSize = 2;
-    private const double DockRotationBucketSize = 0.001;
-    private const double DockLineBucketSize = 0.25;
-    private static readonly ProtoId<TagPrototype> DefaultDockTag = "DockCentcommERT";
-
     public override string Command => "ert_spawn_shuttle";
     public override string Description => "Создаёт и стыкует к станции ЦК шаттл в заданный стык ОБР.";
     public override string Help => "ert_spawn_shuttle <шаттл> [dockTag]";

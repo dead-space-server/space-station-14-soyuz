@@ -1,5 +1,4 @@
 using Content.Server.Bible.Components;
-using Content.Server.DeadSpace._Soyuz.Bible;
 using Content.Server.Ghost.Roles.Events;
 using Content.Server.Popups;
 using Content.Shared.ActionBlocker;
@@ -99,18 +98,10 @@ namespace Content.Server.Bible
             if (!TryComp(uid, out UseDelayComponent? useDelay) || _delay.IsDelayed((uid, useDelay)))
                 return;
 
-            if (args.Target == null || args.Target == args.User) // DS14-Soyuz
-                return;
-
-            // DS14-Soyuz
-            if (_mobStateSystem.IsDead(args.Target.Value))
+            if (args.Target == null || args.Target == args.User || !_mobStateSystem.IsAlive(args.Target.Value))
             {
-                _revival.TryRevive((uid, component), args.User, args.Target.Value, useDelay);
                 return;
             }
-
-            if (!_mobStateSystem.IsAlive(args.Target.Value)) // DS14-Soyuz
-                return;
 
             if (!HasComp<BibleUserComponent>(args.User))
             {

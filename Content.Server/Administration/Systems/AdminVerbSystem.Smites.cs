@@ -1101,28 +1101,6 @@ public sealed partial class AdminVerbSystem
             despawn.Lifetime = offset.Length() / speed * 3; // exists thrice as long as it takes to get to you.
     }
 
-    public void HomingLaunchSequence(EntityUid target, EntProtoId proto, float distance, float speed)
-    {
-        // ToDo: Reuse some spawning code from whereever the rod rule ends up.
-        // I would do it now but theres a massive rod rewrite, and I don't wanna poke it for this.
-        // find reasonable spawn location (use gamerule and find rod?) but respect map not on grid etc etc
-
-        var offset = new Random(target.Id).NextAngle().RotateVec(new Vector2(distance, 0));
-        var spawnCoords = _transformSystem.GetMapCoordinates(target).Offset(offset);
-        var rod = Spawn(proto, spawnCoords);
-        // Here we abuse the ChasingWalkComp by making it skip targetting logic and dialling its frequency up
-        EnsureComp<ChasingWalkComponent>(rod, out var chasingComp);
-        chasingComp.NextChangeVectorTime = TimeSpan.MaxValue; // we just want it to never change
-        chasingComp.ChasingEntity = target;
-        chasingComp.ImpulseInterval = .1f; // skrrt skrrrrrrt skrrrt
-        chasingComp.RotateWithImpulse = true;
-        chasingComp.MaxSpeed = speed;
-        chasingComp.Speed = speed; // tell me lies, tell me sweet little lies.
-
-        if (TryComp<TimedDespawnComponent>(rod, out var despawn))
-            despawn.Lifetime = offset.Length() / speed * 3; // exists thrice as long as it takes to get to you.
-    }
-
     //DS-14 start
     private bool SmiteHand(EntityUid target, BodyPartComponent hand)
     {

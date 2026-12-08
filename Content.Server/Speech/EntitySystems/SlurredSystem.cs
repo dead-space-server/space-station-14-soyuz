@@ -25,16 +25,6 @@ public sealed partial class SlurredSystem : SharedSlurredSystem
     /// </summary>
     private const float SlurredThreshold = 80f;
 
-    /// <summary>
-    /// Divisor applied to total seconds used to get the odds of slurred speech occuring.
-    /// </summary>
-    private const float SlurredModifier = 1100f;
-
-    /// <summary>
-    /// Minimum amount of time on the slurred accent for it to start taking effect.
-    /// </summary>
-    private const float SlurredThreshold = 80f;
-
     public override void Initialize()
     {
         SubscribeLocalEvent<SlurredAccentComponent, AccentGetEvent>(OnAccent);

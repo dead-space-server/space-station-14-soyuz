@@ -142,34 +142,6 @@ public sealed partial class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleCompon
         });
     }
 
-    // DS14-start
-    protected override void AppendRoundEndDiscordText(EntityUid uid,
-        NukeopsRuleComponent component,
-        GameRuleComponent gameRule,
-        ref RoundEndDiscordTextAppendEvent args)
-    {
-        args.AddLine(Loc.GetString("nukeops-list-start"));
-
-        // DS14 Статистика для дашборда
-        var winner = BiStatWinner.Crew;
-
-        if (component.WinType == WinType.OpsMajor || component.WinType == WinType.OpsMinor)
-            winner = BiStatWinner.Antagonist;
-
-        _ = System.Threading.Tasks.Task.Run(async () =>
-        {
-            try
-            {
-                await _db.AddBiStatAsync("Ядерные оперативники", winner, DateTime.UtcNow);
-            }
-            catch
-            {
-
-            }
-        });
-    }
-    // DS14-end
-
     private void OnNukeExploded(NukeExplodedEvent ev)
     {
         var query = QueryActiveRules();

@@ -28,8 +28,6 @@ public sealed partial class AdminCommandLoggerSystem : EntitySystem
 
     private readonly AdminCommandPermissions _engineCommandPermissions = new();
 
-    private readonly AdminCommandPermissions _engineCommandPermissions = new();
-
     public override void Initialize()
     {
         LoadEngineCommandPermissions();

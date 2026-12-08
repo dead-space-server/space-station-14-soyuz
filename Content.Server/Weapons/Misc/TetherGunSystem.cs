@@ -18,12 +18,6 @@ public sealed partial class TetherGunSystem : SharedTetherGunSystem
     private static readonly ProtoId<TagPrototype> CannotTetherTag = "CannotTether";
     // DS14-end
 
-    // DS14-start
-    [Dependency] private TagSystem _tagSystem = default!;
-
-    private static readonly ProtoId<TagPrototype> CannotTetherTag = "CannotTether";
-    // DS14-end
-
     public override void Initialize()
     {
         base.Initialize();

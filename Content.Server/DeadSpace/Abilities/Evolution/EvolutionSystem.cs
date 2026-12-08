@@ -30,11 +30,6 @@ public sealed partial class EvolutionSystem : EntitySystem
     /// </summary>
     private readonly HashSet<EntityUid> _awaitingSelection = new();
 
-    /// <summary>
-    /// Those the server has just shown the menu to, through their own action: only they may pick, and only once.
-    /// </summary>
-    private readonly HashSet<EntityUid> _awaitingSelection = new();
-
     public override void Initialize()
     {
         base.Initialize();

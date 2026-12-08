@@ -18,8 +18,6 @@ namespace Content.Server.Atmos.EntitySystems
         // Kofeecheks Iprit decay timing: LicenseRef-Kofeecheks
         public TimeSpan CurrentSimulationTime => _gameTiming.CurTime;
 
-        // Kofeecheks Iprit decay timing: LicenseRef-Kofeecheks
-        public TimeSpan CurrentSimulationTime => _gameTiming.CurTime;
 
         private readonly Stopwatch _simulationStopwatch = new();
 

@@ -25,27 +25,6 @@ public sealed partial class RenegadeRule : StationEventSystem<Renegade.Component
         SubscribeLocalEvent<CommunicationConsoleCallShuttleAttemptEvent>(OnShuttleCallAttempt);
     }
 
-    protected override void AppendRoundEndDiscordText(EntityUid uid,
-        Renegade.Components.RenegadeRuleComponent component,
-        GameRuleComponent gameRule,
-        ref RoundEndDiscordTextAppendEvent args)
-    {
-        base.AppendRoundEndDiscordText(uid, component, gameRule, ref args);
-
-        var sessionData = _antag.GetAntagIdentifiers(uid);
-        foreach (var (mind, data, name) in sessionData)
-        {
-            var count = 0;
-            if (_role.MindHasRole<RenegadeSubmissionConditionComponent>(mind, out var role))
-                count = role.Value.Comp2.SubordinateCommand.Count;
-
-            args.AddLine(Loc.GetString("renegade-sub-name-user",
-                ("name", name),
-                ("username", data.UserName),
-                ("count", count)));
-        }
-    }
-
     private void OnShuttleCallAttempt(ref CommunicationConsoleCallShuttleAttemptEvent ev)
     {
         bool isConditionsComplete = false;

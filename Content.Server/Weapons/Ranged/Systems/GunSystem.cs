@@ -34,11 +34,6 @@ public sealed partial class GunSystem : SharedGunSystem
     // DS14-start
     private readonly Dictionary<EntityUid, BallisticConstructionTransferData> _ballisticConstructionTransfers = new();
     // DS14-end
-
-    // DS14-start
-    private readonly Dictionary<EntityUid, BallisticConstructionTransferData> _ballisticConstructionTransfers = new();
-    // DS14-end
-
     private const float DamagePitchVariation = 0.05f;
 
     public override void Initialize()

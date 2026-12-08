@@ -24,9 +24,6 @@ namespace Content.Server.Doors.Systems
         [Dependency] private PointLightSystem _pointLight = default!;
 
         private EntityQuery<AtmosAlarmableComponent> _atmosAlarmQuery;
-
-        private EntityQuery<AtmosAlarmableComponent> _atmosAlarmQuery;
-
         private const int UpdateInterval = 30;
         private int _accumulatedTicks;
 

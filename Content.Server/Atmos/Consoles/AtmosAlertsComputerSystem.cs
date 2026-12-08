@@ -175,14 +175,6 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
                     airAlarmEntries = airList.ToArray();
                     fireAlarmEntries = fireList.ToArray();
                     airAlarmEntriesForEachGrid[entXform.GridUid.Value] = airAlarmEntries;
-                }
-
-                if (!fireAlarmEntriesForEachGrid.TryGetValue(entXform.GridUid.Value, out var fireAlarmEntries))
-                {
-                    // DS14-start
-                    fireAlarmEntries = GetAlarmStateData(entXform.GridUid.Value, AtmosAlertsComputerGroup.FireAlarm)
-                        .Concat(GetFireStateData(entXform.GridUid.Value))
-                        .ToArray(); // DS14
                     fireAlarmEntriesForEachGrid[entXform.GridUid.Value] = fireAlarmEntries;
                 }
 
@@ -328,22 +320,6 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
             alarmStateData.Add(entry);
         }
     }
-
-    // DS14-start
-    private IEnumerable<AtmosAlertsComputerEntry> GetFireStateData(EntityUid gridUid)
-    {
-        foreach (var group in GetGroupedFireData(gridUid))
-        {
-            yield return new AtmosAlertsComputerEntry(
-                GetNetEntity(group.Entity),
-                group.Coordinates,
-                AtmosAlertsComputerGroup.FireAlarm,
-                AtmosAlarmType.Danger,
-                Loc.GetString("atmos-alerts-window-fire-entry-name", ("count", group.Count)),
-                string.Empty);
-        }
-    }
-    // DS14-end
 
     // DS14-start
     private IEnumerable<AtmosAlertsComputerEntry> GetFireStateData(EntityUid gridUid)

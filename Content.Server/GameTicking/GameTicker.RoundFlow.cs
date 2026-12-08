@@ -4,7 +4,6 @@ using Content.Server.Announcements;
 using Content.Server.Antag.Components;
 using Content.Server.DeadSpace.RoundEnd;
 using Content.Shared.DeadSpace.Arena;
-using Content.Server.Discord;
 using Content.Server.GameTicking.Events;
 using Content.Server.Maps;
 using Content.Server.Roles;
@@ -66,9 +65,6 @@ namespace Content.Server.GameTicking
         private const string TraitorAntagPrototype = "Traitor";
         private const string TraitorSleeperAntagPrototype = "TraitorSleeper";
         private const string TraitorUltraAntagPrototype = "TraitorUltra";
-        private const int DiscordMessageMaxLength = 2000;
-        private const string DiscordCodeBlockFence = "```";
-        private const int DiscordCodeBlockSplitOverhead = 8; // Closing/opening fences plus their newlines.
         // DS14-end
 
 #if EXCEPTION_TOLERANCE
@@ -844,118 +840,6 @@ namespace Content.Server.GameTicking
         }
         // DS14-end
 
-        // DS14-start
-        private string GetRoundEndPlayerIcName(MindComponent mind, RoundEndManifestIdentity? manifestIdentity)
-        {
-            if (manifestIdentity is { } identity &&
-                !string.IsNullOrWhiteSpace(identity.CharacterName))
-            {
-                return identity.CharacterName;
-            }
-
-            if (mind.CharacterName != null)
-                return mind.CharacterName;
-
-            if (mind.CurrentEntity != null && TryName(mind.CurrentEntity.Value, out var icName))
-                return icName;
-
-            return "Unknown";
-        }
-
-        private HashSet<EntityUid> GetRoundEndManifestAntagMinds()
-        {
-            var minds = new HashSet<EntityUid>();
-            var query = EntityQueryEnumerator<AntagSelectionComponent>();
-            while (query.MoveNext(out _, out var selection))
-            {
-                foreach (var (mindId, _) in selection.AssignedMinds)
-                {
-                    minds.Add(mindId);
-                }
-
-                // DS14-start
-                WebhookPayload payload;
-                foreach (var message in SplitDiscordWebhookContent(content))
-                {
-                    payload = new WebhookPayload { Content = message };
-                    await _discord.CreateMessage(_webhookIdentifier.Value, payload);
-                }
-                // DS14-end
-
-                if (DiscordRoundEndRole == null)
-                    return;
-
-                content = Loc.GetString("discord-round-notifications-end-ping", ("roleId", DiscordRoundEndRole));
-                payload = new WebhookPayload { Content = content };
-                payload.AllowedMentions.AllowRoleMentions();
-
-                await _discord.CreateMessage(_webhookIdentifier.Value, payload);
-            }
-
-            return minds;
-        }
-
-        private static bool ShouldShowInRoundEndAntagManifest(
-            EntityUid mindId,
-            HashSet<EntityUid> manifestAntagMinds,
-            RoundEndMessageEvent.RoundEndObjectiveInfo[] manifestObjectives,
-            RoleInfo[] antagRoles)
-        {
-            var isHeadRevolutionary = antagRoles.Any(role => role.Prototype == HeadRevolutionaryAntagPrototype);
-            var isOnlyRegularRevolutionary = !isHeadRevolutionary &&
-                                             antagRoles.Any(role => role.Prototype == RevolutionaryAntagPrototype) &&
-                                             antagRoles.All(role => role.Prototype == RevolutionaryAntagPrototype);
-
-            if (isOnlyRegularRevolutionary)
-                return false;
-
-            return manifestAntagMinds.Contains(mindId) ||
-                   manifestObjectives.Length > 0 ||
-                   IsTraitorManifestRole(antagRoles) ||
-                   antagRoles.Any(role => role.Prototype == SentientVirusAntagPrototype);
-        }
-
-        private static bool IsTraitorManifestRole(RoleInfo[] antagRoles)
-        {
-            return antagRoles.Any(role =>
-                role.Prototype == TraitorAntagPrototype ||
-                role.Prototype == TraitorSleeperAntagPrototype ||
-                role.Prototype == TraitorUltraAntagPrototype);
-        }
-        private RoundEndMessageEvent.RoundEndObjectiveInfo[] GetRoundEndObjectives(EntityUid mindId, MindComponent mind)
-        {
-            if (mind.Objectives.Count == 0)
-                return Array.Empty<RoundEndMessageEvent.RoundEndObjectiveInfo>();
-
-            var objectives = new List<RoundEndMessageEvent.RoundEndObjectiveInfo>(mind.Objectives.Count);
-            foreach (var objective in mind.Objectives)
-            {
-                var info = _objectives.GetInfo(objective, mindId, mind);
-                if (info == null)
-                    continue;
-
-                objectives.Add(new RoundEndMessageEvent.RoundEndObjectiveInfo
-                {
-                    Title = info.Value.Title,
-                    Progress = info.Value.Progress,
-                });
-            }
-
-            return objectives.ToArray();
-        }
-
-        private bool IsMindDead(EntityUid mindId, MindComponent mind)
-        {
-            if (mind.OwnedEntity is not {} owned)
-                return mind.TimeOfDeath.HasValue;
-
-            if (TryComp<MobStateComponent>(owned, out var mobState))
-                return mobState.CurrentState == MobState.Dead;
-
-            return mind.TimeOfDeath.HasValue && HasComp<GhostComponent>(owned);
-        }
-        // DS14-end
-
         public void RestartRound()
         {
             // If this game ticker is a dummy, do nothing!
@@ -1126,31 +1010,6 @@ namespace Content.Server.GameTicking
 
             if (proto.Sound != null)
                 _audio.PlayGlobal(proto.Sound, Filter.Broadcast(), true);
-        }
-
-        private async void SendRoundStartedDiscordMessage()
-        {
-            try
-            {
-                if (_webhookIdentifier == null)
-                    return;
-
-                var mapName = _gameMapManager.GetSelectedMap()?.MapName ?? Loc.GetString("discord-round-notifications-unknown-map");
-                var gamemodeTitle = CurrentPreset != null ? Loc.GetString(CurrentPreset.ModeTitle) : string.Empty;
-                // DS14 Start
-                if (Decoy != null)
-                    gamemodeTitle = Loc.GetString(Decoy.ModeTitle);
-                // DS14 End
-                var content = Loc.GetString("discord-round-notifications-started", ("id", RoundId), ("map", mapName), ("gamemode", gamemodeTitle));
-
-                var payload = new WebhookPayload { Content = content };
-
-                await _discord.CreateMessage(_webhookIdentifier.Value, payload);
-            }
-            catch (Exception e)
-            {
-                Log.Error($"Error while sending discord round start message:\n{e}");
-            }
         }
     }
 
@@ -1326,5 +1185,4 @@ namespace Content.Server.GameTicking
 
         public void AddOutcome(string text) => _lines.Add((text, true)); // DS14
     }
-    // DS14-end
 }

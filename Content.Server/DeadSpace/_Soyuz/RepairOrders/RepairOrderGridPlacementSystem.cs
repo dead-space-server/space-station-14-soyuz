@@ -1,8 +1,8 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
-using System.Linq;
 using System.Numerics;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Random;
 
 namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
@@ -12,8 +12,10 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// </summary>
 public sealed class RepairOrderGridPlacementSystem : EntitySystem
 {
-    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
     [Dependency] private readonly IRobustRandom _random = default!;
+
+    private readonly List<Entity<MapGridComponent>> _intersectingGrids = new();
 
     /// <summary>
     /// Searches progressively farther from <paramref name="origin"/>. Every distance tries the
@@ -54,7 +56,10 @@ public sealed class RepairOrderGridPlacementSystem : EntitySystem
                 foreach (var candidateAngle in new[] { randomAngle, Angle.Zero, Angle.FromDegrees(90) })
                 {
                     var rotatedBounds = new Box2Rotated(translatedBounds, candidateAngle, position);
-                    if (_mapManager.FindGridsIntersecting(mapId, rotatedBounds).Any())
+                    _intersectingGrids.Clear();
+                    _mapSystem.FindGridsIntersecting(mapId, rotatedBounds, ref _intersectingGrids);
+                    
+                    if (_intersectingGrids.Count > 0)
                         continue;
 
                     coordinates = new MapCoordinates(position, mapId);

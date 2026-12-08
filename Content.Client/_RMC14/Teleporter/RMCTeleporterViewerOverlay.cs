@@ -12,10 +12,10 @@ using static Robust.Shared.GameObjects.LookupFlags;
 
 namespace Content.Client._RMC14.Teleporter;
 
-public sealed class RMCTeleporterViewerOverlay : Overlay
+public sealed partial class RMCTeleporterViewerOverlay : Overlay
 {
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IPlayerManager _player = default!;
 
     private readonly SharedContainerSystem _container;
     private readonly EntityLookupSystem _entityLookup;

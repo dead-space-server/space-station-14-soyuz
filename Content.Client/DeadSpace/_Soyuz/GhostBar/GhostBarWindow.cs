@@ -19,7 +19,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.DeadSpace._Soyuz.GhostBar;
 
-public sealed class GhostBarWindow : DefaultWindow
+public sealed partial class GhostBarWindow : DefaultWindow
 {
     public event Action? OnConfirm;
     public event Action<string>? OnCostumeToggle;
@@ -43,9 +43,9 @@ public sealed class GhostBarWindow : DefaultWindow
     private EntityUid? _previewDummy;
     private readonly List<EntityUid> _previewItems = new();
 
-    [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IClientPreferencesManager _preferencesManager = default!;
 
     public GhostBarWindow()
     {

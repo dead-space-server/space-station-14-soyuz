@@ -31,10 +31,10 @@ public sealed partial class TimerCartridgeUi : UIFragment
     }
 }
 
-public sealed class TimerCartridgeControl : BoxContainer
+public sealed partial class TimerCartridgeControl : BoxContainer
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     public Action<TimerCartridgeMessage>? Send;
     public EntityUid? Timer;

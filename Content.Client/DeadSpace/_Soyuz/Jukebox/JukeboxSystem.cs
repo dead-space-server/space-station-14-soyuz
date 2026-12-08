@@ -17,15 +17,15 @@ using Robust.Shared.Prototypes;
 namespace Content.Client.DeadSpace._Soyuz.Jukebox;
 
 
-public sealed class JukeboxSystem : SharedJukeboxSystem
+public sealed partial class JukeboxSystem : SharedJukeboxSystem
 {
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
-    [Dependency] private readonly AnimationPlayerSystem _animationPlayer = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!; // DS14-jukebox-mute
-    [Dependency] private readonly SharedUserInterfaceSystem _uiSystem = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!; // DS14
+    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private AnimationPlayerSystem _animationPlayer = default!;
+    [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private IConfigurationManager _cfg = default!; // DS14-jukebox-mute
+    [Dependency] private SharedUserInterfaceSystem _uiSystem = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedTransformSystem _transform = default!; // DS14
     // DS-14 Start: Store a transient client-only override per jukebox so menu drags can
     // update the local audio stream before replicated component state arrives.
     private readonly Dictionary<EntityUid, float> _volumeOverrides = new();

@@ -26,9 +26,11 @@ using System.Text.RegularExpressions;
 using Content.Shared.DeadSpace.Languages.Components;
 using Content.Server.DeadSpace.Languages;
 using Content.Shared.DeadSpace.Languages.Prototypes;
-using Content.Shared.DeadSpace._Soyuz.Radio; // DS14-Soyuz
-using Content.Shared.DeadSpace._Soyuz.StationSpecialization; // DS14-Soyuz
-using Robust.Shared.Audio; // DS14-Soyuz
+// DS14-Soyuz-start
+using Content.Shared.DeadSpace._Soyuz.Radio;
+using Content.Shared.DeadSpace._Soyuz.StationSpecialization;
+using Robust.Shared.Audio;
+// DS14-Soyuz-end
 
 namespace Content.Server.Radio.EntitySystems;
 
@@ -169,29 +171,30 @@ public sealed partial class RadioSystem : EntitySystem
     /// <param name="radioSource">Entity that picked up the message and will send it, e.g. headset</param>
     public void SendRadioMessage(EntityUid messageSource, string message, RadioChannelPrototype channel, EntityUid radioSource, bool escapeMarkup = true, ResolvedSoundSpecifier? sound = null, AudioParams? soundParams = null) // DS14-Soyuz
     {
-        // DS14-Soyuz start
+        // DS14-Soyuz-start
         var frequency = channel.ID == TunableRadioComponent.Channel.Id &&
             TryComp<TunableRadioComponent>(radioSource, out var tuning) ? tuning.Frequency : channel.Frequency;
-        // DS14-Soyuz end
+        // DS14-Soyuz-end
         // TODO if radios ever garble / modify messages, feedback-prevention needs to be handled better than this.
-        // DS14-Soyuz start
+        // DS14-Soyuz-start
         var messageKey = (messageSource, message, channel.ID, frequency);
         if (!_messages.Add(messageKey))
             return;
 
         try
         {
-            // DS14-Soyuz end
+            // DS14-Soyuz-end
             var evt = new TransformSpeakerNameEvent(messageSource, MetaData(messageSource).EntityName);
             RaiseLocalEvent(messageSource, evt);
 
             var name = evt.VoiceName;
 
-        SpeechVerbPrototype speech;
-        if (evt.SpeechVerb != null && _prototype.Resolve(evt.SpeechVerb, out var evntProto))
-            speech = evntProto;
-        else
-            speech = _chat.GetSpeechVerb(messageSource, message);
+            // DS14-Soyuz-start
+            var radioNameEv = new RadioSpeakerNameEvent(name);
+            RaiseLocalEvent(messageSource, ref radioNameEv);
+            name = radioNameEv.Name;
+            var useCallsignFormat = radioNameEv.IsCallsign;
+            // DS14-Soyuz-end
 
             name = FormattedMessage.EscapeText(name);
 
@@ -201,14 +204,9 @@ public sealed partial class RadioSystem : EntitySystem
             else
                 speech = _chat.GetSpeechVerb(messageSource, message);
 
-        var headsetColor = channel.Color;
-        Color? headsetColorEnd = null;
-
-        if (TryComp(radioSource, out HeadsetComponent? headset))
-        {
-            headsetColor = headset.Color;
-            headsetColorEnd = headset.ColorEnd;
-        }
+            var content = escapeMarkup
+                ? FormattedMessage.EscapeText(message)
+                : message;
 
             // DS14-start
 
@@ -303,133 +301,86 @@ public sealed partial class RadioSystem : EntitySystem
                     NetEntity.Invalid,
                     null);
 
-        var headsetName = headsetColorEnd is { } colorEnd && colorEnd != headsetColor
-            ? ChatMarkup.Gradient($"{job}{name}", headsetColor, colorEnd)
-            : $"{job}{name}";
+                chatMsgLexicon = new MsgChatMessage { Message = chatLexicon };
+            }
 
-        content = Highlight(content);
-        ProtoId<LanguagePrototype>? languageId = null;
+            // DS14-Languages-end
+            var ev = new RadioReceiveEvent(message, messageSource, channel, radioSource, chatMsg, chatMsgLexicon, [], languageId, sound, soundParams, frequency); // DS14-Soyuz
 
-        if (TryComp<LanguageComponent>(messageSource, out var language))
-            languageId = language.SelectedLanguage;
+            var sendAttemptEv = new RadioSendAttemptEvent(messageSource, channel, radioSource, frequency); // DS14-Soyuz
+            RaiseLocalEvent(ref sendAttemptEv);
+            RaiseLocalEvent(radioSource, ref sendAttemptEv);
+            var canSend = !sendAttemptEv.Cancelled;
 
-        string langName = _language.GetLangName(languageId);
-        var showLanguage = _language.ShowInChat(language?.SelectedLanguage); //DS-14
+            var sourceMapId = Transform(radioSource).MapID;
+            var hasActiveServer = HasActiveServer(sourceMapId, channel.ID);
+            var sourceServerExempt = _exemptQuery.HasComp(radioSource);
 
-        var wrappedMessage = Loc.GetString(speech.Bold
-                ? showLanguage ? "chat-radio-message-wrap-bold-lang" : "chat-radio-message-wrap-bold" //DS-14
-                : showLanguage ? "chat-radio-message-wrap-lang" : "chat-radio-message-wrap", //DS-14
+            var radioQuery = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();
+            while (canSend && radioQuery.MoveNext(out var receiver, out var radio, out var transform))
+            {
+                if (!radio.ReceiveAllChannels)
+                {
+                    if (!radio.Channels.Contains(channel.ID) || (TryComp<IntercomComponent>(receiver, out var intercom) &&
+                                                                 !intercom.SupportedChannels.Contains(channel.ID)))
+                        continue;
+                }
+
+                if (!channel.LongRange && transform.MapID != sourceMapId && !radio.GlobalReceive)
+                    continue;
+
+                // don't need telecom server for long range channels or handheld radios and intercoms
+                var needServer = !channel.LongRange && !sourceServerExempt;
+                if (needServer && !hasActiveServer)
+                    continue;
+
+                // check if message can be sent to specific receiver
+                var attemptEv = new RadioReceiveAttemptEvent(channel, radioSource, receiver, frequency); // DS14-Soyuz
+                RaiseLocalEvent(ref attemptEv);
+                RaiseLocalEvent(receiver, ref attemptEv);
+                if (attemptEv.Cancelled)
+                    continue;
+
+                // send the message
+                RaiseLocalEvent(receiver, ref ev);
+            }
+
+            var selectedLanguage = language != null ? language.SelectedLanguage : string.Empty; // DS14-Languages
+
+            // DS14-Soyuz-start
+            if (canSend && sound == null)
+                RaiseLocalEvent(new RadioSpokeEvent(messageSource, message, lexiconMessage, selectedLanguage, ev.Receivers.ToArray()));
+            // DS14-Soyuz-end
+
+            if (name != Name(messageSource))
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName}: {message}");
+            else
+                _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName}: {message}");
+
+            // DS14-Soyuz-start
+            if (canSend)
+                _replay.RecordServerMessage(chat);
+            // DS14-Soyuz-end
+            // DS14-Soyuz-start
+        }
+        finally
+        {
+            _messages.Remove(messageKey);
+        }
+        // DS14-Soyuz-end
+    }
+
+    // DS14-Soyuz-start
+    private string CallsignWrap(SpeechVerbPrototype speech, RadioChannelPrototype channel, string name, string content, object headsetColor)
+    {
+        return Loc.GetString(speech.Bold ? "chat-radio-message-wrap-callsign-bold" : "chat-radio-message-wrap-callsign",
             ("channel-color", channel.Color),
             ("fontType", speech.FontId),
             ("fontSize", speech.FontSize),
-            ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
-            ("language", Loc.GetString(langName)),
             ("channel", $"\\[{channel.LocalizedName}\\]"),
             ("name", name),
             ("message", content),
-            ("headset-color", headsetColor),
-            ("headset-name", headsetName),
-            ("job", job));
-
-        // DS14-end
-
-        // most radios are relayed to chat, so lets parse the chat message beforehand
-        var chat = new ChatMessage(
-            ChatChannel.Radio,
-            message,
-            wrappedMessage,
-            NetEntity.Invalid,
-            null);
-        var chatMsg = new MsgChatMessage { Message = chat };
-
-        // DS14-Languages-start
-        var lexiconMessage = message;
-        var chatMsgLexicon = chatMsg;
-
-        if (language != null)
-        {
-            lexiconMessage = _language.TransformWord(message, language.SelectedLanguage);
-
-            var lexiconContent = escapeMarkup
-            ? FormattedMessage.EscapeText(lexiconMessage)
-            : lexiconMessage;
-
-            lexiconContent = Highlight(lexiconContent);
-
-            var wrappedLexiconMessage = Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
-            ("channel-color", channel.Color),
-            ("fontType", speech.FontId),
-            ("fontSize", speech.FontSize),
-            ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
-            ("channel", $"\\[{channel.LocalizedName}\\]"),
-            ("name", name),
-            ("message", lexiconContent),
-            ("headset-color", headsetColor),
-            ("headset-name", headsetName),
-            ("job", job));
-
-            var chatLexicon = new ChatMessage(
-                ChatChannel.Radio,
-                lexiconMessage,
-                wrappedLexiconMessage,
-                NetEntity.Invalid,
-                null);
-
-            chatMsgLexicon = new MsgChatMessage { Message = chatLexicon };
-        }
-
-        var ev = new RadioReceiveEvent(message, messageSource, channel, radioSource, chatMsg, chatMsgLexicon, [], languageId); // DS14
-        // DS14-Languages-end
-
-        var sendAttemptEv = new RadioSendAttemptEvent(channel, radioSource);
-        RaiseLocalEvent(ref sendAttemptEv);
-        RaiseLocalEvent(radioSource, ref sendAttemptEv);
-        var canSend = !sendAttemptEv.Cancelled;
-
-        var sourceMapId = Transform(radioSource).MapID;
-        var hasActiveServer = HasActiveServer(sourceMapId, channel.ID);
-        var sourceServerExempt = _exemptQuery.HasComp(radioSource);
-
-        var radioQuery = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();
-        while (canSend && radioQuery.MoveNext(out var receiver, out var radio, out var transform))
-        {
-            if (!radio.ReceiveAllChannels)
-            {
-                if (!radio.Channels.Contains(channel.ID) || (TryComp<IntercomComponent>(receiver, out var intercom) &&
-                                                             !intercom.SupportedChannels.Contains(channel.ID)))
-                    continue;
-            }
-
-            if (!channel.LongRange && transform.MapID != sourceMapId && !radio.GlobalReceive)
-                continue;
-
-            // don't need telecom server for long range channels or handheld radios and intercoms
-            var needServer = !channel.LongRange && !sourceServerExempt;
-            if (needServer && !hasActiveServer)
-                continue;
-
-            // check if message can be sent to specific receiver
-            var attemptEv = new RadioReceiveAttemptEvent(channel, radioSource, receiver);
-            RaiseLocalEvent(ref attemptEv);
-            RaiseLocalEvent(receiver, ref attemptEv);
-            if (attemptEv.Cancelled)
-                continue;
-
-            // send the message
-            RaiseLocalEvent(receiver, ref ev);
-        }
-
-        var selectedLanguage = language != null ? language.SelectedLanguage : string.Empty; // DS14-Languages
-
-        RaiseLocalEvent(new RadioSpokeEvent(messageSource, message, lexiconMessage, selectedLanguage, ev.Receivers.ToArray())); // DS14
-
-        if (name != Name(messageSource))
-            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName}: {message}");
-        else
-            _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName}: {message}");
-
-        _replay.RecordServerMessage(chat);
-        _messages.Remove(message);
+            ("headset-color", headsetColor));
     }
     // DS14-Soyuz-end
 

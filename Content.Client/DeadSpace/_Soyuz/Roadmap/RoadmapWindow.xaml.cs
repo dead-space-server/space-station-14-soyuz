@@ -16,7 +16,7 @@ namespace Content.Client.DeadSpace._Soyuz.Roadmap;
 [GenerateTypedNameReferences]
 public sealed partial class RoadmapWindow : DefaultWindow
 {
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     public RoadmapWindow()
     {

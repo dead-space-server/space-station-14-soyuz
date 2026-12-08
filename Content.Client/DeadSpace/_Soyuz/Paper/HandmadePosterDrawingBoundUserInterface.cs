@@ -241,9 +241,9 @@ public sealed class HandmadePosterDrawingWindow : DefaultWindow
     }
 }
 
-public sealed class HandmadePosterCanvas : Control
+public sealed partial class HandmadePosterCanvas : Control
 {
-    [Dependency] private readonly IClyde _clyde = default!;
+    [Dependency] private IClyde _clyde = default!;
     public uint[] Pixels { get; private set; } = new uint[HandmadePosterDrawing.PixelCount];
     public bool Editable;
     public uint SelectedColor = HandmadePosterDrawing.Pack(HandmadePosterDrawing.Palette[1]);

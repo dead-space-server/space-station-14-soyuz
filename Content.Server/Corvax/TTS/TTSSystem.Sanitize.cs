@@ -25,31 +25,6 @@ public sealed partial class TTSSystem
 
     private static string ReplaceMatchedWord(Match word) // DS14
     {
-        text = text.Trim();
-        // DS14-start
-        var allowed = _cfg.GetCVar(TTSProviderCVars.Provider) == TTSVoices.Ntts
-            ? @"[^a-zA-ZäöüÄÖÜßіІїЇа-яА-ЯёЁ0-9,;:\-+?!.… \r\n]"
-            : AllowedTtsCharsPattern;
-        text = Regex.Replace(text, allowed, "");
-        // DS14-end
-        text = Regex.Replace(text, MultiWordReplacementPattern, ReplaceMatchedWord, RegexOptions.Multiline | RegexOptions.IgnoreCase);
-        text = Regex.Replace(text, AllowedTtsWordPattern, ReplaceMatchedWord, RegexOptions.Multiline | RegexOptions.IgnoreCase);
-        text = Regex.Replace(text, LatinTranslitPattern, ReplaceLat2Cyr, RegexOptions.Multiline | RegexOptions.IgnoreCase);
-        text = Regex.Replace(text, @"(?<=[1-90])(\.|,)(?=[1-90])", " целых ");
-        text = Regex.Replace(text, @"\d+", ReplaceWord2Num);
-        text = text.Trim();
-        return text;
-    }
-
-    private string ReplaceLat2Cyr(Match oneChar)
-    {
-        if (ReverseTranslit.TryGetValue(oneChar.Value.ToLowerInvariant(), out var replace))
-            return replace;
-        return oneChar.Value;
-    }
-
-    private string ReplaceMatchedWord(Match word)
-    {
         if (WordReplacement.TryGetValue(word.Value.ToLowerInvariant(), out var replace))
             return replace;
         return word.Value;

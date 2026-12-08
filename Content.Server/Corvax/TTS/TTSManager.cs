@@ -40,13 +40,7 @@ public sealed partial class TTSManager
     [Dependency] private IConfigurationManager _cfg = default!;
 
     private readonly HttpClient _httpClient = new();
-    private readonly SemaphoreSlim _nttsRequests = new(1, 1); // DS14
-
     private ISawmill _sawmill = default!;
-    private readonly object _cacheLock = new(); // DS14
-    private readonly Dictionary<string, byte[]> _cache = new();
-    private readonly List<string> _cacheKeysSeq = new();
-    private int _maxCachedCount = 200;
     private string _apiUrl = string.Empty;
     private string _apiToken = string.Empty;
 
@@ -93,29 +87,6 @@ public sealed partial class TTSManager
         deadline.CancelAfter(TimeSpan.FromSeconds(_cfg.GetCVar(CCCVars.TTSApiTimeout)));
         var cancellation = deadline.Token;
         WantedCount.Inc();
-        var cacheKey = GenerateCacheKey($"{provider}/{apiUrl}/{apiToken}/{speaker}/pauses-v3/{pauses}", text); // DS14
-        // DS14-start
-        lock (_cacheLock)
-        {
-            if (_cache.TryGetValue(cacheKey, out var data))
-            {
-                ReusedCount.Inc();
-                _sawmill.Verbose($"Use cached sound for '{text}' speech by '{speaker}' speaker");
-                return data;
-            }
-        }
-        // DS14-end
-
-        _sawmill.Verbose($"Generate new audio for '{text}' speech by '{speaker}' speaker");
-
-        var body = new GenerateVoiceRequest
-        {
-            ApiToken = apiToken, // DS14
-            Text = text,
-            Speaker = speaker,
-        };
-
-        var reqTime = DateTime.UtcNow;
         try
         {
             var audio = _cache.GetOrCreate(key, generation,

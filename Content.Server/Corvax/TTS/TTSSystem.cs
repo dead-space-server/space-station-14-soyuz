@@ -349,32 +349,6 @@ public sealed partial class TTSSystem : EntitySystem
                 RaiseNetworkEvent(new PlayTTSEvent(soundLexiconData, netUid, isRadio: true, radioCueOnly: uid == source, radioFiltered: radioFiltered), Filter.Entities(uid)); // DS14
         }
 
-        byte[]? soundLexiconData = null;
-
-        if (_language.NeedGenerateRadioTTS(languageId, uids, out var understandings, out var notUnderstandings))
-            soundLexiconData = await GenerateTTS(lexiconMessage, speaker);
-
-        // DS14-start
-        if (soundData is null)
-        {
-            SendRadioCues(uids);
-            return;
-        }
-        // DS14-end
-
-        foreach (var uid in understandings)
-        {
-            RaiseNetworkEvent(new PlayTTSEvent(soundData, GetNetEntity(uid), isRadio: true, radioCueOnly: uid == source), Filter.Entities(uid)); // DS14
-        }
-
-        foreach (var uid in notUnderstandings)
-        {
-            if (soundLexiconData is null)
-                RaiseNetworkEvent(new PlayTTSEvent(new byte[0], GetNetEntity(uid), isRadio: true, isSoundLexicon: true, languageId: languageId, radioCueOnly: uid == source), Filter.Entities(uid)); // DS14
-            else
-                RaiseNetworkEvent(new PlayTTSEvent(soundLexiconData, GetNetEntity(uid), isRadio: true, radioCueOnly: uid == source), Filter.Entities(uid)); // DS14
-        }
-
     }
 
     private async void HandleAnnounce(string message, string lexiconMessage, ProtoId<LanguagePrototype> languageId, string speaker, string provider, Filter filter, TtsAudioProfile profile) // DS14
@@ -464,10 +438,6 @@ public sealed partial class TTSSystem : EntitySystem
         // DS14-end
     }
 
-        }
-        // DS14-end
-    }
-
     // DS14-start: PVS can follow a movable remote eye, so establish ordinary listeners by their attached entities first.
     private Dictionary<ICommonSession, ChatSystem.ICChatRecipientData> GetExpandedVoiceRecipients(EntityUid source, float voiceRange)
     {
@@ -481,11 +451,6 @@ public sealed partial class TTSSystem : EntitySystem
                 !TryComp(listener, out TransformComponent? listenerXform) ||
                 listenerXform.MapID != sourceXform.MapID)
             {
-                continue;
-            }
-
-            var distance = (sourcePosition - _transform.GetWorldPosition(listenerXform)).Length();
-            if (distance >= voiceRange)
                 continue;
             }
 

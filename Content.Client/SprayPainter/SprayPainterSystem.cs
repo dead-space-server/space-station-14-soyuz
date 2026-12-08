@@ -22,7 +22,7 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
 {
     [Dependency] private UserInterfaceSystem _ui = default!;
 
-    // DS14-Soyuz: Decal lists are built per tool from AllowedDecalTags.
+    public List<SprayPainterDecalEntry> Decals = [];
     public Dictionary<string, List<string>> PaintableGroupsByCategory = new();
     public Dictionary<string, Dictionary<string, EntProtoId>> PaintableStylesByGroup = new();
 
@@ -144,6 +144,7 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
 
         return filteredStyles;
     }
+            // DS14-end
 
     private sealed partial class StatusControl : Control
     {

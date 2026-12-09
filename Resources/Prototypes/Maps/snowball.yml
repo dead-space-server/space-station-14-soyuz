@@ -56,9 +56,7 @@
             TechnicalAssistant: [ 3, 3 ]
             # sup
             Quartermaster: [ 1, 1 ]
-            # SeniorCourier: [ 1, 1 ] # DS14-Soyuz
             SalvageSpecialist: [ 3, 3 ]
-            SeniorSalvageSpecialist: [ 1, 1 ]
             CargoTechnician: [ 2, 2 ]
             # civ
             HeadOfPersonnel: [ 1, 1 ]

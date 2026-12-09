@@ -1,0 +1,174 @@
+- type: entity
+  id: SoyuzSteamGenerator
+  name: парогенератор
+  description: Превращает воду из ближайшего бака в пар. Вывод пара расположен снизу справа. Требует питания.
+  components:
+  - type: Transform
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.5,1.5"
+        mass: 400
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Anchorable
+  - type: Pullable
+  - type: Rotatable
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Power/steam_generator.rsi
+    offset: 0.5,0.5
+    layers:
+    - state: generator_off
+      map: ["generator"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ReactorVisuals.State:
+        generator:
+          Off: { state: generator_off }
+          Active: { state: generator_active }
+          Warning: { state: generator_warning }
+          Critical: { state: generator_critical }
+  - type: ApcPowerReceiver
+    powerLoad: 30000
+  - type: AtmosDevice
+  - type: SteamGenerator
+  - type: MultiTilePorts
+    ports:
+    - key: steam_out
+      prototype: SoyuzReactorPortPipe
+      offset: 1,0
+  - type: ActivatableUI
+    key: enum.ReactorDeviceUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ReactorDeviceUiKey.Key:
+        type: ReactorDeviceBoundUserInterface
+
+- type: entity
+  id: SoyuzSteamTurbine
+  name: паровая турбина
+  description: Забирает энергию у горячего пара и отдаёт её в высоковольтную сеть. Вход пара слева, ВВ-кабель по центру, выход пара справа.
+  components:
+  - type: Transform
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-0.5,1.5,1.5"
+        mass: 800
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Anchorable
+  - type: Pullable
+  - type: Rotatable
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Power/steam_turbine.rsi
+    offset: 0,0.5
+    layers:
+    - state: turbine_off
+      map: ["turbine"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ReactorVisuals.State:
+        turbine:
+          Off: { state: turbine_off }
+          Active: { state: turbine_active }
+          Warning: { state: turbine_warning }
+          Critical: { state: turbine_critical }
+  - type: AtmosDevice
+  - type: SteamTurbine
+  - type: MultiTilePorts
+    ports:
+    - key: steam_in
+      prototype: SoyuzReactorPortPipe
+      offset: -1,0
+    - key: power
+      prototype: SoyuzReactorPortPower
+      offset: 0,0
+    - key: steam_out
+      prototype: SoyuzReactorPortPipe
+      offset: 1,0
+  - type: ActivatableUI
+    key: enum.ReactorDeviceUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ReactorDeviceUiKey.Key:
+        type: ReactorDeviceBoundUserInterface
+
+- type: entity
+  id: SoyuzSteamCondenser
+  name: конденсатор пара
+  description: Превращает отработанный пар обратно в воду и возвращает её в ближайший бак. Вход пара слева снизу. Требует питания.
+  components:
+  - type: Transform
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.5,0.5"
+        mass: 300
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Anchorable
+  - type: Pullable
+  - type: Rotatable
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Power/steam_condenser.rsi
+    offset: 0.5,0
+    layers:
+    - state: condenser_off
+      map: ["condenser"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ReactorVisuals.State:
+        condenser:
+          Off: { state: condenser_off }
+          Active: { state: condenser_active }
+  - type: ApcPowerReceiver
+    powerLoad: 20000
+  - type: AtmosDevice
+  - type: SteamCondenser
+  - type: MultiTilePorts
+    ports:
+    - key: steam_in
+      prototype: SoyuzReactorPortPipe
+      offset: 0,0
+  - type: ActivatableUI
+    key: enum.ReactorDeviceUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ReactorDeviceUiKey.Key:
+        type: ReactorDeviceBoundUserInterface
+
+- type: entity
+  parent: WaterTankFull
+  id: SoyuzReactorWaterTank
+  name: бак питательной воды
+  description: Запас воды для парогенератора и конденсатора. Ставьте рядом с ними, в пределах нескольких тайлов.
+  components:
+  - type: ReactorWaterTank

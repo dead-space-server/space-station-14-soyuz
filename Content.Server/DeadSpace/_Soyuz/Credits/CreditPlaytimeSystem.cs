@@ -29,6 +29,7 @@ public sealed class CreditPlaytimeSystem : EntitySystem
     [Dependency] private readonly ICreditWebhook _webhook = default!;
     [Dependency] private readonly IConfigurationManager _cfg = default!;
     [Dependency] private readonly IAfkManager _afk = default!;
+    [Dependency] private readonly CreditRoundTrackerSystem _tracker = default!;
 
     private const float TickSeconds = 60f;
     private float _accum;
@@ -71,6 +72,8 @@ public sealed class CreditPlaytimeSystem : EntitySystem
         {
             await _repo.AddPlaytimeAsync(users, (int) TickSeconds);
             await _referrals.CompleteDueAsync(users);
+            await _referrals.CompleteMilestonesAsync(users);
+            await ProcessStreaksAsync(users);
             await RewardPlaytimeAsync(users);
         }
         catch (Exception e)
@@ -79,10 +82,41 @@ public sealed class CreditPlaytimeSystem : EntitySystem
         }
     }
 
+    private async Task ProcessStreaksAsync(List<Guid> users)
+    {
+        if (!_cfg.GetCVar(SoyuzCreditsCCVars.StreakEnabled))
+            return;
+
+        var day = CreditWeeks.DayOf(DateTime.UtcNow, _cfg.GetCVar(SoyuzCreditsCCVars.StreakUtcOffsetHours));
+        var minSeconds = Math.Max(1, _cfg.GetCVar(SoyuzCreditsCCVars.StreakMinMinutes)) * 60;
+        var grant = !_cfg.GetCVar(SoyuzCreditsCCVars.Frozen);
+
+        var awards = await _repo.ProcessStreaksAsync(users, (int) TickSeconds, day, minSeconds,
+            _cfg.GetCVar(SoyuzCreditsCCVars.StreakBonusMax), grant);
+
+        foreach (var award in awards)
+        {
+            _notifier.Notify(award.UserId, award.Bonus > 0
+                ? Loc.GetString("credits-notify-streak-bonus", ("days", award.Current), ("amount", award.Bonus))
+                : Loc.GetString("credits-notify-streak", ("days", award.Current)));
+
+            if (award.Bonus > 0)
+            {
+                await _webhook.LogGrantAsync(award.UserId, null, null, award.Bonus, CreditTransactionType.StreakBonus,
+                    $"Серия заходов: {award.Current} дн.");
+            }
+
+            await _tracker.OnStreakAsync(award.UserId, award.Best);
+        }
+    }
+
     private async Task RewardPlaytimeAsync(List<Guid> users)
     {
         var perHour = _cfg.GetCVar(SoyuzCreditsCCVars.PlaytimeRewardPerHour);
         if (perHour <= 0)
+            return;
+
+        if (_cfg.GetCVar(SoyuzCreditsCCVars.Frozen))
             return;
 
         var rewards = await _repo.RewardPlaytimeAsync(users, perHour);

@@ -8,7 +8,6 @@ using System.Collections.Generic;
 using System;
 using Robust.Shared.Console;
 using Robust.Shared.IoC;
-using Content.Server.DeadSpace._Soyuz.Credits;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits.Commands;
 
@@ -143,6 +142,7 @@ public sealed class CreditsPromoCommand : IConsoleCommand
                 PromoRedeemResult.CategoryLimit => "Нельзя активировать: достигнут лимит товаров этой категории.",
                 PromoRedeemResult.BlockedByPermanent => "Нельзя активировать: у вас есть постоянный товар этой же группы.",
                 PromoRedeemResult.InvalidProduct => "Товар этого промокода недоступен.",
+                PromoRedeemResult.Frozen => "Кредиты временно заморожены. Попробуйте позже.",
                 _ => "Такого промокода нет.",
             });
         }

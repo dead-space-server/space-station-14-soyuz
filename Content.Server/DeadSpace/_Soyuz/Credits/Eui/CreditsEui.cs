@@ -89,6 +89,13 @@ public sealed class CreditsEui : BaseEui
                     _notice = Loc.GetString($"credits-notice-equip-{equip.ToString().ToLowerInvariant()}");
                     break;
 
+                case CreditsAutoRenewMessage ar:
+                    var renew = await _shop.SetAutoRenewAsync(user, ar.ProductId, ar.Enable);
+                    _notice = Loc.GetString(renew == AutoRenewResult.Ok
+                        ? ar.Enable ? "credits-notice-autorenew-on" : "credits-notice-autorenew-off"
+                        : $"credits-notice-autorenew-{renew.ToString().ToLowerInvariant()}");
+                    break;
+
                 case CreditsReferralApplyMessage r:
                     var applied = await _referrals.ApplyAsync(user, r.Code);
                     _notice = Loc.GetString($"credits-notice-ref-{applied.ToString().ToLowerInvariant()}");
@@ -110,7 +117,7 @@ public sealed class CreditsEui : BaseEui
 
     private static CreditRateKind KindOf(EuiMessageBase msg) => msg switch
     {
-        CreditsBuyMessage or CreditsEquipMessage => CreditRateKind.Shop,
+        CreditsBuyMessage or CreditsEquipMessage or CreditsAutoRenewMessage => CreditRateKind.Shop,
         CreditsReferralApplyMessage or CreditsPromoRedeemMessage => CreditRateKind.Code,
         _ => CreditRateKind.Browse,
     };
@@ -215,6 +222,8 @@ public sealed class CreditsEui : BaseEui
                 Permanent = p.Permanent,
                 Category = categoryId,
                 LimitReached = limitReached,
+                Renewable = isOwned && !p.Permanent && p.DurationDays is > 0 && ownedInfo!.ExpiresAt != null,
+                AutoRenew = isOwned && ownedInfo!.AutoRenew,
             };
 
             foreach (var job in p.Jobs)

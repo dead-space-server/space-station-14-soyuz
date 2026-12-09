@@ -16,7 +16,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits;
 
-public enum CreditResult { Ok, InvalidAmount, InvalidReason, Forbidden, Failed, Insufficient, NotFound }
+public enum CreditResult { Ok, InvalidAmount, InvalidReason, Forbidden, Failed, Insufficient, NotFound, Frozen }
 
 /// <summary>Amount — сколько кредитов возвращено игроку (заполнено при Ok).</summary>
 public sealed record CreditRefundResult(CreditResult Result, long Amount);
@@ -68,7 +68,9 @@ public sealed class CreditService : ICreditService
     public async Task<CreditResult> GiveAsync(Guid target, long amount, string reason, ICommonSession? actor,
         CreditTransactionType type = CreditTransactionType.AdminGive)
     {
-        // Отрицательная и нулевая суммы отклоняются ещё до обращения к БД.
+        if (_cfg.GetCVar(SoyuzCreditsCCVars.Frozen))
+            return CreditResult.Frozen;
+
         if (amount <= 0 || amount > MaxGrant)
             return CreditResult.InvalidAmount;
 
@@ -76,12 +78,12 @@ public sealed class CreditService : ICreditService
         if (reason.Length == 0 || reason.Length > MaxReasonLength)
             return CreditResult.InvalidReason;
 
-        // Только ручные типы; остальные создаёт исключительно код.
         if (type is CreditTransactionType.Purchase or CreditTransactionType.Referral or CreditTransactionType.PlaytimeReward
-            or CreditTransactionType.AdminTake or CreditTransactionType.Refund or CreditTransactionType.PromoCode)
+            or CreditTransactionType.AdminTake or CreditTransactionType.Refund or CreditTransactionType.PromoCode
+            or CreditTransactionType.WeeklyPrize or CreditTransactionType.StreakBonus
+            or CreditTransactionType.ReferralMilestone or CreditTransactionType.Achievement)
             return CreditResult.Forbidden;
 
-        // Второй рубеж (первый — [AdminCommand(AdminFlags.Server)] на команде).
         if (actor != null && !_admin.HasAdminFlag(actor, AdminFlags.Server))
             return CreditResult.Forbidden;
 
@@ -98,6 +100,9 @@ public sealed class CreditService : ICreditService
 
     public async Task<CreditResult> TakeAsync(Guid target, long amount, string reason, ICommonSession? actor)
     {
+        if (_cfg.GetCVar(SoyuzCreditsCCVars.Frozen))
+            return CreditResult.Frozen;
+
         if (amount <= 0 || amount > MaxGrant)
             return CreditResult.InvalidAmount;
 
@@ -110,7 +115,6 @@ public sealed class CreditService : ICreditService
 
         var actorId = actor?.UserId.UserId;
 
-        // Атомарно: UPDATE ... WHERE balance - amount >= 0. Баланс никогда не уходит в минус.
         var ok = await _repo.TryApplyAsync(target, -amount, CreditTransactionType.AdminTake, reason, actorId);
         if (!ok)
             return CreditResult.Insufficient;
@@ -122,6 +126,9 @@ public sealed class CreditService : ICreditService
 
     public async Task<CreditRefundResult> RefundAsync(Guid target, string productId, string reason, ICommonSession? actor)
     {
+        if (_cfg.GetCVar(SoyuzCreditsCCVars.Frozen))
+            return new CreditRefundResult(CreditResult.Frozen, 0);
+
         productId = productId.Trim();
         if (productId.Length == 0)
             return new CreditRefundResult(CreditResult.NotFound, 0);
@@ -138,7 +145,6 @@ public sealed class CreditService : ICreditService
         if (result.Status != RefundDbStatus.Ok)
             return new CreditRefundResult(CreditResult.NotFound, 0);
 
-        // Кэш нужен только онлайн-игрокам: у офлайн-игрока он загрузится при входе.
         if (_players.TryGetSessionById(new NetUserId(target), out _))
             await _perks.RefreshAsync(target);
 
@@ -162,7 +168,7 @@ public sealed class CreditService : ICreditService
     private async Task CheckDailyLimitAsync(Guid? actorId, string? actorName)
     {
         if (actorId == null)
-            return; // консоль сервера не считается
+            return;
 
         try
         {

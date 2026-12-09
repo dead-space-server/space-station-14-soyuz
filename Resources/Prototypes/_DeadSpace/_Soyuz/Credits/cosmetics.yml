@@ -1,0 +1,136 @@
+# Новая косметика Советских кредитов: скины призрака, эмоции, звуки, подпись в конце раунда.
+# Только внешний вид: на геймплей и баланс не влияет.
+# Цены подобраны под текущую экономику (1 кр. за час игры; красный OOC 50 навсегда, золотой OOC 100 на 30 дней).
+#
+# Скины призрака (productType: GhostSkin): пока спрайты базовые, призрак выглядит как обычный.
+#   Когда будут свои спрайты, добавьте товару два поля (RSI положите в Resources/Textures/_DeadSpace/_Soyuz/Mobs/Ghosts/):
+#     ghostRsi: /Textures/_DeadSpace/_Soyuz/Mobs/Ghosts/credit_ghosts.rsi
+#     ghostState: имя_состояния
+# Эмоции (productType: Emote): emoteText — ключ локализации с текстом от третьего лица; sound — необязательный звук с эмоцией.
+#   Использование: консольная команда credits_emote <id товара>.
+# Звуки (productType: Sound): sound — звук рядом с игроком. Использование: credits_sound <id товара>.
+# Подпись (productType: Signature): игрок задаёт текст командой credits_signature, он попадает в итоги раунда.
+
+- type: creditCategory
+  id: SoyuzCreditCategoryGhostSkins
+  name: Скины призрака
+  description: Внешний вид вашего призрака.
+  maxOwned: 1
+  priority: 70
+
+- type: creditCategory
+  id: SoyuzCreditCategoryEmotes
+  name: Эмоции
+  description: Эмоции в чате (команда credits_emote).
+  priority: 80
+
+- type: creditCategory
+  id: SoyuzCreditCategorySounds
+  name: Звуки
+  description: Звуки рядом с вами (команда credits_sound).
+  priority: 90
+
+- type: creditCategory
+  id: SoyuzCreditCategorySignature
+  name: Подпись
+  description: Ваша подпись в итогах раунда.
+  priority: 100
+
+- type: creditProduct
+  id: SoyuzCreditGhostSkinTemp
+  name: Скин призрака (30 дней)
+  description: Особый внешний вид вашего призрака. Действует 30 дней.
+  productType: GhostSkin
+  category: SoyuzCreditCategoryGhostSkins
+  price: 40
+  durationDays: 30
+  exclusiveGroup: ghost-skin
+
+- type: creditProduct
+  id: SoyuzCreditGhostSkinPermanent
+  name: Скин призрака (навсегда)
+  description: Особый внешний вид вашего призрака. Навсегда.
+  productType: GhostSkin
+  category: SoyuzCreditCategoryGhostSkins
+  price: 120
+  exclusiveGroup: ghost-skin
+
+- type: creditProduct
+  id: SoyuzCreditEmoteSalute
+  name: "Эмоция: отдать честь"
+  description: Команда credits_emote SoyuzCreditEmoteSalute. Действует 30 дней.
+  productType: Emote
+  category: SoyuzCreditCategoryEmotes
+  price: 10
+  durationDays: 30
+  emoteText: credits-emote-salute
+
+- type: creditProduct
+  id: SoyuzCreditEmoteClap
+  name: "Эмоция: аплодисменты"
+  description: Команда credits_emote SoyuzCreditEmoteClap. Навсегда.
+  productType: Emote
+  category: SoyuzCreditCategoryEmotes
+  price: 30
+  emoteText: credits-emote-clap
+  sound:
+    path: /Audio/Machines/chime.ogg
+
+- type: creditProduct
+  id: SoyuzCreditEmoteBow
+  name: "Эмоция: поклон"
+  description: Команда credits_emote SoyuzCreditEmoteBow. Навсегда.
+  productType: Emote
+  category: SoyuzCreditCategoryEmotes
+  price: 30
+  emoteText: credits-emote-bow
+
+- type: creditProduct
+  id: SoyuzCreditEmoteToast
+  name: "Эмоция: тост за общее дело"
+  description: Команда credits_emote SoyuzCreditEmoteToast. Действует 30 дней.
+  productType: Emote
+  category: SoyuzCreditCategoryEmotes
+  price: 10
+  durationDays: 30
+  emoteText: credits-emote-toast
+
+- type: creditProduct
+  id: SoyuzCreditSoundHorn
+  name: "Звук: клаксон"
+  description: Команда credits_sound SoyuzCreditSoundHorn. Навсегда.
+  productType: Sound
+  category: SoyuzCreditCategorySounds
+  price: 25
+  sound:
+    path: /Audio/Items/bikehorn.ogg
+
+- type: creditProduct
+  id: SoyuzCreditSoundChime
+  name: "Звук: колокольчик"
+  description: Команда credits_sound SoyuzCreditSoundChime. Действует 30 дней.
+  productType: Sound
+  category: SoyuzCreditCategorySounds
+  price: 8
+  durationDays: 30
+  sound:
+    path: /Audio/Machines/chime.ogg
+
+- type: creditProduct
+  id: SoyuzCreditSoundBeep
+  name: "Звук: двойной сигнал"
+  description: Команда credits_sound SoyuzCreditSoundBeep. Навсегда.
+  productType: Sound
+  category: SoyuzCreditCategorySounds
+  price: 25
+  sound:
+    path: /Audio/Machines/twobeep.ogg
+
+- type: creditProduct
+  id: SoyuzCreditSignature
+  name: Подпись в итогах раунда
+  description: Короткий текст под вашим ником в итогах раунда (команда credits_signature). Действует 30 дней.
+  productType: Signature
+  category: SoyuzCreditCategorySignature
+  price: 30
+  durationDays: 30

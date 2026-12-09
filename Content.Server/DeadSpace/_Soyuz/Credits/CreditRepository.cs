@@ -123,6 +123,30 @@ public sealed class CreditRepository : ICreditRepository
                 db.ChangeTracker.Clear();
             }
         }
+
+        var week = CreditWeeks.WeekOf(DateTime.UtcNow);
+        foreach (var user in users)
+        {
+            var updated = await db.WeeklyPlaytimes
+                .Where(p => p.ServerId == sid && p.Week == week && p.UserId == user)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Seconds, p => p.Seconds + seconds));
+
+            if (updated != 0)
+                continue;
+
+            db.WeeklyPlaytimes.Add(new CreditWeeklyPlaytimeRow { ServerId = sid, Week = week, UserId = user, Seconds = seconds });
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                db.ChangeTracker.Clear();
+                await db.WeeklyPlaytimes
+                    .Where(p => p.ServerId == sid && p.Week == week && p.UserId == user)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.Seconds, p => p.Seconds + seconds));
+            }
+        }
     }
 
     public async Task<IReadOnlyList<PlaytimeRewardResult>> RewardPlaytimeAsync(IReadOnlyCollection<Guid> users, long perHour)
@@ -359,18 +383,19 @@ public sealed class CreditRepository : ICreditRepository
 
         var rows = await db.Owned
             .Where(o => o.ServerId == sid && o.UserId == userId && (o.ExpiresAt == null || o.ExpiresAt > now))
-            .Select(o => new { o.ProductId, o.ExpiresAt, o.Equipped })
+            .Select(o => new { o.ProductId, o.ExpiresAt, o.Equipped, o.AutoRenew })
             .ToListAsync();
 
         return rows.ToDictionary(
             r => r.ProductId,
             r => new OwnedProduct(
                 r.ExpiresAt == null ? null : DateTime.SpecifyKind(r.ExpiresAt.Value, DateTimeKind.Utc),
-                r.Equipped));
+                r.Equipped,
+                r.AutoRenew));
     }
 
     public async Task<PurchaseDbResult> TryPurchaseAsync(Guid userId, string productId, long price, int? durationDays,
-        IReadOnlyCollection<string> exclusiveSiblings, CategoryLimit? limit = null)
+        IReadOnlyCollection<string> exclusiveSiblings, CategoryLimit? limit = null, bool auto = false)
     {
         await using var db = _factory.Create();
         var now = DateTime.UtcNow;
@@ -381,7 +406,7 @@ public sealed class CreditRepository : ICreditRepository
             await using var tx = await db.Database.BeginTransactionAsync();
 
             if (!await ApplyInternalAsync(db, userId, -price, CreditTransactionType.Purchase,
-                    $"Покупка: {productId}", userId, productId))
+                    auto ? $"Автопродление: {productId}" : $"Покупка: {productId}", userId, productId))
             {
                 await tx.RollbackAsync();
                 return PurchaseDbResult.Insufficient;
@@ -675,6 +700,7 @@ public sealed class CreditRepository : ICreditRepository
             return new PromoRedeemDbResult(PromoRedeemStatus.AlreadyUsed);
         }
     }
+
     public async Task<Dictionary<string, int>> GetSoldCountsAsync()
     {
         await using var db = _factory.Create();
@@ -766,6 +792,7 @@ public sealed class CreditRepository : ICreditRepository
 
         return rows.ToDictionary(r => r.UserId, r => r.DiscordId);
     }
+
     public async Task<IReadOnlyList<BalanceEntry>> GetTopBalancesAsync(int take)
     {
         await using var db = _factory.Create();
@@ -877,8 +904,388 @@ public sealed class CreditRepository : ICreditRepository
                 .ExecuteDeleteAsync();
         }
 
+        var oldestWeek = CreditWeeks.WeekOf(DateTime.UtcNow) - 12;
+        await db.WeeklyPlaytimes
+            .Where(w => w.ServerId == sid && w.Week < oldestWeek)
+            .ExecuteDeleteAsync();
+
         return new CleanupResult(owned, referrals, promos);
     }
+
+    public async Task<EquipDbResult> SetAutoRenewAsync(Guid userId, string productId, bool enabled)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+        var now = DateTime.UtcNow;
+
+        var rows = await db.Owned
+            .Where(o => o.ServerId == sid && o.UserId == userId && o.ProductId == productId
+                        && o.ExpiresAt != null && o.ExpiresAt > now)
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.AutoRenew, enabled));
+
+        return rows == 0 ? EquipDbResult.NotOwned : EquipDbResult.Ok;
+    }
+
+    public async Task<IReadOnlyList<ActiveOwned>> GetAutoRenewDueAsync(DateTime beforeUtc)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+        var graceFrom = DateTime.UtcNow.AddHours(-6);
+
+        var rows = await db.Owned
+            .Where(o => o.ServerId == sid && o.AutoRenew && o.ExpiresAt != null
+                        && o.ExpiresAt > graceFrom && o.ExpiresAt <= beforeUtc)
+            .Select(o => new { o.UserId, o.ProductId, o.ExpiresAt })
+            .ToListAsync();
+
+        return rows.Select(r => new ActiveOwned(r.UserId, r.ProductId,
+            DateTime.SpecifyKind(r.ExpiresAt!.Value, DateTimeKind.Utc))).ToList();
+    }
+
+    public async Task<EquipDbResult> SetPayloadAsync(Guid userId, string productId, string? payload)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+        var now = DateTime.UtcNow;
+
+        var rows = await db.Owned
+            .Where(o => o.ServerId == sid && o.UserId == userId && o.ProductId == productId
+                        && (o.ExpiresAt == null || o.ExpiresAt > now))
+            .ExecuteUpdateAsync(s => s.SetProperty(o => o.Payload, payload));
+
+        return rows == 0 ? EquipDbResult.NotOwned : EquipDbResult.Ok;
+    }
+
+    public async Task<OwnedPayload?> GetPayloadAsync(Guid userId, string productId)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+        var now = DateTime.UtcNow;
+
+        var row = await db.Owned
+            .Where(o => o.ServerId == sid && o.UserId == userId && o.ProductId == productId
+                        && (o.ExpiresAt == null || o.ExpiresAt > now))
+            .Select(o => new { o.Payload, o.ExpiresAt })
+            .FirstOrDefaultAsync();
+
+        return row == null
+            ? null
+            : new OwnedPayload(userId, productId, row.Payload,
+                row.ExpiresAt == null ? null : DateTime.SpecifyKind(row.ExpiresAt.Value, DateTimeKind.Utc));
+    }
+
+    public async Task<IReadOnlyList<WeeklyEntry>> GetWeeklyTopAsync(int week, int take, long minSeconds)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+
+        var rows = await db.WeeklyPlaytimes
+            .Where(p => p.ServerId == sid && p.Week == week && p.Seconds >= minSeconds)
+            .OrderByDescending(p => p.Seconds)
+            .ThenBy(p => p.UserId)
+            .Take(Math.Max(1, take))
+            .Select(p => new { p.UserId, p.Seconds })
+            .ToListAsync();
+
+        return rows.Select(r => new WeeklyEntry(r.UserId, r.Seconds)).ToList();
+    }
+
+    public async Task<long> GetWeeklySecondsAsync(Guid userId, int week)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+
+        return await db.WeeklyPlaytimes
+            .Where(p => p.ServerId == sid && p.Week == week && p.UserId == userId)
+            .Select(p => p.Seconds)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> IsWeekProcessedAsync(int week)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+
+        return await db.WeeklyPrizes.AnyAsync(p => p.ServerId == sid && p.Week == week && p.Place == 0);
+    }
+
+    public async Task<IReadOnlyList<WeeklyPrizeEntry>> GetWeeklyPrizesAsync(int week)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+
+        var rows = await db.WeeklyPrizes
+            .Where(p => p.ServerId == sid && p.Week == week && p.Place > 0)
+            .OrderBy(p => p.Place)
+            .Select(p => new { p.Place, p.UserId, p.Seconds, p.Amount })
+            .ToListAsync();
+
+        return rows.Select(r => new WeeklyPrizeEntry(r.Place, r.UserId, r.Seconds, r.Amount)).ToList();
+    }
+
+    public async Task<bool> TryPayWeeklyPrizesAsync(int week, IReadOnlyList<WeeklyPrizeEntry> winners)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+        var now = DateTime.UtcNow;
+
+        foreach (var w in winners)
+        {
+            if (w.Amount > 0)
+                await EnsureBalanceRowAsync(db, w.UserId);
+        }
+
+        try
+        {
+            await using var tx = await db.Database.BeginTransactionAsync();
+
+            db.WeeklyPrizes.Add(new CreditWeeklyPrizeRow
+            {
+                ServerId = sid, Week = week, Place = 0, UserId = Guid.Empty, Seconds = 0, Amount = 0, PaidAt = now,
+            });
+
+            foreach (var w in winners)
+            {
+                db.WeeklyPrizes.Add(new CreditWeeklyPrizeRow
+                {
+                    ServerId = sid, Week = week, Place = w.Place, UserId = w.UserId,
+                    Seconds = w.Seconds, Amount = w.Amount, PaidAt = now,
+                });
+            }
+
+            await db.SaveChangesAsync();
+
+            foreach (var w in winners)
+            {
+                if (w.Amount <= 0)
+                    continue;
+
+                await ApplyInternalAsync(db, w.UserId, w.Amount, CreditTransactionType.WeeklyPrize,
+                    $"Приз недели: {w.Place} место ({w.Seconds / 3600} ч.)", null, week.ToString());
+            }
+
+            await tx.CommitAsync();
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            return false;
+        }
+    }
+
+    public async Task<IReadOnlyList<EconomyDay>> GetEconomyDailyAsync(DateTime sinceUtc)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+        var refundType = (int) CreditTransactionType.Refund;
+        var purchaseType = (int) CreditTransactionType.Purchase;
+
+        var rows = await db.Log
+            .Where(l => l.ServerId == sid && l.CreatedAt >= sinceUtc)
+            .GroupBy(l => new { l.CreatedAt.Year, l.CreatedAt.Month, l.CreatedAt.Day })
+            .Select(g => new
+            {
+                g.Key.Year,
+                g.Key.Month,
+                g.Key.Day,
+                Issued = g.Sum(l => l.Amount > 0 && l.Type != refundType ? l.Amount : 0L),
+                Spent = g.Sum(l => l.Type == purchaseType ? -l.Amount : 0L),
+            })
+            .ToListAsync();
+
+        return rows
+            .Select(r => new EconomyDay(new DateTime(r.Year, r.Month, r.Day, 0, 0, 0, DateTimeKind.Utc), r.Issued, r.Spent))
+            .OrderBy(r => r.Day)
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<PromoUse>> GetPromoUsesAsync(string code, int take)
+    {
+        code = NormalizePromoCode(code);
+
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+
+        var rows = await db.PromoUses
+            .Where(u => u.ServerId == sid && u.Code == code)
+            .OrderByDescending(u => u.UsedAt)
+            .Take(Math.Max(1, take))
+            .Select(u => new { u.UserId, u.UsedAt })
+            .ToListAsync();
+
+        return rows.Select(u => new PromoUse(u.UserId, DateTime.SpecifyKind(u.UsedAt, DateTimeKind.Utc))).ToList();
+    }
+
+    public async Task<IReadOnlyList<StreakAward>> ProcessStreaksAsync(IReadOnlyCollection<Guid> users, int seconds, int day,
+        int minSeconds, int bonusMax, bool grant)
+    {
+        var awards = new List<StreakAward>();
+
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+
+        foreach (var user in users)
+        {
+            var row = await db.Streaks.FirstOrDefaultAsync(s => s.ServerId == sid && s.UserId == user);
+            var isNew = row == null;
+            row ??= new CreditStreakRow { ServerId = sid, UserId = user };
+
+            if (row.TodayDay != day)
+            {
+                row.TodayDay = day;
+                row.TodaySeconds = 0;
+            }
+
+            row.TodaySeconds += seconds;
+
+            var counted = false;
+            if (row.TodaySeconds >= minSeconds && row.LastDay != day)
+            {
+                row.Current = row.LastDay == day - 1 ? row.Current + 1 : 1;
+                row.LastDay = day;
+                row.Best = Math.Max(row.Best, row.Current);
+                counted = true;
+            }
+
+            if (isNew)
+                db.Streaks.Add(row);
+
+            long bonus = counted && grant && bonusMax > 0 ? Math.Min(row.Current, bonusMax) : 0;
+
+            try
+            {
+                if (bonus > 0)
+                {
+                    await EnsureBalanceRowAsync(db, user);
+                    await using var tx = await db.Database.BeginTransactionAsync();
+                    await db.SaveChangesAsync();
+                    await ApplyInternalAsync(db, user, bonus, CreditTransactionType.StreakBonus,
+                        $"Серия заходов: {row.Current} дн.", null, day.ToString());
+                    await tx.CommitAsync();
+                }
+                else
+                {
+                    await db.SaveChangesAsync();
+                }
+            }
+            catch (DbUpdateException)
+            {
+                db.ChangeTracker.Clear();
+                continue;
+            }
+
+            if (counted)
+                awards.Add(new StreakAward(user, row.Current, row.Best, bonus));
+        }
+
+        return awards;
+    }
+
+    public async Task<IReadOnlyList<MilestoneCandidate>> GetMilestoneCandidatesAsync(IReadOnlyCollection<Guid> invitees)
+    {
+        if (invitees.Count == 0)
+            return Array.Empty<MilestoneCandidate>();
+
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+
+        var referrals = await db.Referrals
+            .Where(r => r.ServerId == sid && r.RewardedAt != null && r.RejectedAt == null && invitees.Contains(r.InviteeId))
+            .Select(r => new { r.InviteeId, r.InviterId })
+            .ToListAsync();
+
+        if (referrals.Count == 0)
+            return Array.Empty<MilestoneCandidate>();
+
+        var ids = referrals.Select(r => r.InviteeId).ToList();
+
+        var playtime = await db.Playtimes
+            .Where(p => p.ServerId == sid && ids.Contains(p.UserId))
+            .ToDictionaryAsync(p => p.UserId, p => p.Seconds);
+
+        var paid = (await db.ReferralMilestones
+                .Where(m => m.ServerId == sid && ids.Contains(m.InviteeId))
+                .Select(m => new { m.InviteeId, m.Milestone })
+                .ToListAsync())
+            .GroupBy(m => m.InviteeId)
+            .ToDictionary(g => g.Key, g => (IReadOnlyCollection<int>) g.Select(m => m.Milestone).ToList());
+
+        return referrals
+            .Select(r => new MilestoneCandidate(r.InviteeId, r.InviterId,
+                playtime.GetValueOrDefault(r.InviteeId),
+                paid.GetValueOrDefault(r.InviteeId) ?? Array.Empty<int>()))
+            .ToList();
+    }
+
+    public async Task<bool> TryPayReferralMilestoneAsync(Guid invitee, Guid inviter, int milestone, long inviteeReward,
+        long inviterReward)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+
+        if (inviteeReward > 0)
+            await EnsureBalanceRowAsync(db, invitee);
+        if (inviterReward > 0)
+            await EnsureBalanceRowAsync(db, inviter);
+
+        try
+        {
+            await using var tx = await db.Database.BeginTransactionAsync();
+
+            db.ReferralMilestones.Add(new CreditReferralMilestoneRow
+            {
+                ServerId = sid, InviteeId = invitee, Milestone = milestone, PaidAt = DateTime.UtcNow,
+            });
+            await db.SaveChangesAsync();
+
+            if (inviteeReward > 0)
+                await ApplyInternalAsync(db, invitee, inviteeReward, CreditTransactionType.ReferralMilestone,
+                    $"Реферальная награда, ступень {milestone} (приглашённый)", null, inviter.ToString());
+
+            if (inviterReward > 0)
+                await ApplyInternalAsync(db, inviter, inviterReward, CreditTransactionType.ReferralMilestone,
+                    $"Реферальная награда, ступень {milestone} (пригласивший)", null, invitee.ToString());
+
+            await tx.CommitAsync();
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            return false;
+        }
+    }
+
+    public async Task<bool> TryUnlockAchievementAsync(Guid userId, string achievementId, long reward)
+    {
+        await using var db = _factory.Create();
+        var sid = db.CurrentServerId;
+
+        if (reward > 0)
+            await EnsureBalanceRowAsync(db, userId);
+
+        try
+        {
+            await using var tx = await db.Database.BeginTransactionAsync();
+
+            db.Achievements.Add(new CreditAchievementRow
+            {
+                ServerId = sid, UserId = userId, AchievementId = achievementId, UnlockedAt = DateTime.UtcNow,
+            });
+            await db.SaveChangesAsync();
+
+            if (reward > 0)
+                await ApplyInternalAsync(db, userId, reward, CreditTransactionType.Achievement,
+                    $"Достижение: {achievementId}", null, achievementId);
+
+            await tx.CommitAsync();
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            return false;
+        }
+    }
+
     private static async Task<bool> ApplyInternalAsync(SoyuzCreditsDbContext db, Guid userId, long delta,
         CreditTransactionType type, string reason, Guid? actor, string? refId)
     {

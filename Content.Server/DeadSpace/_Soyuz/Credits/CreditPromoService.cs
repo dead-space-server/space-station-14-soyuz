@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
 using Content.Shared.Administration;
 using Content.Shared.DeadSpace._Soyuz.Credits;
+using Robust.Shared.Configuration;
 using Robust.Shared.IoC;
 using Robust.Shared.Localization;
 using Robust.Shared.Log;
@@ -14,11 +15,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits;
 
-public enum PromoResult { Ok, Forbidden, InvalidCode, InvalidAmount, InvalidProduct, InvalidUses, InvalidDuration, AlreadyExists, NotFound }
+public enum PromoResult { Ok, Forbidden, InvalidCode, InvalidAmount, InvalidProduct, InvalidUses, InvalidDuration, AlreadyExists, NotFound, Frozen }
 
 public enum PromoRedeemResult
 {
-    Ok, Unknown, Disabled, Expired, Exhausted, AlreadyUsed, AlreadyOwned, CategoryLimit, BlockedByPermanent, InvalidProduct,
+    Ok, Unknown, Disabled, Expired, Exhausted, AlreadyUsed, AlreadyOwned, CategoryLimit, BlockedByPermanent, InvalidProduct, Frozen,
 }
 
 public sealed record PromoRedeemOutcome(PromoRedeemResult Result, long Credits = 0, string? ProductId = null);
@@ -40,6 +41,8 @@ public interface IPromoService
     Task<PromoInfo?> GetAsync(string code);
     Task<IReadOnlyList<PromoInfo>> ListAsync(int take);
 
+    Task<IReadOnlyList<PromoUse>> GetUsesAsync(string code, int take);
+
     /// <summary>Отключить или снова включить код.</summary>
     Task<PromoResult> SetDisabledAsync(string code, bool disabled, ICommonSession? actor);
 
@@ -56,6 +59,7 @@ public sealed class CreditPromoService : IPromoService
     [Dependency] private readonly IAdminManager _admin = default!;
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly ILogManager _log = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
 
     private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // без похожих символов
 
@@ -74,6 +78,9 @@ public sealed class CreditPromoService : IPromoService
     public async Task<PromoResult> CreateAsync(string code, long credits, string? productId, int? maxUses, int? expiresInDays,
         ICommonSession? actor)
     {
+        if (_cfg.GetCVar(SoyuzCreditsCCVars.Frozen))
+            return PromoResult.Frozen;
+
         if (actor != null && !_admin.HasAdminFlag(actor, AdminFlags.Server))
             return PromoResult.Forbidden;
 
@@ -108,6 +115,8 @@ public sealed class CreditPromoService : IPromoService
 
     public Task<IReadOnlyList<PromoInfo>> ListAsync(int take) => _repo.ListPromosAsync(take);
 
+    public Task<IReadOnlyList<PromoUse>> GetUsesAsync(string code, int take) => _repo.GetPromoUsesAsync(code, take);
+
     public async Task<PromoResult> SetDisabledAsync(string code, bool disabled, ICommonSession? actor)
     {
         if (actor != null && !_admin.HasAdminFlag(actor, AdminFlags.Server))
@@ -118,6 +127,9 @@ public sealed class CreditPromoService : IPromoService
 
     public async Task<PromoRedeemOutcome> RedeemAsync(Guid userId, string code)
     {
+        if (_cfg.GetCVar(SoyuzCreditsCCVars.Frozen))
+            return new PromoRedeemOutcome(PromoRedeemResult.Frozen);
+
         code = code.Trim();
         if (!IsValidCode(code))
             return new PromoRedeemOutcome(PromoRedeemResult.Unknown);

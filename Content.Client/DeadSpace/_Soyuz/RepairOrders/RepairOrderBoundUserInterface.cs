@@ -27,6 +27,8 @@ public sealed class RepairOrderBoundUserInterface : BoundUserInterface
         _window.OnPrintReport += runtimeId => SendMessage(new RepairOrderPrintReportMessage(runtimeId));
         _window.OnShopPurchase += SendMessage;
         _window.OnShopStatusRequest += requestId => shop.RequestStatus(Owner, requestId);
+        _window.OnShuttleSaleRefresh += () => SendMessage(new RepairShuttleSaleRefreshMessage());
+        _window.OnShuttleSaleConfirm += SendMessage;
         _window.OnClose += Close;
         _window.OpenCentered();
     }

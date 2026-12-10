@@ -1,0 +1,42 @@
+- type: repairShuttleSaleProfile
+  id: RepairShuttleSaleCargo
+  name: repair-shuttle-sale-cargo
+  icon: shuttle-cargo
+  equipment:
+    Rack: 2
+    ConveyorBelt: 1
+
+- type: repairShuttleSaleProfile
+  id: RepairShuttleSaleMedical
+  name: repair-shuttle-sale-medical
+  icon: shuttle-medical
+  equipment:
+    MedicalBed: 2
+    ChemMaster: 1
+    ChemDispenserEmpty: 1
+
+- type: repairShuttleSaleProfile
+  id: RepairShuttleSaleEngineering
+  name: repair-shuttle-sale-engineering
+  icon: shuttle-engineering
+  equipment:
+    Autolathe: 1
+    MachineMaterialSilo: 1
+  aliases:
+    AutolatheTaipan: Autolathe
+
+- type: repairShuttleSaleProfile
+  id: RepairShuttleSaleScience
+  name: repair-shuttle-sale-science
+  icon: shuttle-science
+  equipment:
+    MachineArtifactAnalyzer: 1
+    ComputerAnalysisConsole: 1
+
+- type: repairShuttleSaleProfile
+  id: RepairShuttleSaleBotany
+  name: repair-shuttle-sale-botany
+  icon: shuttle-botany
+  equipment:
+    hydroponicsTray: 2
+    SeedExtractor: 1

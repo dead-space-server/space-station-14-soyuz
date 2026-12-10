@@ -7,16 +7,13 @@ namespace Content.Shared.DeadSpace._Soyuz.RepairOrders;
 /// </summary>
 public static class RepairOrderRewardBudget
 {
-    private const int PayoutPercent = 110;
-
     public static int ForSuccessfulCompletion(int currentPoints)
     {
-        return (int) Math.Clamp((long) currentPoints * PayoutPercent / 100, 0, int.MaxValue);
+        return currentPoints;
     }
 
     public static int ForExpiration(int currentPoints)
     {
-        // An expired order pays half the completion rate for the work done.
-        return (int) Math.Max(0, (long) currentPoints * PayoutPercent / 200);
+        return Math.Max(0, (int) Math.Floor(currentPoints * 0.5d));
     }
 }

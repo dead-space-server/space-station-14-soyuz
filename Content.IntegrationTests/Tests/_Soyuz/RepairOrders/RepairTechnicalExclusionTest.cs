@@ -8,28 +8,28 @@ namespace Content.IntegrationTests.Tests._Soyuz.RepairOrders;
 [TestFixture]
 public sealed class RepairTechnicalExclusionTest
 {
-    [TestCase(0, 1000, 1100)]
-    [TestCase(1, 1000, 1100)]
-    [TestCase(9, 1000, 1100)]
-    [TestCase(10, 990, 1089)]
-    [TestCase(19, 990, 1089)]
-    [TestCase(20, 980, 1078)]
-    [TestCase(100, 900, 990)]
-    [TestCase(999, 10, 11)]
-    [TestCase(1000, 0, 0)]
-    [TestCase(1001, 0, 0)]
-    public void EveryTenthExclusionPenaltyAndRewardBudget(int count, int expectedPoints, int expectedReward)
+    [TestCase(0, 1000)]
+    [TestCase(1, 1000)]
+    [TestCase(9, 1000)]
+    [TestCase(10, 990)]
+    [TestCase(19, 990)]
+    [TestCase(20, 980)]
+    [TestCase(100, 900)]
+    [TestCase(999, 10)]
+    [TestCase(1000, 0)]
+    [TestCase(1001, 0)]
+    public void EveryTenthExclusionPenaltyAndRewardBudget(int count, int expected)
     {
         var totals = new RepairExclusionTotals(count, count * 2, 500, 1000);
 
         Assert.That(totals.PenaltyPercent, Is.EqualTo(Math.Min(100, count / 10)));
-        Assert.That(totals.FinalPoints, Is.EqualTo(expectedPoints));
+        Assert.That(totals.FinalPoints, Is.EqualTo(expected));
         Assert.That(
             RepairOrderRewardBudget.ForSuccessfulCompletion(totals.FinalPoints),
-            Is.EqualTo(expectedReward));
+            Is.EqualTo(expected));
         Assert.That(
             RepairOrderRewardBudget.ForExpiration(totals.FinalPoints),
-            Is.EqualTo(expectedReward / 2));
+            Is.EqualTo(expected / 2));
     }
 
     [TestCase(800, 30, 776)]

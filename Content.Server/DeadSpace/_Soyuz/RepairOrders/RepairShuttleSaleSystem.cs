@@ -54,7 +54,6 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
 
     private static readonly ProtoId<SourcePortPrototype> DockStatus = "DockStatus";
     private static readonly ProtoId<SinkPortPrototype> RepairDock = "RepairOrderDock";
-    private static readonly ProtoId<RepairScoreProfilePrototype> SaleScore = "RepairOrderEngineeringScore";
     private static readonly TimeSpan SampleDelay = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan RefreshDelay = TimeSpan.FromSeconds(2);
     private static readonly AtmosDirection[] Directions =
@@ -261,7 +260,7 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
             return new RepairShuttleSaleView(0, Name(berth.Grid), 0, "repair-shuttle-sale-refresh-needed", GetOffers(book, null));
 
         return new RepairShuttleSaleView(scan.Quote, Name(berth.Grid), scan.Inspection?.Price ?? 0,
-            scan.Status, GetOffers(book, scan.Inspection?.Equipment));
+            scan.Status, GetOffers(book, scan.Inspection?.Equipment), scan.Inspection?.Appraisal);
     }
 
     private RepairShuttleSaleOffer[] GetOffers(OfferBook book, Dictionary<string, int>? equipment)
@@ -356,8 +355,10 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
                 {
                     _scans.Remove(berth.Dock);
                 }
-                else if (scan.Inspection is { } inspection && StablePower(inspection.Batteries))
+                else if (scan.Inspection is { } inspection &&
+                    TryFinishPowerSample(berth.Grid, inspection.Batteries, out var batteries))
                 {
+                    scan.Inspection = inspection with { Batteries = batteries };
                     scan.Quote = ++_nextId;
                     scan.Status = "repair-shuttle-sale-ready";
                 }
@@ -399,5 +400,5 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
     }
 
     private sealed record Inspection(long Price, Dictionary<string, int> Equipment,
-        Dictionary<EntityUid, float> Batteries, string Status);
+        Dictionary<EntityUid, float> Batteries, string Status, RepairShuttleSaleAppraisalEntry[]? Appraisal = null);
 }

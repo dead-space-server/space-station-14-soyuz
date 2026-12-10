@@ -86,6 +86,7 @@ public sealed partial class RepairOrderWindow : FancyWindow
             _briefingDialog?.Dispose();
             _briefingDialog = null;
             CloseShuttleSaleConfirmation();
+            CloseShuttleAppraisal();
             CloseShopDetails();
         };
     }
@@ -103,6 +104,7 @@ public sealed partial class RepairOrderWindow : FancyWindow
         {
             _prototype.PrototypesReloaded -= OnPrototypesReloaded;
             _draft.ResultReceived -= OnShopResult;
+            CloseShuttleAppraisal();
         }
         base.Dispose(disposing);
     }
@@ -152,7 +154,8 @@ public sealed partial class RepairOrderWindow : FancyWindow
         scroll.AddChild(sections);
         // Each localized paragraph is a section title followed by its body.
         foreach (var section in Loc.GetString("repair-orders-briefing-text")
-                     .Replace("\r\n", "\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries))
+                     .Replace("\r\n", "\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries)
+                     .Append(Loc.GetString("repair-shuttle-sale-briefing", ("reputation", RepairShuttleSaleRules.ReputationReward))))
         {
             var separator = section.IndexOf('\n');
             var card = new PanelContainer { PanelOverride = SurfaceStyle(), HorizontalExpand = true };
@@ -353,13 +356,7 @@ public sealed partial class RepairOrderWindow : FancyWindow
             else if (_prototype.TryIndex<EntityPrototype>(entry.PrototypeId, out var entity))
             {
                 name = entity.Name;
-                var icon = new EntityPrototypeView
-                {
-                    SetSize = new Vector2(32, 32),
-                    Stretch = SpriteView.StretchMode.Fit,
-                };
-                icon.SetPrototype(entity.ID);
-                content.AddChild(icon);
+                content.AddChild(CreatePrototypeIcon(entity, 32));
             }
 
             var target = new RichTextLabel { HorizontalExpand = true };
@@ -609,15 +606,7 @@ public sealed partial class RepairOrderWindow : FancyWindow
             return layers;
         }
 
-        var icon = new EntityPrototypeView
-        {
-            SetSize = new Vector2(size, size),
-            Stretch = SpriteView.StretchMode.Fit,
-            HorizontalAlignment = HAlignment.Center,
-            MouseFilter = MouseFilterMode.Ignore,
-        };
-        icon.SetPrototype(entity.ID);
-        return icon;
+        return CreatePrototypeIcon(entity, size);
     }
 
     private Control CreateShopQuantityControls(RepairRewardPrototype reward, bool locked, bool compact)

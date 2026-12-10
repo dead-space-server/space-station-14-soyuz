@@ -5,6 +5,13 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared.DeadSpace._Soyuz.RepairOrders;
 
+public static class RepairShuttleSaleRules
+{
+    public static readonly ProtoId<RepairScoreProfilePrototype> ScoreProfile = "RepairOrderEngineeringScore";
+    public const int DefaultStructureValue = 10;
+    public const int ReputationReward = 500;
+}
+
 [Prototype]
 public sealed partial class RepairShuttleSaleProfilePrototype : IPrototype
 {
@@ -19,7 +26,11 @@ public sealed partial class RepairShuttleSaleProfilePrototype : IPrototype
 public sealed record RepairShuttleSaleOffer(int Id, string Profile, Dictionary<string, int> Missing);
 
 [Serializable, NetSerializable]
-public sealed record RepairShuttleSaleView(int Quote, string? Shuttle, long Price, string Status, RepairShuttleSaleOffer[] Offers);
+public sealed record RepairShuttleSaleAppraisalEntry(string PrototypeId, bool Tile, int Count, int UnitValue);
+
+[Serializable, NetSerializable]
+public sealed record RepairShuttleSaleView(int Quote, string? Shuttle, long Price, string Status,
+    RepairShuttleSaleOffer[] Offers, RepairShuttleSaleAppraisalEntry[]? Appraisal = null);
 
 [Serializable, NetSerializable]
 public sealed class RepairShuttleSaleRefreshMessage : BoundUserInterfaceMessage;

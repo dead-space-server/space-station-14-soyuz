@@ -60,6 +60,29 @@
                         <BoxContainer Name="WorklistContainer" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6" />
                     </ScrollContainer>
                 </PanelContainer>
+                <BoxContainer SeparationOverride="12" VerticalExpand="True" HorizontalExpand="True">
+                    <PanelContainer Name="ShuttleSaleOffersPanel" SetWidth="286">
+                        <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="8">
+                            <Label Text="{Loc 'repair-shuttle-sale-orders'}" StyleClasses="LabelHeading" FontColorOverride="#ECAF4F" />
+                            <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
+                                <BoxContainer Name="ShuttleSaleOffers" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6" />
+                            </ScrollContainer>
+                            <Button Name="ShuttleSaleAppraisal" Text="{Loc 'repair-shuttle-sale-appraisal'}" MinHeight="38" />
+                        </BoxContainer>
+                    </PanelContainer>
+                    <PanelContainer Name="ShuttleSaleDetailsPanel" HorizontalExpand="True">
+                        <BoxContainer Orientation="Vertical" Margin="14" SeparationOverride="10">
+                            <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
+                                <BoxContainer Name="ShuttleSaleDetails" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="10" />
+                            </ScrollContainer>
+                            <RichTextLabel Name="ShuttleSaleStatus" HorizontalExpand="True" />
+                            <BoxContainer SeparationOverride="8">
+                                <Button Name="ShuttleSaleRefresh" Text="{Loc 'repair-shuttle-sale-refresh'}" MinHeight="38" Disabled="True" />
+                                <Button Name="ShuttleSaleSell" Text="{Loc 'repair-shuttle-sale-sell'}" MinHeight="38" HorizontalExpand="True" Disabled="True" />
+                            </BoxContainer>
+                        </BoxContainer>
+                    </PanelContainer>
+                </BoxContainer>
                 <BoxContainer Orientation="Vertical" SeparationOverride="10" HorizontalExpand="True" VerticalExpand="True">
                     <PanelContainer Name="ShopAccountPanel">
                         <BoxContainer Margin="12 8" SeparationOverride="24">
@@ -96,28 +119,6 @@
                             </BoxContainer>
                         </PanelContainer>
                     </BoxContainer>
-                </BoxContainer>
-                <BoxContainer SeparationOverride="12" VerticalExpand="True" HorizontalExpand="True">
-                    <PanelContainer Name="ShuttleSaleOffersPanel" SetWidth="286">
-                        <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="8">
-                            <Label Text="{Loc 'repair-shuttle-sale-orders'}" StyleClasses="LabelHeading" FontColorOverride="#ECAF4F" />
-                            <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
-                                <BoxContainer Name="ShuttleSaleOffers" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="6" />
-                            </ScrollContainer>
-                        </BoxContainer>
-                    </PanelContainer>
-                    <PanelContainer Name="ShuttleSaleDetailsPanel" HorizontalExpand="True">
-                        <BoxContainer Orientation="Vertical" Margin="14" SeparationOverride="10">
-                            <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
-                                <BoxContainer Name="ShuttleSaleDetails" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="10" />
-                            </ScrollContainer>
-                            <RichTextLabel Name="ShuttleSaleStatus" HorizontalExpand="True" />
-                            <BoxContainer SeparationOverride="8">
-                                <Button Name="ShuttleSaleRefresh" Text="{Loc 'repair-shuttle-sale-refresh'}" MinHeight="38" Disabled="True" />
-                                <Button Name="ShuttleSaleSell" Text="{Loc 'repair-shuttle-sale-sell'}" MinHeight="38" HorizontalExpand="True" Disabled="True" />
-                            </BoxContainer>
-                        </BoxContainer>
-                    </PanelContainer>
                 </BoxContainer>
             </TabContainer>
         </BoxContainer>

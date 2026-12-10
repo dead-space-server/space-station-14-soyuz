@@ -57,8 +57,7 @@ public sealed partial class RepairShuttleSaleSystem
         {
             var current = Inspect(berth);
             if (current.Status == "repair-shuttle-sale-ready" &&
-                (current.Batteries.Count != quotedInspection.Batteries.Count ||
-                    !current.Batteries.Keys.All(quotedInspection.Batteries.ContainsKey) || !StablePower(quotedInspection.Batteries)))
+                !StablePower(quotedInspection.Batteries, current.Batteries))
                 current = current with { Status = "repair-shuttle-sale-power" };
 
             if (current.Status != "repair-shuttle-sale-ready" || current.Price != quotedInspection.Price ||
@@ -123,7 +122,8 @@ public sealed partial class RepairShuttleSaleSystem
             _transform.SetCoordinates(berth.Grid, new EntityCoordinates(_disposalMap, new Vector2(quote * 8192f, 0)));
             if (TerminatingOrDeleted(berth.Grid) || Transform(berth.Grid).MapUid != _disposalMap ||
                 IsOccupied(berth.Grid) || !TryComp<RepairOrderStationComponent>(station, out state) ||
-                state.RepairPoints > long.MaxValue - current.Price)
+                state.RepairPoints > long.MaxValue - current.Price ||
+                state.EngineeringReputation > long.MaxValue - RepairShuttleSaleRules.ReputationReward)
                 return;
 
             // Prepare the replacement from the current book after all transfer callbacks.
@@ -137,6 +137,7 @@ public sealed partial class RepairShuttleSaleSystem
             _receipts.Add(key, station);
             _books[station] = replacement;
             state.RepairPoints += current.Price;
+            state.EngineeringReputation += RepairShuttleSaleRules.ReputationReward;
             committed = true;
             result = "repair-shuttle-sale-paid";
             QueueDisposal(station, berth.Grid);
@@ -247,7 +248,8 @@ public sealed partial class RepairShuttleSaleSystem
 
     private void Reply(EntityUid console, EntityUid actor, string message)
         => _orders.RunPostCommitEffect("shuttle sale receipt", () =>
-            _popup.PopupEntity(Loc.GetString(message), console, actor, PopupType.Medium));
+            _popup.PopupEntity(Loc.GetString(message), console, actor,
+                message == "repair-shuttle-sale-paid" ? PopupType.Medium : PopupType.MediumCaution));
 
     private readonly PriorityQueue<(EntityUid Station, EntityUid Grid), TimeSpan> _disposals = new();
     private sealed record ShuttleTransfer(EntityUid Grid, EntityCoordinates Origin, Angle Rotation,

@@ -480,7 +480,7 @@ public sealed class RepairOrderSystem : EntitySystem
             !ReferenceEquals(state.Active, expectedActive) ||
             completed.RuntimeId != expectedActive.RuntimeId ||
             completed.Prototype != expectedActive.Prototype ||
-            state.RepairPoints < retentionCost ||
+            (retentionCost > 0 && state.RepairPoints < retentionCost) ||
             completed.RewardBudget < 0 ||
             completed.EarnedReputation < 0 ||
             state.RepairPoints > long.MaxValue - completed.RewardBudget ||

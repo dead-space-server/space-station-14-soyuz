@@ -21,16 +21,16 @@ public sealed partial class RepairShuttleSaleSystem
 {
     private const int MaxAppraisalTiles = 4096;
     private const int MaxAppraisalStructures = 16384;
+    private const float ChargeTolerance = 1f;
 
     private Inspection Inspect(Berth berth)
     {
         var counts = new Dictionary<string, int>();
         var batteries = new Dictionary<EntityUid, float>();
-        long price = 0;
         if (!TryComp<MapGridComponent>(berth.Grid, out var mapGrid) ||
             !TryComp<ShuttleComponent>(berth.Grid, out var shuttle) ||
             !TryComp<GridAtmosphereComponent>(berth.Grid, out var atmosphere) ||
-            !_prototypes.TryIndex(SaleScore, out var score) || score.FloorTilePoints <= 0)
+            !_prototypes.TryIndex(RepairShuttleSaleRules.ScoreProfile, out var score) || score.FloorTilePoints <= 0)
             return new Inspection(0, counts, batteries, "repair-shuttle-sale-ineligible");
 
         var cells = new Dictionary<Vector2i, HullCell>();
@@ -43,7 +43,8 @@ public sealed partial class RepairShuttleSaleSystem
                 aliases.TryAdd(variant, canonical);
         }
         var equipmentFamily = new Dictionary<string, string[]>();
-        var appraisal = new Dictionary<string, int>();
+        var structures = new Dictionary<string, (int Value, int Count)>();
+        var tileCounts = new int[(int) RepairTileLayer.Floor + 1];
         var values = _validation.GetValueCatalog();
         var grid = new Entity<MapGridComponent>(berth.Grid, mapGrid);
         var dockTransform = Transform(berth.ShipDock);
@@ -64,7 +65,7 @@ public sealed partial class RepairShuttleSaleSystem
                 return new Inspection(0, counts, batteries, "repair-shuttle-sale-too-large");
 
             var layer = RepairValueCatalog.GetTileLayer((ContentTileDefinition) _tiles[tile.Tile.TypeId]);
-            price += (long) score.FloorTilePoints * (int) layer;
+            tileCounts[(int) layer]++;
             var hasDoor = false;
             var anchored = _map.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, tile.GridIndices);
             while (anchored.MoveNext(out var entry))
@@ -81,11 +82,12 @@ public sealed partial class RepairShuttleSaleSystem
 
                 var powered = HasLocalPower(uid, grid.Owner);
                 hasPilotConsole |= HasComp<ShuttleConsoleComponent>(uid) && powered;
-                hasGeneration |= TryComp<PowerSupplierComponent>(uid, out var supply) && supply.Enabled && supply.CurrentSupply > 0;
+                hasGeneration |= TryComp<PowerSupplierComponent>(uid, out var supply) &&
+                    supply is { Enabled: true, Net: not null, MaxSupply: > 0 };
                 if (TryComp<ApcComponent>(uid, out var apc) && apc.MainBreakerEnabled)
                 {
-                    if (TryComp<PowerNetworkBatteryComponent>(uid, out var battery) && ReceivingEnoughPower(battery))
-                        batteries.Add(uid, battery.NetworkBattery.CurrentStorage);
+                    if (TryReadBatteryCharge(uid, out var charge))
+                        batteries.Add(uid, charge);
                     else
                         apcInvalid = true;
                 }
@@ -107,14 +109,17 @@ public sealed partial class RepairShuttleSaleSystem
                         counts[id] = counts.GetValueOrDefault(id) + 1;
                 }
 
-                if (!appraisal.TryGetValue(prototype.ID, out var amount))
+                if (!structures.TryGetValue(prototype.ID, out var appraisal))
                 {
                     if (!values.IsExplicitlyExcluded(prototype.ID) && _protection.CanProcedurallyDamage(prototype))
-                        amount = values.TryResolve(prototype.ID, out var points) ? points : 10;
-                    appraisal.Add(prototype.ID, amount);
+                        appraisal.Value = values.TryResolve(prototype.ID, out var points) ? points : RepairShuttleSaleRules.DefaultStructureValue;
+                    structures.Add(prototype.ID, appraisal);
                 }
-                if (amount > 0 && !_protection.HasProtectedComponent(uid))
-                    price += amount;
+                if (appraisal.Value > 0 && !_protection.HasProtectedComponent(uid))
+                {
+                    appraisal.Count++;
+                    structures[prototype.ID] = appraisal;
+                }
             }
 
             var deck = layer >= RepairTileLayer.Plating;
@@ -126,10 +131,28 @@ public sealed partial class RepairShuttleSaleSystem
 
         var status = !hasPilotConsole ? "repair-shuttle-sale-pilot"
             : !shuttle.Enabled || !shuttle.LinearThrust.Any(thrust => thrust > 0) ? "repair-shuttle-sale-thruster"
-            : !hasGeneration || apcInvalid || batteries.Count == 0 ? "repair-shuttle-sale-power"
+            : !hasGeneration ? "repair-shuttle-sale-power-source"
+            : apcInvalid || batteries.Count == 0 ? "repair-shuttle-sale-power-apc"
             : !HasAccessibleRoom(cells, inwardCell, dockCell) ? "repair-shuttle-sale-room"
             : "repair-shuttle-sale-ready";
-        return new Inspection(price, counts, batteries, status);
+        var appraisalEntries = new List<RepairShuttleSaleAppraisalEntry>();
+        var floors = tileCounts[(int) RepairTileLayer.Floor];
+        var plating = floors + tileCounts[(int) RepairTileLayer.Plating];
+        var lattice = plating + tileCounts[(int) RepairTileLayer.Lattice];
+        if (lattice > 0)
+            appraisalEntries.Add(new RepairShuttleSaleAppraisalEntry(RepairValueCatalog.StandardLattice.Id, true, lattice, score.FloorTilePoints));
+        if (plating > 0)
+            appraisalEntries.Add(new RepairShuttleSaleAppraisalEntry(RepairValueCatalog.StandardPlating.Id, true, plating, score.FloorTilePoints));
+        if (floors > 0)
+            appraisalEntries.Add(new RepairShuttleSaleAppraisalEntry(RepairValueCatalog.StandardFloor.Id, true, floors, score.FloorTilePoints));
+
+        foreach (var (id, appraisal) in structures)
+        {
+            if (appraisal.Count > 0)
+                appraisalEntries.Add(new RepairShuttleSaleAppraisalEntry(id, false, appraisal.Count, appraisal.Value));
+        }
+        var price = appraisalEntries.Sum(entry => (long) entry.Count * entry.UnitValue);
+        return new Inspection(price, counts, batteries, status, appraisalEntries.ToArray());
     }
 
     private bool HasLocalPower(EntityUid uid, EntityUid grid)
@@ -141,23 +164,36 @@ public sealed partial class RepairShuttleSaleSystem
                 Transform(provider.Owner).GridUid == grid);
     }
 
-    private static bool ReceivingEnoughPower(PowerNetworkBatteryComponent battery)
-        => battery.Enabled && battery.NetworkBattery.Capacity > 0 &&
-            battery.CurrentSupply <= battery.CurrentReceiving + 0.001f;
-
-    private bool StablePower(Dictionary<EntityUid, float> samples)
+    private bool TryReadBatteryCharge(EntityUid uid, out float charge)
     {
-        if (samples.Count == 0)
+        charge = 0;
+        if (!TryComp<PowerNetworkBatteryComponent>(uid, out var battery) ||
+            !battery.Enabled || battery.NetworkBattery.Capacity <= 0)
             return false;
-        foreach (var (uid, charge) in samples)
+
+        charge = battery.NetworkBattery.CurrentStorage;
+        return float.IsFinite(charge);
+    }
+
+    private bool TryFinishPowerSample(EntityUid grid, Dictionary<EntityUid, float> previous,
+        out Dictionary<EntityUid, float> current)
+    {
+        current = new Dictionary<EntityUid, float>(previous.Count);
+        foreach (var uid in previous.Keys)
         {
             if (!TryComp<ApcComponent>(uid, out var apc) || !apc.MainBreakerEnabled ||
-                !TryComp<PowerNetworkBatteryComponent>(uid, out var battery) || !ReceivingEnoughPower(battery) ||
-                battery.NetworkBattery.CurrentStorage + 0.01f < charge)
+                !TryComp(uid, out TransformComponent? xform) || !xform.Anchored || xform.ParentUid != grid ||
+                !TryReadBatteryCharge(uid, out var charge))
                 return false;
+
+            current.Add(uid, charge);
         }
-        return true;
+        return StablePower(previous, current);
     }
+
+    private static bool StablePower(Dictionary<EntityUid, float> previous, Dictionary<EntityUid, float> current)
+        => previous.Count > 0 && previous.Count == current.Count &&
+            previous.All(sample => current.TryGetValue(sample.Key, out var charge) && charge + ChargeTolerance >= sample.Value);
 
     private static bool HasAccessibleRoom(Dictionary<Vector2i, HullCell> cells, Vector2i entrance, Vector2i dock)
     {

@@ -17,7 +17,12 @@ public sealed class RepairDamageProtectionSystem : EntitySystem
     public bool CanProcedurallyDamage(EntityUid uid)
     {
         if (MetaData(uid).EntityPrototype is not { } prototype) return false;
-        return CanProcedurallyDamage(prototype) && !_prototypes.EnumeratePrototypes<RepairDamageProtectionPrototype>()
+        return CanProcedurallyDamage(prototype) && !HasProtectedComponent(uid);
+    }
+
+    internal bool HasProtectedComponent(EntityUid uid)
+    {
+        return _prototypes.EnumeratePrototypes<RepairDamageProtectionPrototype>()
             .SelectMany(p => p.Components).Any(name => _components.TryGetRegistration(name, out var registration) && HasComp(uid, registration.Type));
     }
 

@@ -292,7 +292,7 @@ public sealed class RepairOrderSpawnSystem : EntitySystem
 
         foreach (var linkedUid in sink.LinkedSources)
         {
-            if (!TryComp<DockingComponent>(linkedUid, out var stationDock) ||
+            if (!TryComp<DockingComponent>(linkedUid, out var stationDock) || stationDock.Docked ||
                 !TryComp(linkedUid, out TransformComponent? dockXform) ||
                 !dockXform.Anchored ||
                 dockXform.GridUid is not { } dockGrid ||

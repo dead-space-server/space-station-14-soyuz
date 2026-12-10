@@ -97,6 +97,16 @@
                         </PanelContainer>
                     </BoxContainer>
                 </BoxContainer>
+                <PanelContainer Name="ShuttleSalePanel" VerticalExpand="True" HorizontalExpand="True">
+                    <BoxContainer Orientation="Vertical" Margin="14" SeparationOverride="10">
+                        <Label Name="ShuttleSaleTitle" StyleClasses="LabelHeading" FontColorOverride="#ECAF4F" />
+                        <Label Name="ShuttleSaleStatus" />
+                        <Button Name="ShuttleSaleRefresh" Text="{Loc 'repair-shuttle-sale-refresh'}" HorizontalAlignment="Left" />
+                        <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
+                            <BoxContainer Name="ShuttleSaleOffers" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="10" />
+                        </ScrollContainer>
+                    </BoxContainer>
+                </PanelContainer>
             </TabContainer>
         </BoxContainer>
     </PanelContainer>

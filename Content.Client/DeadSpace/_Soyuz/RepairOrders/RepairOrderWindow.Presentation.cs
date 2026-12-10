@@ -59,7 +59,7 @@ public sealed partial class RepairOrderWindow
     {
         BackgroundPanel.PanelOverride = SurfaceStyle(background: true);
         HeaderPanel.PanelOverride = SurfaceStyle(accent: true);
-        foreach (var panel in new[] { OffersPanel, OfferDetailsPanel, WorklistPanel, ShopAccountPanel, CartPanel })
+        foreach (var panel in new[] { OffersPanel, OfferDetailsPanel, WorklistPanel, ShopAccountPanel, CartPanel, ShuttleSalePanel })
             panel.PanelOverride = SurfaceStyle();
         OrderTabs.PanelStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Color.Transparent };
         ShopProgressBar.BackgroundStyleBoxOverride = SurfaceStyle(background: true);
@@ -70,9 +70,9 @@ public sealed partial class RepairOrderWindow
             _referenceDialog = null;
         };
 
-        var icons = new[] { "orders", "active", "worklist", "shop" };
+        var icons = new[] { "orders", "active", "worklist", "shop", "shuttle-sale" };
         var titles = new[] { "repair-orders-nav-offers", "repair-orders-active-heading",
-            "repair-orders-worklist-heading", "repair-orders-shop-heading" };
+            "repair-orders-worklist-heading", "repair-orders-shop-heading", "repair-shuttle-sale-tab" };
         for (var index = 0; index < icons.Length; index++)
         {
             var tab = index;

@@ -22,7 +22,6 @@ using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
-using Content.Shared.Station.Components;
 using Content.Shared.UserInterface;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -169,10 +168,10 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
             !TryComp<DockingComponent>(shipDock, out var ship) || ship.DockedWith != dock ||
             !TryComp(dock, out TransformComponent? shoreTransform) || !shoreTransform.Anchored ||
             !TryComp(shipDock, out TransformComponent? shipTransform) || !shipTransform.Anchored ||
+            !TryComp(console, out TransformComponent? consoleTransform) ||
             shoreTransform.GridUid is not { } shoreGrid || shipTransform.GridUid is not { } grid ||
-            shoreGrid == grid || shoreTransform.MapID != shipTransform.MapID ||
+            shoreGrid == grid || consoleTransform.GridUid == grid || shoreTransform.MapID != shipTransform.MapID ||
             TerminatingOrDeleted(shoreGrid) || TerminatingOrDeleted(grid) ||
-            _station.GetOwningStation(shoreGrid) != station ||
             !_links.GetLinks(dock, console).Contains((DockStatus, RepairDock)))
         {
             return false;
@@ -196,12 +195,11 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
 
     private bool IsEligible(EntityUid grid)
         => !TerminatingOrDeleted(grid) && !EntityManager.IsQueuedForDeletion(grid) &&
-           HasComp<ShuttleComponent>(grid) &&
-           !HasComp<StationDataComponent>(grid) && !HasComp<StationMemberComponent>(grid) &&
+           !_reservedGrids.Contains(grid) && HasComp<ShuttleComponent>(grid) && Transform(grid).MapUid != _disposalMap &&
            !HasComp<RepairRetainedGridComponent>(grid) &&
            !HasComp<RepairOrderCleanupComponent>(grid) && !HasComp<RepairBlueprintComponent>(grid) &&
            !HasComp<EmergencyShuttleComponent>(grid) && !HasComp<ArrivalsShuttleComponent>(grid) &&
-           !HasComp<CargoShuttleComponent>(grid) && !HasComp<RepairShuttleSoldComponent>(grid);
+           !HasComp<CargoShuttleComponent>(grid);
 
     private bool IsInFlight(EntityUid grid)
         => TryComp<FTLComponent>(grid, out var ftl) && ftl.State is not (FTLState.Available or FTLState.Cooldown);
@@ -244,12 +242,18 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
     private RepairShuttleSaleView GetSaleView(EntityUid console, EntityUid station)
     {
         var book = GetBook(station);
-        var berths = GetBerths(console, station).ToArray();
-        var berth = berths.Where(candidate => IsEligible(candidate.Grid)).OrderBy(candidate => candidate.Dock.Id).FirstOrDefault();
+        Berth berth = default;
+        var hasDockedGrid = false;
+        foreach (var candidate in GetBerths(console, station))
+        {
+            hasDockedGrid = true;
+            if ((!berth.Grid.IsValid() || candidate.Dock.Id < berth.Dock.Id) && IsEligible(candidate.Grid))
+                berth = candidate;
+        }
         if (!berth.Grid.IsValid())
         {
             return new RepairShuttleSaleView(0, null, 0,
-                berths.Length == 0 ? "repair-shuttle-sale-no-dock" : "repair-shuttle-sale-ineligible",
+                hasDockedGrid ? "repair-shuttle-sale-ineligible" : "repair-shuttle-sale-no-dock",
                 GetOffers(book, null));
         }
 
@@ -286,16 +290,13 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
             return;
         _manualRefresh[console.Owner] = _timing.CurTime + RefreshDelay;
         foreach (var berth in GetBerths(console.Owner, station))
-        {
-            if (IsEligible(berth.Grid))
-                StartScan(berth);
-        }
+            StartScan(berth);
         Publish(station);
     }
 
     private void StartScan(Berth berth)
     {
-        if (!IsEligible(berth.Grid) || _reservedGrids.Contains(berth.Grid) ||
+        if (!IsEligible(berth.Grid) ||
             _scans.TryGetValue(berth.Dock, out var previous) && previous.Berth == berth &&
             (previous.Due > _timing.CurTime || previous.RequestedAt + RefreshDelay > _timing.CurTime))
             return;
@@ -400,6 +401,3 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
     private sealed record Inspection(long Price, Dictionary<string, int> Equipment,
         Dictionary<EntityUid, float> Batteries, string Status);
 }
-
-[RegisterComponent]
-public sealed partial class RepairShuttleSoldComponent : Component;

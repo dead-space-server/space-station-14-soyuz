@@ -24,7 +24,6 @@
     MachineMaterialSilo: 1
   aliases:
     AutolatheTaipan: Autolathe
-    AutolatheHyperConvectionTaipan: Autolathe
 
 - type: repairShuttleSaleProfile
   id: RepairShuttleSaleScience

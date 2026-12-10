@@ -62,7 +62,7 @@ public sealed partial class RepairOrderWindow : FancyWindow
         _draft.ResultReceived += OnShopResult;
         _sprite = _entitySystemManager.GetEntitySystem<SpriteSystem>();
         InitializePresentation();
-        ShuttleSaleRefresh.OnPressed += _ => OnShuttleSaleRefresh?.Invoke();
+        InitializeShuttleSale();
         ShopSearch.Text = _draft.Search;
         ShopCompact.Pressed = _draft.Compact;
         ShopCompact.OnToggled += args =>
@@ -85,8 +85,7 @@ public sealed partial class RepairOrderWindow : FancyWindow
             _completionDialog = null;
             _briefingDialog?.Dispose();
             _briefingDialog = null;
-            _shuttleSaleDialog?.Dispose();
-            _shuttleSaleDialog = null;
+            CloseShuttleSaleConfirmation();
             CloseShopDetails();
         };
     }

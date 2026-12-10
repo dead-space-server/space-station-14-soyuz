@@ -59,7 +59,8 @@ public sealed partial class RepairOrderWindow
     {
         BackgroundPanel.PanelOverride = SurfaceStyle(background: true);
         HeaderPanel.PanelOverride = SurfaceStyle(accent: true);
-        foreach (var panel in new[] { OffersPanel, OfferDetailsPanel, WorklistPanel, ShopAccountPanel, CartPanel, ShuttleSalePanel })
+        foreach (var panel in new[] { OffersPanel, OfferDetailsPanel, WorklistPanel, ShopAccountPanel, CartPanel,
+                     ShuttleSaleOffersPanel, ShuttleSaleDetailsPanel })
             panel.PanelOverride = SurfaceStyle();
         OrderTabs.PanelStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Color.Transparent };
         ShopProgressBar.BackgroundStyleBoxOverride = SurfaceStyle(background: true);

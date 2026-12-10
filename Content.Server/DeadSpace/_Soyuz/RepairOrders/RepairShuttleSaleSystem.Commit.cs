@@ -13,7 +13,7 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 public sealed partial class RepairShuttleSaleSystem
 {
-    private readonly PriorityQueue<ShuttleTransfer, TimeSpan> _rollbacks = new();
+    private readonly PriorityQueue<(ShuttleTransfer Transfer, EntityUid Station), TimeSpan> _rollbacks = new();
 
     private void OnConfirm(Entity<RepairOrderConsoleComponent> console, ref RepairShuttleSaleConfirmMessage args)
     {
@@ -38,7 +38,7 @@ public sealed partial class RepairShuttleSaleSystem
         if (quote <= 0 || offer.Id == 0 || !berth.Grid.IsValid() ||
             !_scans.TryGetValue(berth.Dock, out var scan) || scan.Inspection is not { } quotedInspection ||
             !IsEligible(berth.Grid) || IsInFlight(berth.Grid) ||
-            _reservedGrids.Contains(berth.Grid) || _reservedOffers.Contains(offerId))
+            _reservedOffers.Contains(offerId))
         {
             Reply(console.Owner, actor, "repair-shuttle-sale-stale");
             return;
@@ -57,13 +57,13 @@ public sealed partial class RepairShuttleSaleSystem
         {
             var current = Inspect(berth);
             if (current.Status == "repair-shuttle-sale-ready" &&
-                (!current.Batteries.Keys.ToHashSet().SetEquals(quotedInspection.Batteries.Keys) ||
-                    !StablePower(quotedInspection.Batteries)))
+                (current.Batteries.Count != quotedInspection.Batteries.Count ||
+                    !current.Batteries.Keys.All(quotedInspection.Batteries.ContainsKey) || !StablePower(quotedInspection.Batteries)))
                 current = current with { Status = "repair-shuttle-sale-power" };
 
-            var currentOffer = GetOffers(book, current.Equipment).FirstOrDefault(entry => entry.Id == offerId);
-            if (current.Status != "repair-shuttle-sale-ready" || currentOffer == null || currentOffer.Missing.Count > 0 ||
-                current.Price != quotedInspection.Price)
+            if (current.Status != "repair-shuttle-sale-ready" || current.Price != quotedInspection.Price ||
+                !_prototypes.TryIndex<RepairShuttleSaleProfilePrototype>(offer.Profile, out var profile) ||
+                profile.Equipment.Any(entry => current.Equipment.GetValueOrDefault(entry.Key.Id) < entry.Value))
             {
                 scan.Inspection = current.Status == "repair-shuttle-sale-ready"
                     ? current with { Batteries = quotedInspection.Batteries }
@@ -80,15 +80,18 @@ public sealed partial class RepairShuttleSaleSystem
                 return;
             }
 
-            var docks = _docking.GetDocks(berth.Grid)
-                .Where(dock => dock.Comp.DockedWith != null)
-                .Select(dock => (Dock: dock.Owner, Other: dock.Comp.DockedWith!.Value)).ToArray();
-            if (docks.Length == 0 || docks.Any(dock => _station.GetOwningStation(dock.Other) != station))
+            if (IsInFlight(berth.Grid) || !TryGetBerth(console.Owner, station, berth.Dock, out var lastBerth) || berth != lastBerth)
             {
                 result = "repair-shuttle-sale-dock-changed";
                 return;
             }
-            if (IsInFlight(berth.Grid) || !TryGetBerth(console.Owner, station, berth.Dock, out var lastBerth) || berth != lastBerth)
+
+            var shoreGrid = Transform(berth.Dock).GridUid;
+            var docks = _docking.GetDocks(berth.Grid)
+                .Where(dock => dock.Comp.DockedWith != null)
+                .Select(dock => (Dock: dock.Owner, Other: dock.Comp.DockedWith!.Value)).ToArray();
+            if (docks.Length == 0 || docks.Any(dock =>
+                    !TryComp(dock.Other, out TransformComponent? other) || other.GridUid != shoreGrid))
             {
                 result = "repair-shuttle-sale-dock-changed";
                 return;
@@ -99,7 +102,6 @@ public sealed partial class RepairShuttleSaleSystem
 
             var transform = Transform(berth.Grid);
             transfer = new ShuttleTransfer(berth.Grid, transform.Coordinates, transform.LocalRotation, docks);
-            EnsureComp<RepairShuttleSoldComponent>(berth.Grid);
             foreach (var (dock, _) in docks)
             {
                 if (TryComp<DockingComponent>(dock, out var component))
@@ -145,9 +147,11 @@ public sealed partial class RepairShuttleSaleSystem
         }
         finally
         {
+            // A deferred rollback keeps the hull reserved until the transfer is restored.
             if (!committed && transfer is { } rollback && !TryRestore(rollback))
-                _rollbacks.Enqueue(rollback, _timing.CurTime + RefreshDelay);
-            _reservedGrids.Remove(berth.Grid);
+                _rollbacks.Enqueue((rollback, station), _timing.CurTime + RefreshDelay);
+            else
+                _reservedGrids.Remove(berth.Grid);
             _reservedOffers.Remove(offerId);
             Reply(console.Owner, actor, result);
             Publish(station);
@@ -180,7 +184,6 @@ public sealed partial class RepairShuttleSaleSystem
             return true;
         if (TerminatingOrDeleted(transfer.Origin.EntityId))
         {
-            RemComp<RepairShuttleSoldComponent>(transfer.Grid);
             Log.Error($"Original map was removed before shuttle {transfer.Grid} could be restored.");
             return true;
         }
@@ -194,7 +197,6 @@ public sealed partial class RepairShuttleSaleSystem
                     _docking.CanDock((dock, first), (other, second)))
                     _docking.Dock((dock, first), (other, second));
             }
-            RemComp<RepairShuttleSoldComponent>(transfer.Grid);
             return true;
         }
         catch (Exception exception)
@@ -228,8 +230,13 @@ public sealed partial class RepairShuttleSaleSystem
         while (_rollbacks.TryPeek(out var rollback, out var due) && due <= now)
         {
             _rollbacks.Dequeue();
-            if (!TryRestore(rollback))
+            if (!TryRestore(rollback.Transfer))
+            {
                 _rollbacks.Enqueue(rollback, now + RefreshDelay);
+                continue;
+            }
+            _reservedGrids.Remove(rollback.Transfer.Grid);
+            Publish(rollback.Station);
         }
         while (_disposals.TryPeek(out var disposal, out var due) && due <= now)
         {

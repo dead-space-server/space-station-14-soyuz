@@ -28,6 +28,7 @@ public sealed partial class MilitiaOperationSystem
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private HTNSystem _htn = default!;
     private readonly HashSet<MapId> _preparationMaps = new();
+    private readonly List<Entity<MapGridComponent>> _intersectingGrids = new();
 
     private bool TryPrepareOperation(Entity<MilitiaOperationStateComponent> controller, EntityUid console, MilitiaOperationConfigPrototype config,
         MilitiaOperationPrototype prototype, MilitiaPendingOperation offer, out MilitiaActiveOperation active)
@@ -208,7 +209,7 @@ public sealed partial class MilitiaOperationSystem
         {
             if (_maps.MapExists(map))
             {
-                if (_repair.TryFindPlayerInRepairEntity(_maps.GetMapEntityId(map), out _))
+                if (_repair.TryFindPlayerInRepairEntity(_maps.GetMapOrInvalid(map), out _))
                     return;
                 _maps.DeleteMap(map);
             }
@@ -324,7 +325,9 @@ public sealed partial class MilitiaOperationSystem
             if (nearest is < MinimumSpawnDistance or > MaximumSpawnDistance)
                 continue;
             var footprint = new Box2Rotated(localBounds.Enlarged(8f).Translated(candidate), candidateRotation, candidate);
-            if (_maps.FindGridsIntersecting(map, footprint).Any())
+            _intersectingGrids.Clear();
+            _maps.FindGridsIntersecting(map, footprint, ref _intersectingGrids);
+            if (_intersectingGrids.Count > 0)
                 continue;
             position = candidate;
             rotation = candidateRotation;

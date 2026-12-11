@@ -28,7 +28,7 @@ public sealed partial class MilitiaOperationSystem
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private HTNSystem _htn = default!;
     private readonly HashSet<MapId> _preparationMaps = new();
-    private readonly List<Entity<MapGridComponent>> _intersectingGrids = new();
+    private List<Entity<MapGridComponent>> _intersectingGrids = new();
 
     private bool TryPrepareOperation(Entity<MilitiaOperationStateComponent> controller, EntityUid console, MilitiaOperationConfigPrototype config,
         MilitiaOperationPrototype prototype, MilitiaPendingOperation offer, out MilitiaActiveOperation active)

@@ -19,7 +19,6 @@ namespace Content.IntegrationTests.Tests
     public sealed class EntityTest
     {
         private static readonly ProtoId<EntityCategoryPrototype> SpawnerCategory = "Spawner";
-        private const int DirtyPrototypeBatchSize = 256; // DS14
 
         [Test]
         public async Task SpawnAndDeleteAllEntitiesOnDifferentMaps()
@@ -219,9 +218,7 @@ namespace Content.IntegrationTests.Tests
             }
             //DS-14 end
 
-                completed += batch.Length;
-                TestContext.Progress.WriteLine($"SpawnAndDirtyAllEntities: {completed}/{protoIds.Count} prototypes");
-            }
+            await pair.RunTicksSync(15);
 
             // Make sure the client actually received the entities
             // 500 is completely arbitrary. Note that the client & sever entity counts aren't expected to match.

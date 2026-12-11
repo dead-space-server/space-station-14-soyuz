@@ -1,0 +1,38 @@
+- type: entity
+  parent: BaseMachine
+  id: SoyuzUpgrader
+  name: апгрейдер
+  description: Положи предмет или материал, выбери множитель и приз, и крути колесо. Повезёт — получишь предмет дороже, не повезёт — вложенное сгорит.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/VendingMachines/cola.rsi
+    layers:
+    - state: off
+  - type: Upgrader
+    title: Апгрейдер
+    multipliers: [1.5, 2, 3, 5, 10, 20]
+    houseEdge: 0.95
+    prizeBand: 2.5
+    spinSeconds: 4
+    targets:
+    - SheetSteel
+    - SheetGlass
+    - SheetPlasteel
+    - SheetPlasma
+    - SheetUranium
+    - IngotSilver
+    - IngotGold
+    - MaterialDiamond
+  - type: ItemSlots
+    slots:
+      upgrader_input:
+        name: Вложение
+  - type: ContainerContainer
+    containers:
+      upgrader_input: !type:ContainerSlot {}
+  - type: ActivatableUI
+    key: enum.UpgraderUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.UpgraderUiKey.Key:
+        type: UpgraderBoundUserInterface

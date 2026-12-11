@@ -13,7 +13,7 @@ using Robust.Shared.IoC;
 namespace Content.Server.DeadSpace._Soyuz.Credits.Commands;
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsGiveCommand : IConsoleCommand
+public sealed partial class CreditsGiveCommand : IConsoleCommand
 {
     [Dependency] private ICreditService _credits = default!;
     [Dependency] private IPlayerLocator _locator = default!;
@@ -69,7 +69,7 @@ public sealed class CreditsGiveCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsBalanceCommand : IConsoleCommand
+public sealed partial class CreditsBalanceCommand : IConsoleCommand
 {
     [Dependency] private ICreditService _credits = default!;
     [Dependency] private IPlayerLocator _locator = default!;
@@ -105,7 +105,7 @@ public sealed class CreditsBalanceCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsLogCommand : IConsoleCommand
+public sealed partial class CreditsLogCommand : IConsoleCommand
 {
     [Dependency] private ICreditService _credits = default!;
     [Dependency] private IPlayerLocator _locator = default!;
@@ -167,7 +167,7 @@ public sealed class CreditsLogCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsAdminCommand : IConsoleCommand
+public sealed partial class CreditsAdminCommand : IConsoleCommand
 {
     [Dependency] private Content.Server.EUI.EuiManager _eui = default!;
 
@@ -188,7 +188,7 @@ public sealed class CreditsAdminCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsTakeCommand : IConsoleCommand
+public sealed partial class CreditsTakeCommand : IConsoleCommand
 {
     [Dependency] private ICreditService _credits = default!;
     [Dependency] private IPlayerLocator _locator = default!;
@@ -303,7 +303,7 @@ public sealed class CreditsRefundCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsPromoCreateCommand : IConsoleCommand
+public sealed partial class CreditsPromoCreateCommand : IConsoleCommand
 {
     [Dependency] private IPromoService _promos = default!;
 

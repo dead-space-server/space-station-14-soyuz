@@ -16,7 +16,7 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// <summary>
 /// Выдаёт купленные предметы в руку при появлении игрока в раунде и следит за кэшем покупок онлайн-игроков
 /// </summary>
-public sealed class CreditPerksSystem : EntitySystem
+public sealed partial class CreditPerksSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private ICreditPerkCache _cache = default!;

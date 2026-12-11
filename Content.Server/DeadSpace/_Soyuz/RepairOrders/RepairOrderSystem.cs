@@ -27,7 +27,7 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>
 /// Generates station-scoped offers and coordinates their authoritative activation.
 /// </summary>
-public sealed class RepairOrderSystem : EntitySystem
+public sealed partial class RepairOrderSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private ILogManager _logManager = default!;

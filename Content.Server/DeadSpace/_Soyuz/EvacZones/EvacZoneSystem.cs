@@ -9,7 +9,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.EvacZones;
 
-public sealed class EvacZoneSystem : EntitySystem
+public sealed partial class EvacZoneSystem : EntitySystem
 {
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private SharedMapSystem _map = default!;

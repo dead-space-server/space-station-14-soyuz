@@ -11,7 +11,7 @@ using Robust.Shared.Timing;
 namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 /// <summary>Owns the station-scoped Active to Expired terminal path.</summary>
-public sealed class RepairOrderExpirationSystem : EntitySystem
+public sealed partial class RepairOrderExpirationSystem : EntitySystem
 {
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(5);
 

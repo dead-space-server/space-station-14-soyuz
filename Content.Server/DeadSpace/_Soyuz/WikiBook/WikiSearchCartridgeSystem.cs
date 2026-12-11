@@ -12,7 +12,7 @@ namespace Content.Server.DeadSpace._Soyuz.WikiBook;
 /// <summary>
 /// Программа КПК Руководства
 /// </summary>
-public sealed class WikiSearchCartridgeSystem : EntitySystem
+public sealed partial class WikiSearchCartridgeSystem : EntitySystem
 {
     private const int MaxResults = 30;
 

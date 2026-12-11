@@ -8,7 +8,7 @@ using Robust.Shared.Audio.Systems;
 
 namespace Content.Server.DeadSpace._Soyuz.Polaroid;
 
-public sealed class PolaroidPhotoSystem : EntitySystem
+public sealed partial class PolaroidPhotoSystem : EntitySystem
 {
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedAudioSystem _audio = default!;

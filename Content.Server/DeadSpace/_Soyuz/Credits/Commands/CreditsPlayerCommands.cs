@@ -13,7 +13,7 @@ using Content.Server.DeadSpace._Soyuz.Credits;
 namespace Content.Server.DeadSpace._Soyuz.Credits.Commands;
 
 [AnyCommand]
-public sealed class CreditsCommand : IConsoleCommand
+public sealed partial class CreditsCommand : IConsoleCommand
 {
     [Dependency] private Content.Server.EUI.EuiManager _eui = default!;
     [Dependency] private ICreditRateLimiter _limiter = default!;
@@ -42,7 +42,7 @@ public sealed class CreditsCommand : IConsoleCommand
 }
 
 [AnyCommand]
-public sealed class CreditsReferralCommand : IConsoleCommand
+public sealed partial class CreditsReferralCommand : IConsoleCommand
 {
     [Dependency] private IReferralService _referrals = default!;
     [Dependency] private ICreditRateLimiter _limiter = default!;
@@ -99,7 +99,7 @@ public sealed class CreditsReferralCommand : IConsoleCommand
 }
 
 [AnyCommand]
-public sealed class CreditsPromoCommand : IConsoleCommand
+public sealed partial class CreditsPromoCommand : IConsoleCommand
 {
     [Dependency] private IPromoService _promos = default!;
     [Dependency] private ICreditRateLimiter _limiter = default!;
@@ -154,7 +154,7 @@ public sealed class CreditsPromoCommand : IConsoleCommand
 }
 
 [AnyCommand]
-public sealed class CreditsDiscordCommand : IConsoleCommand
+public sealed partial class CreditsDiscordCommand : IConsoleCommand
 {
     [Dependency] private ICreditDiscordLinks _links = default!;
     [Dependency] private ICreditRateLimiter _limiter = default!;

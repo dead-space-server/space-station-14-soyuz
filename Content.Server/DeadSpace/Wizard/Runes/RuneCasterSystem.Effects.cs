@@ -1,4 +1,4 @@
-// Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
+﻿// Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
 
 using System.Globalization;
 using System.Linq;
@@ -122,7 +122,7 @@ public sealed partial class RuneTimedComponentsComponent : Component
     public readonly List<RuneTimedEntry> Entries = new();
 }
 
-public sealed class RuneTimedEntry
+public sealed partial class RuneTimedEntry
 {
     public readonly List<string> Added;
     public readonly TimeSpan End;

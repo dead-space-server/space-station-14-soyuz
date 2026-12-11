@@ -12,7 +12,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Mech.Equipment.EntitySystems;
 
-public sealed class MechCollectorSystem : EntitySystem
+public sealed partial class MechCollectorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

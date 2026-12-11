@@ -20,7 +20,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.IPC;
 
-public sealed class IPCSystem : EntitySystem
+public sealed partial class IPCSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private AlertsSystem _alerts = default!;

@@ -10,7 +10,7 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>
 /// Searches for an unoccupied position near the repair-orders console.
 /// </summary>
-public sealed class RepairOrderGridPlacementSystem : EntitySystem
+public sealed partial class RepairOrderGridPlacementSystem : EntitySystem
 {
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private IRobustRandom _random = default!;

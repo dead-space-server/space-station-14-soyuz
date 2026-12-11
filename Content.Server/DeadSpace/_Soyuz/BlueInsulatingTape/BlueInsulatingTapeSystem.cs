@@ -17,7 +17,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.BlueInsulatingTape;
 
-public sealed class BlueInsulatingTapeSystem : EntitySystem
+public sealed partial class BlueInsulatingTapeSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> WindowTag = "Window";
 

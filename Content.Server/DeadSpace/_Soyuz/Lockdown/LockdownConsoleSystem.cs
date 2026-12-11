@@ -26,7 +26,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Lockdown;
 
-public sealed class LockdownConsoleSystem : EntitySystem
+public sealed partial class LockdownConsoleSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

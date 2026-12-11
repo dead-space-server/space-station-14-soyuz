@@ -11,7 +11,7 @@ namespace Content.Server.DeadSpace._Soyuz.WikiBook;
 /// <summary>
 /// Загрузка страниц вики
 /// </summary>
-public sealed class WikiBookSystem : EntitySystem
+public sealed partial class WikiBookSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private ITaskManager _taskManager = default!;

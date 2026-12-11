@@ -20,7 +20,7 @@ namespace Content.Server.DeadSpace._Soyuz.LowOnline;
 /// Если в инженерном отделе нет живых игроков, АэС «Марта» берёт на себя питание
 /// станции и бесконечно заряжает все СМЭСы. Когда появляется инженер, через заданное время заряд отключается.
 /// </summary>
-public sealed class LowOnlineEngineeringSystem : EntitySystem
+public sealed partial class LowOnlineEngineeringSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;

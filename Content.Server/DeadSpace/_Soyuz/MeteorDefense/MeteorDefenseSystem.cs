@@ -19,7 +19,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.DeadSpace._Soyuz.MeteorDefense;
 
-public sealed class MeteorDefenseSystem : EntitySystem
+public sealed partial class MeteorDefenseSystem : EntitySystem
 {
     private static readonly ProtoId<RadioChannelPrototype> EngineeringChannel = "Engineering";
 

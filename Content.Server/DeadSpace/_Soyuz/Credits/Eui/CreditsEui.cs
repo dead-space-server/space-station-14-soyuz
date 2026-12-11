@@ -14,7 +14,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits.Eui;
 
-public sealed class CreditsEui : BaseEui
+public sealed partial class CreditsEui : BaseEui
 {
     [Dependency] private ICreditRepository _repo = default!;
     [Dependency] private IReferralService _referrals = default!;

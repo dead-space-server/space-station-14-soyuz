@@ -27,7 +27,7 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// Reconstructs only server-authored missing requirements. Each patch owns all newly
 /// created entities, original tiles and its charge debit until final validation commits.
 /// </summary>
-public sealed class RepairReconstructionSystem : EntitySystem
+public sealed partial class RepairReconstructionSystem : EntitySystem
 {
     private static readonly Vector2i[] CardinalOffsets = [new(1, 0), new(-1, 0), new(0, 1), new(0, -1)];
 

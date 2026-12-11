@@ -27,7 +27,7 @@ using Content.Shared.Damage.Components;
 
 namespace Content.Server.DeadSpace._Soyuz.GhostBar;
 
-public sealed class GhostBarSystem : EntitySystem
+public sealed partial class GhostBarSystem : EntitySystem
 {
     [Dependency] private MindSystem _mind = default!;
     [Dependency] private PrisonSystem _prison = default!;

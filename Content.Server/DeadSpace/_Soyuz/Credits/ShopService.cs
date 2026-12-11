@@ -35,7 +35,7 @@ public interface IShopService
     Task<EquipResult> SetEquippedAsync(Guid userId, string productId, bool equip);
 }
 
-public sealed class ShopService : IShopService
+public sealed partial class ShopService : IShopService
 {
     [Dependency] private ICreditRepository _repo = default!;
     [Dependency] private ICreditPerkCache _perks = default!;

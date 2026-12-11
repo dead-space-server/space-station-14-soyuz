@@ -12,7 +12,7 @@ namespace Content.Server.DeadSpace._Soyuz.MaterialMarketplace;
 /// <summary>
 /// Завхоз выставляет цены на материалы и предметы для всех торгоматов станции.
 /// </summary>
-public sealed class MaterialMarketplacePriceConsoleSystem : EntitySystem
+public sealed partial class MaterialMarketplacePriceConsoleSystem : EntitySystem
 {
     private const double MaxPrice = 10000;
 

@@ -13,7 +13,7 @@ namespace Content.Server.DeadSpace._Soyuz.StationSpecialization;
 /// Редактирование и просмотр специализации станции
 /// </summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class StationSpecializationCommand : IConsoleCommand
+public sealed partial class StationSpecializationCommand : IConsoleCommand
 {
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPrototypeManager _proto = default!;

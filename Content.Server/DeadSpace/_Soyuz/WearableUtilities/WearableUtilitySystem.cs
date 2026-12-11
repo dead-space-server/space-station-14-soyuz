@@ -34,7 +34,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.WearableUtilities;
 
-public sealed class WearableUtilitySystem : EntitySystem
+public sealed partial class WearableUtilitySystem : EntitySystem
 {
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private InventorySystem _inventory = default!;

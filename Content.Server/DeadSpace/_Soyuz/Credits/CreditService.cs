@@ -48,7 +48,7 @@ public interface ICreditService
         CreditLogFilter? filter = null);
 }
 
-public sealed class CreditService : ICreditService
+public sealed partial class CreditService : ICreditService
 {
     [Dependency] private ICreditRepository _repo = default!;
     [Dependency] private IAdminManager _admin = default!;

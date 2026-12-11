@@ -32,7 +32,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Shuttles;
 
-public sealed class ShuttleCollisionSensorSystem : EntitySystem
+public sealed partial class ShuttleCollisionSensorSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;

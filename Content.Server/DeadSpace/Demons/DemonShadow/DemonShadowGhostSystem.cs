@@ -14,7 +14,7 @@ using Robust.Shared.Player;
 
 namespace Content.Server.DeadSpace.Demons.DemonShadow;
 
-public sealed class DemonShadowGhostSystem : EntitySystem
+public sealed partial class DemonShadowGhostSystem : EntitySystem
 {
     [Dependency] private SharedActionsSystem _actionsSystem = default!;
     [Dependency] private PhysicsSystem _physics = default!;

@@ -14,7 +14,7 @@ using Robust.Shared.Random;
 namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 /// <summary>Accept-time damage only. Pricing and repair tasks remain owned by the existing repair systems.</summary>
-public sealed class RepairOrderDamageSystem : EntitySystem
+public sealed partial class RepairOrderDamageSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedMapSystem _map = default!;

@@ -30,7 +30,7 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// Authorizes structural-analyzer data on the server and sends only in-range unfinished tasks
 /// to the specific player who currently owns an enabled analyzer.
 /// </summary>
-public sealed class RepairStructuralAnalyzerSystem : EntitySystem
+public sealed partial class RepairStructuralAnalyzerSystem : EntitySystem
 {
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;

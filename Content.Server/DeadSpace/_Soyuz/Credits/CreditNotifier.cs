@@ -15,7 +15,7 @@ public interface ICreditNotifier
     void Notify(Guid userId, string message);
 }
 
-public sealed class CreditNotifier : ICreditNotifier
+public sealed partial class CreditNotifier : ICreditNotifier
 {
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IChatManager _chat = default!;

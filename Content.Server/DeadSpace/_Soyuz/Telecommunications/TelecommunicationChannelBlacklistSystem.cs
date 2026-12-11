@@ -14,7 +14,7 @@ namespace Content.Server.DeadSpace._Soyuz.Telecommunications;
 /// <summary>
 /// Owns station-local radio channel blacklists and applies them to outgoing radio transmissions.
 /// </summary>
-public sealed class TelecommunicationChannelBlacklistSystem : EntitySystem
+public sealed partial class TelecommunicationChannelBlacklistSystem : EntitySystem
 {
     private static readonly FrozenSet<ProtoId<RadioChannelPrototype>> EmptyChannels =
         Array.Empty<ProtoId<RadioChannelPrototype>>().ToFrozenSet();

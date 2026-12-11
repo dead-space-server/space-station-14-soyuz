@@ -19,7 +19,7 @@ public sealed partial class TimerCartridgeComponent : Component
     [DataField] public int Revision;
 }
 
-public sealed class TimerCartridgeSystem : EntitySystem
+public sealed partial class TimerCartridgeSystem : EntitySystem
 {
     [Dependency] private CartridgeLoaderSystem _loader = default!;
     [Dependency] private IGameTiming _timing = default!;

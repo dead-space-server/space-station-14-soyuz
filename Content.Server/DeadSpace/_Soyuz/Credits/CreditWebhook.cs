@@ -30,7 +30,7 @@ public interface ICreditWebhook
 /// Отправка в Discord через вебхуки. Сообщения идут через очередь с паузами и повтором при лимите Discord (429),
 /// ошибки отправки никогда не влияют на игру.
 /// </summary>
-public sealed class CreditWebhook : ICreditWebhook
+public sealed partial class CreditWebhook : ICreditWebhook
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPlayerLocator _locator = default!;

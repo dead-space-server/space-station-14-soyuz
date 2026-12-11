@@ -11,7 +11,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 /// <summary>Calculates repair reputation and validates the station shop against its configured reward pool.</summary>
-public sealed class RepairOrderRewardSystem : EntitySystem
+public sealed partial class RepairOrderRewardSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private ILogManager _logManager = default!;

@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 /// <summary>The single gate for every procedural destruction path, including supporting tiles.</summary>
-public sealed class RepairDamageProtectionSystem : EntitySystem
+public sealed partial class RepairDamageProtectionSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IComponentFactory _components = default!;

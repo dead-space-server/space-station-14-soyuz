@@ -26,7 +26,7 @@ using System.Numerics;
 
 namespace Content.Server.DeadSpace.Pickles;
 
-public sealed class FermentationBarrelSystem : SharedFermentationSystem
+public sealed partial class FermentationBarrelSystem : SharedFermentationSystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private IGameTiming _timing = default!;

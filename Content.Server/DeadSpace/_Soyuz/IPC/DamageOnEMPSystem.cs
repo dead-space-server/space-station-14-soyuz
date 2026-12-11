@@ -7,7 +7,7 @@ using Content.Shared.Emp;
 
 namespace Content.Server.DeadSpace._Soyuz.IPC;
 
-public sealed class DamageOnEMPSystem : EntitySystem
+public sealed partial class DamageOnEMPSystem : EntitySystem
 {
     [Dependency] private DamageableSystem _damageable = default!;
 

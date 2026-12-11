@@ -11,7 +11,7 @@ using Robust.Shared.Physics.Components;
 
 namespace Content.Server.Shuttles.Systems;
 
-public sealed class RadarBlipSystem : EntitySystem
+public sealed partial class RadarBlipSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private SharedTransformSystem _xform = default!;

@@ -13,7 +13,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Ranks;
 
-public sealed class RankInsigniaSystem : SharedRankInsigniaSystem
+public sealed partial class RankInsigniaSystem : SharedRankInsigniaSystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _proto = default!;

@@ -6,7 +6,7 @@ using Content.Shared.Atmos;
 
 namespace Content.Server.DeadSpace._Soyuz.Atmos;
 
-public sealed class SoyuzImpulseSystem : EntitySystem
+public sealed partial class SoyuzImpulseSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
 

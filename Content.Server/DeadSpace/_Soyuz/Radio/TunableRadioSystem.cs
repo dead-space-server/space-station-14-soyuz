@@ -17,7 +17,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Radio;
 
-public sealed class TunableRadioSystem : EntitySystem
+public sealed partial class TunableRadioSystem : EntitySystem
 {
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private RadioDeviceSystem _devices = default!;

@@ -20,7 +20,7 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>
 /// Produces physical, server-authored reports for active and terminal repair orders.
 /// </summary>
-public sealed class RepairOrderReportSystem : EntitySystem
+public sealed partial class RepairOrderReportSystem : EntitySystem
 {
     private static readonly EntProtoId GeneralStaffStamp = "RubberStampCentcom";
 

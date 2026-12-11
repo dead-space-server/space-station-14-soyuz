@@ -12,7 +12,7 @@ namespace Content.Server.DeadSpace._Soyuz.LowOnline;
 /// <summary>
 /// Считает живых игроков по отделам. Используется механиками для малого онлайна
 /// </summary>
-public sealed class LowOnlineDepartmentSystem : EntitySystem
+public sealed partial class LowOnlineDepartmentSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private MobStateSystem _mobState = default!;

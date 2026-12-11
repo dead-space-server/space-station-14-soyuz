@@ -17,7 +17,7 @@ public interface ICreditCosmetics
     string? GetOocColor(Guid userId);
 }
 
-public sealed class CreditCosmetics : ICreditCosmetics
+public sealed partial class CreditCosmetics : ICreditCosmetics
 {
     [Dependency] private ICreditPerkCache _cache = default!;
     [Dependency] private IPrototypeManager _proto = default!;

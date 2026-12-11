@@ -16,7 +16,7 @@ namespace Content.Server.DeadSpace._Soyuz.LowOnline;
 /// дополнительно вводят лекарства под тип повреждений пациента. Как только медики появляются,
 /// медибот снова вводит только своё стандартное лекарство (трикордразин).
 /// </summary>
-public sealed class LowOnlineMedibotSystem : EntitySystem
+public sealed partial class LowOnlineMedibotSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private LowOnlineDepartmentSystem _departments = default!;

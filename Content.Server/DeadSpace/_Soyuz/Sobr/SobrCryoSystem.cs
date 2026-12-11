@@ -8,7 +8,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Sobr;
 
-public sealed class SobrCryoSystem : EntitySystem
+public sealed partial class SobrCryoSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IGameTiming _timing = default!;

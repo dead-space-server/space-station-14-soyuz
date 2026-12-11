@@ -5,7 +5,7 @@ using Content.Shared.Speech;
 
 namespace Content.Server.Speech.EntitySystems;
 
-public sealed class KvirinAccentSystem : EntitySystem
+public sealed partial class KvirinAccentSystem : EntitySystem
 {
     [Dependency] private IRobustRandom _random = default!;
 

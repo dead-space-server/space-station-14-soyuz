@@ -25,7 +25,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.DeadSpace.CameraArchives;
 
-public sealed class CameraArchiveConsoleSystem : EntitySystem
+public sealed partial class CameraArchiveConsoleSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private CameraArchiveSystem _stills = default!;

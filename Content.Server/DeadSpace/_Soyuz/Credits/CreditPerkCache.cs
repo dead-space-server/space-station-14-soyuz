@@ -23,7 +23,7 @@ public interface ICreditPerkCache
     bool TryGetOwned(Guid userId, string productId, out OwnedProduct owned);
 }
 
-public sealed class CreditPerkCache : ICreditPerkCache
+public sealed partial class CreditPerkCache : ICreditPerkCache
 {
     [Dependency] private ICreditRepository _repo = default!;
     [Dependency] private IPrototypeManager _proto = default!;

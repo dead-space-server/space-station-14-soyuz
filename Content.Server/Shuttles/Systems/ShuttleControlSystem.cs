@@ -9,7 +9,7 @@ namespace Content.Server.Shuttles.Systems;
 /// <summary>
 /// Provides one server-authoritative extension point for features that temporarily forbid shuttle control.
 /// </summary>
-public sealed class ShuttleControlSystem : EntitySystem
+public sealed partial class ShuttleControlSystem : EntitySystem
 {
     [Dependency] private SharedPopupSystem _popup = default!;
 

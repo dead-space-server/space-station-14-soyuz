@@ -24,7 +24,7 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.Server.DeadSpace._Soyuz.Polaroid;
 
-public sealed class PolaroidCameraSystem : EntitySystem
+public sealed partial class PolaroidCameraSystem : EntitySystem
 {
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedHandsSystem _hands = default!;

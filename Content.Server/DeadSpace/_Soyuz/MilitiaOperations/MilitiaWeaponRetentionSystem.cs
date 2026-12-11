@@ -9,7 +9,7 @@ using Content.Shared.Standing;
 
 namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
-public sealed class MilitiaWeaponRetentionSystem : EntitySystem
+public sealed partial class MilitiaWeaponRetentionSystem : EntitySystem
 {
     [Dependency] private InventorySystem _inventory = default!;
 

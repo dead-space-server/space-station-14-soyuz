@@ -51,7 +51,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.DeadSpace.CameraArchives;
 
-public sealed class CameraArchiveSystem : EntitySystem
+public sealed partial class CameraArchiveSystem : EntitySystem
 {
     public readonly record struct CameraFrame(TimeSpan RoundTime, CameraArchive Still, bool Saved = false);
 

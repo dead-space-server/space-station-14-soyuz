@@ -31,7 +31,7 @@ public enum RepairOrderSpawnFailure : byte
 /// <summary>
 /// Loads and places damaged repair grids without exposing a partially completed activation.
 /// </summary>
-public sealed class RepairOrderSpawnSystem : EntitySystem
+public sealed partial class RepairOrderSpawnSystem : EntitySystem
 {
     private const float MinimumSpawnDistance = 32f;
     private const float LateralOffset = 8f;

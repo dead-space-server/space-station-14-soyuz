@@ -21,7 +21,7 @@ using Robust.Shared.Random;
 
 namespace Content.Server.DeadSpace.Pickles;
 
-public sealed class PickleJarSystem : SharedPickleJarSystem
+public sealed partial class PickleJarSystem : SharedPickleJarSystem
 {
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private SharedBodySystem _body = default!;

@@ -19,7 +19,7 @@ public interface ICreditServerIdProvider
 /// <summary>
 /// Единственное место, где читается server_id. Пустое значение = сервер не запускается
 /// </summary>
-public sealed class CreditServerIdProvider : ICreditServerIdProvider
+public sealed partial class CreditServerIdProvider : ICreditServerIdProvider
 {
     [Dependency] private IConfigurationManager _cfg = default!;
 

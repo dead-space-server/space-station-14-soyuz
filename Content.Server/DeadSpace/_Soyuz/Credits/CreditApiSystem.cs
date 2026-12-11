@@ -25,7 +25,7 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// <summary>
 /// HTTP API для Discord-бота (на порту статуса сервера, пути /soyuz/credits/...)
 /// </summary>
-public sealed class CreditApiSystem : EntitySystem
+public sealed partial class CreditApiSystem : EntitySystem
 {
     [Dependency] private IStatusHost _status = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

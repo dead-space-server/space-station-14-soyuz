@@ -17,7 +17,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits.Eui;
 
-public sealed class CreditsAdminEui : BaseEui
+public sealed partial class CreditsAdminEui : BaseEui
 {
     [Dependency] private IAdminManager _admin = default!;
     [Dependency] private ICreditService _credits = default!;

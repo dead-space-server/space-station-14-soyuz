@@ -23,7 +23,7 @@ using Robust.Shared.Random;
 
 namespace Content.Server.DeadSpace._Soyuz.Bible;
 
-public sealed class BibleRevivalSystem : EntitySystem
+public sealed partial class BibleRevivalSystem : EntitySystem
 {
     [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private DamageableSystem _damageable = default!;

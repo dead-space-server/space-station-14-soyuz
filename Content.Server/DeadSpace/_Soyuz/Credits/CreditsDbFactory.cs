@@ -23,7 +23,7 @@ public interface ICreditsDbFactory
 }
 
 /// <summary>Создаёт контекст Кредитов на тех же настройках БД, что и основной сервер</summary>
-public sealed class CreditsDbFactory : ICreditsDbFactory
+public sealed partial class CreditsDbFactory : ICreditsDbFactory
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private ICreditServerIdProvider _server = default!;

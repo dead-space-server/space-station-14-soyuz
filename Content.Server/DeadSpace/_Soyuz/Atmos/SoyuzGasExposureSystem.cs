@@ -8,7 +8,7 @@ using Content.Shared.Movement.Systems;
 
 namespace Content.Server.DeadSpace._Soyuz.Atmos;
 
-public sealed class SoyuzGasExposureSystem : EntitySystem
+public sealed partial class SoyuzGasExposureSystem : EntitySystem
 {
     [Dependency] private AtmosphereSystem _atmos = default!;
     [Dependency] private MovementSpeedModifierSystem _movement = default!;

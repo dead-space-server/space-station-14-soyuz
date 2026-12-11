@@ -10,7 +10,7 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// <summary>
 /// Периодическая очистка устаревшего: истёкшие покупки, неподтверждённые рефералы и истёкшие промокоды
 /// удаляются через soyuz.credits.cleanup_days дней (по умолчанию 30). Журнал операций не трогается никогда
-public sealed class CreditCleanupSystem : EntitySystem
+public sealed partial class CreditCleanupSystem : EntitySystem
 {
     [Dependency] private ICreditRepository _repo = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

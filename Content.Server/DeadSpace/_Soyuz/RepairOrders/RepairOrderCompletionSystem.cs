@@ -13,7 +13,7 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>
 /// Authoritatively finalizes active orders and removes their repair grids from the playable map.
 /// </summary>
-public sealed class RepairOrderCompletionSystem : EntitySystem
+public sealed partial class RepairOrderCompletionSystem : EntitySystem
 {
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private IGameTiming _timing = default!;

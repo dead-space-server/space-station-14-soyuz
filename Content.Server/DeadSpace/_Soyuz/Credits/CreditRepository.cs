@@ -11,7 +11,7 @@ using Robust.Shared.IoC;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits;
 
-public sealed class CreditRepository : ICreditRepository
+public sealed partial class CreditRepository : ICreditRepository
 {
     [Dependency] private ICreditsDbFactory _factory = default!;
 

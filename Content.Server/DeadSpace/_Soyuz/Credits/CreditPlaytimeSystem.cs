@@ -19,7 +19,7 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// Игроки в AFK (IAfkManager, порог задаётся стандартным CVar afk.time) не считаются: им не идёт ни время игры,
 /// ни награда за него, ни прогресс по реферальному порогу. Отключается CVar soyuz.credits.afk_check.
 /// </summary>
-public sealed class CreditPlaytimeSystem : EntitySystem
+public sealed partial class CreditPlaytimeSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private ICreditsDbFactory _db = default!;

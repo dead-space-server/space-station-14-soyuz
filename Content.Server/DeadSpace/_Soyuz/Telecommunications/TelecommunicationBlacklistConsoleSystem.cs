@@ -25,7 +25,7 @@ namespace Content.Server.DeadSpace._Soyuz.Telecommunications;
 /// <summary>
 /// Provides station-record-backed access to the station-local radio channel blacklist.
 /// </summary>
-public sealed class TelecommunicationBlacklistConsoleSystem : EntitySystem
+public sealed partial class TelecommunicationBlacklistConsoleSystem : EntitySystem
 {
     private static readonly FrozenSet<ProtoId<RadioChannelPrototype>> ExcludedChannels =
         new ProtoId<RadioChannelPrototype>[]

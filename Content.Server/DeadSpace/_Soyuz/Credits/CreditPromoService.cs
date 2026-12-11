@@ -46,7 +46,7 @@ public interface IPromoService
     Task<PromoRedeemOutcome> RedeemAsync(Guid userId, string code);
 }
 
-public sealed class CreditPromoService : IPromoService
+public sealed partial class CreditPromoService : IPromoService
 {
     [Dependency] private ICreditRepository _repo = default!;
     [Dependency] private IShopService _shop = default!;

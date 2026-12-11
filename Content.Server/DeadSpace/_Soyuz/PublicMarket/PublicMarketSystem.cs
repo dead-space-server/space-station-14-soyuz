@@ -22,7 +22,7 @@ namespace Content.Server.DeadSpace._Soyuz.PublicMarket;
 /// <summary>
 /// Каждый сотрудник отдела выставляет предметы, деньги от продажи идут на счёт его отдела (за вычетом комиссии, которая задаётся в консоли цен и уходит на счёт снабжения).
 /// </summary>
-public sealed class PublicMarketSystem : EntitySystem
+public sealed partial class PublicMarketSystem : EntitySystem
 {
     private const int MaxCartLots = 64;
     private const string DepartmentLocPrefix = "department-";

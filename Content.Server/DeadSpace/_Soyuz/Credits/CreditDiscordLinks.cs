@@ -25,7 +25,7 @@ public interface ICreditDiscordLinks
     Task<bool> UnlinkAsync(Guid userId);
 }
 
-public sealed class CreditDiscordLinks : ICreditDiscordLinks
+public sealed partial class CreditDiscordLinks : ICreditDiscordLinks
 {
     [Dependency] private ICreditRepository _repo = default!;
 

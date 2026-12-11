@@ -11,7 +11,7 @@ namespace Content.Server.DeadSpace._Soyuz.Mining;
 [RegisterComponent]
 public sealed partial class GibtoniteComponent : Component;
 
-public sealed class GibtoniteSystem : EntitySystem
+public sealed partial class GibtoniteSystem : EntitySystem
 {
     [Dependency] private TriggerSystem _trigger = default!;
 

@@ -23,7 +23,7 @@ public interface IReferralService
     Task CompleteDueAsync(IReadOnlyCollection<Guid> users);
 }
 
-public sealed class ReferralService : IReferralService
+public sealed partial class ReferralService : IReferralService
 {
     [Dependency] private ICreditRepository _repo = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

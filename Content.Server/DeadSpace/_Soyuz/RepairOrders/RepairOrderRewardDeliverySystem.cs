@@ -19,7 +19,7 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>
 /// Materializes a shop purchase into the pool's configured physical container.
 /// </summary>
-public sealed class RepairOrderRewardDeliverySystem : EntitySystem
+public sealed partial class RepairOrderRewardDeliverySystem : EntitySystem
 {
     private const int SearchRadius = 2;
 

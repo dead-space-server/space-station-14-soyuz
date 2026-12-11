@@ -12,7 +12,7 @@ namespace Content.Server.DeadSpace._Soyuz.Marta;
 /// <summary>
 /// Отправляет клиентам лобби текущие коды станций, чтобы Марта могла волноваться
 /// </summary>
-public sealed class MartaLobbySystem : EntitySystem
+public sealed partial class MartaLobbySystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
 

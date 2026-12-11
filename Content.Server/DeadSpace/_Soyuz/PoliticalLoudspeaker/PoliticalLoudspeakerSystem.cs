@@ -29,7 +29,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.PoliticalLoudspeaker;
 
-public sealed class PoliticalLoudspeakerSystem : EntitySystem
+public sealed partial class PoliticalLoudspeakerSystem : EntitySystem
 {
     private const int SpeechVariantCount = 20;
     private const string HealSpeechKeyPrefix = "political-loudspeaker-slogan-heal";

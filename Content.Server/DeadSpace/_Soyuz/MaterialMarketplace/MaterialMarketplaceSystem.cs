@@ -25,7 +25,7 @@ namespace Content.Server.DeadSpace._Soyuz.MaterialMarketplace
     /// Серверная система маркетплейса материалов.
     /// Отвечает за подсчёт материалов и предметов, цены, оплату и выдачу покупок.
     /// </summary>
-    public sealed class MaterialMarketplaceSystem : EntitySystem
+    public sealed partial class MaterialMarketplaceSystem : EntitySystem
     {
         private const int MaxCartLines = 64;
         private const int MaxLineAmount = 1000;

@@ -33,7 +33,7 @@ public interface ICreditRateLimiter
     void Forget(Guid userId);
 }
 
-public sealed class CreditRateLimiter : ICreditRateLimiter
+public sealed partial class CreditRateLimiter : ICreditRateLimiter
 {
     [Dependency] private IConfigurationManager _cfg = default!;
 

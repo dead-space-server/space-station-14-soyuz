@@ -15,7 +15,7 @@ namespace Content.Server.DeadSpace._Soyuz.Respawn;
 /// <summary>
 /// Респавн призрака через заданное время с возвратом в лобби В режимах, где активен геймрул с <see cref="RespawnDisabledComponent"/>, респавн отключён
 /// </summary>
-public sealed class GhostRespawnSystem : EntitySystem
+public sealed partial class GhostRespawnSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IConfigurationManager _cfg = default!;

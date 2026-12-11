@@ -9,7 +9,7 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Server.DeadSpace.Spiders.SpiderTerror;
 
-public sealed class SpiderTerrorMagneticSystem : EntitySystem
+public sealed partial class SpiderTerrorMagneticSystem : EntitySystem
 {
     [Dependency] private ITileDefinitionManager _tileDef = default!;
     [Dependency] private SharedMapSystem _map = default!;

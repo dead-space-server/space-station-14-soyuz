@@ -247,7 +247,7 @@ public sealed partial class CreditsTakeCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsRefundCommand : IConsoleCommand
+public sealed partial class CreditsRefundCommand : IConsoleCommand
 {
     [Dependency] private ICreditService _credits = default!;
     [Dependency] private IPlayerLocator _locator = default!;
@@ -371,7 +371,7 @@ public sealed partial class CreditsPromoCreateCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsPromoListCommand : IConsoleCommand
+public sealed partial class CreditsPromoListCommand : IConsoleCommand
 {
     [Dependency] private IPromoService _promos = default!;
 
@@ -409,7 +409,7 @@ public sealed class CreditsPromoListCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsPromoDisableCommand : IConsoleCommand
+public sealed partial class CreditsPromoDisableCommand : IConsoleCommand
 {
     [Dependency] private IPromoService _promos = default!;
 
@@ -443,7 +443,7 @@ public sealed class CreditsPromoDisableCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsPromoEnableCommand : IConsoleCommand
+public sealed partial class CreditsPromoEnableCommand : IConsoleCommand
 {
     [Dependency] private IPromoService _promos = default!;
 

@@ -272,7 +272,10 @@ public sealed partial class ShuttleSystem
 
         // DS14-Soyuz-start
         if (!_shuttleControl.CanControl(shuttleUid, ShuttleControlType.Ftl, out reason))
+        {
+            reason ??= Loc.GetString("shuttle-console-prevent");
             return false;
+        }
         // DS14-Soyuz-end
 
         // Currently in FTL already

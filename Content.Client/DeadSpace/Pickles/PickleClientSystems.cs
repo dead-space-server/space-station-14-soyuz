@@ -50,7 +50,7 @@ public sealed partial class PickleJarSystem : SharedPickleJarSystem
     }
 }
 
-public sealed class PickledProduceSystem : EntitySystem
+public sealed partial class PickledProduceSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
 

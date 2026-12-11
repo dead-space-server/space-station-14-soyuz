@@ -63,6 +63,9 @@ public sealed partial class ShuttleSystem : SharedShuttleSystem
     [Dependency] private ThrusterSystem _thruster = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
     [Dependency] private TurfSystem _turf = default!;
+    // DS14-Soyuz-start
+    [Dependency] private ShuttleControlSystem _shuttleControl = default!;
+    // DS14-Soyuz-end
 
     private EntityQuery<BuckleComponent> _buckleQuery;
     private EntityQuery<MapGridComponent> _gridQuery;

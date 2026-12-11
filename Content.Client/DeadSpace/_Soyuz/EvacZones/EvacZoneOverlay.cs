@@ -48,7 +48,7 @@ public sealed partial class EvacZoneOverlay : Overlay
     }
 }
 
-public sealed class EvacZoneOverlaySystem : EntitySystem
+public sealed partial class EvacZoneOverlaySystem : EntitySystem
 {
     [Dependency] private IOverlayManager _overlay = default!;
 

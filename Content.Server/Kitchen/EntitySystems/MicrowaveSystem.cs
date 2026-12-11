@@ -290,21 +290,15 @@ namespace Content.Server.Kitchen.EntitySystems
                         }
 
                         origin = origin.Merge(_soyFood.GetOrigin(item));
-                        if (TryComp<StackComponent>(item, out var stackComp))
-                        {
-                            if (stackComp.Count == 1)
-                            {
-                                _container.Remove(item, component.Storage);
-                            }
-                            _stack.ReduceCount((item, stackComp), 1);
-                            break;
-                        }
-                        else
+                        if (stackComp != null && stackComp.Count == 1)
                         {
                             _container.Remove(item, component.Storage);
-                            Del(item);
-                            break;
                         }
+                        if (stackComp != null)
+                        {
+                            _stack.ReduceCount((item, stackComp), 1);
+                        }
+                        break;
                     }
                 }
             }

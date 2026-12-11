@@ -1,0 +1,50 @@
+- type: entity
+  parent: BaseStructure
+  id: SoyuzCyberwareCapsule
+  name: капсула протезирования
+  description: Медицинская капсула для установки и извлечения имплантов. Импланты кладутся в неё предметом в руке, пациент пристёгивается внутри.
+  components:
+  - type: CyberwareCapsule
+    storageCapacity: 12
+  - type: Sprite
+    sprite: Structures/Furniture/furniture.rsi
+    state: bed-MED
+    noRot: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.05"
+        density: 190
+        mask:
+        - TableMask
+  - type: Strap
+    position: Down
+    rotation: -90
+    buckleOffset: "0,-0.22"
+  - type: AccessReader
+    access: [["Medical"]]
+  - type: UserInterface
+    interfaces:
+      enum.CyberwareCapsuleUiKey.Key:
+        type: CyberwareCapsuleBoundUserInterface
+  - type: ActivatableUI
+    key: enum.CyberwareCapsuleUiKey.Key
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Anchorable
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]

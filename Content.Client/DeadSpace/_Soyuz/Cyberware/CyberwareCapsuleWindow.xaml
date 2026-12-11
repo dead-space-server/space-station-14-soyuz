@@ -1,0 +1,34 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:cw="clr-namespace:Content.Client.DeadSpace._Soyuz.Cyberware"
+                      Title="{Loc 'cyberware-window-title'}" MinSize="1180 720">
+    <PanelContainer Name="RootPanel" VerticalExpand="True" HorizontalExpand="True">
+        <BoxContainer Orientation="Horizontal" Margin="14" SeparationOverride="18">
+            <BoxContainer Orientation="Vertical" SeparationOverride="8" MinWidth="120">
+                <Label Name="HumanityTitle" Text="{Loc 'cyberware-humanity'}" Align="Center" />
+                <cw:HumanityGauge Name="Gauge" VerticalExpand="True" HorizontalAlignment="Center" />
+                <Label Name="HumanityValue" Align="Center" />
+                <Label Name="StageLabel" Align="Center" />
+            </BoxContainer>
+            <Control HorizontalExpand="True" VerticalExpand="True">
+                <cw:BodySilhouette />
+                <BoxContainer Orientation="Horizontal" Margin="4">
+                    <BoxContainer Name="LeftColumn" Orientation="Vertical" VerticalExpand="True" />
+                    <Control HorizontalExpand="True" />
+                    <BoxContainer Name="RightColumn" Orientation="Vertical" VerticalExpand="True" />
+                </BoxContainer>
+            </Control>
+            <BoxContainer Orientation="Vertical" MinWidth="300" SeparationOverride="8">
+                <Label Name="StorageTitle" Text="{Loc 'cyberware-storage'}" />
+                <ScrollContainer VerticalExpand="True" HScrollEnabled="False" MinHeight="220">
+                    <BoxContainer Name="StorageList" Orientation="Vertical" SeparationOverride="3" />
+                </ScrollContainer>
+                <Label Name="DetailsLabel" />
+                <Label Name="WarningLabel" />
+                <Button Name="InstallButton" Text="{Loc 'cyberware-button-install'}" />
+                <Button Name="RemoveButton" Text="{Loc 'cyberware-button-remove'}" />
+                <Button Name="EjectButton" Text="{Loc 'cyberware-button-eject'}" />
+            </BoxContainer>
+        </BoxContainer>
+    </PanelContainer>
+</controls:FancyWindow>

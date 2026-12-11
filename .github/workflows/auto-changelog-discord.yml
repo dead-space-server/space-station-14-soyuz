@@ -1,19 +1,22 @@
 name: "Changelog: Send discord webhook"
 
+permissions:
+  contents: read
+  pull-requests: read
+
 on:
-  pull_request_target:
-    types: [closed]
+  push:
+    branches: [master]
 
 jobs:
   send-discord:
-    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
-      - name: Extract PR details
-        id: extract
+      - name: Find merged PR
+        id: pr
         env:
-          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           BODY=$(printf '%s' "$PR_BODY" | base64 -w0)
           echo "DESCRIPTION_B64=$BODY" >> $GITHUB_OUTPUT
@@ -24,6 +27,7 @@ jobs:
 
       - name: Parse PR and build JSON
         id: parse
+        if: steps.pr.outputs.found == 'true'
         env:
           DESCRIPTION_B64: ${{ steps.extract.outputs.DESCRIPTION_B64 }}
           PR_NUMBER: ${{ steps.extract.outputs.PR_NUMBER }}

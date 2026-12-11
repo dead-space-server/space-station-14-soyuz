@@ -342,6 +342,7 @@
     - id: ClothingHandsRingFemaleSil
     - id: ClothingEyesHudSil
     - id: ClothingHeadHatBeret
+    - id: EmergencyTeleportImplanterVelmet
     - id: PaperLawSil
       amount: 2
     - id: ViolinInstrument

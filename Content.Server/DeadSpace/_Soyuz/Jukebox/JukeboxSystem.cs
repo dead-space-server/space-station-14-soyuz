@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Kofeecheks
+﻿// SPDX-FileCopyrightText: 2026 Kofeecheks
 // SPDX-License-Identifier: LicenseRef-Kofeecheks
 using System; // DS-14
 using System.Collections.Generic; // DS-14
@@ -24,12 +24,12 @@ namespace Content.Server.DeadSpace._Soyuz.Jukebox;
 
 public sealed class JukeboxSystem : SharedJukeboxSystem
 {
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
-    [Dependency] private readonly AppearanceSystem _appearanceSystem = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private AppearanceSystem _appearanceSystem = default!;
     // DS-14 Start: The server keeps per-jukebox playback history so next/previous can
     // walk the actual listening session instead of only an alphabetical catalog order.
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private readonly Dictionary<EntityUid, PlaybackHistoryState> _playbackStates = new();
     private readonly HashSet<EntityUid> _autoPaused = new();

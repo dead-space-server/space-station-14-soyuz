@@ -22,6 +22,7 @@ public sealed partial class ParadoxCloneRuleSystem : GameRuleSystem<ParadoxClone
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private CloningSystem _cloning = default!;
     [Dependency] private SuitSensorSystem _sensor = default!;
+    [Dependency] private SharedRankSystem _rankSystem = default!; // DS14-Soyuz
     // DS14-start
     internal const int MaxCloneTargetAttempts = 3;
 

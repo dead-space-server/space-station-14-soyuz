@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using Content.Shared.DeadSpace._Soyuz.RepairOrders;
@@ -8,7 +8,7 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 public sealed partial class RepairOrderValidationSystem
 {
-    [Dependency] private readonly IGameTiming _waiverTiming = default!;
+    [Dependency] private IGameTiming _waiverTiming = default!;
 
     /// <summary>Called only after analyzer ownership, range and engineering-access authorization.</summary>
     public bool TrySetTechnicalExclusion(EntityUid grid, int runtimeId, int requirementId, bool cancel, out string error)

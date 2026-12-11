@@ -28,6 +28,7 @@ namespace Content.Server.Cargo.Systems
         [Dependency] private SharedTransformSystem _transformSystem = default!;
         [Dependency] private EmagSystem _emag = default!;
         [Dependency] private IGameTiming _timing = default!;
+        [Dependency] private SharedStationSpecializationSystem _specialization = default!; // DS14-Soyuz
 
         private void InitializeConsole()
         {

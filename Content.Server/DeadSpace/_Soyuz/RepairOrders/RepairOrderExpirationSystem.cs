@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using Content.Server.Popups;
@@ -15,14 +15,14 @@ public sealed class RepairOrderExpirationSystem : EntitySystem
 {
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(5);
 
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RepairOrderRewardSystem _rewards = default!;
-    [Dependency] private readonly RepairOrderSystem _repairOrders = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RepairOrderRewardSystem _rewards = default!;
+    [Dependency] private RepairOrderSystem _repairOrders = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private StationSystem _station = default!;
 
     private ISawmill _sawmill = default!;
 

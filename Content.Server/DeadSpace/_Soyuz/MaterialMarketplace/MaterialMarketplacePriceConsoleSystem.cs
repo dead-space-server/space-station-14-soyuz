@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using Content.Server.Station.Systems;
 using Content.Shared.Access.Systems;
 using Content.Server.DeadSpace._Soyuz.PublicMarket;
@@ -18,13 +18,13 @@ public sealed class MaterialMarketplacePriceConsoleSystem : EntitySystem
 
     private const int MaxCommissionPercent = 50;
 
-    [Dependency] private readonly MaterialMarketplaceSystem _marketplace = default!;
-    [Dependency] private readonly PublicMarketSystem _publicMarket = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private MaterialMarketplaceSystem _marketplace = default!;
+    [Dependency] private PublicMarketSystem _publicMarket = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     public override void Initialize()
     {

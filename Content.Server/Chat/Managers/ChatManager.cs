@@ -51,6 +51,7 @@ internal sealed partial class ChatManager : IChatManager
     [Dependency] private DiscordChatLink _discordLink = default!;
     [Dependency] private DiscordChatWebhook _discordChatWebhook = default!;
     [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private ICreditCosmetics _creditCosmetics = default!; // DS14-Soyuz
 
     private ISawmill _sawmill = default!;
     private IServerSponsorsManager? _sponsorsManager; // DS14-sponsors

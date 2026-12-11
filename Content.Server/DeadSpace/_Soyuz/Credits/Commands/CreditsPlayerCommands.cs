@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using Content.Shared.Administration;
 using System.Threading.Tasks;
 using System.Threading;
@@ -15,8 +15,8 @@ namespace Content.Server.DeadSpace._Soyuz.Credits.Commands;
 [AnyCommand]
 public sealed class CreditsCommand : IConsoleCommand
 {
-    [Dependency] private readonly Content.Server.EUI.EuiManager _eui = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
+    [Dependency] private Content.Server.EUI.EuiManager _eui = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
 
     public string Command => "sovcredits";
     public string Description => "Открыть окно Советских кредитов (баланс, магазин, история, рефералы).";
@@ -44,8 +44,8 @@ public sealed class CreditsCommand : IConsoleCommand
 [AnyCommand]
 public sealed class CreditsReferralCommand : IConsoleCommand
 {
-    [Dependency] private readonly IReferralService _referrals = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
+    [Dependency] private IReferralService _referrals = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
 
     public string Command => "credits_referral";
     public string Description => "Реферальная система Советских кредитов.";
@@ -101,8 +101,8 @@ public sealed class CreditsReferralCommand : IConsoleCommand
 [AnyCommand]
 public sealed class CreditsPromoCommand : IConsoleCommand
 {
-    [Dependency] private readonly IPromoService _promos = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
+    [Dependency] private IPromoService _promos = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
 
     public string Command => "credits_promo";
     public string Description => "Активировать промокод Советских кредитов.";
@@ -156,8 +156,8 @@ public sealed class CreditsPromoCommand : IConsoleCommand
 [AnyCommand]
 public sealed class CreditsDiscordCommand : IConsoleCommand
 {
-    [Dependency] private readonly ICreditDiscordLinks _links = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
+    [Dependency] private ICreditDiscordLinks _links = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
 
     public string Command => "credits_discord";
     public string Description => "Привязка Discord-аккаунта к игроку (для бота: баланс, топ, промокоды).";

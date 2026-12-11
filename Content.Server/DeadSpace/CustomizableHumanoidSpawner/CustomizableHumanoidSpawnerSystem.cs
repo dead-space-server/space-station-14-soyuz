@@ -47,6 +47,7 @@ public sealed partial class CustomizableHumanoidSpawnerSystem : EntitySystem
     [Dependency] private TraitSystem _trait = default!;
     [Dependency] private JobSystem _jobs = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private readonly SharedRankSystem _rankSystem = default!; // DS14-Soyuz
 
     /// <summary>The random name the menu offered, where the name may not be changed: the client's own is ignored.</summary>
     private readonly Dictionary<EntityUid, string> _offeredNames = new();

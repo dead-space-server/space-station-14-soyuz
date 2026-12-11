@@ -30,8 +30,13 @@ public sealed partial class ContainerSpawnPointSystem : EntitySystem
             return;
 
         // If it's just a spawn pref check if it's for cryo (silly).
-        if (args.HumanoidCharacterProfile?.SpawnPriority != SpawnPriorityPreference.Cryosleep &&
-            (!_proto.Resolve(args.Job, out var jobProto) || jobProto.JobEntity == null))
+        // DS14-Soyuz-start
+        var priorityCryo = args.HumanoidCharacterProfile?.SpawnPriority == SpawnPriorityPreference.Cryosleep;
+        var priorityArrivals = args.HumanoidCharacterProfile?.SpawnPriority == SpawnPriorityPreference.Arrivals;
+        var priorityNone = args.HumanoidCharacterProfile?.SpawnPriority == SpawnPriorityPreference.None;
+
+        if (!priorityCryo && !priorityArrivals && !priorityNone &&
+        (!_proto.Resolve(args.Job, out var jobProto) || jobProto.JobEntity == null))
         {
             return;
         }

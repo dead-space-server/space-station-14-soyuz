@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using Content.Shared.DeadSpace._Soyuz.RepairOrders;
@@ -13,14 +13,14 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>Calculates repair reputation and validates the station shop against its configured reward pool.</summary>
 public sealed class RepairOrderRewardSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly EmagSystem _emag = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly RepairOrderSystem _repairOrders = default!;
-    [Dependency] private readonly RepairOrderRewardDeliverySystem _delivery = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private RepairOrderSystem _repairOrders = default!;
+    [Dependency] private RepairOrderRewardDeliverySystem _delivery = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
 
     private readonly Dictionary<Guid, EntityUid> _completedPurchases = new();
     private ISawmill _sawmill = default!;

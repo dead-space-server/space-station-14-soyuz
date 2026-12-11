@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,12 +25,12 @@ public interface IReferralService
 
 public sealed class ReferralService : IReferralService
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly ICreditNotifier _notifier = default!;
-    [Dependency] private readonly ICreditWebhook _webhook = default!;
-    [Dependency] private readonly IServerDbManager _db = default!;
-    [Dependency] private readonly ILogManager _log = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ICreditNotifier _notifier = default!;
+    [Dependency] private ICreditWebhook _webhook = default!;
+    [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private ILogManager _log = default!;
 
     public Task<string> GetCodeAsync(Guid userId) => _repo.GetOrCreateReferralCodeAsync(userId);
 

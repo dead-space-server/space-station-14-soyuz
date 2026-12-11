@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Kofeecheks
+﻿// SPDX-FileCopyrightText: 2026 Kofeecheks
 // SPDX-License-Identifier: LicenseRef-Kofeecheks
 
 using Content.Server.Destructible;
@@ -21,12 +21,12 @@ public sealed class BlueInsulatingTapeSystem : EntitySystem
 {
     private static readonly ProtoId<TagPrototype> WindowTag = "Window";
 
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly DestructibleSystem _destructible = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly StackSystem _stack = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private DestructibleSystem _destructible = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private StackSystem _stack = default!;
+    [Dependency] private TagSystem _tag = default!;
 
     public override void Initialize()
     {

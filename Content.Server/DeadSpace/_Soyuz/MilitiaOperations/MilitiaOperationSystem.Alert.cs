@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Numerics;
 using Content.Server.NPC.Systems;
@@ -15,7 +15,7 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 public sealed partial class MilitiaOperationSystem
 {
     private const float RangedResponseRange = 40f;
-    [Dependency] private readonly NPCSystem _actorNpcs = default!;
+    [Dependency] private NPCSystem _actorNpcs = default!;
     private readonly ObjectPool<HashSet<Entity<MilitiaOperationActorComponent>>> _hitscanActors =
         new DefaultObjectPool<HashSet<Entity<MilitiaOperationActorComponent>>>(new SetPolicy<Entity<MilitiaOperationActorComponent>>());
 

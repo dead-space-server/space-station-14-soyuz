@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using Content.Shared.DeadSpace._Soyuz.Credits;
@@ -35,7 +35,7 @@ public interface ICreditRateLimiter
 
 public sealed class CreditRateLimiter : ICreditRateLimiter
 {
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private readonly object _lock = new();
     private readonly Dictionary<(Guid User, CreditRateKind Kind), Queue<long>> _hits = new();

@@ -28,6 +28,7 @@ public sealed partial class StationGoalPaperSystem : EntitySystem
     [Dependency] private IResourceManager _resourceManager = default!;
     [Dependency] private StationSystem _station = default!;
     [Dependency] private CargoSystem _cargo = default!;
+    [Dependency] private IPlayerManager _playerManager = default!; // DS14-Soyuz
 
     public override void Initialize()
     {

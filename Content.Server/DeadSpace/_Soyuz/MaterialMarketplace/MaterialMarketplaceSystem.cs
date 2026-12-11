@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System.Linq;
 using Content.Server.Cargo.Systems;
 using Content.Server.Materials;
@@ -30,18 +30,18 @@ namespace Content.Server.DeadSpace._Soyuz.MaterialMarketplace
         private const int MaxCartLines = 64;
         private const int MaxLineAmount = 1000;
 
-        [Dependency] private readonly MaterialStorageSystem _materialStorage = default!;
-        [Dependency] private readonly CargoSystem _cargo = default!;
-        [Dependency] private readonly StationSystem _stationSystem = default!;
-        [Dependency] private readonly IPrototypeManager _prototype = default!;
-        [Dependency] private readonly UserInterfaceSystem _ui = default!;
-        [Dependency] private readonly SharedContainerSystem _container = default!;
-        [Dependency] private readonly StackSystem _stack = default!;
-        [Dependency] private readonly AccessReaderSystem _access = default!;
-        [Dependency] private readonly SharedIdCardSystem _idCard = default!;
-        [Dependency] private readonly SharedPopupSystem _popup = default!;
-        [Dependency] private readonly PowerReceiverSystem _power = default!;
-        [Dependency] private readonly IGameTiming _timing = default!;
+        [Dependency] private MaterialStorageSystem _materialStorage = default!;
+        [Dependency] private CargoSystem _cargo = default!;
+        [Dependency] private StationSystem _stationSystem = default!;
+        [Dependency] private IPrototypeManager _prototype = default!;
+        [Dependency] private UserInterfaceSystem _ui = default!;
+        [Dependency] private SharedContainerSystem _container = default!;
+        [Dependency] private StackSystem _stack = default!;
+        [Dependency] private AccessReaderSystem _access = default!;
+        [Dependency] private SharedIdCardSystem _idCard = default!;
+        [Dependency] private SharedPopupSystem _popup = default!;
+        [Dependency] private PowerReceiverSystem _power = default!;
+        [Dependency] private IGameTiming _timing = default!;
 
         private List<MaterialPrototype> _cachedMaterials = new();
 

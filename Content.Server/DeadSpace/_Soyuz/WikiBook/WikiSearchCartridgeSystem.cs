@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.CartridgeLoader;
@@ -16,9 +16,9 @@ public sealed class WikiSearchCartridgeSystem : EntitySystem
 {
     private const int MaxResults = 30;
 
-    [Dependency] private readonly CartridgeLoaderSystem _cartridgeLoader = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly WikiBookSystem _wiki = default!;
+    [Dependency] private CartridgeLoaderSystem _cartridgeLoader = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private WikiBookSystem _wiki = default!;
 
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _index = new();
 

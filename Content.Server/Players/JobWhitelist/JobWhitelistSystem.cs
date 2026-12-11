@@ -13,6 +13,7 @@ namespace Content.Server.Players.JobWhitelist;
 
 public sealed partial class JobWhitelistSystem : EntitySystem
 {
+    [Dependency] private IAdminManager _adminManager = default!; // DS14-Soyuz
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private JobWhitelistManager _manager = default!;
     [Dependency] private IPlayerManager _player = default!;

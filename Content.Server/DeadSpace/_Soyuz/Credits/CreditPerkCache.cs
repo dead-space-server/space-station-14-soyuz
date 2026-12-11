@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -25,8 +25,8 @@ public interface ICreditPerkCache
 
 public sealed class CreditPerkCache : ICreditPerkCache
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     private readonly ConcurrentDictionary<Guid, Dictionary<string, OwnedProduct>> _owned = new();
 

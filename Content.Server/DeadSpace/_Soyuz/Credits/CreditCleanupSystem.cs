@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using Content.Shared.DeadSpace._Soyuz.Credits;
 using Robust.Shared.Configuration;
@@ -12,8 +12,8 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// удаляются через soyuz.credits.cleanup_days дней (по умолчанию 30). Журнал операций не трогается никогда
 public sealed class CreditCleanupSystem : EntitySystem
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private const float IntervalSeconds = 6 * 3600f;
     private float _accum = IntervalSeconds - 60f;

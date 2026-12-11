@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using Content.Shared.GameTicking;
 using Content.Server.Station.Components;
 using Content.Server.DeadSpace._Soyuz.StationSpecialization; // DS14-Soyuz
@@ -10,7 +10,7 @@ namespace Content.Server.GameTicking
 {
     public sealed partial class GameTicker
     {
-        [Dependency] private readonly StationSpecializationSystem _stationSpecialization = default!; // DS14-Soyuz
+        [Dependency] private StationSpecializationSystem _stationSpecialization = default!; // DS14-Soyuz
 
         [ViewVariables]
         private readonly Dictionary<NetUserId, PlayerGameStatus> _playerGameStatuses = new();

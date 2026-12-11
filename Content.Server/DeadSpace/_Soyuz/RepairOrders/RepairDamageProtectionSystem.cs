@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using Content.Shared.DeadSpace._Soyuz.RepairOrders;
@@ -9,9 +9,9 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>The single gate for every procedural destruction path, including supporting tiles.</summary>
 public sealed class RepairDamageProtectionSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IComponentFactory _components = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IComponentFactory _components = default!;
+    [Dependency] private ILogManager _logManager = default!;
     private readonly HashSet<string> _configurationWarnings = new();
 
     public bool CanProcedurallyDamage(EntityUid uid)

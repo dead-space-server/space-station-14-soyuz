@@ -26,6 +26,7 @@ namespace Content.Server.Power.EntitySystems
         [Dependency] private IConfigurationManager _cfg = default!;
         [Dependency] private IParallelManager _parMan = default!;
         [Dependency] private BatterySystem _battery = default!;
+        [Dependency] private Content.Server.DeadSpace._Soyuz.Atmos.SoyuzImpulseSystem _soyuzImpulse = default!; // DS14-Soyuz
 
         private readonly PowerState _powerState = new();
         private readonly HashSet<PowerNet> _powerNetReconnectQueue = new();

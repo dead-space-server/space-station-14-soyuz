@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Kofeecheks
+﻿// SPDX-FileCopyrightText: 2026 Kofeecheks
 // SPDX-License-Identifier: LicenseRef-Kofeecheks
 using Content.Shared.DeadSpace._Soyuz.Polaroid;
 using Content.Shared.UserInterface;
@@ -10,8 +10,8 @@ namespace Content.Server.DeadSpace._Soyuz.Polaroid;
 
 public sealed class PolaroidPhotoSystem : EntitySystem
 {
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
 
     private static readonly SoundSpecifier SignatureSound =
         new SoundCollectionSpecifier("PaperScribbles", AudioParams.Default.WithVariation(0.1f));

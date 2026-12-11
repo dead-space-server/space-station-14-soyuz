@@ -1913,33 +1913,6 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
     #region Unload
 
     /// <summary>
-    /// Handles all of the queued chunk unloads for a particular biome.
-    /// </summary>
-    private void UnloadChunks(BiomeComponent component, EntityUid gridUid, MapGridComponent grid, int seed)
-    {
-        var active = _activeChunks[component];
-        _unloadChunksBuffer.Clear();
-        _unloadTilesBuffer.Clear();
-
-        foreach (var chunk in component.LoadedChunks)
-        {
-            if (!active.Contains(chunk))
-                _unloadChunksBuffer.Add(chunk);
-        }
-
-        if (_unloadChunksBuffer.Count == 0)
-            return;
-
-        // DS14-Start: unload after enumeration so LoadedChunks is not modified during foreach.
-        foreach (var chunk in _unloadChunksBuffer)
-        {
-            component.LoadedChunks.Remove(chunk);
-            UnloadChunk(component, gridUid, grid, chunk, seed, _unloadTilesBuffer);
-        }
-        // DS14-End
-    }
-
-    /// <summary>
     /// Unloads a specific biome chunk.
     /// </summary>
     private void UnloadChunk(BiomeComponent component, EntityUid gridUid, MapGridComponent grid, Vector2i chunk, int seed, List<(Vector2i, Tile)> tiles)

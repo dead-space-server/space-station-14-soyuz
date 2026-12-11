@@ -1,5 +1,4 @@
 using System.Linq;
-using Content.Server.DeadSpace.CameraArchives; //DS-14
 using Content.Server.DeviceNetwork;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.Power.Components;
@@ -7,7 +6,6 @@ using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Events;
 using Content.Shared.Power;
 using Content.Shared.UserInterface;
-using Content.Shared.DeadSpace.CameraArchives; //DS-14
 using Content.Shared.SurveillanceCamera;
 using Robust.Server.GameObjects;
 using Robust.Shared.Player;
@@ -35,11 +33,6 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
             subs.Event<SurveillanceCameraDisconnectMessage>(OnDisconnectMessage);
             subs.Event<SurveillanceCameraMonitorSubnetRequestMessage>(OnSubnetRequest);
             subs.Event<SurveillanceCameraMonitorSwitchMessage>(OnSwitchMessage);
-            //DS-14 start
-            subs.Event<SurveillanceCameraArchiveOpenMessage>(OnArchiveOpen);
-            subs.Event<SurveillanceCameraArchivePickMessage>(OnArchivePick);
-            subs.Event<CameraArchivePrintMessage>(OnArchivePrint);
-            //DS-14 end
             subs.Event<BoundUIClosedEvent>(OnBoundUiClose);
         });
     }
@@ -186,29 +179,6 @@ public sealed partial class SurveillanceCameraMonitorSystem : EntitySystem
     {
         RefreshSubnets(uid, component);
     }
-
-    //DS-14 start
-    private void OnArchiveOpen(EntityUid uid, SurveillanceCameraMonitorComponent component, SurveillanceCameraArchiveOpenMessage message)
-    {
-        if (!HasComp<CameraArchiveConsoleComponent>(uid))
-            return;
-
-        _userInterface.ServerSendUiMessage(uid, SurveillanceCameraMonitorUiKey.Key, _archive.Browse(default, -1));
-    }
-
-    private void OnArchivePick(EntityUid uid, SurveillanceCameraMonitorComponent component, SurveillanceCameraArchivePickMessage message)
-    {
-        if (!HasComp<CameraArchiveConsoleComponent>(uid))
-            return;
-
-        _userInterface.ServerSendUiMessage(uid, SurveillanceCameraMonitorUiKey.Key, _archive.Browse(message.Camera, message.FrameIndex));
-    }
-
-    private void OnArchivePrint(EntityUid uid, SurveillanceCameraMonitorComponent component, CameraArchivePrintMessage message)
-    {
-        _archive.AcceptPrint(uid, message);
-    }
-    //DS-14 end
 
     private void OnSwitchMessage(EntityUid uid, SurveillanceCameraMonitorComponent component, SurveillanceCameraMonitorSwitchMessage message)
     {

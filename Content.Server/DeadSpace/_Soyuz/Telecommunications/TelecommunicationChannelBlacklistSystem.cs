@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Collections.Frozen;
 using Content.Server.Radio;
@@ -19,9 +19,9 @@ public sealed class TelecommunicationChannelBlacklistSystem : EntitySystem
     private static readonly FrozenSet<ProtoId<RadioChannelPrototype>> EmptyChannels =
         Array.Empty<ProtoId<RadioChannelPrototype>>().ToFrozenSet();
 
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private StationSystem _station = default!;
 
     public override void Initialize()
     {

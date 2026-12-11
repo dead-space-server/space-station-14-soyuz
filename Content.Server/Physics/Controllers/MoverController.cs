@@ -8,7 +8,6 @@ using Content.Shared.Backmen.Blob.Components;
 using Content.Shared.Gravity; //DS-14
 using Content.Shared.Conveyor;
 using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.NPC;
 using Content.Shared.Shuttles.Components;
@@ -28,6 +27,7 @@ public sealed partial class MoverController : SharedMoverController
         "Amount of ActiveInputMovers being processed by MoverController");
 
     [Dependency] private ThrusterSystem _thruster = default!;
+    [Dependency] private Content.Server.DeadSpace._Soyuz.Shuttles.ShuttleCollisionSensorSystem _collisionSensors = default!; // DS14-Soyuz
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private ShuttleConsoleSystem _shuttleConsole = default!; //DS-14
 

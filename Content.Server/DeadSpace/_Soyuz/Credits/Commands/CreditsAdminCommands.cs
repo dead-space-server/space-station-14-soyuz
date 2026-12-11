@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System.Threading.Tasks;
 using System.Threading;
 using System.IO;
@@ -15,8 +15,8 @@ namespace Content.Server.DeadSpace._Soyuz.Credits.Commands;
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsGiveCommand : IConsoleCommand
 {
-    [Dependency] private readonly ICreditService _credits = default!;
-    [Dependency] private readonly IPlayerLocator _locator = default!;
+    [Dependency] private ICreditService _credits = default!;
+    [Dependency] private IPlayerLocator _locator = default!;
 
     public string Command => "credits_give";
     public string Description => "Выдать Советские кредиты игроку (только флаг Server).";
@@ -71,8 +71,8 @@ public sealed class CreditsGiveCommand : IConsoleCommand
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsBalanceCommand : IConsoleCommand
 {
-    [Dependency] private readonly ICreditService _credits = default!;
-    [Dependency] private readonly IPlayerLocator _locator = default!;
+    [Dependency] private ICreditService _credits = default!;
+    [Dependency] private IPlayerLocator _locator = default!;
 
     public string Command => "credits_balance";
     public string Description => "Показать баланс Советских кредитов игрока.";
@@ -107,8 +107,8 @@ public sealed class CreditsBalanceCommand : IConsoleCommand
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsLogCommand : IConsoleCommand
 {
-    [Dependency] private readonly ICreditService _credits = default!;
-    [Dependency] private readonly IPlayerLocator _locator = default!;
+    [Dependency] private ICreditService _credits = default!;
+    [Dependency] private IPlayerLocator _locator = default!;
 
     private const int PageSize = 15;
 
@@ -169,7 +169,7 @@ public sealed class CreditsLogCommand : IConsoleCommand
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsAdminCommand : IConsoleCommand
 {
-    [Dependency] private readonly Content.Server.EUI.EuiManager _eui = default!;
+    [Dependency] private Content.Server.EUI.EuiManager _eui = default!;
 
     public string Command => "credits_admin";
     public string Description => "Открыть окно управления Советскими кредитами.";
@@ -190,8 +190,8 @@ public sealed class CreditsAdminCommand : IConsoleCommand
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsTakeCommand : IConsoleCommand
 {
-    [Dependency] private readonly ICreditService _credits = default!;
-    [Dependency] private readonly IPlayerLocator _locator = default!;
+    [Dependency] private ICreditService _credits = default!;
+    [Dependency] private IPlayerLocator _locator = default!;
 
     public string Command => "credits_take";
     public string Description => "Списать Советские кредиты у игрока с указанием причины (только флаг Server).";
@@ -249,8 +249,8 @@ public sealed class CreditsTakeCommand : IConsoleCommand
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsRefundCommand : IConsoleCommand
 {
-    [Dependency] private readonly ICreditService _credits = default!;
-    [Dependency] private readonly IPlayerLocator _locator = default!;
+    [Dependency] private ICreditService _credits = default!;
+    [Dependency] private IPlayerLocator _locator = default!;
 
     public string Command => "credits_refund";
     public string Description => "Вернуть кредиты за покупку и забрать товар (только флаг Server).";
@@ -305,7 +305,7 @@ public sealed class CreditsRefundCommand : IConsoleCommand
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsPromoCreateCommand : IConsoleCommand
 {
-    [Dependency] private readonly IPromoService _promos = default!;
+    [Dependency] private IPromoService _promos = default!;
 
     public string Command => "credits_promo_create";
     public string Description => "Создать промокод на кредиты и/или товар (только флаг Server).";
@@ -373,7 +373,7 @@ public sealed class CreditsPromoCreateCommand : IConsoleCommand
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsPromoListCommand : IConsoleCommand
 {
-    [Dependency] private readonly IPromoService _promos = default!;
+    [Dependency] private IPromoService _promos = default!;
 
     private const int Count = 20;
 
@@ -411,7 +411,7 @@ public sealed class CreditsPromoListCommand : IConsoleCommand
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsPromoDisableCommand : IConsoleCommand
 {
-    [Dependency] private readonly IPromoService _promos = default!;
+    [Dependency] private IPromoService _promos = default!;
 
     public string Command => "credits_promo_disable";
     public string Description => "Отключить промокод. Чтобы включить обратно: credits_promo_enable.";
@@ -445,7 +445,7 @@ public sealed class CreditsPromoDisableCommand : IConsoleCommand
 [AdminCommand(AdminFlags.Server)]
 public sealed class CreditsPromoEnableCommand : IConsoleCommand
 {
-    [Dependency] private readonly IPromoService _promos = default!;
+    [Dependency] private IPromoService _promos = default!;
 
     public string Command => "credits_promo_enable";
     public string Description => "Снова включить отключённый промокод.";

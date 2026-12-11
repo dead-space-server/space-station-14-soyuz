@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using System.Numerics;
@@ -31,19 +31,19 @@ public sealed class RepairReconstructionSystem : EntitySystem
 {
     private static readonly Vector2i[] CardinalOffsets = [new(1, 0), new(-1, 0), new(0, 1), new(0, -1)];
 
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly SharedChargesSystem _charges = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly FloorTileSystem _floors = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly RepairOrderSystem _orders = default!;
-    [Dependency] private readonly ILogManager _logs = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private SharedChargesSystem _charges = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private FloorTileSystem _floors = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private RepairOrderSystem _orders = default!;
+    [Dependency] private ILogManager _logs = default!;
     private readonly Dictionary<EntityUid, ReconstructionTransaction> _rollbacks = new();
 
     public override void Initialize()

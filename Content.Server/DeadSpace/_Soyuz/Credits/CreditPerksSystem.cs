@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using Content.Shared.DeadSpace._Soyuz.Credits;
 using Content.Shared.GameTicking;
@@ -18,11 +18,11 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// </summary>
 public sealed class CreditPerksSystem : EntitySystem
 {
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly ICreditPerkCache _cache = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private ICreditPerkCache _cache = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     public override void Initialize()
     {

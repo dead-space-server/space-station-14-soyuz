@@ -1,4 +1,4 @@
-// Dead Space 14, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
+﻿// Dead Space 14, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
 
 using System.Numerics;
 using Content.Server.GameTicking;
@@ -27,19 +27,19 @@ namespace Content.Server.DeadSpace.CameraArchives;
 
 public sealed class CameraArchiveConsoleSystem : EntitySystem
 {
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly CameraArchiveSystem _stills = default!;
-    [Dependency] private readonly GameTicker _ticker = default!;
-    [Dependency] private readonly SharedIdCardSystem _idCard = default!;
-    [Dependency] private readonly NavMapSystem _nav = default!;
-    [Dependency] private readonly SurveillanceCameraSystem _cameras = default!;
-    [Dependency] private readonly PaperSystem _paper = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IResourceManager _resources = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private CameraArchiveSystem _stills = default!;
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private SharedIdCardSystem _idCard = default!;
+    [Dependency] private NavMapSystem _nav = default!;
+    [Dependency] private SurveillanceCameraSystem _cameras = default!;
+    [Dependency] private PaperSystem _paper = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IResourceManager _resources = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     public bool AcceptPrint(EntityUid monitor, CameraArchivePrintMessage message)
     {

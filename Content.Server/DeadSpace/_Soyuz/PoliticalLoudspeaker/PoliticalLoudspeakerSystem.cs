@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Kofeecheks
+﻿// SPDX-FileCopyrightText: 2026 Kofeecheks
 // SPDX-License-Identifier: LicenseRef-Kofeecheks
 
 using System.Linq;
@@ -36,18 +36,18 @@ public sealed class PoliticalLoudspeakerSystem : EntitySystem
     private const string SpeedSpeechKeyPrefix = "political-loudspeaker-slogan-speed";
     private const string FortifySpeechKeyPrefix = "political-loudspeaker-slogan-fortify";
 
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!; 
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;   
-    [Dependency] private readonly ExamineSystemShared _examine = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!; 
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!; 
-    [Dependency] private readonly MovementModStatusSystem _moveMod = default!;
-    [Dependency] private readonly NpcFactionSystem _factionSystem = default!; 
-    [Dependency] private readonly StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedHandsSystem _hands = default!; 
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;   
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private SharedTransformSystem _transform = default!; 
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private DamageableSystem _damageable = default!; 
+    [Dependency] private MovementModStatusSystem _moveMod = default!;
+    [Dependency] private NpcFactionSystem _factionSystem = default!; 
+    [Dependency] private StatusEffectsSystem _statusEffects = default!;
 
     private EntityQuery<NpcFactionMemberComponent> _factionQuery; private EntityQuery<DamageableComponent> _damageableQuery;
 

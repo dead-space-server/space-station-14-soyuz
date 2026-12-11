@@ -26,7 +26,12 @@ namespace Content.Server.GameTicking
         private string? DiscordRoundEndRole { get; set; }
 
         private Task<WebhookData?>? _roundWebhook; // DS14
+        // DS14-Soyuz-start
+        private WebhookIdentifier? _webhookIdentifierSecondary;
 
+        [ViewVariables]
+        private string? DiscordRoundEndRoleSecondary { get; set; }
+        // DS14-Soyuz-end
         [ViewVariables]
         private string? RoundEndSoundCollection { get; set; }
 

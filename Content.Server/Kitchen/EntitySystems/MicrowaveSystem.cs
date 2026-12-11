@@ -71,6 +71,7 @@ namespace Content.Server.Kitchen.EntitySystems
         [Dependency] private IAdminLogManager _adminLogger = default!;
         [Dependency] private SharedSuicideSystem _suicide = default!;
         [Dependency] private SharedPowerStateSystem _powerState = default!;
+        [Dependency] private SoyFoodSystem _soyFood = default!; // DS14-Soyuz
 
         private static readonly EntProtoId MalfunctionSpark = "Spark";
 

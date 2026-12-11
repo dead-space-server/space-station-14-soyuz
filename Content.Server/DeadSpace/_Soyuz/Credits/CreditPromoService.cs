@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
@@ -48,14 +48,14 @@ public interface IPromoService
 
 public sealed class CreditPromoService : IPromoService
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IShopService _shop = default!;
-    [Dependency] private readonly ICreditPerkCache _perks = default!;
-    [Dependency] private readonly ICreditNotifier _notifier = default!;
-    [Dependency] private readonly ICreditWebhook _webhook = default!;
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly ILogManager _log = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IShopService _shop = default!;
+    [Dependency] private ICreditPerkCache _perks = default!;
+    [Dependency] private ICreditNotifier _notifier = default!;
+    [Dependency] private ICreditWebhook _webhook = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private ILogManager _log = default!;
 
     private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // без похожих символов
 

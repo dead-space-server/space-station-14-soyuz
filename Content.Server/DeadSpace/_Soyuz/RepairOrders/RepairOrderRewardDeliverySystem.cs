@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using System.Numerics;
@@ -23,16 +23,15 @@ public sealed class RepairOrderRewardDeliverySystem : EntitySystem
 {
     private const int SearchRadius = 2;
 
-    [Dependency] private readonly EntityStorageSystem _entityStorage = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly SharedMapSystem _mapManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly RepairOrderSystem _repairOrders = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private EntityStorageSystem _entityStorage = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private RepairOrderSystem _repairOrders = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly Dictionary<RepairOrderDeliveryKey, RepairOrderDelivery> _deliveries = new();
     private readonly HashSet<RepairOrderDelivery> _rollbacks = new();
@@ -592,7 +591,7 @@ public sealed class RepairOrderRewardDeliverySystem : EntitySystem
             var bounds = Box2.CenteredAround(mapCoordinates.Position, new Vector2(grid.TileSize * 0.8f));
 
             _intersectingGrids.Clear();
-            _mapManager.FindGridsIntersecting(
+            _map.FindGridsIntersecting(
                 mapCoordinates.MapId,
                 bounds,
                 ref _intersectingGrids,
@@ -646,7 +645,7 @@ public sealed class RepairOrderRewardDeliverySystem : EntitySystem
                 new Vector2(stationGrid.Comp.TileSize * 0.8f));
 
             _intersectingGrids.Clear();
-            _mapManager.FindGridsIntersecting(
+            _map.FindGridsIntersecting(
                 mapCoordinates.MapId,
                 bounds,
                 ref _intersectingGrids,

@@ -16,9 +16,11 @@ using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using System.Numerics;
-using System.Linq; // DS14-Soyuz
-using Content.Server.Chemistry.TileReactions; // DS14-Soyuz
-using Robust.Shared.Timing; // DS14-Soyuz
+// DS14-Soyuz-start
+using System.Linq;
+using Content.Server.Chemistry.TileReactions;
+using Robust.Shared.Timing;
+// DS14-Soyuz-end
 
 namespace Content.Server.Chemistry.EntitySystems
 {
@@ -32,6 +34,7 @@ namespace Content.Server.Chemistry.EntitySystems
         [Dependency] private ThrowingSystem _throwing = default!;
         [Dependency] private ReactiveSystem _reactive = default!;
         [Dependency] private SharedTransformSystem _transformSystem = default!;
+        [Dependency] private IGameTiming _timing = default!; // DS14-Soyuz
 
         public override void Initialize()
         {

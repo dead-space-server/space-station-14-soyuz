@@ -28,17 +28,17 @@ namespace Content.Client.DeadSpace._Soyuz.RepairOrders;
 /// carries an active structural analyzer.
 /// Inventory handling intentionally mirrors the T-ray scanner behavior.
 /// </summary>
-public sealed class RepairStructuralAnalyzerSystem : EntitySystem
+public sealed partial class RepairStructuralAnalyzerSystem : EntitySystem
 {
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly IOverlayManager _overlayManager = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly ITileDefinitionManager _tileDefinitions = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private IOverlayManager _overlayManager = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private ITileDefinitionManager _tileDefinitions = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
 
     private readonly Dictionary<EntityUid, RepairAnalyzerTaskData[]> _authorizedSnapshots = new();
     private readonly Dictionary<EntityUid, RepairAnalyzerTaskData[]> _navigationSnapshots = new();

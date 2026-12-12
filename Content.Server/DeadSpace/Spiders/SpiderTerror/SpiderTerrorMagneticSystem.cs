@@ -1,4 +1,4 @@
-// Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
+﻿// Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
 
 using Content.Server.DeadSpace.Spiders.SpiderTerror.Components;
 using Content.Shared.Gravity;
@@ -9,11 +9,11 @@ using Robust.Shared.Map.Components;
 
 namespace Content.Server.DeadSpace.Spiders.SpiderTerror;
 
-public sealed class SpiderTerrorMagneticSystem : EntitySystem
+public sealed partial class SpiderTerrorMagneticSystem : EntitySystem
 {
-    [Dependency] private readonly ITileDefinitionManager _tileDef = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedGravitySystem _gravity = default!;
+    [Dependency] private ITileDefinitionManager _tileDef = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedGravitySystem _gravity = default!;
 
     private ushort _vebTileId;
     private EntityQuery<SpiderWebObjectComponent> _webQuery;

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Content.Server.Chat.Systems;
 using Content.Server.GameTicking;
@@ -20,16 +20,16 @@ namespace Content.Server.DeadSpace._Soyuz.LowOnline;
 /// Если в инженерном отделе нет живых игроков, АэС «Марта» берёт на себя питание
 /// станции и бесконечно заряжает все СМЭСы. Когда появляется инженер, через заданное время заряд отключается.
 /// </summary>
-public sealed class LowOnlineEngineeringSystem : EntitySystem
+public sealed partial class LowOnlineEngineeringSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly BatterySystem _battery = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly GameTicker _ticker = default!;
-    [Dependency] private readonly LowOnlineDepartmentSystem _departments = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private BatterySystem _battery = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private LowOnlineDepartmentSystem _departments = default!;
+    [Dependency] private StationSystem _station = default!;
 
     private const string EngineeringDepartment = "Engineering";
 

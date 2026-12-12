@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using System.Diagnostics.CodeAnalysis;
@@ -59,17 +59,17 @@ public sealed partial class MilitiaOperationSystem
 {
     private readonly HashSet<EntityUid> _supportWork = new();
     private readonly List<EntityUid> _supportWorkSnapshot = new();
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly HandsSystem _hands = default!;
-    [Dependency] private readonly SharedStorageSystem _storage = default!;
-    [Dependency] private readonly SharedGunSystem _guns = default!;
-    [Dependency] private readonly SharedWieldableSystem _wield = default!;
-    [Dependency] private readonly ItemToggleSystem _equipmentToggle = default!;
-    [Dependency] private readonly SharedCombatModeSystem _combat = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly NpcFactionSystem _factions = default!;
-    [Dependency] private readonly HealingSystem _healing = default!;
-    [Dependency] private readonly SharedContainerSystem _equipmentContainers = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private HandsSystem _hands = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private SharedGunSystem _guns = default!;
+    [Dependency] private SharedWieldableSystem _wield = default!;
+    [Dependency] private ItemToggleSystem _equipmentToggle = default!;
+    [Dependency] private SharedCombatModeSystem _combat = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private NpcFactionSystem _factions = default!;
+    [Dependency] private HealingSystem _healing = default!;
+    [Dependency] private SharedContainerSystem _equipmentContainers = default!;
 
     private void OnActorMapInit(Entity<MilitiaOperationActorComponent> actor, ref MapInitEvent args)
     {
@@ -1136,7 +1136,7 @@ public enum MilitiaSupportKind : byte { SelectTreatment, Treat, Reload, Arm, Squ
 
 public sealed partial class MilitiaSupportOperator : HTNOperator
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IEntityManager _entities = default!;
     private MilitiaOperationSystem _operations = default!;
     private PathfindingSystem _pathfinding = default!;
     [DataField] public MilitiaSupportKind Kind;

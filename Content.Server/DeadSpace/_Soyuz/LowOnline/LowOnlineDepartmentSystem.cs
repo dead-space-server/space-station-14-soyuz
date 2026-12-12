@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Content.Shared.Mind;
 using Content.Shared.Mobs.Components;
@@ -12,12 +12,12 @@ namespace Content.Server.DeadSpace._Soyuz.LowOnline;
 /// <summary>
 /// Считает живых игроков по отделам. Используется механиками для малого онлайна
 /// </summary>
-public sealed class LowOnlineDepartmentSystem : EntitySystem
+public sealed partial class LowOnlineDepartmentSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedJobSystem _jobs = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedJobSystem _jobs = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
 
     /// <summary>
     /// Результат подсчёта живёт секунду, чтобы частые запросы (например, инъекции) не пересчитывали игроков заново

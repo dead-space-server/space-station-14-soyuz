@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Numerics;
 using Content.Server.NPC.Systems;
@@ -15,7 +15,7 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 public sealed partial class MilitiaOperationSystem
 {
     private const float RangedResponseRange = 40f;
-    [Dependency] private readonly NPCSystem _actorNpcs = default!;
+    [Dependency] private NPCSystem _actorNpcs = default!;
     private readonly ObjectPool<HashSet<Entity<MilitiaOperationActorComponent>>> _hitscanActors =
         new DefaultObjectPool<HashSet<Entity<MilitiaOperationActorComponent>>>(new SetPolicy<Entity<MilitiaOperationActorComponent>>());
 
@@ -24,21 +24,23 @@ public sealed partial class MilitiaOperationSystem
            Transform(other).MapID == Transform(uid).MapID && !_transform.ContainsEntity(uid, (other, Transform(other)))
             ? _transform.GetMapCoordinates(other) : null;
 
-    private void OnActorProjectileHit(Entity<ProjectileComponent> projectile, ref ProjectileHitEvent args)
+    private void OnActorProjectileHit(Entity<MilitiaOperationActorComponent> actor, ref MilitiaOperationProjectileHitEvent args)
     {
-        if (!TryComp<MilitiaOperationActorComponent>(args.Target, out var actor) || !args.Damage.AnyPositive())
+        if (!args.Damage.AnyPositive())
             return;
-        var threat = DamageSourcePosition(args.Target, args.Shooter) ?? DamageSourcePosition(args.Target, projectile.Comp.Weapon);
-        if (threat == null)
+
+        var threat = DamageSourcePosition(actor.Owner, args.Shooter) ?? DamageSourcePosition(actor.Owner, args.Weapon);
+        if (threat == null && TryComp<ProjectileComponent>(args.Projectile, out var proj))
         {
-            var velocity = _squadPhysics.GetMapLinearVelocity(new EntityCoordinates(projectile.Owner, Vector2.Zero));
+            var velocity = _squadPhysics.GetMapLinearVelocity(new EntityCoordinates(args.Projectile, Vector2.Zero));
             if (velocity.LengthSquared() > 0.01f)
             {
-                var position = _transform.GetMapCoordinates(args.Target);
-                threat = new MapCoordinates(position.Position - Vector2.Normalize(velocity) * actor.ThreatRange, position.MapId);
+                var position = _transform.GetMapCoordinates(actor.Owner);
+                threat = new MapCoordinates(position.Position - Vector2.Normalize(velocity) * actor.Comp.ThreatRange, position.MapId);
             }
         }
-        AlertRangedActor((args.Target, actor), threat, args.Shooter ?? projectile.Comp.Weapon, hit: true);
+
+        AlertRangedActor(actor, threat, args.Shooter ?? args.Weapon, hit: true);
     }
 
     private void OnActorHitscanHit(Entity<MilitiaOperationActorComponent> actor, ref HitscanRaycastStrikeEvent args)

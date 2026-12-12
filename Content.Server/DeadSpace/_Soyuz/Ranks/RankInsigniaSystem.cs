@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Content.Shared._RMC14.Marines.Roles.Ranks;
 using Content.Shared.DeadSpace._Soyuz.Ranks;
@@ -13,14 +13,14 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Ranks;
 
-public sealed class RankInsigniaSystem : SharedRankInsigniaSystem
+public sealed partial class RankInsigniaSystem : SharedRankInsigniaSystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly SharedRankSystem _rank = default!;
-    [Dependency] private readonly SharedUniformAccessorySystem _accessories = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private SharedRankSystem _rank = default!;
+    [Dependency] private SharedUniformAccessorySystem _accessories = default!;
 
     private const string JumpsuitSlot = "jumpsuit";
 

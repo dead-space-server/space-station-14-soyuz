@@ -45,7 +45,7 @@ public sealed partial class SoyuzCreditsWindow : DefaultWindow
     {
         RobustXamlLoader.Load(this);
 
-        Title = Loc.GetString("credits-window-title");
+        Title = Loc.GetString("soyuz-credits-window-title");
 
         TabContainer.SetTabTitle(ShopTab, Loc.GetString("credits-tab-shop"));
         TabContainer.SetTabTitle(HistoryTab, Loc.GetString("credits-tab-history"));

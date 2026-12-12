@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,14 +17,14 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits.Eui;
 
-public sealed class CreditsAdminEui : BaseEui
+public sealed partial class CreditsAdminEui : BaseEui
 {
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly ICreditService _credits = default!;
-    [Dependency] private readonly IPlayerLocator _locator = default!;
-    [Dependency] private readonly ILogManager _log = default!;
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private ICreditService _credits = default!;
+    [Dependency] private IPlayerLocator _locator = default!;
+    [Dependency] private ILogManager _log = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     private const int PageSize = 12;
 

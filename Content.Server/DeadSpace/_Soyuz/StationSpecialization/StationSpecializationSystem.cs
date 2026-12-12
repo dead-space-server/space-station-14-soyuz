@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using Content.Server.Cargo.Systems;
 using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
@@ -17,13 +17,13 @@ namespace Content.Server.DeadSpace._Soyuz.StationSpecialization;
 
 public sealed partial class StationSpecializationSystem : SharedStationSpecializationSystem
 {
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly IComponentFactory _compFactory = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly CargoSystem _cargo = default!;
-    [Dependency] private readonly GameTicker _ticker = default!;
-    [Dependency] private readonly ResearchSystem _research = default!;
-    [Dependency] private readonly StationSystem _stationSystem = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private IComponentFactory _compFactory = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private CargoSystem _cargo = default!;
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private ResearchSystem _research = default!;
+    [Dependency] private StationSystem _stationSystem = default!;
 
     /// <summary>Счёт карго, на который идут пассивные деньги почты </summary>
     private const string CargoAccount = "Cargo";

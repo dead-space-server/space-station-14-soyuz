@@ -25,10 +25,10 @@ public sealed partial class RepairOrderWindow : FancyWindow
 {
     private static readonly TimeSpan ShopResponseTimeout = TimeSpan.FromSeconds(5);
 
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly ITileDefinitionManager _tileDefinitions = default!;
-    [Dependency] private readonly IEntitySystemManager _entitySystemManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private ITileDefinitionManager _tileDefinitions = default!;
+    [Dependency] private IEntitySystemManager _entitySystemManager = default!;
 
     private readonly SpriteSystem _sprite;
 

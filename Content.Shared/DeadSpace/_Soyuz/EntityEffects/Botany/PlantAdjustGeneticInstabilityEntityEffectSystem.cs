@@ -7,8 +7,8 @@ namespace Content.Shared.EntityEffects.Effects.Botany;
 
 public sealed partial class PlantAdjustGeneticInstabilityEntityEffectSystem : EntityEffectSystem<PlantComponent, PlantAdjustGeneticInstability>
 {
-    [Dependency] private readonly PlantSystem _plants = default!;
-    [Dependency] private readonly PlantHolderSystem _holders = default!;
+    [Dependency] private PlantSystem _plants = default!;
+    [Dependency] private PlantHolderSystem _holders = default!;
 
     protected override void Effect(Entity<PlantComponent> entity, ref EntityEffectEvent<PlantAdjustGeneticInstability> args)
     {

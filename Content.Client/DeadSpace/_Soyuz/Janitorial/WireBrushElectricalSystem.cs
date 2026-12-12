@@ -13,11 +13,11 @@ using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.DeadSpace._Soyuz.Janitorial;
 
-public sealed class WireBrushElectricalSystem : EntitySystem
+public sealed partial class WireBrushElectricalSystem : EntitySystem
 {
-    [Dependency] private readonly SharedBatterySystem _battery = default!;
-    [Dependency] private readonly ILocalizationManager _localization = default!;
-    [Dependency] private readonly PowerCellSystem _powerCell = default!;
+    [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private ILocalizationManager _localization = default!;
+    [Dependency] private PowerCellSystem _powerCell = default!;
 
     public override void Initialize()
     {

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using Content.Server.AlertLevel;
@@ -12,9 +12,9 @@ namespace Content.Server.DeadSpace._Soyuz.Marta;
 /// <summary>
 /// Отправляет клиентам лобби текущие коды станций, чтобы Марта могла волноваться
 /// </summary>
-public sealed class MartaLobbySystem : EntitySystem
+public sealed partial class MartaLobbySystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
 

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE.TXT
+﻿// Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE.TXT
 
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.Shuttles.Events;
@@ -9,9 +9,9 @@ namespace Content.Server.Shuttles.Systems;
 /// <summary>
 /// Provides one server-authoritative extension point for features that temporarily forbid shuttle control.
 /// </summary>
-public sealed class ShuttleControlSystem : EntitySystem
+public sealed partial class ShuttleControlSystem : EntitySystem
 {
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public bool CanControl(
         EntityUid gridUid,

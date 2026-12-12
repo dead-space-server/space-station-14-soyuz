@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Collections.Frozen;
 using Content.Server.Access.Systems;
@@ -25,7 +25,7 @@ namespace Content.Server.DeadSpace._Soyuz.Telecommunications;
 /// <summary>
 /// Provides station-record-backed access to the station-local radio channel blacklist.
 /// </summary>
-public sealed class TelecommunicationBlacklistConsoleSystem : EntitySystem
+public sealed partial class TelecommunicationBlacklistConsoleSystem : EntitySystem
 {
     private static readonly FrozenSet<ProtoId<RadioChannelPrototype>> ExcludedChannels =
         new ProtoId<RadioChannelPrototype>[]
@@ -50,15 +50,15 @@ public sealed class TelecommunicationBlacklistConsoleSystem : EntitySystem
         }
         .ToFrozenSet();
 
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IdCardSystem _idCard = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly StationRecordsSystem _records = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly TelecommunicationChannelBlacklistSystem _blacklist = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private IdCardSystem _idCard = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private StationRecordsSystem _records = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private TelecommunicationChannelBlacklistSystem _blacklist = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
 
     public override void Initialize()
     {

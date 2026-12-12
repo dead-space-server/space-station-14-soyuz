@@ -12,9 +12,9 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.DeadSpace._Soyuz.Shuttles;
 
-public sealed class ShuttleCollisionSafetyControl : PanelContainer
+public sealed partial class ShuttleCollisionSafetyControl : PanelContainer
 {
-    [Dependency] private readonly IResourceCache _resources = default!;
+    [Dependency] private IResourceCache _resources = default!;
     private readonly Label _count;
     private readonly RichTextLabel _status;
     private readonly Button _activation;

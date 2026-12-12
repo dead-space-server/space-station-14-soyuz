@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Collections.Immutable;
 using System.Linq;
@@ -14,14 +14,14 @@ using Robust.Shared.Random;
 namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 /// <summary>Accept-time damage only. Pricing and repair tasks remain owned by the existing repair systems.</summary>
-public sealed class RepairOrderDamageSystem : EntitySystem
+public sealed partial class RepairOrderDamageSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
-    [Dependency] private readonly RepairDamageProtectionSystem _protection = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private RepairDamageProtectionSystem _protection = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private TagSystem _tags = default!;
     private static readonly ProtoId<TagPrototype> WindowTag = "Window";
     private static readonly Vector2i[] Neighbors = { new(1, 0), new(0, 1), new(-1, 0), new(0, -1) };
 

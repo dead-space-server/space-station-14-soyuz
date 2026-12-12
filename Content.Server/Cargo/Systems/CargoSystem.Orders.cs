@@ -25,10 +25,10 @@ namespace Content.Server.Cargo.Systems
 {
     public sealed partial class CargoSystem
     {
-        [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-        [Dependency] private readonly EmagSystem _emag = default!;
-        [Dependency] private readonly IGameTiming _timing = default!;
-        [Dependency] private readonly SharedStationSpecializationSystem _specialization = default!; // DS14-Soyuz
+        [Dependency] private SharedTransformSystem _transformSystem = default!;
+        [Dependency] private EmagSystem _emag = default!;
+        [Dependency] private IGameTiming _timing = default!;
+        [Dependency] private SharedStationSpecializationSystem _specialization = default!; // DS14-Soyuz
 
         private void InitializeConsole()
         {

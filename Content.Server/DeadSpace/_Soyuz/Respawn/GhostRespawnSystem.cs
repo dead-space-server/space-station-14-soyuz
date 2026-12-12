@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Content.Server.GameTicking;
 using Content.Shared.Actions;
@@ -15,13 +15,13 @@ namespace Content.Server.DeadSpace._Soyuz.Respawn;
 /// <summary>
 /// Респавн призрака через заданное время с возвратом в лобби В режимах, где активен геймрул с <see cref="RespawnDisabledComponent"/>, респавн отключён
 /// </summary>
-public sealed class GhostRespawnSystem : EntitySystem
+public sealed partial class GhostRespawnSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly GameTicker _ticker = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private GameTicker _ticker = default!;
 
     private static readonly EntProtoId ActionPrototype = "ActionGhostRespawn";
 

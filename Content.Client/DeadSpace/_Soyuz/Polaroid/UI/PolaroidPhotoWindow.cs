@@ -20,7 +20,7 @@ using Color = Robust.Shared.Maths.Color;
 
 namespace Content.Client.DeadSpace._Soyuz.Polaroid.UI;
 
-public sealed class PolaroidPhotoWindow : DefaultWindow
+public sealed partial class PolaroidPhotoWindow : DefaultWindow
 {
     private const float ExportMarginRatio = 18f / 252f;
     private const float ExportSignatureHeightRatio = 56f / 252f;
@@ -31,9 +31,9 @@ public sealed class PolaroidPhotoWindow : DefaultWindow
     private static readonly Color SignaturePlaceholderColor = Color.FromHex("#a29b90");
     private static readonly Color SignatureInkColor = Color.FromHex("#2d2923");
 
-    [Dependency] private readonly IClyde _clyde = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
-    [Dependency] private readonly IFileDialogManager _fileDialogManager = default!;
+    [Dependency] private IClyde _clyde = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IFileDialogManager _fileDialogManager = default!;
 
     private readonly Label _metaLabel;
     private readonly Label _statusLabel;

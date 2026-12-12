@@ -51,11 +51,6 @@
       path: /Audio/Animals/fox_squeak.ogg
   - type: SentienceTarget
     flavorKind: station-event-random-sentience-flavor-organic
-  - type: Bloodstream
-    bloodReferenceSolution:
-      reagents:
-      - ReagentId: Blood
-        Quantity: 50
   - type: ReplacementAccent
     accent: mouse
   - type: MeleeWeapon
@@ -152,11 +147,6 @@
     tags:
     - Bee
     - Trash
-  - type: Bloodstream
-    bloodReferenceSolution:
-      reagents:
-      - ReagentId: InsectBlood
-        Quantity: 0.1
   - type: MobPrice
     price: 50
   - type: NPCRetaliation
@@ -201,11 +191,6 @@
   - type: NpcFactionMember
     factions:
     - SimpleHostile
-  - type: Bloodstream
-    bloodReferenceSolution:
-      reagents:
-      - ReagentId: Blood
-        Quantity: 0.1
   - type: ZombieImmune
 
 
@@ -420,21 +405,12 @@
         Base: cockroach_dead
       Dead:
         Base: cockroach_dead
-  - type: Bloodstream
-    bloodReferenceSolution:
-      reagents:
-      - ReagentId: InsectBlood
-        Quantity: 20
   - type: Edible
   - type: FlavorProfile
     flavors:
     - horrible
     - terrible
     - chewy
-  - type: Satiation
-    satiations:
-      Hunger:
-        prototype: CockroachHunger
   - type: Extractable
     grindableSolutionName: food
   - type: SolutionContainerManager
@@ -598,18 +574,6 @@
   - type: Damageable
     damageContainer: Biological
     damageModifierSet: Moth
-  - type: Bloodstream
-    bloodReferenceSolution:
-      reagents:
-      - ReagentId: InsectBlood
-        Quantity: 20
-  - type: Respirator
-    damage:
-      types:
-        Asphyxiation: 0.5
-    damageRecovery:
-      types:
-        Asphyxiation: -0.5
   - type: CombatMode
   - type: Butcherable
     spawned:
@@ -900,11 +864,6 @@
   - type: Tag
     tags:
     - Trash
-  - type: Bloodstream
-    bloodReferenceSolution:
-      reagents:
-      - ReagentId: InsectBlood
-        Quantity: 0.1
   - type: MobPrice
     price: 50
   - type: Destructible
@@ -2154,12 +2113,6 @@
   - type: FlavorProfile
     flavors:
     - meaty
-  - type: Satiation
-    satiations:
-      Hunger:
-        prototype: MouseHunger
-      Thirst:
-        prototype: MouseThirst
   - type: Extractable
     grindableSolutionName: food
   - type: SolutionContainerManager
@@ -2198,11 +2151,6 @@
     damage:
       types:
         Piercing: 0
-  - type: Bloodstream
-    bloodReferenceSolution:
-      reagents:
-      - ReagentId: Blood
-        Quantity: 50
   - type: CanEscapeInventory
   - type: MobPrice
     price: 50

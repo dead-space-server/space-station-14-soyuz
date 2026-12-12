@@ -75,6 +75,7 @@ public sealed partial class MilitiaOperationSystem
     private void OnActorMapInit(Entity<MilitiaOperationActorComponent> actor, ref MapInitEvent args)
     {
         _squadHostileQueries.Clear();
+        _squadTags.AddTag(actor.Owner, WehResistanceTag);
         RemComp<CarrySizeComponent>(actor.Owner);
         RemComp<TTSComponent>(actor.Owner);
         if (actor.Comp.EquipmentReady)
@@ -1032,6 +1033,10 @@ public sealed partial class MilitiaOperationActorComponent : Component
     public EntityUid DirectTarget;
     public EntityUid LastDirectTarget;
     public TimeSpan LastDirectAt;
+    internal EntityCoordinates LastDirectPosition;
+    internal TimeSpan NextFoamCheck;
+    internal EntityUid FoamShotTarget;
+    internal MilitiaFoamBreach? FoamBreach;
     public TimeSpan NextRecentTargetCheck;
     internal (EntityUid Target, EntityUid Weapon, TimeSpan Until, float Elapsed) RecentRangedAim;
     public (EntityUid Target, EntityCoordinates Position, TimeSpan SampledAt, System.Numerics.Vector2 LastMovement, TimeSpan DirectUntil) RangedAim;

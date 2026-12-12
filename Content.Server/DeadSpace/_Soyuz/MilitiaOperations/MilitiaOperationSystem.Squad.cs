@@ -1553,6 +1553,8 @@ public sealed partial class MilitiaOperationSystem
         var targetPosition = _transform.GetMapCoordinates(target);
         if (!meleeMode && SquadShotBlocked(uid, target, origin, targetPosition, GetShotCollision(actor.Weapon), HolographicFireSpread(actor)))
         {
+            if (TryShootBlockingFoam(uid, actor, origin, targetPosition))
+                return;
             RepositionBlockedFire(uid, actor);
             EndGuard(uid);
             return;
@@ -2040,10 +2042,11 @@ public sealed partial class MilitiaOperationSystem
                     MarkGirderAssault(uid, actor, actor.DirectTarget);
                 actor.WindowExposed = WindowThreatExposed(actor, origin);
                 actor.ExposedToThreat |= actor.WindowExposed;
-                if (actor.DirectTarget.IsValid())
+                if (targetLocation != null)
                 {
                     actor.LastDirectTarget = actor.DirectTarget;
                     actor.LastDirectAt = _timing.CurTime;
+                    actor.LastDirectPosition = Transform(actor.DirectTarget).Coordinates;
                 }
                 actor.ThreatScanValidUntil = _timing.CurTime + TimeSpan.FromSeconds(0.5);
                 if (!scan)
@@ -2085,7 +2088,7 @@ public sealed partial class MilitiaOperationSystem
                             actor.RunningSquadOrder?.Task != MilitiaSquadTask.BreachGirder && _timing.CurTime >= actor.NextGrenade)
                             throwers.Add(uid);
                     }
-                    else
+                    else if (!TryShootBlockingFoam(uid, actor, origin))
                         EndGuard(uid);
                 }
             }
@@ -2196,6 +2199,10 @@ public sealed partial class MilitiaOperationSystem
     {
         if (HasPlayerMind(actor.Owner))
             return;
+        // The breach routine validates this one shot against scenery and friendly fire before firing.
+        if (actor.Comp.FoamShotTarget.IsValid() && args.Used.Owner == actor.Comp.PrimaryWeapon &&
+            args.Used.Comp.Target == actor.Comp.FoamShotTarget)
+            return;
         if (!SquadMember(actor.Owner) || BarrierClimbBusy(actor.Owner) || actor.Comp.InLockerFootprint || actor.Comp.MedicalRefill != null || actor.Comp.DoorPry != null || actor.Comp.ReloadUntil != null || actor.Comp.Patient.IsValid() || ReceivingTreatment(actor.Owner) ||
             MedicSupportPriority(actor.Comp) || actor.Comp.RunningSquadOrder?.Task == MilitiaSquadTask.BreachGirder ||
             !TryComp<NPCRangedCombatComponent>(actor.Owner, out var ranged) ||
@@ -2282,7 +2289,7 @@ public sealed partial class MilitiaOperationSystem
     }
 
     private bool SquadFireLaneBlocked(EntityUid uid, EntityUid target, MapCoordinates origin, MapCoordinates destination,
-        float reflectionSpread, out bool blockedByReflector)
+        float reflectionSpread, out bool blockedByReflector, bool? energyShot = null)
     {
         blockedByReflector = false;
         var delta = destination.Position - origin.Position;
@@ -2291,14 +2298,14 @@ public sealed partial class MilitiaOperationSystem
         var direction = Vector2.Normalize(delta);
         var distance = MathF.Max(24f, delta.Length() + 0.65f);
         var shooterVelocity = _squadPhysics.GetMapLinearVelocity(new EntityCoordinates(uid, Vector2.Zero));
-        var energyShot = TryComp<MilitiaOperationActorComponent>(uid, out var actor) && UsingSecondary(actor);
+        var reflectsEnergy = energyShot ?? (TryComp<MilitiaOperationActorComponent>(uid, out var actor) && UsingSecondary(actor));
         foreach (var other in _squadLookup.GetEntitiesInRange<NpcFactionMemberComponent>(origin, distance))
         {
             if (other.Owner == uid || other.Owner == target || TerminatingOrDeleted(other.Owner) ||
                 CompOrNull<RequireProjectileTargetComponent>(other.Owner)?.Active == true)
                 continue;
             var friendly = !_mobs.IsDead(other.Owner) && _factions.IsEntityFriendly(uid, (other.Owner, other.Comp));
-            var hasReflector = HasRangedReflector(other.Owner, energyShot);
+            var hasReflector = HasRangedReflector(other.Owner, reflectsEnergy);
             if (!friendly && !hasReflector)
                 continue;
             var offset = _transform.GetWorldPosition(other.Owner) - origin.Position;

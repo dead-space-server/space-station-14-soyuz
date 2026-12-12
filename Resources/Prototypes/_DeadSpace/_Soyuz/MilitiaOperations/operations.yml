@@ -83,6 +83,9 @@
   name: ящик ведомственного снабжения
   description: Имущество, выделенное милиции по заявке оперативного подразделения.
 
+- type: tag
+  id: MilitiaWehResistance
+
 - type: entity
   id: MilitiaOperationRaiderBase
   parent: MobSyndicateFootsoldier

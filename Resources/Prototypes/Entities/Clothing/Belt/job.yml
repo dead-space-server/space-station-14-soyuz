@@ -283,7 +283,6 @@
   - type: Storage
     whitelist:
       tags:
-      - PlantAnalyzer
       - BotanyShovel
       - BotanyHatchet
       - PlantBGone
@@ -292,6 +291,7 @@
       - CigPack
       - Dropper
       components:
+      - PlantAnalyzer # DS14-Soyuz
       - BotanySampleTaker
       - BotanyHoe
       - Seed

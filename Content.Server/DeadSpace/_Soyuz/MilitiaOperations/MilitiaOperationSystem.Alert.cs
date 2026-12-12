@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Content.Server.NPC.Systems;
+using Content.Shared.Doors.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
@@ -107,8 +108,9 @@ public sealed partial class MilitiaOperationSystem
         // Being able to answer with a laser does not make a blocked primary firing lane safe.
         var weapon = UsingSecondary(actor.Comp) ? actor.Comp.PrimaryWeapon : actor.Comp.Weapon;
         var range = attacker is { } shooter ? CombatVision(actor.Comp, shooter) : CombatVision(actor.Comp);
-        if (Vector2.DistanceSquared(position.Position, source.Position) <= range * range &&
-            sameGrid && !FindTransparentBarrier(position, source, includeGirders: true).IsValid() &&
+        var localThreat = sameGrid && Vector2.DistanceSquared(position.Position, source.Position) <= range * range;
+        var barrier = localThreat ? FindTransparentBarrier(position, source, includeGirders: true) : EntityUid.Invalid;
+        if (localThreat && !barrier.IsValid() &&
             !SquadShotBlocked(actor.Owner, EntityUid.Invalid, position, source, GetShotCollision(weapon), 0f))
             return;
         RememberWindowThreat(actor.Owner, actor.Comp, source);
@@ -123,6 +125,10 @@ public sealed partial class MilitiaOperationSystem
         actor.Comp.ExposedToThreat = true;
         if (!wasEscaping)
         {
+            var glass = barrier.IsValid() && (_squadTags.HasTag(barrier, WindowTag) ||
+                TryComp<DoorComponent>(barrier, out var door) && !door.Occludes);
+            _squadSpeech.Report(actor.Owner, glass ? MilitiaSpeechKind.ThroughGlass : MilitiaSpeechKind.UnderFire,
+                attacker ?? EntityUid.Invalid, source);
             // Interrupt an idle/combat plan once on entering danger, not on every incoming laser tick.
             actor.Comp.NextRangedRetreatSearch = TimeSpan.Zero;
             actor.Comp.RetreatRetryAfter = TimeSpan.Zero;

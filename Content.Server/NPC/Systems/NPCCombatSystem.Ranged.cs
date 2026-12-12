@@ -175,6 +175,20 @@ public sealed partial class NPCCombatSystem
 
             comp.ShootAccumulator += frameTime;
 
+            // DS14-Soyuz-start: remember partial aim only for the current militia target and weapon.
+            if (TryComp<MilitiaOperationActorComponent>(uid, out var actor) &&
+                actor.RecentRangedAim.Target == comp.Target && actor.RecentRangedAim.Weapon == gun.Owner)
+            {
+                var now = _timing.CurTime;
+                ref var memory = ref actor.RecentRangedAim;
+                if (!oldInLos && memory.Until > now)
+                    comp.ShootAccumulator += memory.Elapsed;
+
+                memory.Elapsed = MathF.Min(comp.ShootAccumulator, MilitiaOperationSystem.MaximumRememberedAim);
+                memory.Until = now + MilitiaOperationSystem.RecentContactDuration;
+            }
+            // DS14-Soyuz-end
+
             if (comp.ShootAccumulator < comp.ShootDelay)
             {
                 continue;
@@ -182,7 +196,7 @@ public sealed partial class NPCCombatSystem
 
             // DS14-Soyuz-start
             var targetSpot = GetRangedTargetSpot(gun, targetPos, targetBody.LinearVelocity, distance);
-            if (targetSpot != targetPos && TryComp<MilitiaOperationActorComponent>(uid, out var actor) &&
+            if (targetSpot != targetPos && actor != null &&
                 AimDirectlyAtErraticTarget(actor, comp.Target, targetXform.Coordinates))
                 targetSpot = targetPos;
             // DS14-Soyuz-end

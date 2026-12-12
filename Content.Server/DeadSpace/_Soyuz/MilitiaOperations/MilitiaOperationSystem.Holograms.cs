@@ -404,6 +404,8 @@ public sealed partial class MilitiaOperationSystem
 
     private void RepositionBlockedFire(EntityUid uid, MilitiaOperationActorComponent actor)
     {
+        if (actor.FireBlockedUntil <= _timing.CurTime && actor.DirectTarget.IsValid())
+            _squadSpeech.Report(uid, MilitiaSpeechKind.BlockedSector, actor.DirectTarget);
         actor.FireBlockedUntil = _timing.CurTime + TimeSpan.FromSeconds(4);
         if (_timing.CurTime < actor.NextFireReposition ||
             actor.SquadOrder is { } order && order.Until > _timing.CurTime &&

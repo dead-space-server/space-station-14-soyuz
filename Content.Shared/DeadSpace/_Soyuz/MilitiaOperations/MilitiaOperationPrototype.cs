@@ -67,6 +67,7 @@ public sealed partial class MilitiaProtectionSet
 {
     [DataField(required: true)] public EntProtoId Suit;
     [DataField(required: true)] public EntProtoId Helmet;
+    [DataField] public float Weight = 1f;
 }
 
 [DataDefinition]

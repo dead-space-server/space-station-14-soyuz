@@ -20,6 +20,7 @@ using Content.Shared.DeadSpace._Soyuz.RepairOrders;
 using Content.Shared.Interaction;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.StepTrigger.Systems;
@@ -53,6 +54,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
     [Dependency] private readonly RepairOrderRewardSystem _rewards = default!;
     [Dependency] private readonly RepairOrderRewardDeliverySystem _delivery = default!;
     [Dependency] private readonly ShuttleSystem _shuttles = default!;
+    [Dependency] private readonly MilitiaSquadSpeechSystem _squadSpeech = default!;
 
     private ISawmill _log = default!;
     private TimeSpan _nextUpdate;
@@ -106,6 +108,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         SubscribeLocalEvent<MilitiaOperationGridComponent, GridSplitEvent>(OnSplit);
         SubscribeLocalEvent<MilitiaOperationTargetComponent, EntityTerminatingEvent>(OnTargetTerminating);
         SubscribeLocalEvent<MilitiaOperationActorComponent, DamageChangedEvent>(OnActorDamaged);
+        SubscribeLocalEvent<MilitiaOperationActorComponent, MobStateChangedEvent>(OnActorDeathLoot);
         SubscribeLocalEvent<DamageOnTriggerComponent, StepTriggerAttemptEvent>(OnActorShardStep);
         SubscribeLocalEvent<Content.Shared.Projectiles.ProjectileComponent, Content.Shared.Projectiles.ProjectileHitEvent>(OnActorProjectileHit);
         SubscribeLocalEvent<MilitiaOperationActorComponent, Content.Shared.Weapons.Hitscan.Events.HitscanRaycastStrikeEvent>(OnActorHitscanHit);
@@ -530,6 +533,10 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         foreach (var fragment in args.NewGrids)
         {
             MarkGrid(fragment, grid.Comp.Controller, grid.Comp.Operation);
+            // Split grids retain the original local tile indices. Consumers also check that the tile still exists.
+            var marker = Comp<MilitiaOperationGridComponent>(fragment);
+            marker.InteriorTiles = grid.Comp.InteriorTiles;
+            marker.InteriorDoorways = grid.Comp.InteriorDoorways;
             if (TryComp<MilitiaOperationStateComponent>(grid.Comp.Controller, out var state))
             {
                 if (state.Active is { } active && active.Id == grid.Comp.Operation)
@@ -690,6 +697,8 @@ public sealed partial class MilitiaOperationGridComponent : Component
 {
     public EntityUid Controller;
     public Guid Operation;
+    internal IReadOnlySet<Vector2i> InteriorTiles = new HashSet<Vector2i>();
+    internal IReadOnlySet<Vector2i> InteriorDoorways = new HashSet<Vector2i>();
 }
 
 [RegisterComponent]

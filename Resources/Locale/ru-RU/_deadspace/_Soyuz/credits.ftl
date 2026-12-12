@@ -1,4 +1,4 @@
-credits-window-title = Советский кредит
+soyuz-credits-window-title = Советский кредит
 credits-admin-title = Советский кредит: управление
 credits-menu-button-tooltip = Советский кредит
 credits-admin-menu-tab = Кредиты

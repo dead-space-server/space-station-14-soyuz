@@ -1623,23 +1623,6 @@
   id: XenoborgModuleScout # Cyborg module category for evil scout xenoborg
 
 - type: Tag
-  id: XenoborgModuleEngi # Cyborg module category for evil engineer xenoborg
-
-- type: Tag
-  id: XenoborgModuleGeneric # Cyborg module category for evil xenoborg
-
-- type: Tag
-  id: XenoborgModuleHeavy # Cyborg module category for evil heavy xenoborg
-
-# DS14-start
-- type: Tag
-  id: XenoborgModuleMiner
-# DS14-end
-
-- type: Tag
-  id: XenoborgModuleScout # Cyborg module category for evil scout xenoborg
-
-- type: Tag
   id: XenoborgModuleStealth # Cyborg module category for evil stealth xenoborg
 
 - type: Tag

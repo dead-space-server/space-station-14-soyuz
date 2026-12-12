@@ -83,7 +83,7 @@
   name: ящик ведомственного снабжения
   description: Имущество, выделенное милиции по заявке оперативного подразделения.
 
-- type: tag
+- type: Tag
   id: MilitiaWehResistance
 
 - type: entity

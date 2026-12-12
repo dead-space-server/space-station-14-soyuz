@@ -7,6 +7,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.Mind;
 using Content.Server.EUI;
 using Content.Server.Preferences.Managers;
+using Content.Server.Antag.Components;
 using Content.Shared.DeadSpace._Soyuz.GhostBar;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.CombatMode.Pacification;
@@ -180,6 +181,7 @@ public sealed partial class GhostBarSystem : EntitySystem
         var mob = Spawn(species.Prototype, spawnCoords.Value);
         EnsureComp<GhostBarPlayerComponent>(mob);
         EnsureComp<GodmodeComponent>(mob);
+        EnsureComp<AntagImmuneComponent>(Mob);
 
         var pacified = AddComp<PacifiedComponent>(mob);
         typeof(PacifiedComponent).GetField(nameof(PacifiedComponent.DisallowAllCombat))?.SetValue(pacified, true);

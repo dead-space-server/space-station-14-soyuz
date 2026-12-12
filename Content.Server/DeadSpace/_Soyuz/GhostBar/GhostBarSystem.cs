@@ -181,7 +181,7 @@ public sealed partial class GhostBarSystem : EntitySystem
         var mob = Spawn(species.Prototype, spawnCoords.Value);
         EnsureComp<GhostBarPlayerComponent>(mob);
         EnsureComp<GodmodeComponent>(mob);
-        EnsureComp<AntagImmuneComponent>(Mob);
+        EnsureComp<AntagImmuneComponent>(mob);
 
         var pacified = AddComp<PacifiedComponent>(mob);
         typeof(PacifiedComponent).GetField(nameof(PacifiedComponent.DisallowAllCombat))?.SetValue(pacified, true);

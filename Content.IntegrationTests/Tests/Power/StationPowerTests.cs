@@ -32,12 +32,14 @@ public sealed class StationPowerTests
         "Cog",
         "Convex",
         "Core",
-        "CorvaxAstra",
-        "CorvaxAvrite",
-        "CorvaxDelta",
+        // DS14-Soyuz-start
+        // "CorvaxAstra",
+        // "CorvaxAvrite",
+        // "CorvaxDelta",
+        // DS14-Soyuz-end
         // "CorvaxPaper", // APC overloaded
-        "CorvaxSilly",
-        "CorvaxSpectrum",
+        "Silly", // DS14-Soyuz
+        // "CorvaxSpectrum", // DS14-Soyuz
         "Elkridge",
         // "Exo", // map removed
         "Fland",
@@ -56,7 +58,7 @@ public sealed class StationPowerTests
         // "Relic", // map removed
         "Snowball",
         "Reach",
-        "SoyuzSaltern", // DS14-Soyuz
+        "Saltern", // DS14-Soyuz
         "Train",
         "DsTram2", // guess what? DS14
         "GeneralStaff" // DS14-Soyuz

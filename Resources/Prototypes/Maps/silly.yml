@@ -1,5 +1,5 @@
 - type: gameMap
-  id: SoyuzSilly
+  id: Silly
   mapName: 'Остров "Силли"' #DS14-Soyuz local
   mapPath: /Maps/_Soyuz/S1_Silly.yml
   maxRandomOffset: 0
@@ -7,7 +7,7 @@
   minPlayers: 0 #DS14-Soyuz
   maxPlayers: 20
   stations:
-    SoyuzSilly:
+    Silly:
       stationProto: StandardNanotrasenStation
       components:
         - type: StationNameSetup

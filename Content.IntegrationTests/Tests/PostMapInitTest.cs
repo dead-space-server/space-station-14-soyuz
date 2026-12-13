@@ -126,7 +126,7 @@ namespace Content.IntegrationTests.Tests
             "CorvaxPaper",
             "CorvaxPearl",
             // "CorvaxGlacier", // DS14-Soyuz disabled
-            "SoyuzSilly", // DS14-Soyuz
+            "Silly", // DS14-Soyuz
             // "CorvaxSpectrum", // DS14-Soyuz disabled
             "Elkridge",
             "Fland",
@@ -142,7 +142,7 @@ namespace Content.IntegrationTests.Tests
             "Packed",
             "Plasma",
             "Reach",
-            "SoyuzSaltern",
+            "Saltern",
             "Snowball",
             "Serpentcrest",
             "Train",

@@ -166,7 +166,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         var consoles = EntityQueryEnumerator<MilitiaOperationConsoleComponent>();
         while (consoles.MoveNext(out var uid, out var console))
         {
-            if (EnsureOperationState(console.Config) is not { } state || state.Comp.Busy)
+            if (GetOperationState(console.Config) is not { } state || state.Comp.Busy)
                 continue;
             try
             {
@@ -185,16 +185,25 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
             CleanupPreparationMap(map);
     }
 
-    private Entity<MilitiaOperationStateComponent>? EnsureOperationState(ProtoId<MilitiaOperationConfigPrototype> configId)
+    private Entity<MilitiaOperationStateComponent>? GetOperationState(ProtoId<MilitiaOperationConfigPrototype> configId)
     {
-        if (!_prototypes.TryIndex(configId, out var config))
-            return null;
         if (_operationControllers.TryGetValue(configId, out var owner) && !TerminatingOrDeleted(owner) &&
             !EntityManager.IsQueuedForDeletion(owner) && TryComp<MilitiaOperationStateComponent>(owner, out var existing))
             return (owner, existing);
 
+        return null;
+    }
+
+    // The controller outlives individual consoles. Only create it when a user opens the first one.
+    private Entity<MilitiaOperationStateComponent>? EnsureOperationState(ProtoId<MilitiaOperationConfigPrototype> configId)
+    {
+        if (GetOperationState(configId) is { } existing)
+            return existing;
+        if (!_prototypes.TryIndex(configId, out var config))
+            return null;
+
         var offers = ReplenishOffers(Array.Empty<MilitiaPendingOperation>(), config);
-        owner = Spawn(null, MapCoordinates.Nullspace);
+        var owner = Spawn(null, MapCoordinates.Nullspace);
         var state = EnsureComp<MilitiaOperationStateComponent>(owner);
         state.Config = configId;
         state.Offers.AddRange(offers);
@@ -262,7 +271,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
     private void OnRequest(Entity<MilitiaOperationConsoleComponent> console, ref MilitiaOperationRequest args)
     {
         if (!CanUseConsole(console.Owner, args.Actor) ||
-            EnsureOperationState(console.Comp.Config) is not { } controller || args.Token == Guid.Empty ||
+            GetOperationState(console.Comp.Config) is not { } controller || args.Token == Guid.Empty ||
             !_prototypes.TryIndex(console.Comp.Config, out var config))
         {
             SendOperationResult(console.Owner, args.Actor, false, "militia-operation-unavailable", args.Token);
@@ -419,7 +428,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
 
     private void OnDocumentInserted(Entity<MilitiaOperationConsoleComponent> console, ref EntInsertedIntoContainerMessage args)
     {
-        if (args.Container.ID == DocumentSlot && EnsureOperationState(console.Comp.Config) is { } state)
+        if (args.Container.ID == DocumentSlot && GetOperationState(console.Comp.Config) is { } state)
             TryReceiveEvidence(console.Owner, state, args.Entity);
     }
 

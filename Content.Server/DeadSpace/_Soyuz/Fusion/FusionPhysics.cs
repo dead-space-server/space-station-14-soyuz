@@ -44,8 +44,6 @@ public static class FusionPhysics
         var balance = 2 * fuel / MathF.Max(0.001f, c.Deuterium + c.Tritium);
         var purity = 1 / (1 + c.Helium / c.FuelCapacity);
         c.Stability = balance * purity * c.Confinement * c.Integrity;
-        if (field < c.MinField && c.Energy > 0)
-            Shutdown(c);
 
         var heater = c.Scram || field < c.MinField || fuel <= 0 ? 0 :
             MathF.Min(c.Load, c.HeaterLoad * c.Heater / 100) * c.Coupling;
@@ -66,11 +64,15 @@ public static class FusionPhysics
         if (c.Scram)
             loss += c.Energy * c.QuenchRate * 0.2f;
         var released = MathF.Min(c.Energy, loss * dt);
-        if (c.Scram && c.Energy - released < 0.1f)
+        // Loss of confinement dissipates the plasma without resetting the operator's controls.
+        if ((c.Scram || field < c.MinField) && c.Energy - released < 0.1f)
         {
             released = c.Energy;
-            c.Field = 0;
-            c.Scram = false;
+            if (c.Scram)
+            {
+                c.Field = 0;
+                c.Scram = false;
+            }
         }
         c.Energy -= released;
         c.Heat = c.Load - heater + released / dt;
@@ -85,18 +87,16 @@ public static class FusionPhysics
 
     public static void Capture(FusionChamberComponent c, NeutronConverterComponent m, float dt)
     {
-        var derate = Math.Clamp((m.Critical - m.Temperature) / (m.Critical - m.Warning), 0, 1);
-        // Avoid asymptotic operation just below cutoff when the loop is completely dry.
-        m.DryTime = m.Flow <= 0 && m.Temperature >= m.Warning && c.Burn > 0 ? m.DryTime + dt : 0;
-        if (m.Temperature >= m.Critical || m.DryTime >= m.MaxDryTime)
-            m.Tripped = true;
-
-        m.Absorbed = m.Enabled && !m.Tripped
-            ? MathF.Min(c.Neutrons / 4, m.MaxAbsorption) * derate * m.Integrity : 0;
+        m.Absorbed = m.Enabled
+            ? MathF.Min(c.Neutrons / 4, m.MaxAbsorption) * m.Integrity : 0;
         m.Offered = MathF.Min(m.MaxOutput, m.Absorbed * Math.Clamp(m.Efficiency, 0, 1));
         m.Pending = m.Offered * dt;
         m.Contact = Exchange(c.Hull, m.Temperature, c.HullCapacity, m.Capacity,
-            m.Conductance * dt * derate * m.Integrity) / dt;
+            m.Conductance * dt * m.Integrity) / dt;
+        // A live converter channels part of the wall transfer into the irradiated
+        // gas. With no neutron flux, only passive cooling of the casing remains.
+        var directContact = MathF.Min(m.Contact * Math.Clamp(m.DirectContactFraction, 0, 1), m.Absorbed);
+        m.DirectHeat = (m.Absorbed - m.Offered + directContact) * dt;
         c.Hull -= m.Contact * dt / c.HullCapacity;
         m.Temperature += (m.Absorbed - m.Offered + m.Contact) * dt / m.Capacity;
     }
@@ -108,8 +108,20 @@ public static class FusionPhysics
         m.Pending = Positive(m.Pending);
         var used = MathF.Min(m.Pending, Positive(supplied * dt));
         m.Delivered = used / dt;
+        m.DirectHeat += m.Pending - used;
         m.Temperature += (m.Pending - used) / m.Capacity;
         m.Pending = m.Absorbed = m.Contact = m.Offered = 0;
+    }
+
+    public static float RuptureIntensity(FusionChamberComponent c)
+    {
+        var excess = Positive(c.Hull - Atmospherics.T20C) * c.HullCapacity + Positive(c.Energy);
+        var limit = (c.Critical - Atmospherics.T20C) * c.HullCapacity;
+        if (limit <= 0)
+            return 0;
+
+        var fraction = Math.Clamp(excess / limit, 0, 1);
+        return c.MaxRupture * fraction * fraction;
     }
 
     public static float Room(GasMixture output, float limit, float temperature) =>
@@ -122,16 +134,25 @@ public static class FusionPhysics
             return 0;
         var delta = input.Pressure - output.Pressure;
         var hot = MathF.Max(m.Temperature, MathF.Max(input.Temperature, output.Temperature));
+        if (m.DirectHeat > 0)
+            hot = MathF.Max(hot, m.StreamLimit);
         var equilibrium = delta / (Atmospherics.R * (input.Temperature / input.Volume + hot / output.Volume));
-        return Positive(MathF.Min(equilibrium, MathF.Min(m.MaxFlow, delta * m.FlowConductance) * (m.Valve / 100f) * dt));
+        return Positive(MathF.Min(equilibrium, MathF.Min(m.MaxFlow, delta * m.FlowConductance) * dt));
     }
 
     public static float HeatGas(NeutronConverterComponent m, GasMixture packet, float capacity)
     {
         if (capacity <= 0 || !float.IsFinite(capacity))
             return 0;
-        var heat = Exchange(MathF.Min(Atmospherics.Tmax, m.Temperature), packet.Temperature,
+        // First exchange heat with the casing, then deposit this tick's unconverted
+        // neutron energy directly in the stream. Both transfers debit the same reservoir.
+        var direct = Math.Clamp(m.DirectHeat, 0, m.Temperature * m.Capacity);
+        m.DirectHeat = 0;
+        var casing = m.Temperature - direct / m.Capacity;
+        var heat = Exchange(MathF.Min(Atmospherics.Tmax, casing), packet.Temperature,
             m.Capacity, capacity, capacity * m.GasTransfer);
+        var room = (MathF.Min(m.StreamLimit, Atmospherics.Tmax) - packet.Temperature) * capacity;
+        heat += Math.Clamp(room - heat, 0, direct);
         packet.Temperature += heat / capacity;
         m.Temperature -= heat / m.Capacity;
         return heat;

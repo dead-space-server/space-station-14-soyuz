@@ -86,11 +86,10 @@ public sealed partial class FusionSystem : EntitySystem
         {
             Settle(m, supply.Net != null ? supply.CurrentSupply / Mega : 0, frameTime);
             Cool(uid, m, frameTime);
+            // Without flow the unused energy stays in the casing as ordinary heat.
+            m.DirectHeat = 0;
             if (m.Temperature >= m.Critical)
-            {
-                m.Tripped = true;
                 m.Integrity = MathF.Max(0, m.Integrity - m.DamageRate * frameTime);
-            }
             m.Integrity = MathF.Min(m.Integrity, Integrity(uid));
             if (m.Integrity <= 0)
                 QueueDel(uid);
@@ -110,6 +109,18 @@ public sealed partial class FusionSystem : EntitySystem
             _elapsed %= 0.5f;
             Refresh();
         }
+        else
+        {
+            // Acknowledge controls after the physics step without adding extra graph samples.
+            foreach (var uid in _changedControls)
+            {
+                if (TryComp(uid, out FusionConsoleComponent? console))
+                    RefreshConsole(uid, console);
+                else if (TryComp(uid, out IsotopeSeparatorComponent? separator))
+                    RefreshSeparator(uid, separator);
+            }
+        }
+        _changedControls.Clear();
     }
 
     private float Integrity(EntityUid uid) => TryComp(uid, out DamageableComponent? damage)
@@ -198,15 +209,12 @@ public sealed partial class FusionSystem : EntitySystem
 
         c.Integrity = MathF.Min(c.Integrity, Integrity(uid));
         if (c.Hull >= c.Critical)
-        {
-            FusionPhysics.Shutdown(c);
-            c.Integrity -= dt * c.DamageRate * c.Hull / c.Critical;
-        }
+            c.Integrity = MathF.Max(0, c.Integrity - dt * c.DamageRate * c.Hull / c.Critical);
         if (c.Integrity > 0 || TerminatingOrDeleted(uid))
             return;
-        var stored = c.Energy + Positive(c.Hull - Atmospherics.T20C) * c.HullCapacity;
-        if (stored > 0)
-            _explosion.QueueExplosion(uid, "Default", MathF.Min(c.MaxRupture, stored / 500), 3, 10);
+        var intensity = RuptureIntensity(c);
+        if (intensity > 0)
+            _explosion.QueueExplosion(uid, "Default", intensity, 5, 100);
         QueueDel(uid);
     }
 

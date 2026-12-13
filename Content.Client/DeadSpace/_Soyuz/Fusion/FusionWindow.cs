@@ -42,12 +42,12 @@ internal abstract class FusionWindow : FancyWindow
         ContentsContainer.AddChild(Body);
     }
 
-    internal abstract void Display(FusionUiState state, Angle rotation);
+    internal abstract void Display(FusionUiState state);
 
-    protected void Send(FusionCommand command, int value, int slot = -1)
+    protected void Send(FusionCommand command, int value)
     {
-        if (Data.Connected && (!Data.Scram || command == FusionCommand.Valve))
-            _send(new FusionControlMessage(command, value, Data.Target, slot));
+        if (Data.Connected && !Data.Scram)
+            _send(new FusionControlMessage(command, value, Data.Target));
     }
 
     protected static string T(string key) => Loc.GetString("fusion-" + key);
@@ -113,6 +113,11 @@ internal abstract class FusionWindow : FancyWindow
     protected static Label Reading(BoxContainer parent, string key, Color? color = null)
     {
         var row = Row();
+        if (key is "density" or "delivered" or "available" or "return")
+        {
+            row.MouseFilter = MouseFilterMode.Stop;
+            row.ToolTip = T(key + "-tip");
+        }
         var label = Caption(T(key), Muted);
         label.HorizontalExpand = true;
         var number = Caption("", color, StyleClass.LabelMonospaceText);
@@ -122,9 +127,9 @@ internal abstract class FusionWindow : FancyWindow
         return number;
     }
 
-    protected static void SetAction(Button button, bool running, string? key = null)
+    protected static void SetAction(Button button, bool running)
     {
-        button.Text = T(key ?? (running ? "disable" : "enable"));
+        button.Text = T(running ? "disable" : "enable");
         button.RemoveStyleClass(running ? StyleClass.Positive : StyleClass.Negative);
         button.AddStyleClass(running ? StyleClass.Negative : StyleClass.Positive);
     }

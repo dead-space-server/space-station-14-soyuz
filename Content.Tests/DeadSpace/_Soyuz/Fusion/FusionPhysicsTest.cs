@@ -73,11 +73,11 @@ public sealed class FusionPhysicsTest
         var c = Hot();
         var before = c.Energy + c.Hull * c.HullCapacity;
         Advance(c, c.Demand, 1);
-        Assert.That(c.Power, Is.EqualTo(200));
-        Assert.That(c.Neutrons, Is.EqualTo(160));
-        Assert.That(c.Deuterium, Is.EqualTo(2.75f));
-        Assert.That(c.Tritium, Is.EqualTo(2.75f));
-        Assert.That(c.Helium, Is.EqualTo(0.25f));
+        Assert.That(c.Power, Is.EqualTo(400));
+        Assert.That(c.Neutrons, Is.EqualTo(360));
+        Assert.That(c.Deuterium, Is.EqualTo(2.5f));
+        Assert.That(c.Tritium, Is.EqualTo(2.5f));
+        Assert.That(c.Helium, Is.EqualTo(0.5f));
         var total = 0f;
         var heat = 0f;
         for (var i = 0; i < 4; i++)
@@ -85,7 +85,7 @@ public sealed class FusionPhysicsTest
             var m = new NeutronConverterComponent { Temperature = 3500 };
             Capture(c, m, 1);
             Assert.That(m.Contact, Is.Positive);
-            Assert.That(m.Absorbed, Is.EqualTo(40));
+            Assert.That(m.Absorbed, Is.EqualTo(90));
             Assert.That(m.Offered, Is.EqualTo(30));
             total += m.Offered;
             Settle(m, accepted, 1);
@@ -108,51 +108,84 @@ public sealed class FusionPhysicsTest
         var empty = new GasMixture(1200);
         Assert.That(CoolantAmount(m, empty, gas, 1), Is.Zero);
         Assert.That(CoolantAmount(m, gas, gas, 1), Is.Zero);
-        Assert.That(CoolantAmount(m, gas, empty, 1), Is.GreaterThan(0).And.LessThanOrEqualTo(70));
-        var flow = CoolantAmount(m, gas, empty, 1);
-        m.Valve = 50;
-        Assert.That(CoolantAmount(m, gas, empty, 1), Is.EqualTo(flow / 2).Within(0.001));
-        m.Valve = 0;
-        Assert.That(CoolantAmount(m, gas, empty, 1), Is.Zero);
-        var packet = gas.Remove(40);
-        HeatGas(m, packet, 40 * 200 / Mega);
-        Assert.That(packet.Temperature, Is.EqualTo(3200).Within(0.1));
+        Assert.That(CoolantAmount(m, gas, empty, 1), Is.EqualTo(m.MaxFlow));
+        var packet = gas.Remove(10);
+        var heat = HeatGas(m, packet, 10 * 200 / Mega);
+        Assert.That(packet.Temperature, Is.EqualTo(3440).Within(0.1));
         Assert.That(packet.Temperature, Is.LessThan(m.Temperature));
-        Assert.That((3500 - m.Temperature) * m.Capacity, Is.EqualTo(21.6f).Within(0.001));
+        Assert.That((3500 - m.Temperature) * m.Capacity, Is.EqualTo(heat).Within(0.001));
         Assert.That(Exchange(1000, 2000, 1, 1, 1), Is.Zero);
     }
 
+    [TestCase(30)]
+    [TestCase(0)]
+    public void DirectHeatingDebitsOnlyCapturedEnergy(float accepted)
+    {
+        const float dt = 1f / 30;
+        var c = Hot();
+        c.Burn = c.MaxBurn;
+        var m = new NeutronConverterComponent { Temperature = 3400 };
+        var before = m.Temperature * m.Capacity + c.Hull * c.HullCapacity;
+        Capture(c, m, dt);
+        var absorbed = m.Absorbed * dt;
+        Settle(m, accepted, dt);
+        var gas = new GasMixture(200) { Temperature = 500 };
+        gas.SetMoles(Gas.Plasma, m.MaxFlow * dt);
+        var capacity = gas.TotalMoles * 200 / Mega;
+        var transferred = HeatGas(m, gas, capacity);
+        Assert.That(gas.Temperature, Is.InRange(38000, 60000));
+        Assert.That(transferred, Is.EqualTo((gas.Temperature - 500) * capacity).Within(0.001));
+        Assert.That(c.Hull * c.HullCapacity + m.Temperature * m.Capacity + transferred + m.Delivered * dt,
+            Is.EqualTo(before + absorbed).Within(0.002));
+        Assert.That(m.DirectHeat, Is.Zero);
+    }
+
     [Test]
-    public void NoCoolantTripsConverter()
+    public void RuptureDependsOnStoredHeat()
+    {
+        var c = new FusionChamberComponent { Hull = Atmospherics.T20C };
+        Assert.That(RuptureIntensity(c), Is.Zero);
+        c.Hull = c.Warning;
+        Assert.That(RuptureIntensity(c), Is.GreaterThan(0).And.LessThan(30000));
+        c.Hull = c.Critical;
+        Assert.That(RuptureIntensity(c), Is.EqualTo(30000));
+    }
+
+    [Test]
+    public void HotConverterStaysEnabledUntilManuallyDisabled()
     {
         var c = Hot();
         c.Burn = c.MaxBurn;
         c.Hull = 7000;
-        var m = new NeutronConverterComponent { Temperature = 4490 };
-        Capture(c, m, 1);
-        Settle(m, 0, 1);
-        Capture(c, m, 1);
-        Assert.That(m.Offered, Is.GreaterThan(0).And.LessThan(30));
+        var m = new NeutronConverterComponent();
         m.Temperature = m.Critical;
         Capture(c, m, 1);
-        Assert.That(m.Tripped, Is.True);
+        Assert.That(m.Enabled, Is.True);
+        Assert.That(m.Offered, Is.EqualTo(m.MaxOutput));
+        Assert.That(m.Contact, Is.Positive);
+        Settle(m, m.Offered, 1);
+        m.Enabled = false;
+        Capture(c, m, 1);
+        Assert.That(m.Absorbed, Is.Zero);
         Assert.That(m.Offered, Is.Zero);
-        Assert.That(m.Contact, Is.Zero);
     }
 
     [TestCase(true)]
     [TestCase(false)]
-    public void QuenchRetainsHeat(bool blackout)
+    public void OnlyManualQuenchResetsControls(bool blackout)
     {
         var c = Hot();
-        c.Feed = c.Heater = 100;
+        c.Feed = c.TritiumFeed = c.Heater = 100;
         if (!blackout)
             FusionPhysics.Shutdown(c);
         Advance(c, blackout ? 0 : c.Demand, 1);
         Assert.That(c.Energy, Is.GreaterThan(0).And.LessThan(1200));
         Assert.That(c.Hull, Is.GreaterThan(4500));
-        Assert.That(c.Burn + c.Heater + c.Feed, Is.Zero);
-        Assert.That(c.Scram, Is.True);
+        Assert.That(c.Burn, Is.Zero);
+        Assert.That(c.Heater, Is.EqualTo(blackout ? 100 : 0));
+        Assert.That(c.Feed, Is.EqualTo(blackout ? 100 : 0));
+        Assert.That(c.TritiumFeed, Is.EqualTo(blackout ? 100 : 0));
+        Assert.That(c.Scram, Is.EqualTo(!blackout));
         Assert.That(c.Confinement, Is.EqualTo(blackout ? 0 : 1));
     }
 
@@ -191,10 +224,11 @@ public sealed class FusionPhysicsTest
             {
                 Settle(m, m.Offered, dt);
                 output += m.Delivered;
-                m.Flow = 45;
+                m.Flow = m.MaxFlow;
                 var gas = new GasMixture(1200) { Temperature = 500 };
                 gas.SetMoles(Gas.Plasma, m.Flow * dt);
                 HeatGas(m, gas, m.Flow * dt * 200 / Mega);
+                m.Outlet = gas.Temperature;
                 Capture(c, m, dt);
             }
         }
@@ -203,6 +237,7 @@ public sealed class FusionPhysicsTest
         Assert.That(nominal, Is.GreaterThan(ignition).And.LessThan(300));
         Assert.That(c.Hull, Is.InRange(3500, 5000));
         Assert.That(modules[0].Temperature, Is.InRange(3000, 4000));
+        Assert.That(modules[0].Outlet, Is.InRange(38000, 42000));
         Assert.That(output - c.Load, Is.InRange(100, 105));
     }
 

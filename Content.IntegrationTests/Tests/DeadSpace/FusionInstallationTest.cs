@@ -74,7 +74,7 @@ public sealed class FusionInstallationTest
             }
             Assert.That(core.Slots.Where(x => x.HasValue).Distinct().Count(), Is.EqualTo(4));
             Assert.That(separator.Powered, Is.True);
-            Assert.That(separator.Production, Is.EqualTo(separator.SteamRate * separator.Extraction).Within(0.001f));
+            Assert.That(separator.Production, Is.EqualTo(1f).Within(0.001f));
             Assert.That(core.Deuterium, Is.Positive);
             Assert.That(core.Tritium, Is.Positive);
             Assert.That(core.Plasma, Is.Positive);
@@ -102,7 +102,7 @@ public sealed class FusionInstallationTest
         await server.WaitRunTicks(45 * timing.TickRate);
         await server.WaitAssertion(() =>
         {
-            Assert.That(core.Burn, Is.Positive);
+            Assert.That(core.Burn, Is.EqualTo(0.5f).Within(0.002f));
             Assert.That(core.Helium, Is.Positive);
             foreach (var slot in core.Slots)
             {
@@ -110,8 +110,8 @@ public sealed class FusionInstallationTest
                 Assert.That(m.Chamber, Is.EqualTo(chamber));
                 Assert.That(server.System<NodeContainerSystem>().TryGetNode(slot.Value, "outlet", out PipeNode pipe), Is.True);
                 TestContext.Out.WriteLine($"Flow {m.Flow:F1} mol/s, inlet {m.Inlet:F0} K, outlet {m.Outlet:F0} K, pipe {pipe!.Air.Temperature:F0} K, transferred {m.Cooling:F1} MW");
-                Assert.That(m.Outlet, Is.GreaterThan(1500));
-                Assert.That(m.Cooling, Is.GreaterThan(15));
+                Assert.That(m.Outlet, Is.InRange(30000, 60000));
+                Assert.That(m.Cooling, Is.GreaterThan(55));
                 Assert.That(pipe.Air.Temperature, Is.GreaterThan(m.Inlet));
                 Assert.That(m.Delivered, Is.GreaterThan(0).And.LessThanOrEqualTo(30.001f));
             }
@@ -119,6 +119,19 @@ public sealed class FusionInstallationTest
             TestContext.Out.WriteLine($"Full output={delivered} MW, load={core.Load} MW, chamber={core.Plasma} MK");
             Assert.That(delivered, Is.InRange(119f, 120.01f));
             Assert.That(delivered - core.Load, Is.InRange(100f, 105f));
+            core.Hull = core.Critical + 100;
+            var hotModule = em.GetComponent<NeutronConverterComponent>(core.Slots[0]!.Value);
+            hotModule.Temperature = hotModule.Critical + 100;
+        });
+        await server.WaitRunTicks(2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(core.Integrity, Is.LessThan(1));
+            Assert.That(core.Burn, Is.Positive);
+            Assert.That(core.Scram, Is.False);
+            var hotModule = em.GetComponent<NeutronConverterComponent>(core.Slots[0]!.Value);
+            Assert.That(hotModule.Integrity, Is.LessThan(1));
+            Assert.That(hotModule.Delivered, Is.Positive);
             em.DeleteEntity(core.Slots[0]!.Value);
             em.GetComponent<PowerConsumerComponent>(chamber).ClearNet();
         });
@@ -127,6 +140,9 @@ public sealed class FusionInstallationTest
         {
             Assert.That(core.Slots[0], Is.Null);
             Assert.That(core.Burn, Is.Zero);
+            Assert.That(core.Scram, Is.False);
+            Assert.That(core.Field, Is.EqualTo(100));
+            FusionPhysics.Shutdown(core);
             Assert.That(core.Scram, Is.True);
             var mapId = em.GetComponent<TransformComponent>(chamber).MapID;
             var saved = new ResPath("/fusion-roundtrip.yml");

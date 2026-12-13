@@ -65,7 +65,7 @@ public sealed class FusionPowerSystem : EntitySystem
 
                     c.Slots[i] = id;
                     module.Chamber = uid;
-                    if (module.Enabled && !module.Tripped && module.Integrity > 0 && module.Temperature < module.Critical)
+                    if (module.Enabled && module.Integrity > 0)
                         supplier.MaxSupply = Positive(MathF.Min(module.MaxOutput, module.Pending / frameTime) * Mega);
                     break;
                 }

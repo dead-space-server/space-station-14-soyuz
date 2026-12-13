@@ -190,7 +190,6 @@
           Active: { visible: true, state: active }
           Warning: { visible: true, state: warning }
           Hot: { visible: true, state: hot }
-          Trip: { visible: true, state: trip }
           Damaged: { visible: true, state: damaged }
   - type: Fixtures
     fixtures:

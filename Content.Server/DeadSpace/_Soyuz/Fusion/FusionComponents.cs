@@ -14,11 +14,11 @@ public sealed partial class FusionChamberComponent : Component
     [DataField] public float PlasmaCapacity = 12;
     [DataField] public float HullCapacity = 1.5f;
     [DataField] public float FuelCapacity = 3;
-    [DataField] public float FeedRate = 0.26f;
-    [DataField] public float VentRate = 0.5f;
-    [DataField] public float MaxBurn = 0.25f;
+    [DataField] public float FeedRate = 0.52f;
+    [DataField] public float VentRate = 1;
+    [DataField] public float MaxBurn = 0.5f;
     [DataField] public float Yield = 800;
-    [DataField] public float NeutronFraction = 0.8f;
+    [DataField] public float NeutronFraction = 0.9f;
     [DataField] public float EscapeFraction = 0.15f;
     [DataField] public float FieldLoad = 5;
     [DataField] public float RunningLoad = 11;
@@ -31,7 +31,7 @@ public sealed partial class FusionChamberComponent : Component
     [DataField] public float Critical = 8000;
     [DataField] public float DamageRate = 0.025f;
     [DataField] public float RadiationFactor = 0.5f;
-    [DataField] public float MaxRupture = 60;
+    [DataField] public float MaxRupture = 30000;
 
     [DataField] public int Field, Heater, Feed, TritiumFeed, Exhaust;
     [DataField] public float HeatingBandwidth = 0.23f;
@@ -69,26 +69,26 @@ public sealed partial class FusionChamberComponent : Component
 [RegisterComponent]
 public sealed partial class NeutronConverterComponent : Component
 {
-    [DataField] public float Efficiency = 0.75f;
-    [DataField] public float MaxAbsorption = 40;
+    [DataField] public float Efficiency = 1f / 3;
+    [DataField] public float MaxAbsorption = 90;
     [DataField] public float MaxOutput = 30;
     [DataField] public float Capacity = 0.18f;
     [DataField] public float Conductance = 0.0125f;
-    [DataField] public float GasTransfer = 0.9f;
-    [DataField] public int Valve = 100;
-    [DataField] public float MaxFlow = 70;
+    [DataField] public float GasTransfer = 0.98f;
+    [DataField] public float DirectContactFraction = 0.6f;
+    [DataField] public float StreamLimit = 60000;
+    [DataField] public float MaxFlow = 9.4f;
     [DataField] public float FlowConductance = 0.02f;
     [DataField] public float Warning = 4500;
     [DataField] public float Critical = 5500;
     [DataField] public float DamageRate = 0.01f;
-    [DataField] public float MaxDryTime = 20;
-    [DataField] public float DryTime;
     [DataField] public float Temperature = 293.15f;
     [DataField] public float Integrity = 1;
     [DataField] public bool Enabled = true;
-    [DataField] public bool Tripped;
     // Exactly one prepaid packet. The solver takes a fraction, the remainder heats the exchanger.
     [DataField] public float Pending;
+    // Part of the stored module heat eligible for direct transfer during the next flow step (MJ).
+    public float DirectHeat;
     public EntityUid? Chamber;
     public float Offered, Delivered, Absorbed, Contact, Inlet, Outlet, Flow, Cooling, ReturnTemperature;
     public FusionMode Mode;
@@ -97,7 +97,7 @@ public sealed partial class NeutronConverterComponent : Component
 [RegisterComponent]
 public sealed partial class IsotopeSeparatorComponent : Component
 {
-    [DataField] public float SteamRate = 4;
+    [DataField] public float SteamRate = 10;
     [DataField] public float Extraction = 0.1f;
     [DataField] public float Power = 500000;
     [DataField] public float MaxPressure = 4500;

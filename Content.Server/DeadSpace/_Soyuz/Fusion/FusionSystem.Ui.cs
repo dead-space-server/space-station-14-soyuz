@@ -12,6 +12,7 @@ namespace Content.Server.DeadSpace._Soyuz.Fusion;
 
 public sealed partial class FusionSystem
 {
+    private readonly HashSet<EntityUid> _changedControls = new();
     private const FusionUiKey Key = FusionUiKey.Control;
 
     private EntityUid? FindChamber(EntityUid console, FusionConsoleComponent range)
@@ -41,27 +42,26 @@ public sealed partial class FusionSystem
     {
         if (msg.Command == FusionCommand.Separator && Transform(uid).Anchored &&
             _ui.IsUiOpen(uid, Key, msg.Actor) && msg.Target == GetNetEntity(uid) && msg.Value is 0 or 1)
+        {
             s.Enabled = msg.Value == 1;
+            _changedControls.Add(uid);
+        }
     }
 
     private void OnControl(EntityUid uid, FusionConsoleComponent console, FusionControlMessage msg)
     {
         if (msg.Value is < 0 or > 100 || !_ui.IsUiOpen(uid, Key, msg.Actor) ||
             FindChamber(uid, console) is not {} id || GetNetEntity(id) != msg.Target ||
-            !TryComp(id, out FusionChamberComponent? c) || c.Scram && msg.Command != FusionCommand.Valve)
+            !TryComp(id, out FusionChamberComponent? c) || c.Scram)
             return;
 
+        _changedControls.Add(uid);
         switch (msg.Command)
         {
             case FusionCommand.Field: c.Field = msg.Value; break;
             case FusionCommand.Heater: c.Heater = msg.Value; break;
             case FusionCommand.Feed: c.Feed = msg.Value; break;
             case FusionCommand.TritiumFeed: c.TritiumFeed = msg.Value; break;
-            case FusionCommand.Valve when msg.Slot >= 0 && msg.Slot < c.Slots.Length:
-                if (c.Slots[msg.Slot] is {} slot && TryComp(slot, out NeutronConverterComponent? converter) &&
-                    converter.Chamber == id)
-                    converter.Valve = msg.Value;
-                break;
             case FusionCommand.Purge when c.Energy == 0 && c.Heater == 0:
                 // A cold purge sends the actual contents into the exhaust, including unburnt fuel.
                 var pipe = Pipe(id, "helium");
@@ -83,10 +83,7 @@ public sealed partial class FusionSystem
                 if (c.Slots[msg.Value] is not {} module ||
                     !TryComp(module, out NeutronConverterComponent? m) || m.Chamber != id)
                     return;
-                if (m.Tripped && m.Temperature >= m.Warning)
-                    return;
-                m.Enabled = m.Tripped || !m.Enabled;
-                m.Tripped = false;
+                m.Enabled = !m.Enabled;
                 break;
         }
     }
@@ -112,8 +109,7 @@ public sealed partial class FusionSystem
         var modules = EntityQueryEnumerator<NeutronConverterComponent>();
         while (modules.MoveNext(out var uid, out var m))
         {
-            Mode(uid, ref m.Mode, m.Tripped ? FusionMode.Trip :
-                m.Temperature >= m.Warning ? FusionMode.Hot :
+            Mode(uid, ref m.Mode, m.Temperature >= m.Warning ? FusionMode.Hot :
                 m.Integrity < 0.5f ? FusionMode.Damaged :
                 m.Absorbed > 0 && m.Flow <= 0 ? FusionMode.Warning :
                 m.Absorbed > 0 ? FusionMode.Active :
@@ -141,56 +137,62 @@ public sealed partial class FusionSystem
 
         var separators = EntityQueryEnumerator<IsotopeSeparatorComponent>();
         while (separators.MoveNext(out var uid, out var s))
-        {
-            Mode(uid, ref s.Mode, !s.Enabled ? FusionMode.Off :
-                !s.Powered || s.Production <= 0 ? FusionMode.Warning : FusionMode.Active);
-            if (_ui.IsUiOpen(uid, Key))
-                _ui.SetUiState(uid, Key, new FusionUiState
-                {
-                    Separator = true, Target = GetNetEntity(uid), Connected = Transform(uid).Anchored,
-                    Mode = s.Mode, Powered = s.Powered, Running = s.Enabled, Deuterium = s.Production,
-                    IntakeD = s.Steam, OutputPressure = s.OutputPressure,
-                    PressureLimit = s.MaxPressure, Load = s.Power / FusionPhysics.Mega
-                });
-        }
+            RefreshSeparator(uid, s);
 
         var consoles = EntityQueryEnumerator<FusionConsoleComponent>();
         while (consoles.MoveNext(out var uid, out var console))
+            RefreshConsole(uid, console);
+    }
+
+    private void RefreshSeparator(EntityUid uid, IsotopeSeparatorComponent s)
+    {
+        Mode(uid, ref s.Mode, !s.Enabled ? FusionMode.Off :
+            !s.Powered || s.Production <= 0 ? FusionMode.Warning : FusionMode.Active);
+        if (_ui.IsUiOpen(uid, Key))
+            _ui.SetUiState(uid, Key, new FusionUiState
+            {
+                Separator = true, Target = GetNetEntity(uid), Connected = Transform(uid).Anchored,
+                Mode = s.Mode, Powered = s.Powered, Running = s.Enabled, Deuterium = s.Production,
+                IntakeD = s.Steam, OutputPressure = s.OutputPressure,
+                PressureLimit = s.MaxPressure, Load = s.Power / FusionPhysics.Mega
+            });
+    }
+
+    private void RefreshConsole(EntityUid uid, FusionConsoleComponent console)
+    {
+        var id = FindChamber(uid, console);
+        _appearance.SetData(uid, FusionVisuals.Mode, id != null ? FusionMode.Active : FusionMode.Off);
+        if (!_ui.IsUiOpen(uid, Key))
+            return;
+        if (id is not {} core || !TryComp(core, out FusionChamberComponent? c))
         {
-            var id = FindChamber(uid, console);
-            _appearance.SetData(uid, FusionVisuals.Mode, id != null ? FusionMode.Active : FusionMode.Off);
-            if (!_ui.IsUiOpen(uid, Key))
-                continue;
-            if (id is not {} core || !TryComp(core, out FusionChamberComponent? c))
-            {
-                _ui.SetUiState(uid, Key, new FusionUiState());
-                continue;
-            }
-            var state = new FusionUiState
-            {
-                History = c.History.ToArray(),
-                Target = GetNetEntity(core), Connected = true, Mode = c.Mode,
-                Powered = c.Powered, Scram = c.Scram, Field = c.Field, Heater = c.Heater,
-                Feed = c.Feed, TritiumFeed = c.TritiumFeed, Exhaust = c.Exhaust,
-                Coupling = c.Coupling, RequiredField = c.RequiredField, Plasma = c.Plasma, Hull = c.Hull,
-                Stability = c.Stability, Integrity = c.Integrity, Confinement = c.Confinement,
-                Density = c.Density, Deuterium = c.Deuterium, Tritium = c.Tritium, Helium = c.Helium,
-                IntakeD = c.IntakeD, IntakeT = c.IntakeT, Vent = c.Vent, Burn = c.Burn,
-                Power = c.Power, Neutrons = c.Neutrons, Radiation = c.Radiation, Load = c.Load, Heat = c.Heat
-            };
-            for (var i = 0; i < c.Slots.Length; i++)
-            {
-                if (c.Slots[i] is not {} module || !TryComp(module, out NeutronConverterComponent? m))
-                    continue;
-                state.Modules[i] = new ConverterReading
-                {
-                    Mode = m.Mode, Enabled = m.Enabled, Temperature = m.Temperature, Integrity = m.Integrity,
-                    Offered = m.Offered, Delivered = m.Delivered, Absorbed = m.Absorbed,
-                    Valve = m.Valve, Cooling = m.Cooling, ReturnTemperature = m.ReturnTemperature,
-                    Contact = m.Contact, Inlet = m.Inlet, Outlet = m.Outlet, Flow = m.Flow
-                };
-            }
-            _ui.SetUiState(uid, Key, state);
+            _ui.SetUiState(uid, Key, new FusionUiState());
+            return;
         }
+        var state = new FusionUiState
+        {
+            History = c.History.ToArray(),
+            Target = GetNetEntity(core), Connected = true, Mode = c.Mode,
+            Powered = c.Powered, Scram = c.Scram, Field = c.Field, Heater = c.Heater,
+            Feed = c.Feed, TritiumFeed = c.TritiumFeed, Exhaust = c.Exhaust,
+            Coupling = c.Coupling, RequiredField = c.RequiredField, Plasma = c.Plasma, Hull = c.Hull,
+            Stability = c.Stability, Integrity = c.Integrity, Confinement = c.Confinement,
+            Density = c.Density, Deuterium = c.Deuterium, Tritium = c.Tritium, Helium = c.Helium,
+            IntakeD = c.IntakeD, IntakeT = c.IntakeT, Vent = c.Vent, Burn = c.Burn,
+            Power = c.Power, Neutrons = c.Neutrons, Radiation = c.Radiation, Load = c.Load, Heat = c.Heat
+        };
+        for (var i = 0; i < c.Slots.Length; i++)
+        {
+            if (c.Slots[i] is not {} module || !TryComp(module, out NeutronConverterComponent? m))
+                continue;
+            state.Modules[i] = new ConverterReading
+            {
+                Mode = m.Mode, Enabled = m.Enabled, Temperature = m.Temperature, Integrity = m.Integrity,
+                Offered = m.Offered, Delivered = m.Delivered, Absorbed = m.Absorbed,
+                Cooling = m.Cooling, ReturnTemperature = m.ReturnTemperature,
+                Contact = m.Contact, Inlet = m.Inlet, Outlet = m.Outlet, Flow = m.Flow
+            };
+        }
+        _ui.SetUiState(uid, Key, state);
     }
 }

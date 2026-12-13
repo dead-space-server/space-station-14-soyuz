@@ -6,6 +6,7 @@ using System.Numerics;
 using Content.Client.Stylesheets;
 using Content.Shared.DeadSpace._Soyuz.Fusion;
 using Robust.Client.Graphics;
+using Robust.Shared.Timing;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 
@@ -121,6 +122,8 @@ internal sealed partial class ReactorWindow : FusionWindow
         }
         controls.AddChild(Divider());
         var tuning = Row(10);
+        _density.MouseFilter = MouseFilterMode.Stop;
+        _density.ToolTip = T("density-tip");
         foreach (var value in new[] { _density, _required, _coupling })
         {
             value.HorizontalExpand = true;
@@ -156,13 +159,15 @@ internal sealed partial class ReactorWindow : FusionWindow
 
     private static string Advice(FusionUiState s)
     {
+        if (s.Hull >= 8000)
+            return s.Scram ? "rupture-quench" : "rupture";
         if (s.Scram)
             return "shutdown";
         if (s.Hull >= 6000)
             return "overheat";
         if (s.Field > 0 && !s.Powered)
             return "blackout";
-        if (s.Modules.Any(m => m?.Mode is FusionMode.Hot or FusionMode.Trip or FusionMode.Damaged))
+        if (s.Modules.Any(m => m?.Mode is FusionMode.Hot or FusionMode.Damaged))
             return "check";
         if (s.Modules.Any(m => m == null || !m.Enabled))
             return "missing";
@@ -193,7 +198,7 @@ internal sealed partial class ReactorWindow : FusionWindow
         return s.Heater > 0 ? "warming" : "nominal";
     }
 
-    internal override void Display(FusionUiState s, Angle rotation)
+    internal override void Display(FusionUiState s)
     {
         Data = s;
         _mode.Text = NameOf(s.Mode);
@@ -220,6 +225,7 @@ internal sealed partial class ReactorWindow : FusionWindow
         _fusion.Text = $"{T("fusion")}  {Power(s.Power)}";
         _hull.Text = $"{s.Hull:F0} K";
         _hull.FontColorOverride = s.Hull >= 6000 ? Alarm : Text;
+        _integrity.FontColorOverride = s.Integrity < 0.5f ? Alarm : Text;
         _integrity.Text = $"{s.Integrity:P0}";
         _stability.Text = $"{s.Stability:P0}";
         _confinement.Text = $"{s.Confinement:P0}";
@@ -268,11 +274,16 @@ internal sealed partial class ReactorWindow : FusionWindow
         private readonly Label _value = Caption("", Cold, StyleClass.LabelMonospaceText);
         private readonly Button _off = new() { Text = "0%", MinWidth = 58 };
         private readonly Button _full = new() { Text = "100%", MinWidth = 64 };
+        private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
+        private readonly Action<int> _change;
         private NetEntity _target;
-        private NetEntity _dragTarget;
+        private bool _dragValid;
+        private int? _pending;
+        private TimeSpan _sent;
 
         public Regulator(FusionCommand command, Action<int> change)
         {
+            _change = change;
             var key = command.ToString().ToLowerInvariant();
             _slider = Dial(command switch
             {
@@ -291,6 +302,7 @@ internal sealed partial class ReactorWindow : FusionWindow
             }));
             var title = Caption(T(key));
             title.MinWidth = 166;
+            title.MouseFilter = MouseFilterMode.Stop;
             title.ToolTip = _slider.ToolTip = T(key + "-tip");
             AddChild(title);
             _value.MinWidth = 54;
@@ -299,28 +311,70 @@ internal sealed partial class ReactorWindow : FusionWindow
             AddChild(_slider);
             AddChild(_full);
             AddChild(_value);
-            _off.OnPressed += _ => change(0);
-            _full.OnPressed += _ => change(100);
-            _slider.OnGrabbed += _ => _dragTarget = _target;
-            _slider.OnValueChanged += slider => _value.Text = $"{slider.Value:F0}%";
+            _off.OnPressed += _ => Submit(0);
+            _full.OnPressed += _ => Submit(100);
+
+            // Slider changes its value before raising OnGrabbed on the initial click.
+            _slider.OnGrabbed += slider =>
+            {
+                _dragValid = !slider.Disabled;
+                Submit((int) slider.Value);
+            };
+            _slider.OnValueChanged += slider =>
+            {
+                if (!_slider.Grabbed || !_dragValid)
+                    return;
+                var value = (int) slider.Value;
+                ShowValue(value);
+                if (_timing.RealTime - _sent >= TimeSpan.FromMilliseconds(80))
+                    Submit(value);
+            };
             _slider.OnReleased += slider =>
             {
-                if (!slider.Disabled && _target == _dragTarget)
-                    change((int) slider.Value);
+                if (_dragValid)
+                    Submit((int) slider.Value);
+                _dragValid = false;
             };
+        }
+
+        private void ShowValue(int value)
+        {
+            _value.Text = $"{value}%";
+            _off.Disabled = _slider.Disabled || value == 0;
+            _full.Disabled = _slider.Disabled || value == 100;
+        }
+
+        private void Submit(int value)
+        {
+            if (_slider.Disabled)
+                return;
+
+            _slider.SetValueWithoutEvent(value);
+            ShowValue(value);
+            if (_pending == value)
+                return;
+            _sent = _timing.RealTime;
+            _pending = value;
+            _change(value);
         }
 
         public void Sync(int value, FusionUiState state)
         {
-            _target = state.Target;
             _slider.Disabled = !state.Connected || state.Scram;
-            _off.Disabled = _slider.Disabled || value == 0;
-            _full.Disabled = _slider.Disabled || value == 100;
-            if (!_slider.Grabbed)
+            if (_target != state.Target || _slider.Disabled)
             {
-                _slider.SetValueWithoutEvent(value);
-                _value.Text = $"{value}%";
+                _dragValid = false;
+                _pending = null;
             }
+            _target = state.Target;
+
+            // Ignore stale snapshots during a drag, but recover if a command is rejected.
+            if (_pending == value || _timing.RealTime - _sent >= TimeSpan.FromSeconds(1))
+                _pending = null;
+            if ((_slider.Grabbed && _dragValid) || _pending != null)
+                return;
+            _slider.SetValueWithoutEvent(value);
+            ShowValue(value);
         }
     }
 
@@ -332,6 +386,7 @@ internal sealed partial class ReactorWindow : FusionWindow
         {
             MinHeight = 108;
             VerticalExpand = true;
+            MouseFilter = MouseFilterMode.Stop;
             ToolTip = T("scale");
         }
 

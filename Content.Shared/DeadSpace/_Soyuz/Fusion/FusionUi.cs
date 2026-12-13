@@ -15,15 +15,14 @@ public enum FusionVisuals : byte { Mode }
 public enum FusionMode : byte { Off, Standby, Heating, Active, High, Warning, Hot, Trip, Damaged }
 
 [Serializable, NetSerializable]
-public enum FusionCommand : byte { Field, Heater, Feed, Exhaust, Module, Scram, Separator, TritiumFeed, Purge, Valve }
+public enum FusionCommand : byte { Field, Heater, Feed, Exhaust, Module, Scram, Separator, TritiumFeed, Purge }
 
 [Serializable, NetSerializable]
-public sealed class FusionControlMessage(FusionCommand command, int value, NetEntity target, int slot = -1) : BoundUserInterfaceMessage
+public sealed class FusionControlMessage(FusionCommand command, int value, NetEntity target) : BoundUserInterfaceMessage
 {
     public readonly FusionCommand Command = command;
     public readonly int Value = value;
     public readonly NetEntity Target = target;
-    public readonly int Slot = slot;
 }
 
 [Serializable, NetSerializable]
@@ -31,7 +30,6 @@ public sealed class ConverterReading
 {
     public FusionMode Mode;
     public bool Enabled;
-    public int Valve;
     public float Temperature, Integrity, Offered, Delivered, Absorbed, Contact, Inlet, Outlet, Flow, Cooling, ReturnTemperature;
 }
 
@@ -41,7 +39,7 @@ public sealed class FusionUiState : BoundUserInterfaceState
     // One byte per trace per sample, oldest first. A full minute costs 240 bytes.
     public const int Samples = 120;
     public const float PlasmaScale = 150;
-    public const float PowerScale = 200;
+    public const float PowerScale = 400;
     public byte[] History = [];
     public NetEntity Target;
     public bool Connected, Separator, Running, Powered, Scram;

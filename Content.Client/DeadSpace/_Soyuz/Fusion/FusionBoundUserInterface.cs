@@ -24,7 +24,7 @@ public sealed class FusionBoundUserInterface(EntityUid owner, Enum uiKey) : Boun
             _window.OpenCentered();
         }
 
-        _window.Display(data, EntMan.GetComponent<TransformComponent>(Owner).LocalRotation);
+        _window.Display(data);
     }
 
     protected override void Dispose(bool disposing)

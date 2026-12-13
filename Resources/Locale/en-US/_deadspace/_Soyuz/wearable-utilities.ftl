@@ -1,3 +1,4 @@
+# © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 ent-EmergencyChestInjector = chest emergency injector
     .desc = A reusable jumpsuit-mounted injector with a 20-unit reagent reservoir. Once armed manually, it injects its entire contents when its wearer enters critical condition. Removing the jumpsuit or changing the contents disarms it.
 ent-ToolSelectionBracelet = tool selection bracelet

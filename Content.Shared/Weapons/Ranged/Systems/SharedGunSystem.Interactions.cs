@@ -62,6 +62,7 @@ public abstract partial class SharedGunSystem
     }
 
     // DS14-Soyuz-start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     public bool TrySelectFireMode(Entity<GunComponent> gun, SelectiveFire fire)
     {
         if ((gun.Comp.AvailableModes & fire) == 0)
@@ -70,6 +71,7 @@ public abstract partial class SharedGunSystem
         SelectFire(gun, gun.Comp, fire);
         return true;
     }
+    // Ezio50-end
     // DS14-Soyuz-end
 
     private void SelectFire(EntityUid uid, GunComponent component, SelectiveFire fire, EntityUid? user = null)

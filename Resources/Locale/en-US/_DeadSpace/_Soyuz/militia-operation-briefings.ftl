@@ -1,3 +1,4 @@
+# © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 # DS14-Soyuz
 # Independent pools: each offer keeps its chosen name and briefing until completion.
 militia-operation-random-name-01 = Operation "Polite Inspection"

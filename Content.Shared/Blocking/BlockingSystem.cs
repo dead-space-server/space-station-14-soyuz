@@ -343,12 +343,14 @@ public sealed partial class BlockingSystem : EntitySystem
     }
 
     // DS14-Soyuz-start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     private bool CanUseShield(EntityUid item, EntityUid user)
     {
         var attempt = new GettingUsedAttemptEvent(user);
         RaiseLocalEvent(item, attempt);
         return !attempt.Cancelled;
     }
+    // Ezio50-end
     // DS14-Soyuz-end
 
     private void OnVerbExamine(EntityUid uid, BlockingComponent component, GetVerbsEvent<ExamineVerb> args)

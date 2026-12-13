@@ -61,6 +61,7 @@ public sealed class ClientHideLayerClothingSystem : EntitySystem
     }
 
     // DS14-Soyuz-start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     private void OnDidEquip(DidEquipEvent args)
         => RefreshDependentSlots(args.Equipee, args.Slot);
 
@@ -79,6 +80,7 @@ public sealed class ClientHideLayerClothingSystem : EntitySystem
                 RefreshSlots(wearer, slot.Name);
         }
     }
+    // Ezio50-end
     // DS14-Soyuz-end
 
     private void RefreshSlots(EntityUid wearer, string? slot = null)
@@ -135,6 +137,7 @@ public sealed class ClientHideLayerClothingSystem : EntitySystem
     private bool ShouldHideSlot(Entity<InventoryComponent, InventorySlotsComponent, SpriteComponent> wearer, string slot)
     {
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (_inventory.TryGetSlotEntity(wearer, slot, out var equipped, wearer.Comp1) &&
             TryComp(equipped, out HideLayerClothingComponent? ownHide) &&
             IsEnabled(ownHide, CompOrNull<MaskComponent>(equipped.Value)))
@@ -155,6 +158,7 @@ public sealed class ClientHideLayerClothingSystem : EntitySystem
                 }
             }
         }
+        // Ezio50-end
         // DS14-Soyuz-end
 
         var enumerator = _inventory.GetSlotEnumerator((wearer.Owner, wearer.Comp1));

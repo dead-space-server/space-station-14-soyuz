@@ -237,6 +237,7 @@ public sealed partial class NPCCombatSystem
     }
 
     // DS14-Soyuz-start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     private bool AimDirectlyAtErraticTarget(MilitiaOperationActorComponent actor, EntityUid target, EntityCoordinates position)
     {
         var now = _timing.CurTime;
@@ -261,6 +262,7 @@ public sealed partial class NPCCombatSystem
         aim.LastMovement = movement;
         return aim.DirectUntil > now;
     }
+    // Ezio50-end
     // DS14-Soyuz-end
 
     private bool UsesHitscanAmmo(Entity<GunComponent> gun)

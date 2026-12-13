@@ -42,7 +42,8 @@ public sealed class HumanitySystem : EntitySystem
             return;
 
         var total = TryComp<CyberwareImplantedComponent>(uid, out var implanted) ? implanted.TotalCost : 0f;
-        comp.Current = Math.Clamp(comp.Max - total - comp.PermanentLoss, 0f, comp.Max);
+        var max = comp.Max + comp.MaxBonus;
+        comp.Current = Math.Clamp(max - total - comp.PermanentLoss, 0f, max);
 
         var oldBelow = GetBelow(comp, comp.StageIndex);
         comp.StageIndex = GetStageIndex(comp);

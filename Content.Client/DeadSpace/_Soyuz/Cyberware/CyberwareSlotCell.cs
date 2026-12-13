@@ -32,12 +32,13 @@ public sealed class CyberwareSlotCell : PanelContainer
 
     private CyberwareCellState _state;
     private bool _hover;
+    private Color _accent = Border;
 
     public event Action? Pressed;
 
     public CyberwareSlotCell()
     {
-        MinSize = new System.Numerics.Vector2(96, 64);
+        MinSize = new System.Numerics.Vector2(76, 60);
         MouseFilter = MouseFilterMode.Stop;
         AddChild(_label);
         Apply();
@@ -64,9 +65,10 @@ public sealed class CyberwareSlotCell : PanelContainer
         };
     }
 
-    public void Set(CyberwareCellState state, string text)
+    public void Set(CyberwareCellState state, string text, Color? accent = null)
     {
         _state = state;
+        _accent = accent ?? Border;
         _label.Text = text;
         Apply();
     }
@@ -81,7 +83,7 @@ public sealed class CyberwareSlotCell : PanelContainer
             _ => Color.FromHex("#17100c")
         };
 
-        var border = _state == CyberwareCellState.Locked ? BorderLocked : _hover ? BorderHover : Border;
+        var border = _state == CyberwareCellState.Locked ? BorderLocked : _hover ? BorderHover : _accent;
         var thickness = _state == CyberwareCellState.Selected ? 3f : 1.5f;
 
         PanelOverride = new StyleBoxFlat

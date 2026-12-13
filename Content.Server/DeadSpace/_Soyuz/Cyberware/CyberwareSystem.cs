@@ -64,12 +64,14 @@ public sealed class CyberwareSystem : EntitySystem
 
     private void OnRefreshSpeed(EntityUid uid, CyberwareImplantedComponent comp, RefreshMovementSpeedModifiersEvent args)
     {
-        args.ModifySpeed(comp.WalkSpeedModifier, comp.SprintSpeedModifier);
+        args.ModifySpeed(
+            comp.Aggregate.Get(CyberwareParameters.WalkSpeed, 1f),
+            comp.Aggregate.Get(CyberwareParameters.SprintSpeed, 1f));
     }
 
     private void OnGetMetabolic(Entity<CyberwareImplantedComponent> ent, ref GetMetabolicMultiplierEvent args)
     {
-        args.Multiplier *= ent.Comp.MetabolismIntervalMultiplier;
+        args.Multiplier *= ent.Comp.Aggregate.Get(CyberwareParameters.MetabolismInterval, 1f);
     }
 
     private void OnStrapped(Entity<CyberwareCapsuleComponent> ent, ref StrappedEvent args)
@@ -228,8 +230,10 @@ public sealed class CyberwareSystem : EntitySystem
             return false;
         }
 
-        if (imp.BodyComponents != null)
-            EntityManager.AddComponents(patient, imp.BodyComponents, false);
+        foreach (var effect in imp.Effects)
+        {
+            effect.Apply(patient, EntityManager);
+        }
 
         Refresh(patient);
         _popup.PopupEntity(Loc.GetString("cyberware-installed", ("implant", Name(implant))), patient, actor, PopupType.Medium);
@@ -264,8 +268,10 @@ public sealed class CyberwareSystem : EntitySystem
         if (!_container.Remove(implant, body))
             return false;
 
-        if (imp.BodyComponents != null)
-            EntityManager.RemoveComponents(patient, imp.BodyComponents);
+        foreach (var effect in imp.Effects)
+        {
+            effect.Remove(patient, EntityManager);
+        }
 
         if (TryComp<HumanityComponent>(patient, out var humanity))
         {
@@ -303,16 +309,14 @@ public sealed class CyberwareSystem : EntitySystem
         return count;
     }
 
-    /// <summary>Пересчитывает суммарные эффекты имплантов тела и обновляет человечность.</summary>
+    /// <summary>Пересчитывает суммарные параметры имплантов тела и обновляет человечность.</summary>
     public void Refresh(EntityUid patient)
     {
         if (!TryComp<CyberwareImplantedComponent>(patient, out var implanted))
             return;
 
         var cost = 0f;
-        var walk = 1f;
-        var sprint = 1f;
-        var metabolism = 1f;
+        implanted.Aggregate.Clear();
 
         if (_container.TryGetContainer(patient, CyberwareImplantedComponent.ContainerId, out var body))
         {
@@ -322,16 +326,24 @@ public sealed class CyberwareSystem : EntitySystem
                     continue;
 
                 cost += imp.HumanityCost;
-                walk *= imp.WalkSpeedModifier;
-                sprint *= imp.SprintSpeedModifier;
-                metabolism *= imp.MetabolismIntervalMultiplier;
+
+                foreach (var effect in imp.Effects)
+                {
+                    effect.Collect(implanted.Aggregate);
+                }
             }
         }
 
         implanted.TotalCost = cost;
-        implanted.WalkSpeedModifier = walk;
-        implanted.SprintSpeedModifier = sprint;
-        implanted.MetabolismIntervalMultiplier = metabolism;
+
+        if (TryComp<HumanityComponent>(patient, out var humanity))
+        {
+            humanity.MaxBonus = implanted.Aggregate.Get(CyberwareParameters.HumanityMax, 0f);
+            Dirty(patient, humanity);
+        }
+
+        var ev = new CyberwareParametersChangedEvent(patient, implanted.Aggregate);
+        RaiseLocalEvent(patient, ref ev);
 
         _movement.RefreshMovementSpeedModifiers(patient);
         _metabolizer.UpdateMetabolicMultiplier(patient);
@@ -350,16 +362,22 @@ public sealed class CyberwareSystem : EntitySystem
         var maxHumanity = 100f;
         var stageText = string.Empty;
         var psychosis = false;
+        var thresholds = new List<float>();
 
         if (patient is { } p)
         {
             if (TryComp<HumanityComponent>(p, out var comp))
             {
                 humanity = comp.Current;
-                maxHumanity = comp.Max;
+                maxHumanity = comp.Max + comp.MaxBonus;
 
                 if (comp.StageIndex >= 0 && comp.StageIndex < comp.Stages.Count)
                     stageText = comp.Stages[comp.StageIndex].Message;
+
+                foreach (var stage in comp.Stages)
+                {
+                    thresholds.Add(stage.Below);
+                }
             }
 
             psychosis = HasComp<CyberpsychosisComponent>(p);
@@ -371,7 +389,16 @@ public sealed class CyberwareSystem : EntitySystem
         if (_container.TryGetContainer(capsule, CyberwareCapsuleComponent.StorageContainerId, out var storage))
             AddInfos(storage, stored);
 
-        var state = new CyberwareCapsuleBuiState(patient != null, humanity, maxHumanity, stageText, psychosis, installed, stored);
+        var state = new CyberwareCapsuleBuiState(
+            patient != null,
+            patient == null ? null : GetNetEntity(patient.Value),
+            humanity,
+            maxHumanity,
+            thresholds,
+            stageText,
+            psychosis,
+            installed,
+            stored);
         _ui.SetUiState(capsule, CyberwareCapsuleUiKey.Key, state);
     }
 

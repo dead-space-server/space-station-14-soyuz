@@ -1,10 +1,11 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
+using System.Collections.Generic;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.DeadSpace._Soyuz.Cyberware;
 
-/// <summary>Предмет-имплант: слот, цена в человечности и эффекты, пока он установлен.</summary>
+/// <summary>Предмет-имплант: слот, цена в человечности и список эффектов, пока он установлен.</summary>
 [RegisterComponent]
 public sealed partial class CyberwareImplantComponent : Component
 {
@@ -25,16 +26,5 @@ public sealed partial class CyberwareImplantComponent : Component
     public float RefundFraction = 1f;
 
     [DataField]
-    public float WalkSpeedModifier = 1f;
-
-    [DataField]
-    public float SprintSpeedModifier = 1f;
-
-    /// <summary>Множитель интервала метаболизма: меньше 1 — метаболизм быстрее.</summary>
-    [DataField]
-    public float MetabolismIntervalMultiplier = 1f;
-
-    /// <summary>Компоненты, которые добавляются телу, пока имплант установлен.</summary>
-    [DataField]
-    public ComponentRegistry? BodyComponents;
+    public List<CyberwareEffect> Effects = new();
 }

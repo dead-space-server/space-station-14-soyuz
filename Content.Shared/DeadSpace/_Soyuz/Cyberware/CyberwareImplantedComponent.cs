@@ -12,11 +12,5 @@ public sealed partial class CyberwareImplantedComponent : Component
     public float TotalCost;
 
     [ViewVariables]
-    public float WalkSpeedModifier = 1f;
-
-    [ViewVariables]
-    public float SprintSpeedModifier = 1f;
-
-    [ViewVariables]
-    public float MetabolismIntervalMultiplier = 1f;
+    public CyberwareAggregate Aggregate = new();
 }

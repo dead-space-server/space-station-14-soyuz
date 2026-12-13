@@ -14,6 +14,10 @@ public sealed partial class HumanityComponent : Component
     [DataField, AutoNetworkedField]
     public float Max = 100f;
 
+    /// <summary>Бонус к максимуму от имплантов.</summary>
+    [ViewVariables, AutoNetworkedField]
+    public float MaxBonus;
+
     [DataField, AutoNetworkedField]
     public float Current = 100f;
 

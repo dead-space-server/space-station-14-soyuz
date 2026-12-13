@@ -34,7 +34,6 @@
   id: SoyuzCyberwareSlotHands
   name: Кисти
   capacity: 2
-  lockedSlots: 1
   order: 6
   side: Right
 

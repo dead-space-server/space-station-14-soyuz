@@ -44,9 +44,12 @@ public sealed class CyberwareImplantInfo(
 
 [Serializable, NetSerializable]
 public sealed class CyberwareCapsuleBuiState(
-    bool hasPatient, float humanity, float maxHumanity, string stageText, bool psychosis,
+    bool hasPatient, NetEntity? patient, float humanity, float maxHumanity, List<float> thresholds,
+    string stageText, bool psychosis,
     List<CyberwareImplantInfo> installed, List<CyberwareImplantInfo> stored) : BoundUserInterfaceState
 {
+    public NetEntity? Patient = patient;
+    public List<float> Thresholds = thresholds;
     public bool HasPatient = hasPatient;
     public float Humanity = humanity;
     public float MaxHumanity = maxHumanity;

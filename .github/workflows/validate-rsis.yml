@@ -4,9 +4,11 @@ on:
   push:
     branches: [ master, staging, stable ]
   merge_group:
+  workflow_dispatch:
   pull_request:
     paths:
       - '**.rsi/**'
+  workflow_dispatch:
 
 jobs:
   validate_rsis:

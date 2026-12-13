@@ -20,9 +20,11 @@ public sealed class SoyuzImpulseSystem : EntitySystem
 
     private void OnStartup(EntityUid uid, PowerSupplierComponent component, ComponentStartup args)
     {
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         // Fusion output is bounded by the energy already extracted from a fuel packet.
         if (!HasComp<Fusion.NeutronConverterComponent>(uid))
             _suppliers[uid] = component;
+        // Ezio50-end
     }
 
     public void RemoveSupplier(EntityUid uid, PowerSupplierComponent component)

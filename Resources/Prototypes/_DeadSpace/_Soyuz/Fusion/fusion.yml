@@ -1,0 +1,387 @@
+- type: gas
+  id: Deuterium
+  name: gases-deuterium
+  specificHeat: 20
+  heatCapacityRatio: 1.4
+  molarMass: 4
+  gasOverlaySprite: /Textures/_DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+  gasOverlayState: gas
+  gasMolesVisible: 0.5
+  color: 80DFFF
+  reagent: Deuterium
+  pricePerMole: 4
+
+- type: reagent
+  id: Deuterium
+  name: gases-deuterium
+  desc: reagent-desc-deuterium
+  physicalDesc: reagent-physical-desc-gaseous
+  flavor: bitter
+  color: "#80DFFF"
+  boilingPoint: -249
+  meltingPoint: -254
+
+- type: entity
+  parent: GasCanister
+  id: DeuteriumCanister
+  name: deuterium canister
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    layers:
+    - state: canister
+    - sprite: Structures/Storage/canister.rsi
+      state: paper
+      visible: false
+      map: ["enum.PaperLabelVisuals.Layer"]
+  - type: GasCanister
+    gasMixture:
+      volume: 1500
+      moles:
+        Deuterium: 2769.36
+      temperature: 293.15
+
+- type: guideEntry
+  id: SoyuzFusion
+  name: fusion-title
+  text: "/Prototypes/_DeadSpace/_Soyuz/Fusion/FusionReactor.xml"
+
+- type: technology
+  id: SoyuzFusion
+  name: fusion-title
+  icon:
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: core
+  discipline: Industrial
+  tier: 3
+  cost: 20000
+  technologyPrerequisites:
+  - AdvancedAtmospherics
+  - ProcessingTungsten
+  recipeUnlocks:
+  - SoyuzFusionChamberMachineCircuitboard
+  - SoyuzNeutronConverterMachineCircuitboard
+  - SoyuzIsotopeSeparatorMachineCircuitboard
+  - SoyuzFusionConsoleMachineCircuitboard
+
+- type: entity
+  abstract: true
+  id: BaseSoyuzFusionMachine
+  parent: [BaseMachine, ConstructibleMachine]
+  components:
+  - type: Transform
+    noRot: false
+  - type: Rotatable
+    rotateWhilePulling: false
+  - type: WiresPanel
+  - type: Appearance
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+
+- type: entity
+  parent: BaseSoyuzFusionMachine
+  id: SoyuzFusionChamber
+  name: fusion reactor
+  components:
+  - type: FusionChamber
+  - type: Machine
+    board: SoyuzFusionChamberMachineCircuitboard
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/core.rsi
+    noRot: false
+    layers:
+    - state: base
+    - state: active
+      visible: false
+      shader: unshaded
+      map: [signal]
+  - type: GenericVisualizer
+    visuals:
+      enum.FusionVisuals.Mode:
+        signal:
+          Off: { visible: false }
+          Standby: { visible: true, state: standby }
+          Heating: { visible: true, state: heating }
+          Active: { visible: true, state: active }
+          High: { visible: true, state: high }
+          Warning: { visible: true, state: warning }
+          Hot: { visible: true, state: hot }
+          Trip: { visible: true, state: trip }
+          Damaged: { visible: true, state: damaged }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-2.46,-2.46,2.46,2.46"
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      power:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+      deuterium:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: West
+        volume: 200
+      tritium:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: East
+        volume: 200
+      helium:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: South
+        volume: 200
+  - type: PowerConsumer
+    drawRate: 0
+  - type: RadiationSource
+    enabled: false
+    intensity: 0
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SoyuzFusionChamberMachineCircuitboard
+  name: fusion reactor board
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: core
+  - type: MachineBoard
+    prototype: SoyuzFusionChamber
+    stackRequirements:
+      Steel: 30
+      Tungsten: 30
+      Gold: 10
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory]
+  id: SoyuzFusionChamberMachineCircuitboard
+  result: SoyuzFusionChamberMachineCircuitboard
+
+- type: entity
+  parent: BaseSoyuzFusionMachine
+  id: SoyuzNeutronConverter
+  name: neutron converter
+  components:
+  - type: NeutronConverter
+  - type: Machine
+    board: SoyuzNeutronConverterMachineCircuitboard
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/converter.rsi
+    noRot: false
+    layers:
+    - state: base
+    - state: active
+      visible: false
+      shader: unshaded
+      map: [signal]
+  - type: GenericVisualizer
+    visuals:
+      enum.FusionVisuals.Mode:
+        signal:
+          Off: { visible: false }
+          Standby: { visible: true, state: standby }
+          Active: { visible: true, state: active }
+          Warning: { visible: true, state: warning }
+          Hot: { visible: true, state: hot }
+          Trip: { visible: true, state: trip }
+          Damaged: { visible: true, state: damaged }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.46,-0.46,1.46,0.46"
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      power:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+      inlet:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: West
+        volume: 1200
+      outlet:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: East
+        volume: 1200
+  - type: PowerMonitoringDevice
+    group: Generator
+    loadNode: power
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: converter
+  - type: PowerSupplier
+    supplyRampTolerance: 30000000
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SoyuzNeutronConverterMachineCircuitboard
+  name: neutron converter board
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: converter
+  - type: MachineBoard
+    prototype: SoyuzNeutronConverter
+    stackRequirements:
+      Steel: 12
+      Tungsten: 10
+      Gold: 5
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory]
+  id: SoyuzNeutronConverterMachineCircuitboard
+  result: SoyuzNeutronConverterMachineCircuitboard
+
+- type: entity
+  parent: BaseSoyuzFusionMachine
+  id: SoyuzIsotopeSeparator
+  name: isotope separator
+  components:
+  - type: IsotopeSeparator
+  - type: Machine
+    board: SoyuzIsotopeSeparatorMachineCircuitboard
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/separator.rsi
+    noRot: false
+    layers:
+    - state: base
+    - state: active
+      visible: false
+      shader: unshaded
+      map: [signal]
+  - type: GenericVisualizer
+    visuals:
+      enum.FusionVisuals.Mode:
+        signal:
+          Off: { visible: false }
+          Active: { visible: true, state: active }
+          Warning: { visible: true, state: warning }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.46,-0.46,1.46,0.46"
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      power:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+      steam:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: West
+        volume: 200
+      deuterium:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: East
+        volume: 200
+  - type: PowerConsumer
+    drawRate: 0
+  - type: ActivatableUI
+    key: enum.FusionUiKey.Control
+  - type: UserInterface
+    interfaces:
+      enum.FusionUiKey.Control:
+        type: FusionBoundUserInterface
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SoyuzIsotopeSeparatorMachineCircuitboard
+  name: isotope separator board
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: separator
+  - type: MachineBoard
+    prototype: SoyuzIsotopeSeparator
+    stackRequirements:
+      Steel: 10
+      Tungsten: 5
+      Gold: 2
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory]
+  id: SoyuzIsotopeSeparatorMachineCircuitboard
+  result: SoyuzIsotopeSeparatorMachineCircuitboard
+
+- type: entity
+  parent: BaseSoyuzFusionMachine
+  id: SoyuzFusionConsole
+  name: fusion reactor control console
+  components:
+  - type: FusionConsole
+  - type: Machine
+    board: SoyuzFusionConsoleMachineCircuitboard
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    noRot: false
+    layers:
+    - state: base
+    - state: active
+      visible: false
+      shader: unshaded
+      map: [signal]
+  - type: GenericVisualizer
+    visuals:
+      enum.FusionVisuals.Mode:
+        signal:
+          Off: { visible: false }
+          Active: { visible: true, state: active }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      power:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: PowerConsumer
+    drawRate: 5000
+  - type: ActivatableUI
+    key: enum.FusionUiKey.Control
+  - type: UserInterface
+    interfaces:
+      enum.FusionUiKey.Control:
+        type: FusionBoundUserInterface
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SoyuzFusionConsoleMachineCircuitboard
+  name: fusion reactor control console board
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: console
+  - type: MachineBoard
+    prototype: SoyuzFusionConsole
+    stackRequirements:
+      Steel: 5
+      Tungsten: 2
+      Gold: 1
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory]
+  id: SoyuzFusionConsoleMachineCircuitboard
+  result: SoyuzFusionConsoleMachineCircuitboard

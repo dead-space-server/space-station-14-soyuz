@@ -20,7 +20,9 @@ public sealed class SoyuzImpulseSystem : EntitySystem
 
     private void OnStartup(EntityUid uid, PowerSupplierComponent component, ComponentStartup args)
     {
-        _suppliers[uid] = component;
+        // Fusion output is bounded by the energy already extracted from a fuel packet.
+        if (!HasComp<Fusion.NeutronConverterComponent>(uid))
+            _suppliers[uid] = component;
     }
 
     public void RemoveSupplier(EntityUid uid, PowerSupplierComponent component)

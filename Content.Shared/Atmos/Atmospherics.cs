@@ -229,6 +229,7 @@ namespace Content.Shared.Atmos
             [Gas.Chromatin] = Loc.GetString("gas-chromatin-abbreviation"),
             [Gas.Tlec] = Loc.GetString("gas-tlec-abbreviation"),
             [Gas.Detonite] = Loc.GetString("gas-detonite-abbreviation"),
+            [Gas.Deuterium] = Loc.GetString("gas-deuterium-abbreviation"),
             [Gas.Boracite] = Loc.GetString("gas-boracite-abbreviation"),
             // DS14-Soyuz-end
         };
@@ -260,7 +261,7 @@ namespace Content.Shared.Atmos
         /// <summary>
         ///     Total number of gases. Increase this if you want to add more!
         /// </summary>
-        public const int TotalNumberOfGases = 44; // DS14-Soyuz: advanced gases // Kofeecheks gases: LicenseRef-Kofeecheks //DS14: HyperNoblium, ProtoNitrate, Helium, Halon, Zauker, Antinoblium
+        public const int TotalNumberOfGases = 45; // DS14-Soyuz: advanced gases // Kofeecheks gases: LicenseRef-Kofeecheks //DS14: HyperNoblium, ProtoNitrate, Helium, Halon, Zauker, Antinoblium
 
         /// <summary>
         ///     This is the actual length of the gases arrays in mixtures.
@@ -464,6 +465,7 @@ namespace Content.Shared.Atmos
         Tlec = 41,
         Detonite = 42,
         Boracite = 43,
+        Deuterium = 44,
         // DS14-Soyuz-end
     }
 }

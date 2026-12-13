@@ -40,6 +40,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
 
+# Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 - type: entity
   parent: TungstenGasCanister
   id: TungstenTlecCanister
@@ -53,6 +54,7 @@
       moles:
         Tlec: 16616.16
       temperature: 293.15
+# Ezio50-end
 
 - type: entity
   parent: StorageCanisterBroken

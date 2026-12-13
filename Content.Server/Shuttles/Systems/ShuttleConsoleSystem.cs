@@ -331,11 +331,13 @@ public sealed partial class ShuttleConsoleSystem : SharedShuttleConsoleSystem
         if (_ui.HasUi(consoleUid, ShuttleConsoleUiKey.Key))
         {
             // DS14-Soyuz-start
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             var state = new ShuttleBoundUserInterfaceState(navState, mapState, dockState)
             {
                 CollisionSafety = EntityManager.System<Content.Server.DeadSpace._Soyuz.Shuttles.ShuttleCollisionSensorSystem>().GetStatus(shuttleGridUid),
             };
             _ui.SetUiState(consoleUid, ShuttleConsoleUiKey.Key, state);
+            // Ezio50-end
             // DS14-Soyuz-end
         }
     }

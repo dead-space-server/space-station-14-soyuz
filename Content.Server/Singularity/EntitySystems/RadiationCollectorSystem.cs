@@ -101,6 +101,7 @@ public sealed class RadiationCollectorSystem : EntitySystem
             charge += args.TotalRads * reactantMol * component.ChargeModifier * gas.PowerGenerationEfficiency * temperatureMod;
 
             // DS14-Soyuz-start: Gamma uses this collector's plasma baseline, with independent fuel accounting.
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             if (gas.ReactantPrototype == Gas.Plasma)
             {
                 var gamma = gasTankComponent.Air.GetMoles(Gas.GammaGas);
@@ -108,6 +109,7 @@ public sealed class RadiationCollectorSystem : EntitySystem
                 var consumed = Math.Clamp(args.TotalRads * gamma * gas.ReactantBreakdownRate * 0.10f, 0f, gamma);
                 gasTankComponent.Air.AdjustMoles(Gas.GammaGas, -consumed);
             }
+            // Ezio50-end
             // DS14-Soyuz-end
 
             if (delta > 0)

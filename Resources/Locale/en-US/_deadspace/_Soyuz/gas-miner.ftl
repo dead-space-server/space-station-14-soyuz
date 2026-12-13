@@ -1,3 +1,4 @@
+# Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 ent-GasMinerIndustrialCore = industrial plasma gas miner module
     .desc = A rare high-tech component required to assemble an industrial plasma gas miner.
 
@@ -15,6 +16,7 @@ ent-OxygenGasMinerMachineCircuitboard = oxygen gas miner machine board
 
 ent-NitrogenGasMinerMachineCircuitboard = nitrogen gas miner machine board
     .desc = A machine printed circuit board for a nitrogen gas miner.
+# Ezio50-end
 
 ent-GasMinerConstructibleBase = gas miner
     .desc = An industrial gas extraction machine.

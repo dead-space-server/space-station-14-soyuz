@@ -189,8 +189,10 @@ public sealed partial class SprayPainterWindow : DefaultWindow
         }
 
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (!_decalOnly)
             PopulateColors(_currentPalette);
+        // Ezio50-end
         // DS14-Soyuz-end
 
         if (!_currentDecals.Equals(decals))
@@ -221,8 +223,10 @@ public sealed partial class SprayPainterWindow : DefaultWindow
     public void PopulateColors(Dictionary<string, Color> palette)
     {
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (_decalOnly)
             return;
+        // Ezio50-end
         // DS14-Soyuz-end
 
         // Create pipe tab controls if they don't exist
@@ -310,10 +314,12 @@ public sealed partial class SprayPainterWindow : DefaultWindow
     }
 
     // DS14-Soyuz-start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     public void SetDecalColorEditing(bool editable, Color? fixedColor)
     {
         _sprayPainterDecals?.SetColorEditing(editable, fixedColor);
     }
+    // Ezio50-end
     // DS14-Soyuz-end
 
     public void SetDecalSnap(bool snap)

@@ -118,6 +118,7 @@ public sealed partial class SprayPainterComponent : Component
     public bool ColorPickerEnabled = false;
 
     // DS14-Soyuz-start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     [DataField, AutoNetworkedField]
     public HashSet<string> AllowedDecalTags = new() { "station", "markings" };
 
@@ -132,6 +133,7 @@ public sealed partial class SprayPainterComponent : Component
 
     [DataField, AutoNetworkedField]
     public Color? FixedDecalColor;
+    // Ezio50-end
     // DS14-Soyuz-end
 }
 

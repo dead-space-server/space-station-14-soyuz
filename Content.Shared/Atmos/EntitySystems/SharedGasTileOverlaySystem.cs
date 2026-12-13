@@ -71,9 +71,11 @@ public abstract class SharedGasTileOverlaySystem : EntitySystem
         [ViewVariables] public readonly byte FireState;
         [ViewVariables] public readonly byte[] Opacity;
         // DS14-Soyuz-start: compact visual state for open tile gas.
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         public readonly byte SoyuzTlecStage;
         public readonly byte SoyuzFireColor;
         public readonly byte SoyuzDarkness;
+        // Ezio50-end
         // DS14-Soyuz-end
         // TODO change fire color based on ByteTemp
 
@@ -96,17 +98,21 @@ public abstract class SharedGasTileOverlaySystem : EntitySystem
             ByteGasTemperature = byteTemp;
             ByteGasPressure = bytePressure; // DS14
             // DS14-Soyuz-start
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             SoyuzTlecStage = soyuzTlecStage;
             SoyuzFireColor = soyuzFireColor;
             SoyuzDarkness = soyuzDarkness;
+            // Ezio50-end
             // DS14-Soyuz-end
         }
 
         public bool Equals(GasOverlayData other)
         {
             // DS14-Soyuz-start
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             if (SoyuzTlecStage != other.SoyuzTlecStage || SoyuzFireColor != other.SoyuzFireColor || SoyuzDarkness != other.SoyuzDarkness)
                 return false;
+            // Ezio50-end
             // DS14-Soyuz-end
             if (FireState != other.FireState)
                 return false;

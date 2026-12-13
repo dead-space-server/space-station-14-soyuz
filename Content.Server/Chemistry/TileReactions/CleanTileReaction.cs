@@ -17,8 +17,10 @@ namespace Content.Server.Chemistry.TileReactions;
 public sealed partial class CleanTileReaction : ITileReaction
 {
     // DS14-Soyuz-start: optional exact-tile cleaning for open Iney.
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     [DataField]
     public bool OnlyCurrentTile;
+    // Ezio50-end
     // DS14-Soyuz-end
     /// <summary>
     /// How much it costs to clean 1 unit of reagent.
@@ -46,6 +48,7 @@ public sealed partial class CleanTileReaction : ITileReaction
             return FixedPoint2.Zero;
 
         var puddleQuery = entityManager.GetEntityQuery<PuddleComponent>();
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         var transformSystem = entityManager.System<SharedTransformSystem>();
         var entities = entityManager.System<EntityLookupSystem>().GetLocalEntitiesIntersecting(tile, 0f)
             .Where(entity => puddleQuery.HasComponent(entity))
@@ -53,6 +56,7 @@ public sealed partial class CleanTileReaction : ITileReaction
                                transform.GridUid == tile.GridUid &&
                                transformSystem.GetGridTilePositionOrDefault((entity, transform)) == tile.GridIndices ? 0 : 1)
             .ToArray();
+        // Ezio50-end
         // DS14-Soyuz-end
         var solutionContainerSystem = entityManager.System<SharedSolutionContainerSystem>();
         // Multiply as the amount we can actually purge is higher than the react amount.
@@ -65,11 +69,13 @@ public sealed partial class CleanTileReaction : ITileReaction
                 break;
             // DS14-Soyuz-end
             // DS14-Soyuz-start: intersecting bounds alone can include a neighbouring puddle.
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             if (OnlyCurrentTile &&
                 (!entityManager.TryGetComponent(entity, out TransformComponent? xform) ||
                  xform.GridUid != tile.GridUid ||
                  transformSystem.GetGridTilePositionOrDefault((entity, xform)) != tile.GridIndices))
                 continue;
+            // Ezio50-end
             // DS14-Soyuz-end
             if (!puddleQuery.TryGetComponent(entity, out var puddle) ||
                 !solutionContainerSystem.TryGetSolution(entity, puddle.SolutionName, out var puddleSolution, out _))

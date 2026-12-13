@@ -31,6 +31,7 @@
       Antinoblium: stationAntinoblium
       # DS14-end
       # DS14-Soyuz start
+      # Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
       Kryoxide: danger
       Etherite: danger
       Isoflux: danger
@@ -52,6 +53,7 @@
       Tlec: danger
       Detonite: danger
       Boracite: danger
+      # Ezio50-end
       # DS14-Soyuz end
 
 - type: entity
@@ -103,6 +105,7 @@
     - Antinoblium
     # DS14-end
     # DS14-Soyuz start
+    # Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     - Kryoxide
     - Etherite
     - Isoflux
@@ -124,6 +127,7 @@
     - Tlec
     - Detonite
     - Boracite
+    # Ezio50-end
     # DS14-Soyuz end
 
 # use this to prevent overriding filters with hardcoded defaults

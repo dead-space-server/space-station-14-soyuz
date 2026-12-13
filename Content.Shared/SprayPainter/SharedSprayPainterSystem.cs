@@ -153,6 +153,7 @@ public abstract class SharedSprayPainterSystem : EntitySystem
     // DS14-end
 
     // DS14-Soyuz-start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     public bool IsDecalAllowed(SprayPainterComponent component, DecalPrototype decal)
     {
         if (decal.Tags.Contains("dirty"))
@@ -166,6 +167,7 @@ public abstract class SharedSprayPainterSystem : EntitySystem
 
         return false;
     }
+    // Ezio50-end
     // DS14-Soyuz-end
 
     private void SetPipeColor(Entity<SprayPainterComponent> ent, string? paletteKey)
@@ -433,8 +435,10 @@ public abstract class SharedSprayPainterSystem : EntitySystem
     private void OnSetDecal(Entity<SprayPainterComponent> ent, ref SprayPainterSetDecalMessage args)
     {
         // DS14-Soyuz-start: Never trust the client's decal list.
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (!Proto.TryIndex<DecalPrototype>(args.DecalPrototype, out var decal) || !IsDecalAllowed(ent.Comp, decal))
             return;
+        // Ezio50-end
         // DS14-Soyuz-end
 
         ent.Comp.SelectedDecal = args.DecalPrototype;
@@ -468,8 +472,10 @@ public abstract class SharedSprayPainterSystem : EntitySystem
     private void OnSetDecalColorPicker(Entity<SprayPainterComponent> ent, ref SprayPainterSetDecalColorPickerMessage args)
     {
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (!ent.Comp.DecalColorEditable)
             return;
+        // Ezio50-end
         // DS14-Soyuz-end
 
         ent.Comp.ColorPickerEnabled = args.Toggle;
@@ -483,8 +489,10 @@ public abstract class SharedSprayPainterSystem : EntitySystem
     private void OnSetDecalColor(Entity<SprayPainterComponent> ent, ref SprayPainterSetDecalColorMessage args)
     {
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (!ent.Comp.DecalColorEditable)
             return;
+        // Ezio50-end
         // DS14-Soyuz-end
 
         ent.Comp.SelectedDecalColor = args.Color;

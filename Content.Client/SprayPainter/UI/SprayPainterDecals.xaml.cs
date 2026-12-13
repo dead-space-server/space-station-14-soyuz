@@ -92,9 +92,11 @@ public sealed partial class SprayPainterDecals : Control
             {
                 PanelOverride = new StyleBoxFlat
                 {
+                    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
                     BackgroundColor = Color.Transparent,
                     BorderColor = _selectedDecal == decal.Name ? Color.FromHex("#E8D374") : Color.Transparent,
                     BorderThickness = new Thickness(1),
+                    // Ezio50-end
                 },
             };
             panelContainer.AddChild(button);
@@ -175,6 +177,7 @@ public sealed partial class SprayPainterDecals : Control
     }
 
     // DS14-Soyuz-start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     public void SetColorEditing(bool editable, Color? fixedColor)
     {
         _fixedDecalColor = editable ? null : fixedColor;
@@ -182,6 +185,7 @@ public sealed partial class SprayPainterDecals : Control
         UseCustomColorCheckBox.Visible = editable;
         UpdateColorButtons(UseCustomColorCheckBox.Pressed);
     }
+    // Ezio50-end
     // DS14-Soyuz-end
 
     public void SetSnap(bool snap)

@@ -567,11 +567,13 @@ public sealed class MoverController : SharedMoverController
         }
 
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         foreach (var grid in _collisionSensors.GetControlledShuttles())
         {
             if (!newPilots.ContainsKey(grid) && !CanPilot(grid) && _shuttleQuery.TryComp(grid, out var shuttle))
                 newPilots[grid] = (shuttle, []);
         }
+        // Ezio50-end
         // DS14-Soyuz-end
 
         // Reset inputs for non-piloted shuttles.

@@ -4,5 +4,7 @@ ent-TungstenGasCanister = вольфрамовая газовая канистр
 ent-TungstenGasCanisterBroken = разбитая вольфрамовая газовая канистра
     .desc = Разбитая усиленная газовая канистра. Из её остатков можно извлечь материалы.
 
+# Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 ent-TungstenTlecCanister = Вольфрамовая канистра "BOOM"
     .desc = Усиленная вольфрамовая канистра, заполненная Тлецом. Надпись «BOOM» напоминает, что перед открытием вентиля лучше ещё раз подумать.
+# Ezio50-end

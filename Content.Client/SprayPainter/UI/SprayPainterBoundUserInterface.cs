@@ -61,6 +61,7 @@ public sealed class SprayPainterBoundUserInterface(EntityUid owner, Enum uiKey) 
             return;
 
         // DS14-Soyuz-start: A blueprint tool has no pipe or object-painting controls.
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (!sprayPainter.DecalOnly)
         {
             _window.PopulateColors(sprayPainter.ColorPalette);
@@ -68,6 +69,7 @@ public sealed class SprayPainterBoundUserInterface(EntityUid owner, Enum uiKey) 
                 _window.SelectColor(sprayPainter.PickedColor);
             _window.SetSelectedStyles(sprayPainter.StylesByGroup);
         }
+        // Ezio50-end
         // DS14-Soyuz-end
         _window.SetSelectedDecal(sprayPainter.SelectedDecal);
         _window.SetDecalAngle(sprayPainter.SelectedDecalAngle);

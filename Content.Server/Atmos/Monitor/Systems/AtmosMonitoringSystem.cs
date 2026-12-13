@@ -487,10 +487,12 @@ public sealed class AtmosMonitorSystem : EntitySystem
         foreach (var gas in Enum.GetValues<Gas>())
         {
             // DS14-Soyuz start
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             if (allThresholdData.GasThresholds.TryGetValue(gas, out var threshold))
                 SetThreshold(uid, AtmosMonitorThresholdType.Gas, threshold, gas);
             else
                 Log.Error($"Copied air sensor data for {ToPrettyString(uid)} has no threshold for {gas}.");
+            // Ezio50-end
             // DS14-Soyuz end
         }
     }

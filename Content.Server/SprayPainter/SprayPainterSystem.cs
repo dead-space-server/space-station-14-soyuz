@@ -83,8 +83,10 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
         if (ent.Comp.DecalMode == DecalPaintMode.Add)
         {
             // DS14-Soyuz-start: Validate again at placement, including stale or injected SelectedDecal values.
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             if (!Proto.TryIndex<DecalPrototype>(ent.Comp.SelectedDecal, out var decal) || !IsDecalAllowed(ent.Comp, decal))
                 return;
+            // Ezio50-end
             // DS14-Soyuz-end
 
             // Offset painting for adding decals
@@ -120,8 +122,10 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
         _audio.PlayPvs(ent.Comp.SpraySound, ent);
 
         // DS14-Soyuz-start: Zero-cost blueprint decals need no charge component.
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (ent.Comp.DecalChargeCost > 0)
             _charges.TryUseCharges((ent, charges), ent.Comp.DecalChargeCost);
+        // Ezio50-end
         // DS14-Soyuz-end
 
         AdminLogger.Add(LogType.CrayonDraw, LogImpact.Low, $"{ToPrettyString(args.User):user} painted a {ent.Comp.SelectedDecal}");
@@ -159,8 +163,10 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
             return;
 
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (ent.Comp.DecalOnly)
             return;
+        // Ezio50-end
         // DS14-Soyuz-end
 
         if (args.Args.Target is not { } target)

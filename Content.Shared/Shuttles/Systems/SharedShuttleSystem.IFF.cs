@@ -64,8 +64,10 @@ public abstract partial class SharedShuttleSystem
     public void AddIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null)
     {
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (HasComp<MilitiaOperationTargetComponent>(gridUid))
             flags &= ~IFFFlags.Hide;
+        // Ezio50-end
         // DS14-Soyuz-end
         component ??= EnsureComp<IFFComponent>(gridUid);
 
@@ -81,8 +83,10 @@ public abstract partial class SharedShuttleSystem
     public void RemoveIFFFlag(EntityUid gridUid, IFFFlags flags, IFFComponent? component = null)
     {
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (HasComp<MilitiaOperationTargetComponent>(gridUid))
             flags &= ~IFFFlags.HideLabel;
+        // Ezio50-end
         // DS14-Soyuz-end
         if (!Resolve(gridUid, ref component, false))
             return;

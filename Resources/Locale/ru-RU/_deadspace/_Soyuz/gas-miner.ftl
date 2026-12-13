@@ -1,3 +1,4 @@
+# Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 ent-GasMinerIndustrialCore = промышленный модуль плазменного газодобытчика
     .desc = Редкий высокотехнологичный компонент, необходимый для сборки промышленного плазменного газодобытчика.
 
@@ -15,6 +16,7 @@ ent-OxygenGasMinerMachineCircuitboard = кислородный газодобы�
 
 ent-NitrogenGasMinerMachineCircuitboard = азотный газодобытчик (машинная плата)
     .desc = Печатная плата для сборки азотного газодобытчика.
+# Ezio50-end
 
 ent-GasMinerConstructibleBase = газодобытчик
     .desc = Промышленная машина для добычи газа.

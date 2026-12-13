@@ -13,6 +13,7 @@ namespace Content.Server.Power.Components
         public float MaxSupply { get => NetworkSupply.MaxSupply / SoyuzOutputMultiplier; set => NetworkSupply.MaxSupply = value * SoyuzOutputMultiplier; } // DS14-Soyuz
 
         // DS14-Soyuz-start: keep generator setpoints separate from the solver's atmospheric bonus.
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         public float SoyuzOutputMultiplier { get; private set; } = 1f;
 
         public void SetSoyuzOutputMultiplier(float multiplier)
@@ -21,6 +22,7 @@ namespace Content.Server.Power.Components
             SoyuzOutputMultiplier = multiplier;
             MaxSupply = setpoint;
         }
+        // Ezio50-end
         // DS14-Soyuz-end
 
         [ViewVariables(VVAccess.ReadWrite)]

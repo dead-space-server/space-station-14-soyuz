@@ -168,8 +168,10 @@ public sealed partial class ShuttleSystem : SharedShuttleSystem
     public void Enable(EntityUid uid, FixturesComponent? manager = null, PhysicsComponent? component = null, ShuttleComponent? shuttle = null)
     {
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (HasComp<Content.Shared.DeadSpace._Soyuz.MilitiaOperations.MilitiaOperationTargetComponent>(uid))
             return;
+        // Ezio50-end
         // DS14-Soyuz-end
         if (!Resolve(uid, ref manager, ref component, ref shuttle, false))
             return;

@@ -146,8 +146,10 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
             EntManager.TryGetComponent(grid.Owner, out IFFComponent? iffComp);
 
             // DS14-Soyuz-start
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             var hidden = grid.Owner != GridEntity && !_shuttles.CanDraw(grid.Owner, iffComp: iffComp);
             var operation = EntManager.HasComponent<MilitiaOperationTargetComponent>(grid.Owner);
+            // Ezio50-end
             if (hidden && !operation)
                 continue;
             // DS14-Soyuz-end
@@ -166,9 +168,11 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
             foreach (var dock in gridDocks)
             {
                 // DS14-Soyuz-start
+                // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
                 if (hidden && Vector2.DistanceSquared(mapPos.Position,
                         Vector2.Transform(dock.Coordinates.Position, curGridToWorld)) > 400f)
                     continue;
+                // Ezio50-end
                 // DS14-Soyuz-end
                 if (ViewedDock == dock.Entity)
                     continue;

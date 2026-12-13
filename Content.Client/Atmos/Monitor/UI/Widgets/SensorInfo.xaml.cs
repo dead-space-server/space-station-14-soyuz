@@ -170,6 +170,7 @@ public sealed partial class SensorInfo : BoxContainer
     }
 
     // DS14-Soyuz start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     private bool TryGetGasThreshold(AtmosSensorData data, Gas gas, out AtmosAlarmThreshold? threshold)
     {
         if (data.GasThresholds.TryGetValue(gas, out threshold))
@@ -179,6 +180,7 @@ public sealed partial class SensorInfo : BoxContainer
             Logger.Error($"Air sensor {_address} has no threshold for {gas}.");
         return false;
     }
+    // Ezio50-end
     // DS14-Soyuz end
 
  }

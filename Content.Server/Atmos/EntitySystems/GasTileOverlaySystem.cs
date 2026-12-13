@@ -259,6 +259,7 @@ namespace Content.Server.Atmos.EntitySystems
             // DS14-end
 
             // DS14-Soyuz-start
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             var tlecStage = _atmosphereSystem.GetSoyuzTlecStage(tile);
             var fireColor = SoyuzGasVisuals.GetFireColor(tile.Air);
             var darkness = SoyuzGasVisuals.Darkness(tile.Air);
@@ -268,6 +269,7 @@ namespace Content.Server.Atmos.EntitySystems
                 oldData = new GasOverlayData(oldData.FireState, oldData.Opacity, oldData.ByteGasTemperature, pressure,
                     tlecStage, fireColor, darkness);
             }
+            // Ezio50-end
             // DS14-Soyuz-end
 
             if (tile is {Air: not null, NoGridTile: false})

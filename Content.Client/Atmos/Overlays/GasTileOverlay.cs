@@ -50,8 +50,10 @@ namespace Content.Client.Atmos.Overlays
 
         private int _gasCount;
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         private readonly int[] _soyuzGasIds;
         private readonly Color[] _soyuzGasColors;
+        // Ezio50-end
         // DS14-Soyuz-end
 
         public const int GasOverlayZIndex = (int) Shared.DrawDepth.DrawDepth.Effects; // Under ghosts, above mostly everything else
@@ -68,11 +70,13 @@ namespace Content.Client.Atmos.Overlays
 
             _gasCount = system.VisibleGasId.Length;
             // DS14-Soyuz-start: new gases reuse neutral textures tinted by their prototype colors.
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             _soyuzGasIds = system.VisibleGasId;
             _soyuzGasColors = new Color[_gasCount];
             for (var i = 0; i < _gasCount; i++)
                 _soyuzGasColors[i] = system.VisibleGasId[i] >= (int) Gas.Kryoxide
                     ? Color.FromHex("#" + _atmosphereSystem.GetGas(system.VisibleGasId[i]).Color) : Color.White;
+            // Ezio50-end
             // DS14-Soyuz-end
             _timer = new float[_gasCount];
             _frameDelays = new float[_gasCount][];
@@ -247,10 +251,12 @@ namespace Content.Client.Atmos.Overlays
                                 if (opacity > 0)
                                 {
                                     // DS14-Soyuz-start
+                                    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
                                     var color = state.soyuzGasColors[i];
                                     if (state.soyuzGasIds[i] == (int) Gas.Tlec)
                                         color = Content.Shared.DeadSpace._Soyuz.Atmos.SoyuzGasVisuals.TlecColor(gas.SoyuzTlecStage, color);
                                     state.drawHandle.DrawTexture(state.frames[i][state.frameCounter[i]], tilePosition, color.WithAlpha(opacity));
+                                    // Ezio50-end
                                     // DS14-Soyuz-end
                                 }
                             }
@@ -279,6 +285,7 @@ namespace Content.Client.Atmos.Overlays
                     }
 
                     // DS14-Soyuz-start: bounded attenuation after gas/fire rendering, never absolute black.
+                    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
                     foreach (var chunk in comp.Chunks.Values)
                     {
                         var enumerator = new GasChunkEnumerator(chunk);
@@ -290,6 +297,7 @@ namespace Content.Client.Atmos.Overlays
                             state.drawHandle.DrawRect(new Box2(index.X, index.Y, index.X + 1, index.Y + 1), Color.Black.WithAlpha(gas.SoyuzDarkness));
                         }
                     }
+                    // Ezio50-end
                     // DS14-Soyuz-end
                     return true;
                 });

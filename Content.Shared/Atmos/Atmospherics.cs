@@ -209,6 +209,7 @@ namespace Content.Shared.Atmos
             [Gas.Psychogen] = Loc.GetString("gas-psychogen-abbreviation"),
             // DS14-end
             // DS14-Soyuz-start
+            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             [Gas.Kryoxide] = Loc.GetString("gas-kryoxide-abbreviation"),
             [Gas.Etherite] = Loc.GetString("gas-etherite-abbreviation"),
             [Gas.Isoflux] = Loc.GetString("gas-isoflux-abbreviation"),
@@ -230,6 +231,7 @@ namespace Content.Shared.Atmos
             [Gas.Tlec] = Loc.GetString("gas-tlec-abbreviation"),
             [Gas.Detonite] = Loc.GetString("gas-detonite-abbreviation"),
             [Gas.Boracite] = Loc.GetString("gas-boracite-abbreviation"),
+            // Ezio50-end
             // DS14-Soyuz-end
         };
 
@@ -443,6 +445,7 @@ namespace Content.Shared.Atmos
         Psychogen = 22,
         // DS14-end
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         Kryoxide = 23,
         Etherite = 24,
         Isoflux = 25,
@@ -464,6 +467,7 @@ namespace Content.Shared.Atmos
         Tlec = 41,
         Detonite = 42,
         Boracite = 43,
+        // Ezio50-end
         // DS14-Soyuz-end
     }
 }

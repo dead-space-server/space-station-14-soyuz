@@ -81,6 +81,7 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
 
             // DS14-start
     // DS14-Soyuz-start
+    // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
     public List<SprayPainterDecalEntry> GetFilteredDecals(SprayPainterComponent component)
     {
         return Proto.EnumeratePrototypes<DecalPrototype>()
@@ -89,6 +90,7 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
             .Select(decal => new SprayPainterDecalEntry(decal.ID, decal.Sprite, decal.SprayPainterName ?? decal.ID)) // DS14-Soyuz
             .ToList();
     }
+    // Ezio50-end
     // DS14-Soyuz-end
 
     public Dictionary<string, List<string>> GetFilteredPaintableGroups(SprayPainterComponent component)
@@ -96,8 +98,10 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
         var filteredGroups = new Dictionary<string, List<string>>();
 
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (component.DecalOnly)
             return filteredGroups;
+        // Ezio50-end
         // DS14-Soyuz-end
 
         foreach (var category in Proto.EnumeratePrototypes<PaintableGroupCategoryPrototype>().OrderBy(x => x.ID))
@@ -130,8 +134,10 @@ public sealed class SprayPainterSystem : SharedSprayPainterSystem
         var filteredStyles = new Dictionary<string, Dictionary<string, EntProtoId>>();
 
         // DS14-Soyuz-start
+        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         if (component.DecalOnly)
             return filteredStyles;
+        // Ezio50-end
         // DS14-Soyuz-end
 
         foreach (var groupId in PaintableStylesByGroup.Keys)

@@ -8,7 +8,7 @@ using Robust.Shared.Maths;
 namespace Content.Client.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Фон окна: вертикальная капсула, в которой стоит пациент, со свечением и сеткой.</summary>
-public sealed class CapsuleBackdrop : Control
+public sealed class SoyuzCapsuleBackdrop : Control
 {
     private static readonly Color Glow = new(0.9f, 0.2f, 0.2f, 0.07f);
     private static readonly Color Scan = new(1f, 0.4f, 0.3f, 0.06f);

@@ -7,24 +7,24 @@ namespace Content.Shared.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Предмет-имплант: слот, цена в человечности и список эффектов, пока он установлен.</summary>
 [RegisterComponent]
-public sealed partial class CyberwareImplantComponent : Component
+public sealed partial class SoyuzCyberwareImplantComponent : Component
 {
     [DataField(required: true)]
-    public ProtoId<CyberwareSlotPrototype> SlotType;
+    public ProtoId<SoyuzCyberwareSlotPrototype> SlotType;
 
     [DataField]
     public float HumanityCost = 5f;
 
     [DataField]
-    public CyberwareClass Class = CyberwareClass.Civil;
+    public SoyuzCyberwareClass Class = SoyuzCyberwareClass.Civil;
 
     [DataField]
-    public CyberwareRemovalMode RemovalMode = CyberwareRemovalMode.Safe;
+    public SoyuzCyberwareRemovalMode RemovalMode = SoyuzCyberwareRemovalMode.Safe;
 
     /// <summary>Какая доля <see cref="HumanityCost"/> возвращается при извлечении. Остальное теряется насовсем.</summary>
     [DataField]
     public float RefundFraction = 1f;
 
     [DataField]
-    public List<CyberwareEffect> Effects = new();
+    public List<SoyuzCyberwareEffect> Effects = new();
 }

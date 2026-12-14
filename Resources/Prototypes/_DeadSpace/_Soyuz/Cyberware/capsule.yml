@@ -4,7 +4,7 @@
   name: капсула протезирования
   description: Медицинская капсула для установки и извлечения имплантов. Импланты кладутся в неё предметом в руке, пациент пристёгивается внутри.
   components:
-  - type: CyberwareCapsule
+  - type: SoyuzCyberwareCapsule
     storageCapacity: 12
   - type: Sprite
     sprite: Structures/Furniture/furniture.rsi
@@ -29,10 +29,10 @@
     access: [["Medical"]]
   - type: UserInterface
     interfaces:
-      enum.CyberwareCapsuleUiKey.Key:
-        type: CyberwareCapsuleBoundUserInterface
+      enum.SoyuzCyberwareCapsuleUiKey.Key:
+        type: SoyuzCyberwareCapsuleBoundUserInterface
   - type: ActivatableUI
-    key: enum.CyberwareCapsuleUiKey.Key
+    key: enum.SoyuzCyberwareCapsuleUiKey.Key
   - type: Transform
     anchored: true
     noRot: true

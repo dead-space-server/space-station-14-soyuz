@@ -1,7 +1,7 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       xmlns:cw="clr-namespace:Content.Client.DeadSpace._Soyuz.Cyberware"
-                      Title="{Loc 'cyberware-window-title'}" MinSize="1260 720">
+                      Title="{Loc 'cyberware-window-title'}" MinSize="1260 780">
     <PanelContainer Name="RootPanel" VerticalExpand="True" HorizontalExpand="True">
         <BoxContainer Orientation="Horizontal" Margin="16" SeparationOverride="18">
             <PanelContainer Name="GaugePanel" MinWidth="130" MaxWidth="130">
@@ -31,7 +31,7 @@
                         </ScrollContainer>
                     </BoxContainer>
                 </PanelContainer>
-                <PanelContainer Name="DetailsPanel" MinHeight="170">
+                <PanelContainer Name="DetailsPanel" MinHeight="260">
                     <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="6">
                         <RichTextLabel Name="DetailsLabel" />
                         <RichTextLabel Name="WarningLabel" />

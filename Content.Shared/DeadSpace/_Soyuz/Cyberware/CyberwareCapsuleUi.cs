@@ -6,47 +6,49 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.DeadSpace._Soyuz.Cyberware;
 
 [Serializable, NetSerializable]
-public enum CyberwareCapsuleUiKey : byte
+public enum SoyuzCyberwareCapsuleUiKey : byte
 {
     Key
 }
 
 [Serializable, NetSerializable]
-public sealed class CyberwareInstallMessage(NetEntity implant) : BoundUserInterfaceMessage
+public sealed class SoyuzCyberwareInstallMessage(NetEntity implant) : BoundUserInterfaceMessage
 {
     public NetEntity Implant = implant;
 }
 
 [Serializable, NetSerializable]
-public sealed class CyberwareRemoveMessage(NetEntity implant) : BoundUserInterfaceMessage
+public sealed class SoyuzCyberwareRemoveMessage(NetEntity implant) : BoundUserInterfaceMessage
 {
     public NetEntity Implant = implant;
 }
 
 [Serializable, NetSerializable]
-public sealed class CyberwareEjectMessage(NetEntity implant) : BoundUserInterfaceMessage
+public sealed class SoyuzCyberwareEjectMessage(NetEntity implant) : BoundUserInterfaceMessage
 {
     public NetEntity Implant = implant;
 }
 
 [Serializable, NetSerializable]
-public sealed class CyberwareImplantInfo(
-    NetEntity entity, string name, string slotType, float humanityCost,
-    CyberwareClass implantClass, CyberwareRemovalMode removalMode)
+public sealed class SoyuzCyberwareImplantInfo(
+    NetEntity entity, string name, string description, string slotType, float humanityCost,
+    SoyuzCyberwareClass implantClass, SoyuzCyberwareRemovalMode removalMode, List<string> effects)
 {
+    public string Description = description;
+    public List<string> Effects = effects;
     public NetEntity Entity = entity;
     public string Name = name;
     public string SlotType = slotType;
     public float HumanityCost = humanityCost;
-    public CyberwareClass Class = implantClass;
-    public CyberwareRemovalMode RemovalMode = removalMode;
+    public SoyuzCyberwareClass Class = implantClass;
+    public SoyuzCyberwareRemovalMode RemovalMode = removalMode;
 }
 
 [Serializable, NetSerializable]
-public sealed class CyberwareCapsuleBuiState(
+public sealed class SoyuzCyberwareCapsuleBuiState(
     bool hasPatient, NetEntity? patient, float humanity, float maxHumanity, List<float> thresholds,
     string stageText, bool psychosis,
-    List<CyberwareImplantInfo> installed, List<CyberwareImplantInfo> stored) : BoundUserInterfaceState
+    List<SoyuzCyberwareImplantInfo> installed, List<SoyuzCyberwareImplantInfo> stored) : BoundUserInterfaceState
 {
     public NetEntity? Patient = patient;
     public List<float> Thresholds = thresholds;
@@ -55,6 +57,6 @@ public sealed class CyberwareCapsuleBuiState(
     public float MaxHumanity = maxHumanity;
     public string StageText = stageText;
     public bool Psychosis = psychosis;
-    public List<CyberwareImplantInfo> Installed = installed;
-    public List<CyberwareImplantInfo> Stored = stored;
+    public List<SoyuzCyberwareImplantInfo> Installed = installed;
+    public List<SoyuzCyberwareImplantInfo> Stored = stored;
 }

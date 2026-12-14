@@ -8,7 +8,7 @@ using Robust.Shared.Maths;
 
 namespace Content.Client.DeadSpace._Soyuz.Cyberware;
 
-public enum CyberwareCellState : byte
+public enum SoyuzCyberwareCellState : byte
 {
     Empty,
     Filled,
@@ -17,7 +17,7 @@ public enum CyberwareCellState : byte
 }
 
 /// <summary>Ячейка слота в окне капсулы: рамка, текст и нажатие.</summary>
-public sealed class CyberwareSlotCell : PanelContainer
+public sealed class SoyuzCyberwareSlotCell : PanelContainer
 {
     private static readonly Color Border = Color.FromHex("#f0a030");
     private static readonly Color BorderHover = Color.FromHex("#ffd36a");
@@ -30,13 +30,13 @@ public sealed class CyberwareSlotCell : PanelContainer
         MouseFilter = MouseFilterMode.Ignore
     };
 
-    private CyberwareCellState _state;
+    private SoyuzCyberwareCellState _state;
     private bool _hover;
     private Color _accent = Border;
 
     public event Action? Pressed;
 
-    public CyberwareSlotCell()
+    public SoyuzCyberwareSlotCell()
     {
         MinSize = new System.Numerics.Vector2(76, 60);
         MouseFilter = MouseFilterMode.Stop;
@@ -45,7 +45,7 @@ public sealed class CyberwareSlotCell : PanelContainer
 
         OnKeyBindDown += args =>
         {
-            if (_state == CyberwareCellState.Locked || args.Function != EngineKeyFunctions.UIClick)
+            if (_state == SoyuzCyberwareCellState.Locked || args.Function != EngineKeyFunctions.UIClick)
                 return;
 
             args.Handle();
@@ -65,7 +65,7 @@ public sealed class CyberwareSlotCell : PanelContainer
         };
     }
 
-    public void Set(CyberwareCellState state, string text, Color? accent = null)
+    public void Set(SoyuzCyberwareCellState state, string text, Color? accent = null)
     {
         _state = state;
         _accent = accent ?? Border;
@@ -77,14 +77,14 @@ public sealed class CyberwareSlotCell : PanelContainer
     {
         var background = _state switch
         {
-            CyberwareCellState.Filled => Color.FromHex("#3b2b0c"),
-            CyberwareCellState.Selected => Color.FromHex("#6a4a0e"),
-            CyberwareCellState.Locked => Color.FromHex("#1a1614"),
+            SoyuzCyberwareCellState.Filled => Color.FromHex("#3b2b0c"),
+            SoyuzCyberwareCellState.Selected => Color.FromHex("#6a4a0e"),
+            SoyuzCyberwareCellState.Locked => Color.FromHex("#1a1614"),
             _ => Color.FromHex("#17100c")
         };
 
-        var border = _state == CyberwareCellState.Locked ? BorderLocked : _hover ? BorderHover : _accent;
-        var thickness = _state == CyberwareCellState.Selected ? 3f : 1.5f;
+        var border = _state == SoyuzCyberwareCellState.Locked ? BorderLocked : _hover ? BorderHover : _accent;
+        var thickness = _state == SoyuzCyberwareCellState.Selected ? 3f : 1.5f;
 
         PanelOverride = new StyleBoxFlat
         {
@@ -93,7 +93,7 @@ public sealed class CyberwareSlotCell : PanelContainer
             BorderThickness = new Thickness(thickness)
         };
 
-        _label.FontColorOverride = _state == CyberwareCellState.Locked
+        _label.FontColorOverride = _state == SoyuzCyberwareCellState.Locked
             ? Color.FromHex("#6a5f55")
             : Color.FromHex("#ffe29a");
     }

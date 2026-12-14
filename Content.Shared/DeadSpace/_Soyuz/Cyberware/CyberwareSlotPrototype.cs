@@ -6,7 +6,7 @@ namespace Content.Shared.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Слот тела для импланта: название (ключ локализации или обычный текст), вместимость и порядок в окне капсулы.</summary>
 [Prototype]
-public sealed partial class CyberwareSlotPrototype : IPrototype
+public sealed partial class SoyuzCyberwareSlotPrototype : IPrototype
 {
     [IdDataField]
     public string ID { get; private set; } = default!;
@@ -26,5 +26,5 @@ public sealed partial class CyberwareSlotPrototype : IPrototype
 
     /// <summary>С какой стороны силуэта тела показывается группа слотов.</summary>
     [DataField]
-    public CyberwareSlotSide Side;
+    public SoyuzCyberwareSlotSide Side;
 }

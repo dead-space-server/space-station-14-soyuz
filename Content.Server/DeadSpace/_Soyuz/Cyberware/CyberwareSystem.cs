@@ -21,7 +21,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Cyberware;
 
-public sealed class CyberwareSystem : EntitySystem
+public sealed class SoyuzCyberwareSystem : EntitySystem
 {
     [Dependency] private readonly IPrototypeManager _proto = default!;
     [Dependency] private readonly SharedContainerSystem _container = default!;
@@ -34,76 +34,76 @@ public sealed class CyberwareSystem : EntitySystem
     [Dependency] private readonly SharedHandsSystem _hands = default!;
     [Dependency] private readonly MovementSpeedModifierSystem _movement = default!;
     [Dependency] private readonly SharedMetabolizerSystem _metabolizer = default!;
-    [Dependency] private readonly HumanitySystem _humanity = default!;
+    [Dependency] private readonly SoyuzHumanitySystem _humanity = default!;
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<CyberwareCapsuleComponent, ComponentInit>(OnCapsuleInit);
-        SubscribeLocalEvent<CyberwareCapsuleComponent, StrappedEvent>(OnStrapped);
-        SubscribeLocalEvent<CyberwareCapsuleComponent, UnstrappedEvent>(OnUnstrapped);
-        SubscribeLocalEvent<CyberwareCapsuleComponent, InteractUsingEvent>(OnInteractUsing);
-        SubscribeLocalEvent<CyberwareCapsuleComponent, BoundUIOpenedEvent>(OnUiOpened);
-        SubscribeLocalEvent<CyberwareCapsuleComponent, CyberwareInstallMessage>(OnInstallMessage);
-        SubscribeLocalEvent<CyberwareCapsuleComponent, CyberwareRemoveMessage>(OnRemoveMessage);
-        SubscribeLocalEvent<CyberwareCapsuleComponent, CyberwareEjectMessage>(OnEjectMessage);
+        SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, ComponentInit>(OnCapsuleInit);
+        SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, StrappedEvent>(OnStrapped);
+        SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, UnstrappedEvent>(OnUnstrapped);
+        SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, InteractUsingEvent>(OnInteractUsing);
+        SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, BoundUIOpenedEvent>(OnUiOpened);
+        SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, SoyuzCyberwareInstallMessage>(OnInstallMessage);
+        SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, SoyuzCyberwareRemoveMessage>(OnRemoveMessage);
+        SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, SoyuzCyberwareEjectMessage>(OnEjectMessage);
 
-        SubscribeLocalEvent<CyberwareImplantedComponent, ComponentInit>(OnImplantedInit);
-        SubscribeLocalEvent<CyberwareImplantedComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
-        SubscribeLocalEvent<CyberwareImplantedComponent, GetMetabolicMultiplierEvent>(OnGetMetabolic);
+        SubscribeLocalEvent<SoyuzCyberwareImplantedComponent, ComponentInit>(OnImplantedInit);
+        SubscribeLocalEvent<SoyuzCyberwareImplantedComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
+        SubscribeLocalEvent<SoyuzCyberwareImplantedComponent, GetMetabolicMultiplierEvent>(OnGetMetabolic);
     }
 
-    private void OnCapsuleInit(Entity<CyberwareCapsuleComponent> ent, ref ComponentInit args)
+    private void OnCapsuleInit(Entity<SoyuzCyberwareCapsuleComponent> ent, ref ComponentInit args)
     {
-        _container.EnsureContainer<Container>(ent, CyberwareCapsuleComponent.StorageContainerId);
+        _container.EnsureContainer<Container>(ent, SoyuzCyberwareCapsuleComponent.StorageContainerId);
     }
 
-    private void OnImplantedInit(Entity<CyberwareImplantedComponent> ent, ref ComponentInit args)
+    private void OnImplantedInit(Entity<SoyuzCyberwareImplantedComponent> ent, ref ComponentInit args)
     {
-        _container.EnsureContainer<Container>(ent, CyberwareImplantedComponent.ContainerId);
+        _container.EnsureContainer<Container>(ent, SoyuzCyberwareImplantedComponent.ContainerId);
     }
 
-    private void OnRefreshSpeed(EntityUid uid, CyberwareImplantedComponent comp, RefreshMovementSpeedModifiersEvent args)
+    private void OnRefreshSpeed(EntityUid uid, SoyuzCyberwareImplantedComponent comp, RefreshMovementSpeedModifiersEvent args)
     {
         args.ModifySpeed(
-            comp.Aggregate.Get(CyberwareParameters.WalkSpeed, 1f),
-            comp.Aggregate.Get(CyberwareParameters.SprintSpeed, 1f));
+            comp.Aggregate.Get(SoyuzCyberwareParameters.WalkSpeed, 1f),
+            comp.Aggregate.Get(SoyuzCyberwareParameters.SprintSpeed, 1f));
     }
 
-    private void OnGetMetabolic(Entity<CyberwareImplantedComponent> ent, ref GetMetabolicMultiplierEvent args)
+    private void OnGetMetabolic(Entity<SoyuzCyberwareImplantedComponent> ent, ref GetMetabolicMultiplierEvent args)
     {
-        args.Multiplier *= ent.Comp.Aggregate.Get(CyberwareParameters.MetabolismInterval, 1f);
+        args.Multiplier *= ent.Comp.Aggregate.Get(SoyuzCyberwareParameters.MetabolismInterval, 1f);
     }
 
-    private void OnStrapped(Entity<CyberwareCapsuleComponent> ent, ref StrappedEvent args)
+    private void OnStrapped(Entity<SoyuzCyberwareCapsuleComponent> ent, ref StrappedEvent args)
     {
         var patient = args.Buckle.Owner;
-        EnsureComp<HumanityComponent>(patient);
+        EnsureComp<SoyuzHumanityComponent>(patient);
 
         if (HasComp<ActorComponent>(patient))
-            _ui.OpenUi(ent.Owner, CyberwareCapsuleUiKey.Key, patient);
+            _ui.OpenUi(ent.Owner, SoyuzCyberwareCapsuleUiKey.Key, patient);
 
         UpdateUi(ent.Owner);
     }
 
-    private void OnUnstrapped(Entity<CyberwareCapsuleComponent> ent, ref UnstrappedEvent args)
+    private void OnUnstrapped(Entity<SoyuzCyberwareCapsuleComponent> ent, ref UnstrappedEvent args)
     {
-        _ui.CloseUi(ent.Owner, CyberwareCapsuleUiKey.Key, args.Buckle.Owner);
+        _ui.CloseUi(ent.Owner, SoyuzCyberwareCapsuleUiKey.Key, args.Buckle.Owner);
         UpdateUi(ent.Owner);
     }
 
-    private void OnUiOpened(EntityUid uid, CyberwareCapsuleComponent comp, BoundUIOpenedEvent args)
+    private void OnUiOpened(EntityUid uid, SoyuzCyberwareCapsuleComponent comp, BoundUIOpenedEvent args)
     {
         UpdateUi(uid);
     }
 
-    private void OnInteractUsing(EntityUid uid, CyberwareCapsuleComponent comp, InteractUsingEvent args)
+    private void OnInteractUsing(EntityUid uid, SoyuzCyberwareCapsuleComponent comp, InteractUsingEvent args)
     {
-        if (args.Handled || !HasComp<CyberwareImplantComponent>(args.Used))
+        if (args.Handled || !HasComp<SoyuzCyberwareImplantComponent>(args.Used))
             return;
 
         args.Handled = true;
 
-        if (!_container.TryGetContainer(uid, CyberwareCapsuleComponent.StorageContainerId, out var storage))
+        if (!_container.TryGetContainer(uid, SoyuzCyberwareCapsuleComponent.StorageContainerId, out var storage))
             return;
 
         if (storage.ContainedEntities.Count >= comp.StorageCapacity)
@@ -119,7 +119,7 @@ public sealed class CyberwareSystem : EntitySystem
         UpdateUi(uid);
     }
 
-    private void OnInstallMessage(EntityUid uid, CyberwareCapsuleComponent comp, CyberwareInstallMessage args)
+    private void OnInstallMessage(EntityUid uid, SoyuzCyberwareCapsuleComponent comp, SoyuzCyberwareInstallMessage args)
     {
         if (!CanUseUi(uid, args.Actor))
             return;
@@ -134,7 +134,7 @@ public sealed class CyberwareSystem : EntitySystem
         TryInstall((uid, comp), patient.Value, GetEntity(args.Implant), args.Actor);
     }
 
-    private void OnRemoveMessage(EntityUid uid, CyberwareCapsuleComponent comp, CyberwareRemoveMessage args)
+    private void OnRemoveMessage(EntityUid uid, SoyuzCyberwareCapsuleComponent comp, SoyuzCyberwareRemoveMessage args)
     {
         if (!CanUseUi(uid, args.Actor))
             return;
@@ -149,13 +149,13 @@ public sealed class CyberwareSystem : EntitySystem
         TryRemove((uid, comp), patient.Value, GetEntity(args.Implant), args.Actor);
     }
 
-    private void OnEjectMessage(EntityUid uid, CyberwareCapsuleComponent comp, CyberwareEjectMessage args)
+    private void OnEjectMessage(EntityUid uid, SoyuzCyberwareCapsuleComponent comp, SoyuzCyberwareEjectMessage args)
     {
         if (!CanUseUi(uid, args.Actor))
             return;
 
         var implant = GetEntity(args.Implant);
-        if (!_container.TryGetContainer(uid, CyberwareCapsuleComponent.StorageContainerId, out var storage)
+        if (!_container.TryGetContainer(uid, SoyuzCyberwareCapsuleComponent.StorageContainerId, out var storage)
             || !storage.Contains(implant)
             || !_container.Remove(implant, storage))
         {
@@ -171,7 +171,7 @@ public sealed class CyberwareSystem : EntitySystem
         return !TerminatingOrDeleted(capsule)
             && !TerminatingOrDeleted(actor)
             && HasComp<ActorComponent>(actor)
-            && _ui.IsUiOpen(capsule, CyberwareCapsuleUiKey.Key, actor)
+            && _ui.IsUiOpen(capsule, SoyuzCyberwareCapsuleUiKey.Key, actor)
             && _blocker.CanInteract(actor, capsule)
             && _interaction.InRangeUnobstructed(actor, capsule);
     }
@@ -201,19 +201,19 @@ public sealed class CyberwareSystem : EntitySystem
         return null;
     }
 
-    private bool TryInstall(Entity<CyberwareCapsuleComponent> capsule, EntityUid patient, EntityUid implant, EntityUid actor)
+    private bool TryInstall(Entity<SoyuzCyberwareCapsuleComponent> capsule, EntityUid patient, EntityUid implant, EntityUid actor)
     {
-        if (!TryComp<CyberwareImplantComponent>(implant, out var imp)
-            || !_container.TryGetContainer(capsule, CyberwareCapsuleComponent.StorageContainerId, out var storage)
+        if (!TryComp<SoyuzCyberwareImplantComponent>(implant, out var imp)
+            || !_container.TryGetContainer(capsule, SoyuzCyberwareCapsuleComponent.StorageContainerId, out var storage)
             || !storage.Contains(implant)
             || !_proto.TryIndex(imp.SlotType, out var slot))
         {
             return false;
         }
 
-        EnsureComp<CyberwareImplantedComponent>(patient);
-        EnsureComp<HumanityComponent>(patient);
-        var body = _container.EnsureContainer<Container>(patient, CyberwareImplantedComponent.ContainerId);
+        EnsureComp<SoyuzCyberwareImplantedComponent>(patient);
+        EnsureComp<SoyuzHumanityComponent>(patient);
+        var body = _container.EnsureContainer<Container>(patient, SoyuzCyberwareImplantedComponent.ContainerId);
 
         if (CountInSlot(body, imp.SlotType) >= slot.Capacity - slot.LockedSlots)
         {
@@ -230,6 +230,8 @@ public sealed class CyberwareSystem : EntitySystem
             return false;
         }
 
+        Log.Info($"Cyberware install: {ToPrettyString(implant)} on {ToPrettyString(patient)}, effects: {imp.Effects.Count}");
+
         foreach (var effect in imp.Effects)
         {
             effect.Apply(patient, EntityManager);
@@ -241,23 +243,23 @@ public sealed class CyberwareSystem : EntitySystem
         return true;
     }
 
-    private bool TryRemove(Entity<CyberwareCapsuleComponent> capsule, EntityUid patient, EntityUid implant, EntityUid actor)
+    private bool TryRemove(Entity<SoyuzCyberwareCapsuleComponent> capsule, EntityUid patient, EntityUid implant, EntityUid actor)
     {
-        if (!TryComp<CyberwareImplantComponent>(implant, out var imp)
-            || !_container.TryGetContainer(patient, CyberwareImplantedComponent.ContainerId, out var body)
+        if (!TryComp<SoyuzCyberwareImplantComponent>(implant, out var imp)
+            || !_container.TryGetContainer(patient, SoyuzCyberwareImplantedComponent.ContainerId, out var body)
             || !body.Contains(implant))
         {
             return false;
         }
 
-        if (imp.RemovalMode == CyberwareRemovalMode.Locked)
+        if (imp.RemovalMode == SoyuzCyberwareRemovalMode.Locked)
         {
             _popup.PopupEntity(Loc.GetString("cyberware-remove-locked"), capsule, actor);
             return false;
         }
 
-        _container.TryGetContainer(capsule, CyberwareCapsuleComponent.StorageContainerId, out var storage);
-        var fragile = imp.RemovalMode == CyberwareRemovalMode.Fragile;
+        _container.TryGetContainer(capsule, SoyuzCyberwareCapsuleComponent.StorageContainerId, out var storage);
+        var fragile = imp.RemovalMode == SoyuzCyberwareRemovalMode.Fragile;
 
         if (!fragile && (storage == null || storage.ContainedEntities.Count >= capsule.Comp.StorageCapacity))
         {
@@ -273,7 +275,7 @@ public sealed class CyberwareSystem : EntitySystem
             effect.Remove(patient, EntityManager);
         }
 
-        if (TryComp<HumanityComponent>(patient, out var humanity))
+        if (TryComp<SoyuzHumanityComponent>(patient, out var humanity))
         {
             humanity.PermanentLoss += imp.HumanityCost * (1f - Math.Clamp(imp.RefundFraction, 0f, 1f));
             Dirty(patient, humanity);
@@ -302,7 +304,7 @@ public sealed class CyberwareSystem : EntitySystem
         var count = 0;
         foreach (var item in body.ContainedEntities)
         {
-            if (TryComp<CyberwareImplantComponent>(item, out var imp) && imp.SlotType == slotType)
+            if (TryComp<SoyuzCyberwareImplantComponent>(item, out var imp) && imp.SlotType == slotType)
                 count++;
         }
 
@@ -312,17 +314,17 @@ public sealed class CyberwareSystem : EntitySystem
     /// <summary>Пересчитывает суммарные параметры имплантов тела и обновляет человечность.</summary>
     public void Refresh(EntityUid patient)
     {
-        if (!TryComp<CyberwareImplantedComponent>(patient, out var implanted))
+        if (!TryComp<SoyuzCyberwareImplantedComponent>(patient, out var implanted))
             return;
 
         var cost = 0f;
         implanted.Aggregate.Clear();
 
-        if (_container.TryGetContainer(patient, CyberwareImplantedComponent.ContainerId, out var body))
+        if (_container.TryGetContainer(patient, SoyuzCyberwareImplantedComponent.ContainerId, out var body))
         {
             foreach (var item in body.ContainedEntities)
             {
-                if (!TryComp<CyberwareImplantComponent>(item, out var imp))
+                if (!TryComp<SoyuzCyberwareImplantComponent>(item, out var imp))
                     continue;
 
                 cost += imp.HumanityCost;
@@ -336,13 +338,13 @@ public sealed class CyberwareSystem : EntitySystem
 
         implanted.TotalCost = cost;
 
-        if (TryComp<HumanityComponent>(patient, out var humanity))
+        if (TryComp<SoyuzHumanityComponent>(patient, out var humanity))
         {
-            humanity.MaxBonus = implanted.Aggregate.Get(CyberwareParameters.HumanityMax, 0f);
+            humanity.MaxBonus = implanted.Aggregate.Get(SoyuzCyberwareParameters.HumanityMax, 0f);
             Dirty(patient, humanity);
         }
 
-        var ev = new CyberwareParametersChangedEvent(patient, implanted.Aggregate);
+        var ev = new SoyuzCyberwareParametersChangedEvent(patient, implanted.Aggregate);
         RaiseLocalEvent(patient, ref ev);
 
         _movement.RefreshMovementSpeedModifiers(patient);
@@ -352,11 +354,11 @@ public sealed class CyberwareSystem : EntitySystem
 
     private void UpdateUi(EntityUid capsule)
     {
-        if (!_ui.HasUi(capsule, CyberwareCapsuleUiKey.Key))
+        if (!_ui.HasUi(capsule, SoyuzCyberwareCapsuleUiKey.Key))
             return;
 
-        var installed = new List<CyberwareImplantInfo>();
-        var stored = new List<CyberwareImplantInfo>();
+        var installed = new List<SoyuzCyberwareImplantInfo>();
+        var stored = new List<SoyuzCyberwareImplantInfo>();
         var patient = GetPatient(capsule);
         var humanity = 100f;
         var maxHumanity = 100f;
@@ -366,7 +368,7 @@ public sealed class CyberwareSystem : EntitySystem
 
         if (patient is { } p)
         {
-            if (TryComp<HumanityComponent>(p, out var comp))
+            if (TryComp<SoyuzHumanityComponent>(p, out var comp))
             {
                 humanity = comp.Current;
                 maxHumanity = comp.Max + comp.MaxBonus;
@@ -380,16 +382,16 @@ public sealed class CyberwareSystem : EntitySystem
                 }
             }
 
-            psychosis = HasComp<CyberpsychosisComponent>(p);
+            psychosis = HasComp<SoyuzCyberpsychosisComponent>(p);
 
-            if (_container.TryGetContainer(p, CyberwareImplantedComponent.ContainerId, out var body))
+            if (_container.TryGetContainer(p, SoyuzCyberwareImplantedComponent.ContainerId, out var body))
                 AddInfos(body, installed);
         }
 
-        if (_container.TryGetContainer(capsule, CyberwareCapsuleComponent.StorageContainerId, out var storage))
+        if (_container.TryGetContainer(capsule, SoyuzCyberwareCapsuleComponent.StorageContainerId, out var storage))
             AddInfos(storage, stored);
 
-        var state = new CyberwareCapsuleBuiState(
+        var state = new SoyuzCyberwareCapsuleBuiState(
             patient != null,
             patient == null ? null : GetNetEntity(patient.Value),
             humanity,
@@ -399,18 +401,32 @@ public sealed class CyberwareSystem : EntitySystem
             psychosis,
             installed,
             stored);
-        _ui.SetUiState(capsule, CyberwareCapsuleUiKey.Key, state);
+        _ui.SetUiState(capsule, SoyuzCyberwareCapsuleUiKey.Key, state);
     }
 
-    private void AddInfos(BaseContainer container, List<CyberwareImplantInfo> list)
+    private void AddInfos(BaseContainer container, List<SoyuzCyberwareImplantInfo> list)
     {
         foreach (var item in container.ContainedEntities)
         {
-            if (!TryComp<CyberwareImplantComponent>(item, out var imp))
+            if (!TryComp<SoyuzCyberwareImplantComponent>(item, out var imp))
                 continue;
 
-            list.Add(new CyberwareImplantInfo(
-                GetNetEntity(item), Name(item), imp.SlotType.Id, imp.HumanityCost, imp.Class, imp.RemovalMode));
+            var effects = new List<string>();
+
+            foreach (var effect in imp.Effects)
+            {
+                effect.AppendDescription(effects);
+            }
+
+            list.Add(new SoyuzCyberwareImplantInfo(
+                GetNetEntity(item),
+                Name(item),
+                Description(item),
+                imp.SlotType.Id,
+                imp.HumanityCost,
+                imp.Class,
+                imp.RemovalMode,
+                effects));
         }
     }
 }

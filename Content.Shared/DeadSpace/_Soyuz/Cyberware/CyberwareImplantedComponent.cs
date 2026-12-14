@@ -4,7 +4,7 @@ namespace Content.Shared.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Тело с установленными имплантами. Сами импланты лежат в контейнере <see cref="ContainerId"/>.</summary>
 [RegisterComponent]
-public sealed partial class CyberwareImplantedComponent : Component
+public sealed partial class SoyuzCyberwareImplantedComponent : Component
 {
     public const string ContainerId = "cyberware_implants";
 
@@ -12,5 +12,5 @@ public sealed partial class CyberwareImplantedComponent : Component
     public float TotalCost;
 
     [ViewVariables]
-    public CyberwareAggregate Aggregate = new();
+    public SoyuzCyberwareAggregate Aggregate = new();
 }

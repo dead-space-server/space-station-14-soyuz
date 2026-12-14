@@ -5,7 +5,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.DeadSpace._Soyuz.Cyberware;
 
 [Serializable, NetSerializable]
-public enum CyberwareClass : byte
+public enum SoyuzCyberwareClass : byte
 {
     Civil,
     Military,
@@ -13,7 +13,7 @@ public enum CyberwareClass : byte
 }
 
 [Serializable, NetSerializable]
-public enum CyberwareRemovalMode : byte
+public enum SoyuzCyberwareRemovalMode : byte
 {
     /// <summary>Извлекается без потерь.</summary>
     Safe,
@@ -25,7 +25,7 @@ public enum CyberwareRemovalMode : byte
     Locked
 }
 
-public enum CyberwareSlotSide : byte
+public enum SoyuzCyberwareSlotSide : byte
 {
     Left,
     Right

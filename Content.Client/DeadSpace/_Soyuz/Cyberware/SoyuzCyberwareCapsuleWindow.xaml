@@ -1,0 +1,48 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:cw="clr-namespace:Content.Client.DeadSpace._Soyuz.Cyberware"
+                      Title="{Loc 'cyberware-window-title'}" MinSize="1260 780">
+    <PanelContainer Name="RootPanel" VerticalExpand="True" HorizontalExpand="True">
+        <BoxContainer Orientation="Horizontal" Margin="16" SeparationOverride="18">
+            <PanelContainer Name="GaugePanel" MinWidth="130" MaxWidth="130">
+                <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="8">
+                    <Label Name="HumanityTitle" Text="{Loc 'cyberware-humanity'}" Align="Center" />
+                    <cw:SoyuzHumanityGauge Name="Gauge" VerticalExpand="True" HorizontalAlignment="Center" />
+                    <Label Name="HumanityValue" Align="Center" />
+                    <RichTextLabel Name="StageLabel" MaxWidth="108" MinHeight="48" />
+                </BoxContainer>
+            </PanelContainer>
+            <Control HorizontalExpand="True" VerticalExpand="True">
+                <cw:SoyuzCapsuleBackdrop />
+                <SpriteView Name="PatientSprite" OverrideDirection="South" Scale="7 7" SetSize="320 320"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" Visible="False" />
+                <BoxContainer Orientation="Horizontal" Margin="4">
+                    <BoxContainer Name="LeftColumn" Orientation="Vertical" VerticalExpand="True" />
+                    <Control HorizontalExpand="True" MinWidth="320" />
+                    <BoxContainer Name="RightColumn" Orientation="Vertical" VerticalExpand="True" />
+                </BoxContainer>
+            </Control>
+            <BoxContainer Orientation="Vertical" MinWidth="290" MaxWidth="290" SeparationOverride="10">
+                <PanelContainer Name="StoragePanel" VerticalExpand="True">
+                    <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="6">
+                        <Label Name="StorageTitle" Text="{Loc 'cyberware-storage'}" />
+                        <ScrollContainer VerticalExpand="True" HScrollEnabled="False" MinHeight="200">
+                            <BoxContainer Name="StorageList" Orientation="Vertical" SeparationOverride="4" />
+                        </ScrollContainer>
+                    </BoxContainer>
+                </PanelContainer>
+                <PanelContainer Name="DetailsPanel" MinHeight="260">
+                    <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="6">
+                        <RichTextLabel Name="DetailsLabel" />
+                        <RichTextLabel Name="WarningLabel" />
+                    </BoxContainer>
+                </PanelContainer>
+                <BoxContainer Orientation="Vertical" SeparationOverride="6">
+                    <cw:SoyuzCyberwareActionButton Name="InstallButton" Text="{Loc 'cyberware-button-install'}" />
+                    <cw:SoyuzCyberwareActionButton Name="RemoveButton" Text="{Loc 'cyberware-button-remove'}" />
+                    <cw:SoyuzCyberwareActionButton Name="EjectButton" Text="{Loc 'cyberware-button-eject'}" />
+                </BoxContainer>
+            </BoxContainer>
+        </BoxContainer>
+    </PanelContainer>
+</controls:FancyWindow>

@@ -9,7 +9,7 @@ using Robust.Shared.Maths;
 namespace Content.Client.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Кнопка в стиле окна протезирования: фиксированная высота, рамка, состояния наведения, выбора и отключения.</summary>
-public sealed class CyberwareActionButton : PanelContainer
+public sealed class SoyuzCyberwareActionButton : PanelContainer
 {
     private readonly Label _label = new()
     {
@@ -61,7 +61,7 @@ public sealed class CyberwareActionButton : PanelContainer
         }
     }
 
-    public CyberwareActionButton()
+    public SoyuzCyberwareActionButton()
     {
         MinHeight = 38;
         HorizontalExpand = true;

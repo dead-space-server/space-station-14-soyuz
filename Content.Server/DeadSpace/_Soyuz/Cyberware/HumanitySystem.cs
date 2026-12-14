@@ -10,7 +10,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Cyberware;
 
-public sealed class HumanitySystem : EntitySystem
+public sealed class SoyuzHumanitySystem : EntitySystem
 {
     private static readonly TimeSpan EffectInterval = TimeSpan.FromSeconds(2);
 
@@ -19,14 +19,14 @@ public sealed class HumanitySystem : EntitySystem
     [Dependency] private readonly SharedJitteringSystem _jitter = default!;
     [Dependency] private readonly MobStateSystem _mobState = default!;
     [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly CyberpsychosisSystem _psychosis = default!;
+    [Dependency] private readonly SoyuzCyberpsychosisSystem _psychosis = default!;
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<HumanityComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
+        SubscribeLocalEvent<SoyuzHumanityComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
     }
 
-    private void OnRefreshSpeed(EntityUid uid, HumanityComponent comp, RefreshMovementSpeedModifiersEvent args)
+    private void OnRefreshSpeed(EntityUid uid, SoyuzHumanityComponent comp, RefreshMovementSpeedModifiersEvent args)
     {
         if (comp.Current <= 0f || comp.StageIndex < 0 || comp.StageIndex >= comp.Stages.Count)
             return;
@@ -36,12 +36,12 @@ public sealed class HumanitySystem : EntitySystem
     }
 
     /// <summary>Единственное место, где пересчитывается человечность: Max - цена имплантов - безвозвратные потери.</summary>
-    public void Recalculate(EntityUid uid, HumanityComponent? comp = null)
+    public void Recalculate(EntityUid uid, SoyuzHumanityComponent? comp = null)
     {
         if (!Resolve(uid, ref comp, false))
             return;
 
-        var total = TryComp<CyberwareImplantedComponent>(uid, out var implanted) ? implanted.TotalCost : 0f;
+        var total = TryComp<SoyuzCyberwareImplantedComponent>(uid, out var implanted) ? implanted.TotalCost : 0f;
         var max = comp.Max + comp.MaxBonus;
         comp.Current = Math.Clamp(max - total - comp.PermanentLoss, 0f, max);
 
@@ -57,7 +57,7 @@ public sealed class HumanitySystem : EntitySystem
         _psychosis.Refresh(uid);
     }
 
-    private static int GetStageIndex(HumanityComponent comp)
+    private static int GetStageIndex(SoyuzHumanityComponent comp)
     {
         var index = -1;
         var best = float.MaxValue;
@@ -75,12 +75,12 @@ public sealed class HumanitySystem : EntitySystem
         return index;
     }
 
-    private static float GetBelow(HumanityComponent comp, int index)
+    private static float GetBelow(SoyuzHumanityComponent comp, int index)
     {
         return index >= 0 && index < comp.Stages.Count ? comp.Stages[index].Below : float.MaxValue;
     }
 
-    private void ShowStageMessage(EntityUid uid, HumanityStage stage)
+    private void ShowStageMessage(EntityUid uid, SoyuzHumanityStage stage)
     {
         if (string.IsNullOrEmpty(stage.Message))
             return;
@@ -92,7 +92,7 @@ public sealed class HumanitySystem : EntitySystem
     public override void Update(float frameTime)
     {
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<HumanityComponent>();
+        var query = EntityQueryEnumerator<SoyuzHumanityComponent>();
 
         while (query.MoveNext(out var uid, out var comp))
         {

@@ -9,7 +9,7 @@ namespace Content.Shared.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Человечность: Max минус цена установленных имплантов минус безвозвратные потери.</summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
-public sealed partial class HumanityComponent : Component
+public sealed partial class SoyuzHumanityComponent : Component
 {
     [DataField, AutoNetworkedField]
     public float Max = 100f;
@@ -29,9 +29,9 @@ public sealed partial class HumanityComponent : Component
     public int StageIndex = -1;
 
     [DataField]
-    public List<HumanityStage> Stages = new()
+    public List<SoyuzHumanityStage> Stages = new()
     {
-        new HumanityStage
+        new SoyuzHumanityStage
         {
             Below = 70f,
             WalkModifier = 0.95f,
@@ -40,7 +40,7 @@ public sealed partial class HumanityComponent : Component
             JitterFrequency = 4f,
             Message = "cyberware-stage-tremor"
         },
-        new HumanityStage
+        new SoyuzHumanityStage
         {
             Below = 40f,
             WalkModifier = 0.85f,
@@ -49,7 +49,7 @@ public sealed partial class HumanityComponent : Component
             JitterFrequency = 6f,
             Message = "cyberware-stage-glitch"
         },
-        new HumanityStage
+        new SoyuzHumanityStage
         {
             Below = 15f,
             WalkModifier = 0.7f,
@@ -66,7 +66,7 @@ public sealed partial class HumanityComponent : Component
 
 /// <summary>Стадия деградации: действует, пока человечность ниже <see cref="Below"/>. Сообщение — ключ локализации или текст.</summary>
 [DataDefinition, Serializable, NetSerializable]
-public sealed partial class HumanityStage
+public sealed partial class SoyuzHumanityStage
 {
     [DataField(required: true)]
     public float Below;

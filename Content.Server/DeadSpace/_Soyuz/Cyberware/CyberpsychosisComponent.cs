@@ -4,7 +4,7 @@ namespace Content.Server.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Киберпсихоз: тело управляется ИИ и охотится на ближайших живых существ, сначала на тех, кем управляют игроки.</summary>
 [RegisterComponent]
-public sealed partial class CyberpsychosisComponent : Component
+public sealed partial class SoyuzCyberpsychosisComponent : Component
 {
     [DataField]
     public float SearchRange = 14f;

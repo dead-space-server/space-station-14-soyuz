@@ -1,62 +1,62 @@
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotFrontalCortex
   name: Лобная кора
   capacity: 3
   order: 1
 
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotOperatingSystem
   name: Операционная система
   capacity: 1
   order: 2
   side: Right
 
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotArms
   name: Руки (предплечья)
   capacity: 1
   order: 3
 
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotFace
   name: Лицо
   capacity: 2
   order: 4
   side: Right
 
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotSkeleton
   name: Скелет
   capacity: 3
   order: 5
 
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotHands
   name: Кисти
   capacity: 2
   order: 6
   side: Right
 
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotNervousSystem
   name: Нервная система
   capacity: 3
   order: 7
 
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotCirculatorySystem
   name: Кровеносная система
   capacity: 3
   order: 8
   side: Right
 
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotIntegumentarySystem
   name: Кожные покровы
   capacity: 3
   order: 9
 
-- type: cyberwareSlot
+- type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotLegs
   name: Ноги
   capacity: 1

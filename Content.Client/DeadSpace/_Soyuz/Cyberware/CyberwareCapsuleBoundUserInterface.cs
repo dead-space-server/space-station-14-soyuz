@@ -5,24 +5,24 @@ using Robust.Client.UserInterface;
 
 namespace Content.Client.DeadSpace._Soyuz.Cyberware;
 
-public sealed class CyberwareCapsuleBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed class SoyuzCyberwareCapsuleBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    private CyberwareCapsuleWindow? _window;
+    private SoyuzCyberwareCapsuleWindow? _window;
 
     protected override void Open()
     {
         base.Open();
-        _window = this.CreateWindow<CyberwareCapsuleWindow>();
-        _window.InstallPressed += implant => SendMessage(new CyberwareInstallMessage(implant));
-        _window.RemovePressed += implant => SendMessage(new CyberwareRemoveMessage(implant));
-        _window.EjectPressed += implant => SendMessage(new CyberwareEjectMessage(implant));
+        _window = this.CreateWindow<SoyuzCyberwareCapsuleWindow>();
+        _window.InstallPressed += implant => SendMessage(new SoyuzCyberwareInstallMessage(implant));
+        _window.RemovePressed += implant => SendMessage(new SoyuzCyberwareRemoveMessage(implant));
+        _window.EjectPressed += implant => SendMessage(new SoyuzCyberwareEjectMessage(implant));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         base.UpdateState(state);
 
-        if (state is CyberwareCapsuleBuiState capsuleState)
+        if (state is SoyuzCyberwareCapsuleBuiState capsuleState)
             _window?.UpdateState(capsuleState);
     }
 }

@@ -4,7 +4,7 @@ namespace Content.Shared.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Капсула модификации: хранит импланты и даёт доступ к окну протезирования пристёгнутому пациенту.</summary>
 [RegisterComponent]
-public sealed partial class CyberwareCapsuleComponent : Component
+public sealed partial class SoyuzCyberwareCapsuleComponent : Component
 {
     public const string StorageContainerId = "cyberware_storage";
 

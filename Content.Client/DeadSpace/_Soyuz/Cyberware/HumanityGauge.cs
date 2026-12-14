@@ -9,7 +9,7 @@ using Robust.Shared.Maths;
 namespace Content.Client.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Вертикальная шкала человечности в виде двух столбцов рисок, с отметками порогов и маркером текущего уровня.</summary>
-public sealed class HumanityGauge : Control
+public sealed class SoyuzHumanityGauge : Control
 {
     private const int Rows = 40;
     private const float Pad = 6f;
@@ -24,7 +24,7 @@ public sealed class HumanityGauge : Control
     private float _ratio = 1f;
     private float _max = 100f;
 
-    public HumanityGauge()
+    public SoyuzHumanityGauge()
     {
         MinSize = new Vector2(80, 340);
     }

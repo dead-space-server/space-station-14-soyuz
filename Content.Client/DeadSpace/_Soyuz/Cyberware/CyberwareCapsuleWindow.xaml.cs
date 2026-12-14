@@ -26,6 +26,7 @@ public sealed partial class CyberwareCapsuleWindow : FancyWindow
 {
     private static readonly Color Red = Color.FromHex("#e0443e");
     private static readonly Color Yellow = Color.FromHex("#ffd36a");
+    private static readonly Color Good = Color.FromHex("#8fe08a");
     private static readonly Color Civil = Color.FromHex("#5fb3d6");
     private static readonly Color Military = Color.FromHex("#f0a030");
     private static readonly Color Experimental = Color.FromHex("#b06cf0");
@@ -333,12 +334,24 @@ public sealed partial class CyberwareCapsuleWindow : FancyWindow
         var accent = Hex(ClassColor(info.Class));
 
         var nameText = FormattedMessage.EscapeText(info.Name);
+        var descriptionText = FormattedMessage.EscapeText(info.Description);
         var slotText = FormattedMessage.EscapeText(slotLine);
         var costText = FormattedMessage.EscapeText(costLine);
         var classText = FormattedMessage.EscapeText(classLine);
         var removalText = FormattedMessage.EscapeText(removalLine);
+        var effectsHeader = FormattedMessage.EscapeText(Loc.GetString("cyberware-detail-effects"));
+        var effectLines = string.Empty;
 
-        DetailsLabel.SetMarkupPermissive($"[color={accent}]{nameText}[/color]\n[color={yellow}]{slotText}\n{costText}\n{classText}\n{removalText}[/color]");
+        foreach (var effect in info.Effects)
+        {
+            effectLines = $"{effectLines}\n• {FormattedMessage.EscapeText(effect)}";
+        }
+
+        if (info.Effects.Count == 0)
+            effectLines = $"\n{FormattedMessage.EscapeText(Loc.GetString("cyberware-detail-no-effects"))}";
+
+        DetailsLabel.SetMarkupPermissive(
+            $"[color={accent}]{nameText}[/color]\n[color=#b9a98a]{descriptionText}[/color]\n\n[color={yellow}]{slotText}\n{costText}\n{classText}\n{removalText}[/color]\n\n[color={Hex(Good)}]{effectsHeader}{effectLines}[/color]");
 
         var warning = string.Empty;
 

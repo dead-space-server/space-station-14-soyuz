@@ -20,7 +20,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Cyberware;
 
-public sealed class CyberpsychosisSystem : EntitySystem
+public sealed class SoyuzCyberpsychosisSystem : EntitySystem
 {
     private const string RootTask = "SoyuzCyberpsychoCompound";
     private static readonly TimeSpan RetargetInterval = TimeSpan.FromSeconds(0.5);
@@ -37,23 +37,23 @@ public sealed class CyberpsychosisSystem : EntitySystem
 
     public override void Initialize()
     {
-        SubscribeLocalEvent<HumanityComponent, MobStateChangedEvent>(OnMobStateChanged);
-        SubscribeLocalEvent<CyberpsychosisComponent, PlayerAttachedEvent>(OnPlayerAttached);
-        SubscribeLocalEvent<CyberpsychosisComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
+        SubscribeLocalEvent<SoyuzHumanityComponent, MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeLocalEvent<SoyuzCyberpsychosisComponent, PlayerAttachedEvent>(OnPlayerAttached);
+        SubscribeLocalEvent<SoyuzCyberpsychosisComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
     }
 
-    private void OnMobStateChanged(EntityUid uid, HumanityComponent comp, MobStateChangedEvent args)
+    private void OnMobStateChanged(EntityUid uid, SoyuzHumanityComponent comp, MobStateChangedEvent args)
     {
         Refresh(uid);
     }
 
-    private void OnPlayerAttached(EntityUid uid, CyberpsychosisComponent comp, PlayerAttachedEvent args)
+    private void OnPlayerAttached(EntityUid uid, SoyuzCyberpsychosisComponent comp, PlayerAttachedEvent args)
     {
         if (comp.Active)
             KickPlayer(uid, comp);
     }
 
-    private void OnRefreshSpeed(EntityUid uid, CyberpsychosisComponent comp, RefreshMovementSpeedModifiersEvent args)
+    private void OnRefreshSpeed(EntityUid uid, SoyuzCyberpsychosisComponent comp, RefreshMovementSpeedModifiersEvent args)
     {
         if (comp.Active)
             args.ModifySpeed(comp.SpeedModifier);
@@ -62,7 +62,7 @@ public sealed class CyberpsychosisSystem : EntitySystem
     /// <summary>Запускает или останавливает киберпсихоз: он идёт, пока человечность не больше нуля и тело живо.</summary>
     public void Refresh(EntityUid uid)
     {
-        if (!TryComp<HumanityComponent>(uid, out var humanity))
+        if (!TryComp<SoyuzHumanityComponent>(uid, out var humanity))
             return;
 
         if (humanity.Current <= 0f && _mobState.IsAlive(uid))
@@ -73,7 +73,7 @@ public sealed class CyberpsychosisSystem : EntitySystem
 
     private void Start(EntityUid uid)
     {
-        var comp = EnsureComp<CyberpsychosisComponent>(uid);
+        var comp = EnsureComp<SoyuzCyberpsychosisComponent>(uid);
         if (comp.Active)
             return;
 
@@ -94,7 +94,7 @@ public sealed class CyberpsychosisSystem : EntitySystem
 
     private void Stop(EntityUid uid)
     {
-        if (!TryComp<CyberpsychosisComponent>(uid, out var comp) || !comp.Active)
+        if (!TryComp<SoyuzCyberpsychosisComponent>(uid, out var comp) || !comp.Active)
             return;
 
         comp.Active = false;
@@ -105,10 +105,10 @@ public sealed class CyberpsychosisSystem : EntitySystem
         RemCompDeferred<HTNComponent>(uid);
         ReturnMind(uid, comp);
         _movement.RefreshMovementSpeedModifiers(uid);
-        RemCompDeferred<CyberpsychosisComponent>(uid);
+        RemCompDeferred<SoyuzCyberpsychosisComponent>(uid);
     }
 
-    private void KickPlayer(EntityUid uid, CyberpsychosisComponent comp)
+    private void KickPlayer(EntityUid uid, SoyuzCyberpsychosisComponent comp)
     {
         if (!HasComp<ActorComponent>(uid) || !_mind.TryGetMind(uid, out var mindId, out var mind))
             return;
@@ -117,7 +117,7 @@ public sealed class CyberpsychosisSystem : EntitySystem
         _ghost.SpawnGhost((mindId, mind), uid);
     }
 
-    private void ReturnMind(EntityUid uid, CyberpsychosisComponent comp)
+    private void ReturnMind(EntityUid uid, SoyuzCyberpsychosisComponent comp)
     {
         if (comp.MindId is not { } mindId || !TryComp<MindComponent>(mindId, out var mind))
             return;
@@ -136,7 +136,7 @@ public sealed class CyberpsychosisSystem : EntitySystem
     public override void Update(float frameTime)
     {
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<CyberpsychosisComponent, HTNComponent>();
+        var query = EntityQueryEnumerator<SoyuzCyberpsychosisComponent, HTNComponent>();
 
         while (query.MoveNext(out var uid, out var comp, out var htn))
         {
@@ -152,7 +152,7 @@ public sealed class CyberpsychosisSystem : EntitySystem
         }
     }
 
-    private EntityUid? FindTarget(EntityUid uid, CyberpsychosisComponent comp)
+    private EntityUid? FindTarget(EntityUid uid, SoyuzCyberpsychosisComponent comp)
     {
         EntityUid? best = null;
         var bestControlled = false;

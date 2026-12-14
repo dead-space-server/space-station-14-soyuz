@@ -53,9 +53,7 @@ public sealed class EvacShuttleTest
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsVoteTime, 0f);
         //DS-14 end
         var gameMap = pair.Server.CfgMan.GetCVar(CCVars.GameMap);
-        // DS14-Soyuz-start
-        pair.Server.CfgMan.SetCVar(CCVars.GameMap, "SoyuzSaltern");
-        // DS14-Soyuz-end
+        pair.Server.CfgMan.SetCVar(CCVars.GameMap, "Saltern");
 
         await server.WaitPost(() => ticker.RestartRound());
         await pair.RunTicksSync(25);

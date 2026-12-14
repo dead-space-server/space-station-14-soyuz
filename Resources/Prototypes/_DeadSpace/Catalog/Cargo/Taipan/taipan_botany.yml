@@ -34,7 +34,7 @@
     sprite: Objects/Specific/Hydroponics/apple.rsi
     state: seed
   product: CrateHydroponicsSeeds
-  cost: 600
+  cost: 700 # DS14-Soyuz 600>700 (Reason: failed test NoCargoOrderArbitrage)
   category: cargoproduct-category-name-hydroponics
   group: taipan_market
 

@@ -1,5 +1,4 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
-// © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 
 using Content.Client.Stylesheets;
 using Content.Shared.DeadSpace._Soyuz.Fusion;
@@ -13,6 +12,7 @@ internal sealed partial class ReactorWindow
 {
     private readonly ModuleSelector[] _modules = new ModuleSelector[4];
     private readonly Label _moduleStatus = Caption("", Text, StyleClass.LabelSubHeading);
+    private readonly Label _average = Caption("", Muted);
     private readonly Button _toggle = new() { MinWidth = 128 };
     private readonly BoxContainer _moduleDetails = Column(6);
     private readonly Dictionary<string, Label> _moduleValues = new();
@@ -42,6 +42,7 @@ internal sealed partial class ReactorWindow
         title.AddChild(Icon("hull"));
         _moduleStatus.HorizontalExpand = true;
         title.AddChild(_moduleStatus);
+        title.AddChild(_average);
         title.AddChild(_toggle);
         _toggle.OnPressed += _ => Send(FusionCommand.Module, _selected);
         details.AddChild(title);
@@ -50,7 +51,7 @@ internal sealed partial class ReactorWindow
         var columns = Row(12);
         void AddColumn(string icon, string heading, params string[] readings)
         {
-            var group = Column(3);
+            var group = Column(2);
             group.HorizontalExpand = true;
             var header = Row();
             header.AddChild(Icon(icon));
@@ -61,8 +62,8 @@ internal sealed partial class ReactorWindow
             columns.AddChild(group);
         }
 
-        AddColumn("power", "module-power", "module-temp", "integrity", "delivered", "available", "capture", "contact");
-        AddColumn("coolant", "loop", "flow-rate", "inlet", "outlet", "return", "cooling");
+        AddColumn("power", "module-power", "insert", "module-temp", "integrity", "delivered", "available", "capture", "contact");
+        AddColumn("coolant", "loop", "flow-rate", "pressure-in", "pressure-out", "inlet", "outlet", "return", "cooling");
         _moduleDetails.AddChild(columns);
         details.AddChild(_moduleDetails);
         var panel = Surface(details, Steel);
@@ -77,12 +78,14 @@ internal sealed partial class ReactorWindow
             _modules[i].UpdateReading(Data.Modules[i], i == _selected);
 
         var m = Data.Modules[_selected];
-        _toggle.Visible = _moduleDetails.Visible = m != null;
+        _average.Visible = _toggle.Visible = _moduleDetails.Visible = m != null;
         _moduleStatus.FontColorOverride = m == null ? Muted : Signal(m.Mode);
         _moduleStatus.Text = T("side-" + _selected) + "   " + (m == null ? T("not-installed") : NameOf(m.Mode));
         if (m == null)
             return;
 
+        _moduleValues["insert"].Text = T("insert-" + m.Insert.ToString().ToLowerInvariant());
+        _average.Text = $"{T("module-average")} {m.OperatingTemperature:F0} K";
         SetAction(_toggle, m.Enabled);
         _toggle.Disabled = Data.Scram;
         _moduleValues["module-temp"].Text = $"{m.Temperature:F0} K";
@@ -100,7 +103,10 @@ internal sealed partial class ReactorWindow
         _moduleValues["return"].Text = $"{m.ReturnTemperature:F0} K";
         _moduleValues["cooling"].Text = Power(m.Cooling);
         _moduleValues["flow-rate"].Text = $"{m.Flow:F1} {T("rate")}";
-        _moduleValues["flow-rate"].FontColorOverride = m.Flow <= 0 ? Alarm : Cold;
+        _moduleValues["flow-rate"].FontColorOverride = m.Enabled && m.Flow <= 0 ? Alarm : Cold;
+        _moduleValues["pressure-in"].Text = $"{m.InletPressure:F0} {T("kpa")}";
+        _moduleValues["pressure-out"].Text = $"{m.OutletPressure:F0} {T("kpa")}";
+        _moduleValues["pressure-out"].FontColorOverride = m.Enabled && m.Flow <= 0 && m.OutletPressure >= m.InletPressure ? Warm : Text;
     }
 
     private sealed class ModuleSelector : ContainerButton
@@ -108,7 +114,8 @@ internal sealed partial class ReactorWindow
         private readonly StyleBoxFlat _style = new() { BorderThickness = new Thickness(3, 0, 0, 0) };
         private readonly Label _side;
         private readonly Label _output = Caption("");
-        private readonly Meter _bar = new() { MinHeight = 5 };
+        private readonly Label _efficiency = Caption("", Cold, StyleClass.LabelSubText);
+        private readonly Meter _bar = new() { MinHeight = 5, VerticalAlignment = VAlignment.Center };
         private bool _selected;
 
         public ModuleSelector(string side)
@@ -119,7 +126,7 @@ internal sealed partial class ReactorWindow
             var row = Row(9);
             row.Margin = new Thickness(8, 4);
             row.AddChild(Machine("converter", 0.5f));
-            var stats = Column(4);
+            var stats = Column(1);
             stats.HorizontalExpand = true;
             stats.VerticalAlignment = VAlignment.Center;
             var line = Row(4);
@@ -128,7 +135,10 @@ internal sealed partial class ReactorWindow
             line.AddChild(_side);
             line.AddChild(_output);
             stats.AddChild(line);
-            stats.AddChild(_bar);
+            var efficiency = Row(5);
+            efficiency.AddChild(_efficiency);
+            efficiency.AddChild(_bar);
+            stats.AddChild(efficiency);
             row.AddChild(stats);
             AddChild(row);
             OnMouseEntered += _ => _style.BackgroundColor = Rule;
@@ -144,8 +154,11 @@ internal sealed partial class ReactorWindow
             _side.FontColorOverride = selected ? Cold : Muted;
             _output.FontColorOverride = color;
             _output.Text = m == null ? "—" : $"{m.Delivered:F1} {T("mw")}";
-            _bar.Set((m?.Delivered ?? 0) / 30f, color);
-            ToolTip = m == null ? T("not-installed") : NameOf(m.Mode);
+            _efficiency.Visible = _bar.Visible = m != null;
+            if (m == null)
+                return;
+            _efficiency.Text = $"{T("module-efficiency")} {m.Efficiency:P1}";
+            _bar.Set(m.Efficiency, Cold);
         }
     }
 }

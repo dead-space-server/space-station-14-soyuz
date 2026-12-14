@@ -1,5 +1,4 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
-// © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 
 using Robust.Shared.Serialization;
 
@@ -15,13 +14,17 @@ public enum FusionVisuals : byte { Mode }
 public enum FusionMode : byte { Off, Standby, Heating, Active, High, Warning, Hot, Trip, Damaged }
 
 [Serializable, NetSerializable]
-public enum FusionCommand : byte { Field, Heater, Feed, Exhaust, Module, Scram, Separator, TritiumFeed, Purge }
+public enum FusionCommand : byte { Field, Heater, Feed, Exhaust, Module, Scram, Separator, TritiumFeed, Purge, Production, FuelRates }
 
 [Serializable, NetSerializable]
-public sealed class FusionControlMessage(FusionCommand command, int value, NetEntity target) : BoundUserInterfaceMessage
+public sealed class FusionControlMessage(FusionCommand command, float value, NetEntity target, float tritiumRate = 0) : BoundUserInterfaceMessage
 {
     public readonly FusionCommand Command = command;
-    public readonly int Value = value;
+    public readonly float Value = value;
+    public readonly float TritiumRate = tritiumRate;
+    public static bool ValidFeed(float rate) => float.IsFinite(rate) && rate >= 0;
+    // Keep squared field loads and thermal calculations in the useful range of single precision.
+    public static bool Valid(float setting) => float.IsFinite(setting) && setting is >= 0 and <= 1_000_000;
     public readonly NetEntity Target = target;
 }
 
@@ -30,7 +33,9 @@ public sealed class ConverterReading
 {
     public FusionMode Mode;
     public bool Enabled;
-    public float Temperature, Integrity, Offered, Delivered, Absorbed, Contact, Inlet, Outlet, Flow, Cooling, ReturnTemperature;
+    public FusionInsert Insert;
+    public float Temperature, OperatingTemperature, Efficiency, Integrity, Offered, Delivered, Absorbed, Contact, Inlet, Outlet, Flow, Cooling, ReturnTemperature;
+    public float InletPressure, OutletPressure;
 }
 
 [Serializable, NetSerializable]
@@ -38,16 +43,18 @@ public sealed class FusionUiState : BoundUserInterfaceState
 {
     // One byte per trace per sample, oldest first. A full minute costs 240 bytes.
     public const int Samples = 120;
-    public const float PlasmaScale = 150;
-    public const float PowerScale = 400;
+    public float PlasmaScale = 100;
+    public float PowerScale = 100;
+    public float Critical;
     public byte[] History = [];
     public NetEntity Target;
     public bool Connected, Separator, Running, Powered, Scram;
     public FusionMode Mode;
-    public int Field, Heater, Feed, TritiumFeed, Exhaust;
-    public float RequiredField, Coupling;
-    public float Plasma, Hull, Stability, Integrity, Confinement, Density;
+    public float Field, Heater, Feed, TritiumFeed, Exhaust, Production;
+    public float ActualField, Heating;
+    public float RequiredField, Coupling, FuelLoss, HeatMargin;
+    public float Plasma, Hull, Stability, Integrity, Confinement;
     public float Deuterium, Tritium, Helium, Burn, IntakeD, IntakeT, Vent;
-    public float Power, Neutrons, Load, Radiation, Heat, OutputPressure, PressureLimit;
+    public float Power, Neutrons, Load, Radiation, Heat;
     public ConverterReading?[] Modules = new ConverterReading?[4];
 }

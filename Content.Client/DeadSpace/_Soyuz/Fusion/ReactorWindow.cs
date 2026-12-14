@@ -1,12 +1,10 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
-// © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 
 using System.Linq;
 using System.Numerics;
 using Content.Client.Stylesheets;
 using Content.Shared.DeadSpace._Soyuz.Fusion;
 using Robust.Client.Graphics;
-using Robust.Shared.Timing;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 
@@ -15,7 +13,6 @@ namespace Content.Client.DeadSpace._Soyuz.Fusion;
 internal sealed partial class ReactorWindow : FusionWindow
 {
     private readonly Label _mode = Caption("", null, StyleClass.LabelSubHeading);
-    private readonly Label _hint = Caption("");
     private readonly Label _net = Caption("", Good, StyleClass.LabelHeading);
     private readonly Label _temperature = Caption("", Warm);
     private readonly Label _fusion = Caption("", Cold);
@@ -23,14 +20,19 @@ internal sealed partial class ReactorWindow : FusionWindow
     private readonly Label _integrity;
     private readonly Label _stability;
     private readonly Label _confinement;
-    private readonly Label _density = Caption("", Cold);
+    private readonly Label _burn = Caption("", Good);
+    private readonly Label _fuelStock = Caption("", Cold);
     private readonly Label _required = Caption("", Text);
     private readonly Label _coupling = Caption("", Warm);
-    private readonly Button _purge = new() { Text = T("purge"), ToolTip = T("purge-tip") };
+    private readonly Button _purge = new() { Text = T("purge") };
     private readonly Trace _trace = new();
+    private readonly Label _tempTop = Caption("", Warm, StyleClass.LabelSubText);
+    private readonly Label _tempMid = Caption("", Warm, StyleClass.LabelSubText);
+    private readonly Label _powerTop = Caption("", Cold, StyleClass.LabelSubText);
+    private readonly Label _powerMid = Caption("", Cold, StyleClass.LabelSubText);
     private readonly Button _stop = new() { MinWidth = 210, MinHeight = 34, StyleClasses = { StyleClass.Negative } };
     private readonly TabContainer _tabs = new() { VerticalExpand = true };
-    private readonly Dictionary<FusionCommand, Regulator> _settings = new();
+    private readonly Dictionary<FusionCommand, Setpoint> _settings = new();
     private readonly Dictionary<string, Label> _readings = new();
     private readonly Label _d = Caption("", Cold);
     private readonly Label _t = Caption("", Good);
@@ -39,13 +41,6 @@ internal sealed partial class ReactorWindow : FusionWindow
     public ReactorWindow(Action<FusionControlMessage> send)
         : base("title", new Vector2(796, 624), send)
     {
-        var header = Row(12);
-        header.AddChild(Icon("balance"));
-        _mode.MinWidth = 118;
-        header.AddChild(_mode);
-        header.AddChild(_hint);
-        Body.AddChild(Surface(header, Steel));
-
         var instruments = Row();
         var monitor = Column(5);
         var legend = Row(6);
@@ -54,32 +49,60 @@ internal sealed partial class ReactorWindow : FusionWindow
         legend.AddChild(_temperature);
         legend.AddChild(_fusion);
         monitor.AddChild(legend);
-        monitor.AddChild(_trace);
-        var axis = Row();
-        var time = Caption(T("history"), Muted, StyleClass.LabelSubText);
-        time.HorizontalExpand = true;
-        axis.AddChild(time);
-        axis.AddChild(Caption(T("now"), Muted, StyleClass.LabelSubText));
+        var plot = Row(5);
+        plot.VerticalExpand = true;
+        plot.AddChild(ScaleLabels(_tempTop, _tempMid, Warm));
+        _trace.HorizontalExpand = true;
+        plot.AddChild(_trace);
+        plot.AddChild(ScaleLabels(_powerTop, _powerMid, Cold));
+        monitor.AddChild(plot);
+        var axis = Row(0);
+        foreach (var time in new[] { T("history"), "−45", "−30", "−15", T("now") })
+        {
+            var tick = Caption(time, Muted, StyleClass.LabelSubText);
+            if (time != T("now"))
+                tick.HorizontalExpand = true;
+            axis.AddChild(tick);
+        }
         monitor.AddChild(axis);
         var screen = Surface(monitor, Ink);
         screen.HorizontalExpand = true;
         instruments.AddChild(screen);
 
         var stats = Column(5);
-        var output = Row();
-        output.AddChild(Icon("power"));
-        var net = Caption(T("net"), Muted);
-        net.HorizontalExpand = true;
-        output.AddChild(net);
+        var overview = Row(10);
+        var status = Column(2);
+        status.HorizontalExpand = true;
+        var statusTitle = Row(5);
+        statusTitle.AddChild(Icon("balance"));
+        statusTitle.AddChild(Caption(T("status"), Muted, StyleClass.LabelSubText));
+        status.AddChild(statusTitle);
+        status.AddChild(_mode);
+        overview.AddChild(status);
+        overview.AddChild(new PanelContainer
+        {
+            MinWidth = 1,
+            PanelOverride = new StyleBoxFlat { BackgroundColor = Rule }
+        });
+
+        var output = Column(2);
+        output.MinWidth = 152;
+        var powerTitle = Row(5);
+        powerTitle.Align = BoxContainer.AlignMode.End;
+        powerTitle.AddChild(Icon("power"));
+        powerTitle.AddChild(Caption(T("net"), Muted, StyleClass.LabelSubText));
+        output.AddChild(powerTitle);
+        _net.Align = Label.AlignMode.Right;
         output.AddChild(_net);
-        stats.AddChild(output);
+        overview.AddChild(output);
+        stats.AddChild(overview);
         stats.AddChild(Divider());
         _hull = Reading(stats, "hull");
         _integrity = Reading(stats, "integrity");
         _confinement = Reading(stats, "contain");
         _stability = Reading(stats, "stability");
         var summary = Surface(stats, Steel, 12, 9);
-        summary.SetWidth = 294;
+        summary.MinWidth = 336;
         instruments.AddChild(summary);
         Body.AddChild(instruments);
 
@@ -97,7 +120,6 @@ internal sealed partial class ReactorWindow : FusionWindow
         }
         footer.AddChild(Icon("danger"));
         _stop.Text = T("stop");
-        _stop.ToolTip = T("stop-tip");
         _stop.OnPressed += _ => Send(FusionCommand.Scram, 0);
         footer.AddChild(_stop);
         Body.AddChild(footer);
@@ -112,19 +134,27 @@ internal sealed partial class ReactorWindow : FusionWindow
 
     private Control BuildControls()
     {
-        var controls = Column(4);
+        var controls = Column(3);
         controls.Align = BoxContainer.AlignMode.Center;
+        var header = Row();
+        header.AddChild(Caption(T("feed-mode"), Muted));
+        header.AddChild(new Control { HorizontalExpand = true });
+        header.AddChild(_burn);
+        header.AddChild(new Control { HorizontalExpand = true });
+        header.AddChild(Caption(T("actual"), Cold));
+        controls.AddChild(header);
+        controls.AddChild(Divider());
         foreach (var command in new[] { FusionCommand.Feed, FusionCommand.TritiumFeed, FusionCommand.Exhaust, FusionCommand.Field, FusionCommand.Heater })
         {
-            var setting = new Regulator(command, value => Send(command, value));
+            var setting = new Setpoint(command.ToString().ToLowerInvariant(), value => Send(command, value));
             controls.AddChild(setting);
             _settings.Add(command, setting);
         }
+        _settings[FusionCommand.Feed].PairWith(_settings[FusionCommand.TritiumFeed],
+            (d, t) => Send(FusionCommand.FuelRates, d, t));
         controls.AddChild(Divider());
         var tuning = Row(10);
-        _density.MouseFilter = MouseFilterMode.Stop;
-        _density.ToolTip = T("density-tip");
-        foreach (var value in new[] { _density, _required, _coupling })
+        foreach (var value in new[] { _fuelStock, _required, _coupling })
         {
             value.HorizontalExpand = true;
             tuning.AddChild(value);
@@ -140,7 +170,7 @@ internal sealed partial class ReactorWindow : FusionWindow
         var columns = Row(12);
         void AddReadings(string title, string icon, params string[] keys)
         {
-            var list = Column(3);
+            var list = Column(2);
             var heading = Row();
             heading.AddChild(Icon(icon));
             heading.AddChild(Caption(T(title), Text, StyleClass.LabelSubHeading));
@@ -152,79 +182,56 @@ internal sealed partial class ReactorWindow : FusionWindow
             panel.HorizontalExpand = true;
             columns.AddChild(panel);
         }
-        AddReadings("fuel", "feed", "intake-d", "intake-t", "vent", "burn", "mix", "density", "reserve");
-        AddReadings("energy", "power", "fusion", "neutrons", "available", "delivered", "load", "heat", "radiation");
+        AddReadings("fuel", "feed", "intake-d", "intake-t", "vent", "fuel-loss", "burn", "mix", "fuel-stock", "reserve");
+        AddReadings("energy", "power", "fusion", "neutrons", "available", "delivered", "load", "heat", "wall-out", "radiation");
         return columns;
     }
 
-    private static string Advice(FusionUiState s)
+    private static BoxContainer ScaleLabels(Label top, Label middle, Color color)
     {
-        if (s.Hull >= 8000)
-            return s.Scram ? "rupture-quench" : "rupture";
-        if (s.Scram)
-            return "shutdown";
-        if (s.Hull >= 6000)
-            return "overheat";
-        if (s.Field > 0 && !s.Powered)
-            return "blackout";
-        if (s.Modules.Any(m => m?.Mode is FusionMode.Hot or FusionMode.Damaged))
-            return "check";
-        if (s.Modules.Any(m => m == null || !m.Enabled))
-            return "missing";
-        if (s.Modules.Any(m => m?.Flow <= 0))
-            return "flow";
-        if (s.Helium > 0.5f)
-            return "ash";
-        if (MathF.Abs(s.Deuterium - s.Tritium) > 0.3f)
-            return "ratio";
-        if (s.Feed == 0 && s.TritiumFeed == 0 && s.Burn <= 0)
-            return "admit";
-        if (MathF.Min(s.Deuterium, s.Tritium) <= 0)
-            return "empty";
-        if (s.Burn <= 0 && s.Density > 0.65f)
-            return "dense";
-        if (s.Burn <= 0 && s.Density < 0.35f)
-            return "fill";
-        if (s.Confinement < 0.95f)
-            return "weak";
-        if (s.Burn <= 0 && s.Coupling < 0.72f)
-            return "tune";
-        if (s.Burn > 0 && s.Heater > 0 && s.Plasma >= 68)
-            return "cut-heat";
-        if (s.Burn <= 0 && s.Heater == 0)
-            return "start-heat";
-        if (s.Burn > 0 && s.Exhaust == 0)
-            return "ash";
-        return s.Heater > 0 ? "warming" : "nominal";
+        var labels = Column(0);
+        labels.AddChild(top);
+        labels.AddChild(new Control { VerticalExpand = true });
+        labels.AddChild(middle);
+        labels.AddChild(new Control { VerticalExpand = true });
+        labels.AddChild(Caption("0", color, StyleClass.LabelSubText));
+        return labels;
     }
 
     internal override void Display(FusionUiState s)
     {
         Data = s;
-        _mode.Text = NameOf(s.Mode);
-        _mode.FontColorOverride = Signal(s.Mode);
-        _hint.Text = T(s.Connected ? Advice(s) : "offline");
-        _hint.FontColorOverride = !s.Connected || s.Mode >= FusionMode.Warning ? Warm : Text;
+        _mode.Text = s.Connected ? NameOf(s.Mode) : T("offline");
+        _mode.FontColorOverride = s.Connected ? Signal(s.Mode) : Muted;
         _trace.History = s.History;
+        _tempTop.Text = $"{s.PlasmaScale:0}";
+        _tempMid.Text = $"{s.PlasmaScale / 2:0.#}";
+        _powerTop.Text = $"{s.PowerScale:0}";
+        _powerMid.Text = $"{s.PowerScale / 2:0.#}";
         _stop.Disabled = !s.Connected || s.Scram || (s.Field == 0 && s.Heater == 0 && s.Feed == 0 && s.TritiumFeed == 0 && s.Plasma == 0);
-        _density.Text = $"{T("density")}  {s.Density:P0}";
-        _required.Text = $"{T("required")}  {s.RequiredField:P0}";
+        _burn.Text = $"{T("burn")}  {Rate(s.Burn)}";
+        var fuel = s.Deuterium + s.Tritium;
+        var stock = Moles(fuel);
+        _fuelStock.Text = $"{T("fuel-stock")}  {stock}";
+        _required.FontColorOverride = fuel > 0 && s.ActualField < s.RequiredField ? Warm : Text;
+        _required.Text = $"{T("required")}  {s.RequiredField:F2} {T("tesla")}";
         _coupling.Text = $"{T("coupling")}  {s.Coupling:P0}";
-        _purge.Disabled = !s.Connected || s.Scram || s.Plasma > 0 || s.Heater > 0 || s.Density + s.Helium <= 0;
-        _settings[FusionCommand.Feed].Sync(s.Feed, s);
-        _settings[FusionCommand.TritiumFeed].Sync(s.TritiumFeed, s);
-        _settings[FusionCommand.Exhaust].Sync(s.Exhaust, s);
-        _settings[FusionCommand.Field].Sync(s.Field, s);
-        _settings[FusionCommand.Heater].Sync(s.Heater, s);
+        _purge.Disabled = !s.Connected || s.Scram || s.Plasma > 0 || s.Heater > 0 || fuel + s.Helium <= 0;
+        _settings[FusionCommand.Feed].Sync(s.Feed, s, "rate", Rate(s.IntakeD));
+        _settings[FusionCommand.TritiumFeed].Sync(s.TritiumFeed, s, "rate", Rate(s.IntakeT));
+        _settings[FusionCommand.Exhaust].Sync(s.Exhaust, s, "rate", Rate(s.Vent + s.FuelLoss));
+        _settings[FusionCommand.Field].Sync(s.Field, s, "tesla", $"{s.ActualField:F2} {T("tesla")}");
+        _settings[FusionCommand.Heater].Sync(s.Heater, s, "mw", Power(s.Heating));
         var supplied = s.Modules.Sum(m => m?.Delivered ?? 0);
         var available = s.Modules.Sum(m => m?.Offered ?? 0);
         var net = supplied - s.Load;
         _net.Text = s.Connected ? Power(net) : "-";
-        _net.FontColorOverride = net < 0 ? Warm : Good;
+        _net.FontColorOverride = !s.Connected ? Muted : net < 0 ? Warm : Good;
         _temperature.Text = $"{T("plasma")}  {s.Plasma:F1} {T("mk")}";
         _fusion.Text = $"{T("fusion")}  {Power(s.Power)}";
         _hull.Text = $"{s.Hull:F0} K";
-        _hull.FontColorOverride = s.Hull >= 6000 ? Alarm : Text;
+        _hull.FontColorOverride = s.Connected && s.Hull >= s.Critical ? Alarm :
+            s.Mode == FusionMode.Hot ? Warm : Text;
         _integrity.FontColorOverride = s.Integrity < 0.5f ? Alarm : Text;
         _integrity.Text = $"{s.Integrity:P0}";
         _stability.Text = $"{s.Stability:P0}";
@@ -236,146 +243,24 @@ internal sealed partial class ReactorWindow : FusionWindow
         _readings["intake-d"].Text = Rate(s.IntakeD);
         _readings["intake-t"].Text = Rate(s.IntakeT);
         _readings["vent"].Text = Rate(s.Vent);
+        _readings["fuel-loss"].Text = Rate(s.FuelLoss);
+        _readings["fuel-loss"].FontColorOverride = s.FuelLoss > 0 ? Warm : Text;
         _readings["burn"].Text = Rate(s.Burn);
-        _readings["density"].Text = $"{s.Density:P0}";
+        _readings["fuel-stock"].Text = stock;
         _readings["mix"].Text = s.Tritium <= 0 ? "-" : $"{s.Deuterium / s.Tritium:F2}";
-        _readings["reserve"].Text = s.Burn <= 0 ? "-" :
-            $"{MathF.Min(s.Deuterium, s.Tritium) / s.Burn:F1} {T("seconds")}";
+        var limitingFuel = MathF.Min(s.Deuterium, s.Tritium);
+        var loss = s.FuelLoss * limitingFuel / MathF.Max(0.001f, s.Deuterium + s.Tritium);
+        _readings["reserve"].Text = s.Burn + loss <= 0 ? "-" :
+            $"{limitingFuel / (s.Burn + loss):F1} {T("seconds")}";
         _readings["fusion"].Text = Power(s.Power);
         _readings["neutrons"].Text = Power(s.Neutrons);
         _readings["available"].Text = Power(available);
         _readings["delivered"].Text = Power(supplied);
         _readings["load"].Text = Power(s.Load);
         _readings["heat"].Text = Power(s.Heat);
+        _readings["wall-out"].Text = Power(s.Modules.Sum(m => m?.Contact ?? 0));
         _readings["radiation"].Text = Power(s.Radiation);
         ShowModule();
-    }
-
-    private static Slider Dial(Color color) => new()
-    {
-        MinHeight = 22,
-        HorizontalExpand = true,
-        VerticalAlignment = VAlignment.Center,
-        Rounded = true,
-        BackgroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Ink },
-        ForegroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Color.Transparent },
-        FillStyleBoxOverride = new StyleBoxFlat { BackgroundColor = color },
-        GrabberStyleBoxOverride = new StyleBoxFlat
-        {
-            BackgroundColor = Text,
-            ContentMarginLeftOverride = 5,
-            ContentMarginRightOverride = 5,
-        },
-    };
-
-    private sealed class Regulator : BoxContainer
-    {
-        private readonly Slider _slider;
-        private readonly Label _value = Caption("", Cold, StyleClass.LabelMonospaceText);
-        private readonly Button _off = new() { Text = "0%", MinWidth = 58 };
-        private readonly Button _full = new() { Text = "100%", MinWidth = 64 };
-        private readonly IGameTiming _timing = IoCManager.Resolve<IGameTiming>();
-        private readonly Action<int> _change;
-        private NetEntity _target;
-        private bool _dragValid;
-        private int? _pending;
-        private TimeSpan _sent;
-
-        public Regulator(FusionCommand command, Action<int> change)
-        {
-            _change = change;
-            var key = command.ToString().ToLowerInvariant();
-            _slider = Dial(command switch
-            {
-                FusionCommand.Heater => Color.FromHex("#B46E38"),
-                FusionCommand.Field => Color.FromHex("#7467A6"),
-                FusionCommand.Exhaust => Color.FromHex("#4B847B"),
-                _ => Color.FromHex("#387DA0")
-            });
-            SeparationOverride = 10;
-            MinHeight = 34;
-            AddChild(Icon(command switch
-            {
-                FusionCommand.Feed => "deuterium",
-                FusionCommand.TritiumFeed => "hydrogen",
-                _ => key
-            }));
-            var title = Caption(T(key));
-            title.MinWidth = 166;
-            title.MouseFilter = MouseFilterMode.Stop;
-            title.ToolTip = _slider.ToolTip = T(key + "-tip");
-            AddChild(title);
-            _value.MinWidth = 54;
-            _value.Align = Label.AlignMode.Right;
-            AddChild(_off);
-            AddChild(_slider);
-            AddChild(_full);
-            AddChild(_value);
-            _off.OnPressed += _ => Submit(0);
-            _full.OnPressed += _ => Submit(100);
-
-            // Slider changes its value before raising OnGrabbed on the initial click.
-            _slider.OnGrabbed += slider =>
-            {
-                _dragValid = !slider.Disabled;
-                Submit((int) slider.Value);
-            };
-            _slider.OnValueChanged += slider =>
-            {
-                if (!_slider.Grabbed || !_dragValid)
-                    return;
-                var value = (int) slider.Value;
-                ShowValue(value);
-                if (_timing.RealTime - _sent >= TimeSpan.FromMilliseconds(80))
-                    Submit(value);
-            };
-            _slider.OnReleased += slider =>
-            {
-                if (_dragValid)
-                    Submit((int) slider.Value);
-                _dragValid = false;
-            };
-        }
-
-        private void ShowValue(int value)
-        {
-            _value.Text = $"{value}%";
-            _off.Disabled = _slider.Disabled || value == 0;
-            _full.Disabled = _slider.Disabled || value == 100;
-        }
-
-        private void Submit(int value)
-        {
-            if (_slider.Disabled)
-                return;
-
-            _slider.SetValueWithoutEvent(value);
-            ShowValue(value);
-            if (_pending == value)
-                return;
-            _sent = _timing.RealTime;
-            _pending = value;
-            _change(value);
-        }
-
-        public void Sync(int value, FusionUiState state)
-        {
-            _slider.Disabled = !state.Connected || state.Scram;
-            if (_target != state.Target || _slider.Disabled)
-            {
-                _dragValid = false;
-                _pending = null;
-            }
-            _target = state.Target;
-
-            // Ignore stale snapshots during a drag, but recover if a command is rejected.
-            if (_pending == value || _timing.RealTime - _sent >= TimeSpan.FromSeconds(1))
-                _pending = null;
-            if ((_slider.Grabbed && _dragValid) || _pending != null)
-                return;
-            _slider.SetValueWithoutEvent(value);
-            ShowValue(value);
-        }
     }
 
     private sealed class Trace : Control
@@ -384,19 +269,18 @@ internal sealed partial class ReactorWindow : FusionWindow
 
         public Trace()
         {
-            MinHeight = 108;
+            MinHeight = 94;
             VerticalExpand = true;
-            MouseFilter = MouseFilterMode.Stop;
-            ToolTip = T("scale");
+            Margin = new Thickness(0, 7);
         }
 
         protected override void Draw(DrawingHandleScreen handle)
         {
             var size = Size - new Vector2(2);
-            for (var x = 0; x <= 6; x++)
-                handle.DrawLine(new Vector2(1 + size.X * x / 6, 1), new Vector2(1 + size.X * x / 6, Height - 1), Steel);
-            for (var y = 0; y <= 6; y++)
-                handle.DrawLine(new Vector2(1, 1 + size.Y * y / 6), new Vector2(Width - 1, 1 + size.Y * y / 6), y % 2 == 0 ? Rule : Steel);
+            for (var x = 0; x <= 8; x++)
+                handle.DrawLine(new Vector2(1 + size.X * x / 8, 1), new Vector2(1 + size.X * x / 8, Height - 1), Steel);
+            for (var y = 0; y <= 4; y++)
+                handle.DrawLine(new Vector2(1, 1 + size.Y * y / 4), new Vector2(Width - 1, 1 + size.Y * y / 4), y % 2 == 0 ? Rule : Steel);
 
             var step = size.X / (FusionUiState.Samples - 1);
             for (var trace = 0; trace < 2; trace++)
@@ -412,6 +296,8 @@ internal sealed partial class ReactorWindow : FusionWindow
                         handle.DrawLine(p, point, color);
                         handle.DrawLine(p - Vector2.UnitY, point - Vector2.UnitY, color);
                     }
+                    if (i + 2 >= History.Length)
+                        handle.DrawRect(new UIBox2(point - new Vector2(3, 2), point + new Vector2(1, 2)), color);
                     previous = point;
                     x += step;
                 }

@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Client.Clickable; // DS14-Soyuz
 using Content.Client.Popups;
+using Content.Shared.DeadSpace._Soyuz.Fusion; // DS14-Soyuz
 using Content.Shared.Construction;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Examine;
@@ -288,6 +290,13 @@ namespace Content.Client.Construction
             comp.GhostId = ghost.GetHashCode();
             Comp<TransformComponent>(ghost.Value).LocalRotation = dir.ToAngle();
             _ghosts.Add(comp.GhostId, ghost.Value);
+
+            // DS14-Soyuz-start
+            // A frame can be clicked through the transparent gaps between its beams.
+            if (prototype.Conditions.Any(condition => condition is FusionPlacement) &&
+                targetProto.TryGetComponent(out ClickableComponent? clickable, EntityManager.ComponentFactory))
+                Comp<ClickableComponent>(ghost.Value).Bounds = clickable.Bounds;
+            // DS14-Soyuz-end
 
             var sprite = Comp<SpriteComponent>(ghost.Value);
 

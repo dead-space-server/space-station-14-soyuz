@@ -1,5 +1,4 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
-// © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 
 using System.Numerics;
 using Content.Server.Power.Components;
@@ -40,17 +39,28 @@ public sealed partial class FusionSystem
 
     private void OnSeparator(EntityUid uid, IsotopeSeparatorComponent s, FusionControlMessage msg)
     {
-        if (msg.Command == FusionCommand.Separator && Transform(uid).Anchored &&
-            _ui.IsUiOpen(uid, Key, msg.Actor) && msg.Target == GetNetEntity(uid) && msg.Value is 0 or 1)
-        {
+        if (!Transform(uid).Anchored || !_ui.IsUiOpen(uid, Key, msg.Actor) ||
+            msg.Target != GetNetEntity(uid) || !FusionControlMessage.Valid(msg.Value))
+            return;
+
+        if (msg.Command == FusionCommand.Separator && msg.Value is 0 or 1)
             s.Enabled = msg.Value == 1;
-            _changedControls.Add(uid);
-        }
+        else if (msg.Command == FusionCommand.Production)
+            s.TargetRate = msg.Value;
+        else
+            return;
+        _changedControls.Add(uid);
     }
 
     private void OnControl(EntityUid uid, FusionConsoleComponent console, FusionControlMessage msg)
     {
-        if (msg.Value is < 0 or > 100 || !_ui.IsUiOpen(uid, Key, msg.Actor) ||
+        var valid = msg.Command switch
+        {
+            FusionCommand.FuelRates => FusionControlMessage.ValidFeed(msg.Value) && FusionControlMessage.ValidFeed(msg.TritiumRate),
+            FusionCommand.Feed or FusionCommand.TritiumFeed => FusionControlMessage.ValidFeed(msg.Value),
+            _ => FusionControlMessage.Valid(msg.Value)
+        };
+        if (!valid || !_ui.IsUiOpen(uid, Key, msg.Actor) ||
             FindChamber(uid, console) is not {} id || GetNetEntity(id) != msg.Target ||
             !TryComp(id, out FusionChamberComponent? c) || c.Scram)
             return;
@@ -60,13 +70,17 @@ public sealed partial class FusionSystem
         {
             case FusionCommand.Field: c.Field = msg.Value; break;
             case FusionCommand.Heater: c.Heater = msg.Value; break;
+            case FusionCommand.FuelRates:
+                c.Feed = msg.Value;
+                c.TritiumFeed = msg.TritiumRate;
+                break;
             case FusionCommand.Feed: c.Feed = msg.Value; break;
             case FusionCommand.TritiumFeed: c.TritiumFeed = msg.Value; break;
             case FusionCommand.Purge when c.Energy == 0 && c.Heater == 0:
                 // A cold purge sends the actual contents into the exhaust, including unburnt fuel.
                 var pipe = Pipe(id, "helium");
                 var total = c.Deuterium + c.Tritium + c.Helium;
-                if (total <= 0 || FusionPhysics.Room(pipe, Atmospherics.MaxOutputPressure, Atmospherics.T20C) < total)
+                if (total <= 0 || !FusionPhysics.CanOutput(pipe))
                 {
                     _popup.PopupEntity(Loc.GetString("fusion-purge-blocked"), uid, msg.Actor);
                     break;
@@ -79,8 +93,8 @@ public sealed partial class FusionSystem
                 break;
             case FusionCommand.Exhaust: c.Exhaust = msg.Value; break;
             case FusionCommand.Scram: FusionPhysics.Shutdown(c); break;
-            case FusionCommand.Module when msg.Value < c.Slots.Length:
-                if (c.Slots[msg.Value] is not {} module ||
+            case FusionCommand.Module when msg.Value < c.Slots.Length && msg.Value == (int) msg.Value:
+                if (c.Slots[(int) msg.Value] is not {} module ||
                     !TryComp(module, out NeutronConverterComponent? m) || m.Chamber != id)
                     return;
                 m.Enabled = !m.Enabled;
@@ -88,13 +102,15 @@ public sealed partial class FusionSystem
         }
     }
 
-    private void Mode(EntityUid uid, ref FusionMode current, FusionMode next)
+    private void Mode(EntityUid uid, ref FusionMode current, FusionMode next, bool playAlarm = true)
     {
         if (next == current)
             return;
         if (next >= FusionMode.Warning && (current < FusionMode.Warning || next > current))
         {
-            _audio.PlayPvs(new SoundPathSpecifier("/Audio/Machines/alarm.ogg"), uid);
+            if (playAlarm)
+                _audio.PlayPvs(new SoundPathSpecifier("/Audio/Machines/alarm.ogg"), uid);
+
             _popup.PopupEntity(Loc.GetString("fusion-alarm", ("machine", uid)), uid, PopupType.LargeCaution);
         }
         current = next;
@@ -113,7 +129,7 @@ public sealed partial class FusionSystem
                 m.Integrity < 0.5f ? FusionMode.Damaged :
                 m.Absorbed > 0 && m.Flow <= 0 ? FusionMode.Warning :
                 m.Absorbed > 0 ? FusionMode.Active :
-                m.Chamber != null && m.Enabled ? FusionMode.Standby : FusionMode.Off);
+                m.Chamber != null && m.Enabled ? FusionMode.Standby : FusionMode.Off, playAlarm: false);
         }
 
         var cores = EntityQueryEnumerator<FusionChamberComponent>();
@@ -125,13 +141,13 @@ public sealed partial class FusionSystem
                 c.History.Dequeue();
                 c.History.Dequeue();
             }
-            c.History.Enqueue(EncodeSample(c.Plasma, FusionUiState.PlasmaScale));
-            c.History.Enqueue(EncodeSample(c.Power, FusionUiState.PowerScale));
+            c.History.Enqueue(c.Plasma);
+            c.History.Enqueue(c.Power);
             Mode(uid, ref c.Mode, c.Hull >= c.Warning ? FusionMode.Hot :
                 c.Scram ? FusionMode.Trip : c.Integrity < 0.5f ? FusionMode.Damaged :
                 c.Field > 0 && (!c.Powered || c.Stability < 0.6f || c.Radiation > 0.1f) ? FusionMode.Warning :
-                c.Burn >= c.MaxBurn * 0.8f ? FusionMode.High : c.Burn > 0 ? FusionMode.Active :
-                c.Heater > 0 && c.Powered ? FusionMode.Heating :
+                c.Burn >= c.NominalBurn * 0.8f ? FusionMode.High :
+                c.Heater > 0 && c.Powered ? FusionMode.Heating : c.Burn > 0 ? FusionMode.Active :
                 c.Field > 0 ? FusionMode.Standby : FusionMode.Off);
         }
 
@@ -147,14 +163,15 @@ public sealed partial class FusionSystem
     private void RefreshSeparator(EntityUid uid, IsotopeSeparatorComponent s)
     {
         Mode(uid, ref s.Mode, !s.Enabled ? FusionMode.Off :
-            !s.Powered || s.Production <= 0 ? FusionMode.Warning : FusionMode.Active);
+            !s.Powered ? FusionMode.Warning :
+            s.Production > 0 ? FusionMode.Active :
+            s.TargetRate == 0 || s.Steam <= 0 ? FusionMode.Standby : FusionMode.Warning);
         if (_ui.IsUiOpen(uid, Key))
             _ui.SetUiState(uid, Key, new FusionUiState
             {
                 Separator = true, Target = GetNetEntity(uid), Connected = Transform(uid).Anchored,
                 Mode = s.Mode, Powered = s.Powered, Running = s.Enabled, Deuterium = s.Production,
-                IntakeD = s.Steam, OutputPressure = s.OutputPressure,
-                PressureLimit = s.MaxPressure, Load = s.Power / FusionPhysics.Mega
+                IntakeD = s.Steam, Production = s.TargetRate, Load = s.Demand / FusionPhysics.Mega
             });
     }
 
@@ -171,25 +188,45 @@ public sealed partial class FusionSystem
         }
         var state = new FusionUiState
         {
-            History = c.History.ToArray(),
+            History = new byte[c.History.Count],
+            Critical = c.Critical,
             Target = GetNetEntity(core), Connected = true, Mode = c.Mode,
             Powered = c.Powered, Scram = c.Scram, Field = c.Field, Heater = c.Heater,
             Feed = c.Feed, TritiumFeed = c.TritiumFeed, Exhaust = c.Exhaust,
+            ActualField = c.ActualField, Heating = c.Heating,
             Coupling = c.Coupling, RequiredField = c.RequiredField, Plasma = c.Plasma, Hull = c.Hull,
             Stability = c.Stability, Integrity = c.Integrity, Confinement = c.Confinement,
-            Density = c.Density, Deuterium = c.Deuterium, Tritium = c.Tritium, Helium = c.Helium,
+            Deuterium = c.Deuterium, Tritium = c.Tritium, Helium = c.Helium,
             IntakeD = c.IntakeD, IntakeT = c.IntakeT, Vent = c.Vent, Burn = c.Burn,
+            FuelLoss = c.FuelLoss, HeatMargin = c.HeatMargin,
             Power = c.Power, Neutrons = c.Neutrons, Radiation = c.Radiation, Load = c.Load, Heat = c.Heat
         };
+        // Re-encode the whole minute on one scale so peaks above nominal stay visible.
+        var index = 0;
+        foreach (var sample in c.History)
+        {
+            if (index++ % 2 == 0)
+                state.PlasmaScale = MathF.Max(state.PlasmaScale, MathF.Ceiling(sample * 1.1f / 25) * 25);
+            else
+                state.PowerScale = MathF.Max(state.PowerScale, MathF.Ceiling(sample * 1.1f / 100) * 100);
+        }
+        index = 0;
+        foreach (var sample in c.History)
+        {
+            state.History[index] = EncodeSample(sample, index % 2 == 0 ? state.PlasmaScale : state.PowerScale);
+            index++;
+        }
         for (var i = 0; i < c.Slots.Length; i++)
         {
             if (c.Slots[i] is not {} module || !TryComp(module, out NeutronConverterComponent? m))
                 continue;
             state.Modules[i] = new ConverterReading
             {
-                Mode = m.Mode, Enabled = m.Enabled, Temperature = m.Temperature, Integrity = m.Integrity,
+                Mode = m.Mode, Enabled = m.Enabled, Insert = m.Insert, Temperature = m.Temperature, Integrity = m.Integrity,
+                OperatingTemperature = m.OperatingTemperature ?? m.Temperature, Efficiency = m.Efficiency,
                 Offered = m.Offered, Delivered = m.Delivered, Absorbed = m.Absorbed,
                 Cooling = m.Cooling, ReturnTemperature = m.ReturnTemperature,
+                InletPressure = m.InletPressure, OutletPressure = m.OutletPressure,
                 Contact = m.Contact, Inlet = m.Inlet, Outlet = m.Outlet, Flow = m.Flow
             };
         }

@@ -1,9 +1,11 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
-// © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 
 using System.Numerics;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
+using Content.Shared.Containers.ItemSlots;
+using Content.Shared.DeadSpace._Soyuz.Fusion;
+using Content.Shared.Examine;
 using Content.Shared.Wires;
 using Robust.Shared.Map.Components;
 using static Content.Server.DeadSpace._Soyuz.Fusion.FusionPhysics;
@@ -16,10 +18,59 @@ public sealed class FusionPowerSystem : EntitySystem
     [Dependency] private readonly SharedMapSystem _map = default!;
 
     [Dependency] private readonly SharedWiresSystem _wires = default!;
+    [Dependency] private readonly ItemSlotsSystem _slots = default!;
+
+    private const string CoilSlot = "fusion-coil";
+    private const string LiningSlot = "fusion-lining";
+    private const string InsertSlot = "fusion-insert";
+
+    private void LockChamber(EntityUid uid, bool locked)
+    {
+        _slots.SetLock(uid, CoilSlot, locked);
+        _slots.SetLock(uid, LiningSlot, locked);
+    }
 
     public override void Initialize()
     {
         UpdatesBefore.Add(typeof(PowerNetSystem));
+        SubscribeLocalEvent<FusionChamberComponent, ExaminedEvent>(OnExamineChamber);
+        SubscribeLocalEvent<NeutronConverterComponent, ExaminedEvent>(OnExamineModule);
+        SubscribeLocalEvent<FusionChamberComponent, MapInitEvent>((uid, _, _) =>
+            LockChamber(uid, !_wires.IsPanelOpen(uid)));
+        SubscribeLocalEvent<NeutronConverterComponent, MapInitEvent>((uid, _, _) =>
+            _slots.SetLock(uid, InsertSlot, !_wires.IsPanelOpen(uid)));
+        SubscribeLocalEvent<FusionChamberComponent, PanelChangedEvent>(
+            (Entity<FusionChamberComponent> ent, ref PanelChangedEvent ev) => LockChamber(ent.Owner, !ev.Open));
+        SubscribeLocalEvent<NeutronConverterComponent, PanelChangedEvent>(
+            (Entity<NeutronConverterComponent> ent, ref PanelChangedEvent ev) =>
+                _slots.SetLock(ent.Owner, InsertSlot, !ev.Open));
+    }
+
+    private string PartName(EntityUid uid, string slot, string fallback) =>
+        _slots.GetItemOrNull(uid, slot) is {} part ? Name(part) : Loc.GetString(fallback);
+
+    private void OnExamineChamber(Entity<FusionChamberComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange)
+            return;
+        args.PushText(Loc.GetString("fusion-examine-chamber",
+            ("coil", PartName(ent.Owner, CoilSlot, "fusion-coil-standard")),
+            ("lining", PartName(ent.Owner, LiningSlot, "fusion-lining-bare"))));
+    }
+
+    private void OnExamineModule(Entity<NeutronConverterComponent> ent, ref ExaminedEvent args)
+    {
+        if (args.IsInDetailsRange)
+            args.PushText(Loc.GetString("fusion-examine-module",
+                ("insert", PartName(ent.Owner, InsertSlot, "fusion-insert-standard"))));
+    }
+
+    private void ReadChamberParts(EntityUid uid, FusionChamberComponent chamber)
+    {
+        chamber.Coil = _slots.GetItemOrNull(uid, CoilSlot) is {} coilId && TryComp(coilId, out FusionCoilComponent? coil)
+            ? coil.Kind : FusionCoil.Standard;
+        chamber.Lining = _slots.GetItemOrNull(uid, LiningSlot) is {} liningId && TryComp(liningId, out FusionLiningComponent? lining)
+            ? lining.Kind : FusionLining.Bare;
     }
 
     public override void Update(float frameTime)
@@ -29,11 +80,13 @@ public sealed class FusionPowerSystem : EntitySystem
 
         var separators = EntityQueryEnumerator<IsotopeSeparatorComponent, PowerConsumerComponent>();
         while (separators.MoveNext(out var uid, out var s, out var power))
-            power.DrawRate = s.Enabled && Transform(uid).Anchored ? s.Power : 0;
+            power.DrawRate = s.Enabled && Transform(uid).Anchored ? s.Demand : 0;
 
         var modules = EntityQueryEnumerator<NeutronConverterComponent, PowerSupplierComponent>();
-        while (modules.MoveNext(out _, out var m, out var supply))
+        while (modules.MoveNext(out var moduleUid, out var m, out var supply))
         {
+            m.Insert = _slots.GetItemOrNull(moduleUid, InsertSlot) is {} part && TryComp(part, out FusionInsertComponent? insert)
+                ? insert.Kind : FusionInsert.Standard;
             m.Chamber = null;
             supply.MaxSupply = 0;
         }
@@ -41,6 +94,7 @@ public sealed class FusionPowerSystem : EntitySystem
         var cores = EntityQueryEnumerator<FusionChamberComponent, PowerConsumerComponent, TransformComponent>();
         while (cores.MoveNext(out var uid, out var c, out var load, out var xform))
         {
+            ReadChamberParts(uid, c);
             Array.Clear(c.Slots);
             var online = xform.Anchored && !_wires.IsPanelOpen(uid);
             load.DrawRate = online ? Positive(c.Demand * Mega) : 0;
@@ -66,7 +120,11 @@ public sealed class FusionPowerSystem : EntitySystem
                     c.Slots[i] = id;
                     module.Chamber = uid;
                     if (module.Enabled && module.Integrity > 0)
-                        supplier.MaxSupply = Positive(MathF.Min(module.MaxOutput, module.Pending / frameTime) * Mega);
+                    {
+                        // Only the last step's prepaid electrical energy may enter the grid.
+                        supplier.MaxSupply = Positive(module.Pending / frameTime * Mega);
+                        supplier.SupplyRampTolerance = supplier.MaxSupply;
+                    }
                     break;
                 }
             }

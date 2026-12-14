@@ -1,5 +1,4 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
-// © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 
 using Content.Shared.DeadSpace._Soyuz.Fusion;
 
@@ -9,31 +8,49 @@ namespace Content.Server.DeadSpace._Soyuz.Fusion;
 [RegisterComponent]
 public sealed partial class FusionChamberComponent : Component
 {
-    [DataField] public float Ignition = 50;
     [DataField] public float Optimum = 100;
     [DataField] public float PlasmaCapacity = 12;
     [DataField] public float HullCapacity = 1.5f;
-    [DataField] public float FuelCapacity = 3;
-    [DataField] public float FeedRate = 0.52f;
-    [DataField] public float VentRate = 1;
-    [DataField] public float MaxBurn = 0.5f;
-    [DataField] public float Yield = 800;
-    [DataField] public float NeutronFraction = 0.9f;
+    // Reference inventory per isotope at 8 T. Larger fills require stronger fields.
+    [DataField] public float BaseFuelCapacity = 3;
+    public float FuelCapacity => BaseFuelCapacity * (Coil == FusionCoil.Reinforced ? 1.08f : 1);
+    public const float ReferenceField = 8;
+    [DataField] public float NominalBurn = 1f;
+    [DataField] public float Yield = 400;
+    [DataField] public float NeutronFraction = 0.8f;
     [DataField] public float EscapeFraction = 0.15f;
-    [DataField] public float FieldLoad = 5;
+    public float FieldLoad => Coil switch
+    {
+        FusionCoil.Superconducting => 2,
+        FusionCoil.Reinforced => 7,
+        FusionCoil.HighTemperature => 8,
+        _ => 5,
+    };
     [DataField] public float RunningLoad = 11;
-    [DataField] public float HeaterLoad = 9;
-    [DataField] public float LinearLoss = 4;
-    [DataField] public float CubicLoss = 35;
+    [DataField] public float LinearLoss = 6;
+    [DataField] public float CubicLoss = 74;
+    [DataField] public float ImpurityLoss = 24;
     [DataField] public float QuenchRate = 0.25f;
-    [DataField] public float MinField = 0.3f;
+    [DataField] public float MinField = 2.4f;
     [DataField] public float Warning = 6000;
-    [DataField] public float Critical = 8000;
+    public float Critical => Lining switch
+    {
+        FusionLining.Tungsten => 9000,
+        FusionLining.Beryllium => 7000,
+        FusionLining.Composite => 7500,
+        _ => 8000,
+    };
     [DataField] public float DamageRate = 0.025f;
     [DataField] public float RadiationFactor = 0.5f;
     [DataField] public float MaxRupture = 30000;
 
-    [DataField] public int Field, Heater, Feed, TritiumFeed, Exhaust;
+    // Field in T, heater in MW, fuel and exhaust rates in mol/s.
+    [DataField] public float Field, Heater, Feed, TritiumFeed, Exhaust;
+    // Subtracting small doses from large pipe inventories loses precision. Carry only
+    // the rounding remainder, never a backlog from a dry pipe.
+    public float RemainderD, RemainderT;
+    [DataField] public float BurnResponseTime = 2.5f;
+    public float ActualField, Heating;
     [DataField] public float HeatingBandwidth = 0.23f;
     [DataField] public float HeatingDensity = 0.5f;
     [DataField] public bool Scram;
@@ -42,17 +59,21 @@ public sealed partial class FusionChamberComponent : Component
     [DataField] public float Integrity = 1;
     [DataField] public float Burn;
 
-    public readonly Queue<byte> History = new(FusionUiState.Samples * 2);
+    // Derived from removable parts in the maintenance panel.
+    public FusionCoil Coil;
+    public FusionLining Lining;
+    public readonly Queue<float> History = new(FusionUiState.Samples * 2);
     public readonly EntityUid?[] Slots = new EntityUid?[4];
     // Half the nominal heat capacity belongs to the background plasma, half to injected fuel.
     public float Plasma => Energy / (PlasmaCapacity * (0.5f + 0.5f * Density));
-    public float RequiredField => MinField + (1 - MinField) * Density;
+    // 8 T holds a full reference charge at 100 MK. Cold fuel also needs confinement.
+    public float RequiredField => MinField + (ReferenceField - MinField) * Density * (0.65f + 0.35f * Plasma / Optimum);
     public float Coupling
     {
         get
         {
             // RF heating is screened at high density and detuned by excess magnetic field.
-            var resonance = 1 - MathF.Abs(Field / 100f - RequiredField - 0.05f) / HeatingBandwidth;
+            var resonance = 1 - MathF.Abs((Field - RequiredField) / ReferenceField - 0.05f) / HeatingBandwidth;
             var absorption = 1 - MathF.Abs(Density - HeatingDensity) / HeatingDensity;
             return Math.Clamp(resonance, 0, 1) * Math.Clamp(absorption, 0, 1);
         }
@@ -60,25 +81,31 @@ public sealed partial class FusionChamberComponent : Component
     public float Power => Burn * Yield;
     public float Neutrons => Power * NeutronFraction;
     public float Density => (Deuterium + Tritium) / (2 * FuelCapacity);
-    public float Demand => FieldLoad * Field / 100 + HeaterLoad * Heater / 100 + RunningLoad * Burn / MaxBurn;
+    public float Demand => FieldLoad * (Field / ReferenceField) * (Field / ReferenceField) + Heater + RunningLoad * Burn / NominalBurn;
     public bool Powered;
-    public float Confinement, Stability, IntakeD, IntakeT, Vent, Load, Radiation, Heat;
+    public float HeatMargin;
+    public float Confinement, Stability, IntakeD, IntakeT, Vent, FuelLoss, Load, Radiation, Heat;
     public FusionMode Mode;
 }
 
 [RegisterComponent]
 public sealed partial class NeutronConverterComponent : Component
 {
-    [DataField] public float Efficiency = 1f / 3;
-    [DataField] public float MaxAbsorption = 90;
-    [DataField] public float MaxOutput = 30;
+    public FusionInsert Insert;
+    // Average over a coolant cycle so the timing of gas packets cannot modulate the grid.
+    public float? OperatingTemperature, StepStartTemperature;
+    public float TemperatureIntegral, SampleTime;
+    public float Efficiency => FusionPhysics.ConverterEfficiency(Insert, OperatingTemperature ?? Temperature);
     [DataField] public float Capacity = 0.18f;
-    [DataField] public float Conductance = 0.0125f;
+    public float Conductance => Insert == FusionInsert.Reinforced ? 0.03f : 0.021f;
     [DataField] public float GasTransfer = 0.98f;
-    [DataField] public float DirectContactFraction = 0.6f;
-    [DataField] public float StreamLimit = 60000;
-    [DataField] public float MaxFlow = 9.4f;
-    [DataField] public float FlowConductance = 0.02f;
+    public float DirectContactFraction => Insert switch
+    {
+        FusionInsert.Efficient => 0.70f,
+        FusionInsert.Thermal => 0.80f,
+        FusionInsert.Reinforced => 0.85f,
+        _ => 0.77f,
+    };
     [DataField] public float Warning = 4500;
     [DataField] public float Critical = 5500;
     [DataField] public float DamageRate = 0.01f;
@@ -89,21 +116,25 @@ public sealed partial class NeutronConverterComponent : Component
     [DataField] public float Pending;
     // Part of the stored module heat eligible for direct transfer during the next flow step (MJ).
     public float DirectHeat;
+    // Accumulated neutron energy (MJ) and the duration of a pending atmos update (s).
+    public float Exposure;
+    public float CoolantInterval;
     public EntityUid? Chamber;
     public float Offered, Delivered, Absorbed, Contact, Inlet, Outlet, Flow, Cooling, ReturnTemperature;
+    public float InletPressure, OutletPressure;
     public FusionMode Mode;
 }
 
 [RegisterComponent]
 public sealed partial class IsotopeSeparatorComponent : Component
 {
-    [DataField] public float SteamRate = 10;
+    [DataField] public float TargetRate = 1;
     [DataField] public float Extraction = 0.1f;
     [DataField] public float Power = 500000;
-    [DataField] public float MaxPressure = 4500;
+    public float Demand => Power * TargetRate;
     [DataField] public bool Enabled;
     public bool Powered;
-    public float Production, Steam, OutputPressure;
+    public float Production, Steam, SteamRemainder;
     public FusionMode Mode;
 }
 

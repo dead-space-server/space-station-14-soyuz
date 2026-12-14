@@ -229,9 +229,7 @@ namespace Content.Shared.Atmos
             [Gas.Chromatin] = Loc.GetString("gas-chromatin-abbreviation"),
             [Gas.Tlec] = Loc.GetString("gas-tlec-abbreviation"),
             [Gas.Detonite] = Loc.GetString("gas-detonite-abbreviation"),
-            // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
             [Gas.Deuterium] = Loc.GetString("gas-deuterium-abbreviation"),
-            // Ezio50-end
             [Gas.Boracite] = Loc.GetString("gas-boracite-abbreviation"),
             // DS14-Soyuz-end
         };
@@ -467,9 +465,7 @@ namespace Content.Shared.Atmos
         Tlec = 41,
         Detonite = 42,
         Boracite = 43,
-        // Ezio50-start — Ezio Custom License v1.0 — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
         Deuterium = 44,
-        // Ezio50-end
         // DS14-Soyuz-end
     }
 }

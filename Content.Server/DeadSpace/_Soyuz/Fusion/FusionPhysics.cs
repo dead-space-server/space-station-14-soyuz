@@ -1,14 +1,16 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
-// © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 
 using System.Numerics;
 using Content.Shared.Atmos;
+using Content.Shared.DeadSpace._Soyuz.Fusion;
 
 namespace Content.Server.DeadSpace._Soyuz.Fusion;
 
 public static class FusionPhysics
 {
     public const float Mega = 1_000_000;
+    private const float ActiveGasHeatingMultiplier = 16f;
+
     // Grid-local N, E, S, W. A module at zero rotation faces south.
     public static readonly Vector2[] Directions = [Vector2.UnitY, Vector2.UnitX, -Vector2.UnitY, -Vector2.UnitX];
 
@@ -22,6 +24,66 @@ public static class FusionPhysics
     {
         c.Scram = true;
         c.Feed = c.TritiumFeed = c.Heater = 0;
+    }
+
+    // Each valve draws its own gas. Credit only the amount actually removed from the pipe.
+    public static float Intake(GasMixture input, Gas gas, float rate, float dt, ref float remainder)
+    {
+        if (input.Immutable || rate <= 0 || dt <= 0)
+        {
+            remainder = 0;
+            return 0;
+        }
+
+        var available = Positive(input.GetMoles(gas));
+        var requested = Positive(rate * dt + remainder);
+        var dose = MathF.Min(available, requested);
+        var left = available - dose;
+        if (available - left > dose)
+            left = MathF.BitIncrement(left);
+        var taken = available - left;
+        remainder = dose - taken;
+        if (taken > 0)
+            input.SetMoles(gas, left);
+        return taken;
+    }
+
+    // Amounts in mol. Helium has priority and all gases share the same outlet capacity.
+    public static (float Helium, float Deuterium, float Tritium) Exhaust(FusionChamberComponent c, float room, float dt)
+    {
+        c.Vent = c.FuelLoss = 0;
+        if (dt <= 0 || room <= 0 || c.Exhaust <= 0)
+            return default;
+
+        var capacity = MathF.Min(room, c.Exhaust * dt);
+        var helium = MathF.Min(c.Helium, capacity);
+        c.Helium -= helium;
+        c.Vent = helium / dt;
+
+        // At high burn rates the selective range grows with helium production.
+        var selective = MathF.Max(c.NominalBurn, c.Burn) + 0.2f;
+        var fuel = c.Deuterium + c.Tritium;
+        if (c.Exhaust <= selective || c.Scram || c.Burn <= 0 || fuel <= 0)
+            return (helium, 0, 0);
+
+        var excess = (c.Exhaust - selective) * dt;
+        var fraction = MathF.Min(1, MathF.Min(excess, capacity - helium) / fuel);
+        var d = c.Deuterium * fraction;
+        var t = c.Tritium * fraction;
+        c.Deuterium -= d;
+        c.Tritium -= t;
+        c.FuelLoss = (d + t) / dt;
+        return (helium, d, t);
+    }
+
+    // Smooth game approximation of D-T reactivity, normalized at the nominal temperature.
+    private static float Reactivity(float temperature)
+    {
+        // Reciprocal form avoids overflowing T^4 above the reference temperature.
+        if (temperature <= 0)
+            return 0;
+        var inverse = 1 / temperature;
+        return 1 / (0.28f * inverse * inverse * inverse * inverse + 0.72f);
     }
 
     public static void Advance(FusionChamberComponent c, float received, float dt)
@@ -38,28 +100,53 @@ public static class FusionPhysics
         c.Load = Positive(received);
         c.Powered = c.Demand > 0 && c.Load >= c.Demand * 0.9999f;
         c.Radiation = 0;
-        var field = c.Powered ? c.Field / 100f : 0;
+        var field = c.Powered ? c.Field : 0;
+        if (c.Coil == FusionCoil.Superconducting)
+            field *= 1 - Math.Clamp((c.Hull - 4800) / 1600, 0, 1);
+        c.ActualField = field;
         c.Confinement = Math.Clamp(field / c.RequiredField, 0, 1);
         var fuel = MathF.Min(c.Deuterium, c.Tritium);
-        var balance = 2 * fuel / MathF.Max(0.001f, c.Deuterium + c.Tritium);
+        var density = c.Density;
+        var total = c.Deuterium + c.Tritium;
+        var balance = total > 0 ? 4 * (c.Deuterium / total) * (c.Tritium / total) : 0;
         var purity = 1 / (1 + c.Helium / c.FuelCapacity);
-        c.Stability = balance * purity * c.Confinement * c.Integrity;
+        var quality = purity * c.Confinement * c.Integrity;
+        c.Stability = balance * quality;
 
-        var heater = c.Scram || field < c.MinField || fuel <= 0 ? 0 :
-            MathF.Min(c.Load, c.HeaterLoad * c.Heater / 100) * c.Coupling;
-        c.Energy += heater * dt;
+        c.Heating = c.Scram || field < c.MinField || fuel <= 0 ? 0 :
+            MathF.Min(c.Load, c.Heater) * c.Coupling;
+        c.Energy += c.Heating * dt;
         var temperature = c.Plasma / c.Optimum;
-        var rate = c.MaxBurn * MathF.Min(temperature, 1) * MathF.Min(1, c.Density) * c.Stability;
-        var pairs = c.Scram || field < c.MinField || c.Plasma < c.Ignition
-            ? 0 : MathF.Min(fuel, Positive(rate * dt));
+        var reactivity = Reactivity(temperature);
+        if (c.Lining == FusionLining.Beryllium)
+            reactivity *= 1.08f;
+        // Reacting pairs depend on the inventory, not the valve positions. A step
+        // change in feed first dilutes the plasma. Burn responds over several seconds,
+        // so it can overshoot the supply and draw from the accumulated fuel.
+        var target = c.NominalBurn * (c.Deuterium / c.FuelCapacity) * (c.Tritium / c.FuelCapacity)
+            * reactivity * quality;
+        var response = c.BurnResponseTime > 0 ? 1 - MathF.Exp(-dt / c.BurnResponseTime) : 1;
+        var rate = c.Burn + (target - c.Burn) * response;
+        var pairs = c.Scram || field < c.MinField || c.Energy <= 0 ? 0 : MathF.Min(fuel, Positive(rate * dt));
         c.Deuterium -= pairs;
         c.Tritium -= pairs;
         c.Helium += pairs;
         c.Burn = pairs / dt;
-        c.Energy += pairs * c.Yield * (1 - c.NeutronFraction);
+        // Helium deposits its energy immediately. The remaining ash dilutes the next step.
+        var selfHeat = c.Power - c.Neutrons;
+        c.Energy += selfHeat * dt;
 
+        // Dense hot plasma radiates more. Wall damage represents contamination by impurities.
+        var loss = (c.LinearLoss + c.ImpurityLoss * (1 - c.Integrity)) * temperature;
+        var hotLoss = c.CubicLoss * density * density * temperature * temperature * temperature;
+        if (c.Coil == FusionCoil.HighTemperature)
+            hotLoss *= 0.90f;
+        loss += hotLoss;
+        if (c.Lining == FusionLining.Composite)
+            loss *= 0.92f;
+        // Entrained fuel cools to ambient in the exhaust, returning its heat to the wall.
+        loss += c.FuelLoss * c.PlasmaCapacity * c.Optimum * temperature / (4 * c.FuelCapacity);
         // A collapsed field dumps stored heat much faster than a controlled shutdown.
-        var loss = (c.LinearLoss + c.CubicLoss * temperature * temperature) * temperature;
         loss += c.Energy * c.QuenchRate * (1 - c.Confinement);
         if (c.Scram)
             loss += c.Energy * c.QuenchRate * 0.2f;
@@ -74,8 +161,9 @@ public static class FusionPhysics
                 c.Scram = false;
             }
         }
+        c.HeatMargin = selfHeat - released / dt;
         c.Energy -= released;
-        c.Heat = c.Load - heater + released / dt;
+        c.Heat = c.Load - c.Heating + released / dt;
         c.Hull += c.Heat * dt / c.HullCapacity;
     }
 
@@ -85,18 +173,37 @@ public static class FusionPhysics
         return Positive((hot - cold) * MathF.Min(equilibrium, conductance));
     }
 
+    // Nominal electrical fraction at 1100 K. The characteristic temperature sets
+    // the slope. At 0 K the high-efficiency insert reaches 60%.
+    public static float ConverterEfficiency(FusionInsert insert, float temperature)
+    {
+        const float reference = 1100f;
+        var nominal = insert switch
+        {
+            FusionInsert.Efficient => 0.35f,
+            FusionInsert.Thermal => 0.1375f,
+            FusionInsert.Reinforced => 0.1875f,
+            _ => 0.275f,
+        };
+        var scale = insert == FusionInsert.Efficient ? 1540f : reference;
+        return nominal * ((scale + reference) / (scale + Positive(temperature)));
+    }
+
     public static void Capture(FusionChamberComponent c, NeutronConverterComponent m, float dt)
     {
-        m.Absorbed = m.Enabled
-            ? MathF.Min(c.Neutrons / 4, m.MaxAbsorption) * m.Integrity : 0;
-        m.Offered = MathF.Min(m.MaxOutput, m.Absorbed * Math.Clamp(m.Efficiency, 0, 1));
+        m.StepStartTemperature = m.Temperature;
+        m.OperatingTemperature ??= m.Temperature;
+        m.Absorbed = m.Enabled ? c.Neutrons / c.Slots.Length * Math.Clamp(m.Integrity, 0, 1) : 0;
+        m.Offered = m.Absorbed * m.Efficiency;
         m.Pending = m.Offered * dt;
+        // Heat is accumulated over all power ticks between two atmos updates.
+        m.Exposure += m.Absorbed * dt;
         m.Contact = Exchange(c.Hull, m.Temperature, c.HullCapacity, m.Capacity,
             m.Conductance * dt * m.Integrity) / dt;
         // A live converter channels part of the wall transfer into the irradiated
         // gas. With no neutron flux, only passive cooling of the casing remains.
         var directContact = MathF.Min(m.Contact * Math.Clamp(m.DirectContactFraction, 0, 1), m.Absorbed);
-        m.DirectHeat = (m.Absorbed - m.Offered + directContact) * dt;
+        m.DirectHeat += (m.Absorbed - m.Offered + directContact) * dt;
         c.Hull -= m.Contact * dt / c.HullCapacity;
         m.Temperature += (m.Absorbed - m.Offered + m.Contact) * dt / m.Capacity;
     }
@@ -111,6 +218,18 @@ public static class FusionPhysics
         m.DirectHeat += m.Pending - used;
         m.Temperature += (m.Pending - used) / m.Capacity;
         m.Pending = m.Absorbed = m.Contact = m.Offered = 0;
+
+        // Sample before the next coolant packet. Include rejected electricity in
+        // the end temperature, and keep updating even if atmos stops ticking.
+        var start = m.StepStartTemperature ?? m.Temperature;
+        m.StepStartTemperature = null;
+        m.TemperatureIntegral += (start + m.Temperature) * 0.5f * dt;
+        m.SampleTime += dt;
+        if (m.SampleTime > 0 && (m.CoolantInterval > 0 || m.SampleTime >= 1f))
+        {
+            m.OperatingTemperature = m.TemperatureIntegral / m.SampleTime;
+            m.TemperatureIntegral = m.SampleTime = 0;
+        }
     }
 
     public static float RuptureIntensity(FusionChamberComponent c)
@@ -124,36 +243,41 @@ public static class FusionPhysics
         return c.MaxRupture * fraction * fraction;
     }
 
-    public static float Room(GasMixture output, float limit, float temperature) =>
-        output.Immutable ? 0 : Positive((limit - output.Pressure) * output.Volume /
-            (Atmospherics.R * MathF.Max(temperature, output.Temperature)));
+    public static bool CanOutput(GasMixture output) =>
+        !output.Immutable && output.Volume > 0 && float.IsFinite(output.Pressure);
 
-    public static float CoolantAmount(NeutronConverterComponent m, GasMixture input, GasMixture output, float dt)
+    public static float CoolantAmount(GasMixture input, GasMixture output, int branches = 1)
     {
-        if (input.Immutable || output.Immutable || input == output || input.Volume <= 0 || output.Volume <= 0)
+        if (branches <= 0 || ReferenceEquals(input, output) || !CanOutput(input) || !CanOutput(output))
             return 0;
-        var delta = input.Pressure - output.Pressure;
-        var hot = MathF.Max(m.Temperature, MathF.Max(input.Temperature, output.Temperature));
-        if (m.DirectHeat > 0)
-            hot = MathF.Max(hot, m.StreamLimit);
-        var equilibrium = delta / (Atmospherics.R * (input.Temperature / input.Volume + hot / output.Volume));
-        return Positive(MathF.Min(equilibrium, MathF.Min(m.MaxFlow, delta * m.FlowConductance) * dt));
+
+        return Positive(input.TotalMoles / branches);
     }
 
     public static float HeatGas(NeutronConverterComponent m, GasMixture packet, float capacity)
     {
-        if (capacity <= 0 || !float.IsFinite(capacity))
-            return 0;
-        // First exchange heat with the casing, then deposit this tick's unconverted
-        // neutron energy directly in the stream. Both transfers debit the same reservoir.
+        var exposure = m.Exposure;
+        m.Exposure = 0;
         var direct = Math.Clamp(m.DirectHeat, 0, m.Temperature * m.Capacity);
         m.DirectHeat = 0;
+        if (capacity <= 0 || !float.IsFinite(capacity))
+            return 0;
+        // First exchange heat with the casing, then deposit the interval's unconverted
+        // neutron energy directly in the stream. Both transfers debit the same reservoir.
         var casing = m.Temperature - direct / m.Capacity;
         var heat = Exchange(MathF.Min(Atmospherics.Tmax, casing), packet.Temperature,
             m.Capacity, capacity, capacity * m.GasTransfer);
-        var room = (MathF.Min(m.StreamLimit, Atmospherics.Tmax) - packet.Temperature) * capacity;
-        heat += Math.Clamp(room - heat, 0, direct);
-        packet.Temperature += heat / capacity;
+        var room = (Atmospherics.Tmax - packet.Temperature) * capacity;
+        // This factor affects heat uptake only. Even a small packet passes in full.
+        // Keep excess energy in the shell instead of dumping it into traces of gas.
+        var coverage = exposure > 0 ? MathF.Min(1, packet.TotalMoles * (80f / 9.4f) / exposure) : 1;
+        heat += Math.Clamp(room - heat, 0, direct * coverage);
+        // Amplify the gas temperature rise during neutron capture only. The casing
+        // and the cooling readout still account for the actual heat removed.
+        var rise = heat / capacity;
+        if (exposure > 0)
+            rise *= ActiveGasHeatingMultiplier;
+        packet.Temperature += rise; // GasMixture clamps the result to Atmospherics.Tmax.
         m.Temperature -= heat / m.Capacity;
         return heat;
     }

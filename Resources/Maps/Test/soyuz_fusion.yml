@@ -1,4 +1,3 @@
-# © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 meta:
   format: 6
   postmapinit: false
@@ -39,6 +38,11 @@ entities:
   entities:
   - uid: 3
     components:
+    - type: FusionChamber
+      deuterium: 1.5
+      tritium: 1.5
+      field: 5
+      exhaust: 1.1
     - type: Transform
       pos: 8.5,8.5
       parent: 2
@@ -46,6 +50,9 @@ entities:
   entities:
   - uid: 4
     components:
+    - type: IsotopeSeparator
+      enabled: true
+      targetRate: 1
     - type: Transform
       pos: 2.5,10.5
       parent: 2
@@ -159,23 +166,63 @@ entities:
       pos: 8.5,6.5
       rot: 3.141592653589793 rad
       parent: 2
-- proto: GasPipeStraight
+  - uid: 57
+    components:
+    - type: Transform
+      pos: 1.5,10.5
+      rot: 3.141592653589793 rad
+      parent: 2
+- proto: GasVolumePump
   entities:
   - uid: 8
     components:
     - type: Transform
       pos: 7.5,12.5
       parent: 2
-  - uid: 12
-    components:
-    - type: Transform
-      pos: 9.5,12.5
-      parent: 2
+    - type: ApcPowerReceiver
+      needsPower: false
+    - type: GasVolumePump
+      enabled: true
+      transferRate: 200
   - uid: 17
     components:
     - type: Transform
       pos: 4.5,7.5
       rot: 1.5707963267948966 rad
+      parent: 2
+    - type: ApcPowerReceiver
+      needsPower: false
+    - type: GasVolumePump
+      enabled: true
+      transferRate: 200
+  - uid: 26
+    components:
+    - type: Transform
+      pos: 9.5,4.5
+      rot: 3.141592653589793 rad
+      parent: 2
+    - type: ApcPowerReceiver
+      needsPower: false
+    - type: GasVolumePump
+      enabled: true
+      transferRate: 200
+  - uid: 35
+    components:
+    - type: Transform
+      pos: 12.5,9.5
+      rot: 4.71238898038469 rad
+      parent: 2
+    - type: ApcPowerReceiver
+      needsPower: false
+    - type: GasVolumePump
+      enabled: true
+      transferRate: 200
+- proto: GasPipeStraight
+  entities:
+  - uid: 12
+    components:
+    - type: Transform
+      pos: 9.5,12.5
       parent: 2
   - uid: 21
     components:
@@ -183,23 +230,11 @@ entities:
       pos: 4.5,9.5
       rot: 1.5707963267948966 rad
       parent: 2
-  - uid: 26
-    components:
-    - type: Transform
-      pos: 9.5,4.5
-      rot: 3.141592653589793 rad
-      parent: 2
   - uid: 30
     components:
     - type: Transform
       pos: 7.5,4.5
       rot: 3.141592653589793 rad
-      parent: 2
-  - uid: 35
-    components:
-    - type: Transform
-      pos: 12.5,9.5
-      rot: 4.71238898038469 rad
       parent: 2
   - uid: 39
     components:
@@ -259,11 +294,20 @@ entities:
       pos: 3.5,10.5
       rot: 1.5707963267948966 rad
       parent: 2
-  - uid: 57
+  - uid: 134
     components:
     - type: Transform
-      pos: 1.5,10.5
-      rot: 1.5707963267948966 rad
+      pos: 1.5,11.5
+      parent: 2
+  - uid: 135
+    components:
+    - type: Transform
+      pos: 1.5,12.5
+      parent: 2
+  - uid: 136
+    components:
+    - type: Transform
+      pos: 1.5,13.5
       parent: 2
   - uid: 62
     components:
@@ -348,12 +392,6 @@ entities:
       pos: 13.5,10.5
       rot: -1.5707963267948966 rad
       parent: 2
-  - uid: 58
-    components:
-    - type: Transform
-      pos: 0.5,10.5
-      rot: 1.5707963267948966 rad
-      parent: 2
   - uid: 68
     components:
     - type: Transform
@@ -370,9 +408,9 @@ entities:
       parent: 2
     - type: GasCanister
       gasMixture:
-        volume: 120000
+        volume: 16000000
         temperature: 300
-        moles: {Plasma: 160000}
+        moles: {Plasma: 4500000}
   - uid: 19
     components:
     - type: Transform
@@ -381,9 +419,9 @@ entities:
       parent: 2
     - type: GasCanister
       gasMixture:
-        volume: 120000
+        volume: 16000000
         temperature: 300
-        moles: {Plasma: 160000}
+        moles: {Plasma: 4500000}
   - uid: 28
     components:
     - type: Transform
@@ -392,9 +430,9 @@ entities:
       parent: 2
     - type: GasCanister
       gasMixture:
-        volume: 120000
+        volume: 16000000
         temperature: 300
-        moles: {Plasma: 160000}
+        moles: {Plasma: 4500000}
   - uid: 37
     components:
     - type: Transform
@@ -403,9 +441,9 @@ entities:
       parent: 2
     - type: GasCanister
       gasMixture:
-        volume: 120000
+        volume: 16000000
         temperature: 300
-        moles: {Plasma: 160000}
+        moles: {Plasma: 4500000}
 - proto: StorageCanister
   entities:
   - uid: 14
@@ -416,7 +454,7 @@ entities:
       parent: 2
     - type: GasCanister
       gasMixture:
-        volume: 1800000
+        volume: 180000000
         temperature: 300
         moles: {}
   - uid: 23
@@ -427,7 +465,7 @@ entities:
       parent: 2
     - type: GasCanister
       gasMixture:
-        volume: 1800000
+        volume: 180000000
         temperature: 300
         moles: {}
   - uid: 32
@@ -438,7 +476,7 @@ entities:
       parent: 2
     - type: GasCanister
       gasMixture:
-        volume: 1800000
+        volume: 180000000
         temperature: 300
         moles: {}
   - uid: 41
@@ -449,7 +487,7 @@ entities:
       parent: 2
     - type: GasCanister
       gasMixture:
-        volume: 1800000
+        volume: 180000000
         temperature: 300
         moles: {}
   - uid: 69
@@ -467,17 +505,70 @@ entities:
   entities:
   - uid: 55
     components:
+    - type: GasCanister
+      gasMixture:
+        volume: 60000
+        temperature: 300
+        moles: {Tritium: 12000}
     - type: Transform
       pos: 13.5,10.5
       anchored: true
       parent: 2
-- proto: WaterVaporCanister
+- proto: GasPassiveVent
+  entities:
+  - uid: 58
+    components:
+    - type: Transform
+      pos: 1.5,14.5
+      parent: 2
+- proto: GasMinerWaterVapor
   entities:
   - uid: 59
     components:
     - type: Transform
-      pos: 0.5,10.5
-      anchored: true
+      pos: 1.5,14.5
+      parent: 2
+- proto: ReinforcedWindow
+  entities:
+  - uid: 137
+    components:
+    - type: Transform
+      pos: 0.5,13.5
+      parent: 2
+  - uid: 138
+    components:
+    - type: Transform
+      pos: 1.5,13.5
+      parent: 2
+  - uid: 139
+    components:
+    - type: Transform
+      pos: 2.5,13.5
+      parent: 2
+  - uid: 140
+    components:
+    - type: Transform
+      pos: 0.5,14.5
+      parent: 2
+  - uid: 141
+    components:
+    - type: Transform
+      pos: 2.5,14.5
+      parent: 2
+  - uid: 142
+    components:
+    - type: Transform
+      pos: 0.5,15.5
+      parent: 2
+  - uid: 143
+    components:
+    - type: Transform
+      pos: 1.5,15.5
+      parent: 2
+  - uid: 144
+    components:
+    - type: Transform
+      pos: 2.5,15.5
       parent: 2
 - proto: DebugGenerator
   entities:
@@ -487,8 +578,8 @@ entities:
       pos: 2.5,12.5
       parent: 2
     - type: PowerSupplier
-      supplyRate: 30000000
-      supplyRampTolerance: 30000000
+      supplyRate: 100000000
+      supplyRampTolerance: 100000000
 - proto: DebugConsumer
   entities:
   - uid: 71
@@ -497,7 +588,7 @@ entities:
       pos: 14.5,12.5
       parent: 2
     - type: PowerConsumer
-      drawRate: 120000000
+      drawRate: 1000000000
 - proto: CableHV
   entities:
   - uid: 72

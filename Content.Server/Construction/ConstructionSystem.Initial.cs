@@ -8,6 +8,7 @@ using Content.Shared.Construction;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
 using Content.Shared.Coordinates;
+using Content.Shared.DeadSpace._Soyuz.Fusion; // DS14-Soyuz
 using Content.Shared.DeadSpace._Soyuz.Nutrition; // DS14-Soyuz
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
@@ -102,7 +103,8 @@ namespace Content.Server.Construction
             ConstructionGraphEdge edge,
             ConstructionGraphNode targetNode,
             EntityCoordinates coords,
-            Angle angle = default)
+            Angle angle = default,
+            FusionPlacement? fusionPlacement = null) // DS14-Soyuz
         {
             // We need a place to hold our construction items!
             var container = _container.EnsureContainer<Container>(user, materialContainer, out var existed);
@@ -284,6 +286,15 @@ namespace Content.Server.Construction
             }
 
             // DS14-Soyuz-start
+            // The core can move or another frame can claim the floor during the do-after.
+            if (fusionPlacement != null && (!angle.EqualsApprox(angle.GetCardinalDir().ToAngle()) ||
+                !fusionPlacement.Condition(user, coords, angle.GetCardinalDir()) ||
+                !EntityManager.System<FusionPlacementSystem>().CanReach(user, fusionPlacement.Kind, coords, angle.GetCardinalDir())))
+            {
+                FailCleanup();
+                return null;
+            }
+
             var soyFood = EntityManager.System<SoyFoodSystem>();
             var foodOrigin = default(SoyFoodOrigin);
             foreach (var ingredient in container.ContainedEntities)
@@ -511,7 +522,13 @@ namespace Content.Server.Construction
             var mapPos = _transformSystem.ToMapCoordinates(location);
             var predicate = GetPredicate(constructionPrototype.CanBuildInImpassable, mapPos);
 
-            if (!_interactionSystem.InRangeUnobstructed(user, mapPos, predicate: predicate))
+            // DS14-Soyuz-start
+            var fusionPlacement = constructionPrototype.Conditions.OfType<FusionPlacement>().FirstOrDefault();
+            var inRange = fusionPlacement == null
+                ? _interactionSystem.InRangeUnobstructed(user, mapPos, predicate: predicate)
+                : EntityManager.System<FusionPlacementSystem>().CanReach(user, fusionPlacement.Kind, location, ev.Angle.GetCardinalDir());
+            // DS14-Soyuz-end
+            if (!inRange)
             {
                 Cleanup();
                 return;
@@ -566,7 +583,8 @@ namespace Content.Server.Construction
                     edge,
                     targetNode,
                     GetCoordinates(ev.Location),
-                    constructionPrototype.CanRotate ? ev.Angle : Angle.Zero) is not {Valid: true} structure)
+                    constructionPrototype.CanRotate ? ev.Angle : Angle.Zero,
+                    fusionPlacement) is not {Valid: true} structure) // DS14-Soyuz
             {
                 Cleanup();
                 return;

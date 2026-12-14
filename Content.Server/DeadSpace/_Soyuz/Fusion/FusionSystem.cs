@@ -1,7 +1,7 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
-// © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 
 using Content.Server.Atmos.EntitySystems;
+using Content.Server.Atmos.Piping.Components;
 using Content.Server.Explosion.EntitySystems;
 using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.Nodes;
@@ -9,10 +9,13 @@ using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Shared.Atmos;
 using Content.Shared.Construction.Components;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.DeadSpace._Soyuz.Fusion;
 using Content.Shared.Popups;
 using Content.Shared.Radiation.Components;
+using Content.Shared.Repairable;
 using Content.Shared.Wires;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
@@ -22,6 +25,8 @@ namespace Content.Server.DeadSpace._Soyuz.Fusion;
 
 public sealed partial class FusionSystem : EntitySystem
 {
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly SharedWiresSystem _wires = default!;
     [Dependency] private readonly NodeContainerSystem _nodes = default!;
     [Dependency] private readonly AtmosphereSystem _atmos = default!;
     [Dependency] private readonly AppearanceSystem _appearance = default!;
@@ -29,6 +34,9 @@ public sealed partial class FusionSystem : EntitySystem
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly ExplosionSystem _explosion = default!;
     [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    private readonly Dictionary<GasMixture, int> _branches = new(ReferenceEqualityComparer.Instance);
+    private readonly List<(NeutronConverterComponent Module, GasMixture Input, GasMixture Output)> _coolers = new();
+    private readonly List<(GasMixture Output, GasMixture Packet)> _returns = new();
     private float _elapsed;
     private static readonly GasMixture Empty = GasMixture.SpaceGas;
 
@@ -38,6 +46,9 @@ public sealed partial class FusionSystem : EntitySystem
         SubscribeLocalEvent<FusionConsoleComponent, FusionControlMessage>(OnControl);
         SubscribeLocalEvent<IsotopeSeparatorComponent, FusionControlMessage>(OnSeparator);
         SubscribeLocalEvent<FusionChamberComponent, AttemptChangePanelEvent>(OnChamberPanel);
+        SubscribeLocalEvent<FusionChamberComponent, RepairedEvent>(OnChamberRepaired);
+        SubscribeLocalEvent<NeutronConverterComponent, RepairedEvent>(OnModuleRepaired);
+        SubscribeLocalEvent<NeutronConverterComponent, AtmosDeviceUpdateEvent>(OnCoolantUpdate);
         SubscribeLocalEvent<NeutronConverterComponent, AttemptChangePanelEvent>(OnModulePanel);
         SubscribeLocalEvent<FusionChamberComponent, UnanchorAttemptEvent>((_, c, ev) =>
         {
@@ -72,8 +83,14 @@ public sealed partial class FusionSystem : EntitySystem
 
     private void Block(UnanchorAttemptEvent ev)
     {
-        ev.FailMessage = Loc.GetString("fusion-unsafe");
+        ev.FailMessage = "fusion-unsafe";
         ev.Cancel();
+    }
+
+    private void OnCoolantUpdate(EntityUid uid, NeutronConverterComponent m, ref AtmosDeviceUpdateEvent args)
+    {
+        // Defer withdrawals until all pumps on this atmos step have supplied their pipes.
+        m.CoolantInterval += args.dt;
     }
 
     public override void Update(float frameTime)
@@ -85,12 +102,17 @@ public sealed partial class FusionSystem : EntitySystem
         while (modules.MoveNext(out var uid, out var m, out var supply))
         {
             Settle(m, supply.Net != null ? supply.CurrentSupply / Mega : 0, frameTime);
-            Cool(uid, m, frameTime);
-            // Without flow the unused energy stays in the casing as ordinary heat.
-            m.DirectHeat = 0;
-            if (m.Temperature >= m.Critical)
-                m.Integrity = MathF.Max(0, m.Integrity - m.DamageRate * frameTime);
-            m.Integrity = MathF.Min(m.Integrity, Integrity(uid));
+            if (m.CoolantInterval > 0)
+                CollectCooler(uid, m);
+        }
+
+        FlushCoolers();
+
+        modules = EntityQueryEnumerator<NeutronConverterComponent, PowerSupplierComponent>();
+        while (modules.MoveNext(out var uid, out var m, out _))
+        {
+            var wear = m.Temperature >= m.Critical ? m.DamageRate * frameTime : 0;
+            m.Integrity = UpdateIntegrity(uid, m.Integrity, wear);
             if (m.Integrity <= 0)
                 QueueDel(uid);
         }
@@ -123,27 +145,41 @@ public sealed partial class FusionSystem : EntitySystem
         _changedControls.Clear();
     }
 
-    private float Integrity(EntityUid uid) => TryComp(uid, out DamageableComponent? damage)
-        ? Math.Clamp(1 - damage.TotalDamage.Float() / 100, 0, 1) : 1;
+    private void OnChamberRepaired(Entity<FusionChamberComponent> ent, ref RepairedEvent args)
+    {
+        ent.Comp.Integrity = 1;
+    }
+
+    private void OnModuleRepaired(Entity<NeutronConverterComponent> ent, ref RepairedEvent args)
+    {
+        ent.Comp.Integrity = 1;
+    }
+
+    private float UpdateIntegrity(EntityUid uid, float integrity, float wear)
+    {
+        if (!TryComp(uid, out DamageableComponent? damage))
+            return Positive(integrity - wear);
+
+        var existing = damage.TotalDamage.Float();
+        integrity = Positive(MathF.Min(integrity, 1 - existing / 100) - wear);
+        // Keep the final point of destruction in RunChamber so a hot core still ruptures.
+        if (integrity <= 0)
+            return 0;
+
+        // Record thermal wear as weldable damage. Keep sub-point precision in the simulation
+        // and batch updates while hot instead of sending a damage event every power tick.
+        var missing = MathF.Min(99.99f, (1 - integrity) * 100) - existing;
+        if (missing >= 0.01f && (existing == 0 || wear == 0 || missing >= 1))
+        {
+            var heat = new DamageSpecifier { DamageDict = { ["Heat"] = missing } };
+            _damageable.ChangeDamage((uid, damage), heat, ignoreResistances: true,
+                interruptsDoAfters: false, ignoreGlobalModifiers: true);
+        }
+        return integrity;
+    }
 
     private GasMixture Pipe(EntityUid uid, string name) =>
         _nodes.TryGetNode(uid, name, out PipeNode? node) ? node.Air : Empty;
-
-    private static float Take(GasMixture input, Gas gas, float amount)
-    {
-        if (input.Immutable)
-            return 0;
-        var before = input.GetMoles(gas);
-        var take = Positive(MathF.Min(before, amount));
-        if (take <= 0 || !float.IsFinite(before))
-            return 0;
-        // Never credit more than the actual difference in the floating-point pipe inventory.
-        var left = before - take;
-        if (before - left > amount)
-            left = MathF.BitIncrement(left);
-        input.SetMoles(gas, left);
-        return before - left;
-    }
 
     private void Put(GasMixture output, Gas gas, float amount, float temperature)
     {
@@ -159,14 +195,12 @@ public sealed partial class FusionSystem : EntitySystem
         var input = Pipe(uid, "steam");
         var product = Pipe(uid, "deuterium");
         s.Steam = input.GetMoles(Gas.WaterVapor);
-        s.OutputPressure = product.Pressure;
         s.Production = 0;
-        s.Powered = s.Enabled && Transform(uid).Anchored && power.Net != null && power.ReceivedPower >= s.Power;
-        if (!s.Powered || input == product || s.Extraction is <= 0 or > 1)
+        s.Powered = s.Enabled && Transform(uid).Anchored && power.Net != null && power.ReceivedPower >= s.Demand;
+        if (!s.Powered || input == product || !CanOutput(product) || s.Extraction is <= 0 or > 1)
             return;
 
-        var amount = MathF.Min(s.SteamRate * dt, Room(product, s.MaxPressure, input.Temperature) / s.Extraction);
-        var steam = Take(input, Gas.WaterVapor, amount);
+        var steam = Intake(input, Gas.WaterVapor, s.TargetRate / s.Extraction, dt, ref s.SteamRemainder);
         var extracted = steam * s.Extraction;
         Put(product, Gas.Deuterium, extracted, input.Temperature);
         s.Production = extracted / dt;
@@ -177,16 +211,18 @@ public sealed partial class FusionSystem : EntitySystem
         c.Helium = Positive(c.Helium);
         var anchored = Transform(uid).Anchored;
         var exhaust = Pipe(uid, "helium");
-        var feed = anchored && !c.Scram ? c.FeedRate * dt : 0;
-        c.IntakeD = Take(Pipe(uid, "deuterium"), Gas.Deuterium, MathF.Min(feed, c.FuelCapacity * c.Feed / 100 - c.Deuterium)) / dt;
-        c.IntakeT = Take(Pipe(uid, "tritium"), Gas.Tritium, MathF.Min(feed, c.FuelCapacity * c.TritiumFeed / 100 - c.Tritium)) / dt;
-        c.Deuterium += c.IntakeD * dt;
-        c.Tritium += c.IntakeT * dt;
-        var vent = anchored ? MathF.Min(c.Helium, c.VentRate * dt * c.Exhaust / 100) : 0;
-        vent = MathF.Min(vent, Room(exhaust, Atmospherics.MaxOutputPressure, Atmospherics.T20C));
-        Put(exhaust, Gas.Helium, vent, Atmospherics.T20C);
-        c.Vent = vent / dt;
-        c.Helium -= vent;
+        var feed = anchored && !c.Scram && !_wires.IsPanelOpen(uid);
+        var d = Intake(Pipe(uid, "deuterium"), Gas.Deuterium, feed ? c.Feed : 0, dt, ref c.RemainderD);
+        var t = Intake(Pipe(uid, "tritium"), Gas.Tritium, feed ? c.TritiumFeed : 0, dt, ref c.RemainderT);
+        c.Deuterium += d;
+        c.Tritium += t;
+        c.IntakeD = d / dt;
+        c.IntakeT = t / dt;
+        var room = anchored && CanOutput(exhaust) ? c.Exhaust * dt : 0;
+        var vent = Exhaust(c, room, dt);
+        Put(exhaust, Gas.Helium, vent.Helium, Atmospherics.T20C);
+        Put(exhaust, Gas.Deuterium, vent.Deuterium, Atmospherics.T20C);
+        Put(exhaust, Gas.Tritium, vent.Tritium, Atmospherics.T20C);
 
         Advance(c, anchored && power.Net != null ? power.ReceivedPower / Mega : 0, dt);
         var missed = c.Neutrons;
@@ -207,9 +243,8 @@ public sealed partial class FusionSystem : EntitySystem
             source.Enabled = source.Intensity > 0;
         }
 
-        c.Integrity = MathF.Min(c.Integrity, Integrity(uid));
-        if (c.Hull >= c.Critical)
-            c.Integrity = MathF.Max(0, c.Integrity - dt * c.DamageRate * c.Hull / c.Critical);
+        var wear = c.Hull >= c.Critical ? dt * c.DamageRate * c.Hull / c.Critical : 0;
+        c.Integrity = UpdateIntegrity(uid, c.Integrity, wear);
         if (c.Integrity > 0 || TerminatingOrDeleted(uid))
             return;
         var intensity = RuptureIntensity(c);
@@ -218,23 +253,49 @@ public sealed partial class FusionSystem : EntitySystem
         QueueDel(uid);
     }
 
-    private void Cool(EntityUid uid, NeutronConverterComponent m, float dt)
+    private void CollectCooler(EntityUid uid, NeutronConverterComponent m)
     {
         var input = Pipe(uid, "inlet");
         var output = Pipe(uid, "outlet");
+        m.InletPressure = input.Pressure;
+        m.OutletPressure = output.Pressure;
         m.Inlet = input.Temperature;
         m.ReturnTemperature = m.Outlet = output.Temperature;
         m.Flow = m.Cooling = 0;
-        var amount = CoolantAmount(m, input, output, dt);
-        if (amount <= Atmospherics.GasMinMoles || !Transform(uid).Anchored)
+        if (!Transform(uid).Anchored || CoolantAmount(input, output) <= Atmospherics.GasMinMoles)
+        {
+            // The heat is already stored in the shell. Do not carry it to a later packet.
+            m.DirectHeat = m.Exposure = m.CoolantInterval = 0;
             return;
+        }
 
-        var packet = input.Remove(amount);
-        // Use the prototype heat capacity in J/K, not the accelerated thermomachine scale.
-        m.Cooling = HeatGas(m, packet, _atmos.GetHeatCapacity(packet, false) / Mega) / dt;
-        m.Flow = packet.TotalMoles / dt;
-        m.Outlet = packet.Temperature;
-        _atmos.Merge(output, packet);
-        m.ReturnTemperature = output.Temperature;
+        _branches[input] = _branches.GetValueOrDefault(input) + 1;
+        _coolers.Add((m, input, output));
+    }
+
+    private void FlushCoolers()
+    {
+        // Split a shared inlet evenly. Return the heated packets only after all
+        // withdrawals, so a series loop cannot process the same gas twice in one step.
+        foreach (var (m, input, output) in _coolers)
+        {
+            var amount = CoolantAmount(input, output, _branches[input]--);
+            var packet = input.Remove(amount);
+            var capacity = _atmos.GetHeatCapacity(packet, false) / Mega;
+            m.Cooling = HeatGas(m, packet, capacity) / m.CoolantInterval;
+            m.Flow = packet.TotalMoles / m.CoolantInterval;
+            m.Outlet = packet.Temperature;
+            m.CoolantInterval = 0;
+            _returns.Add((output, packet));
+        }
+
+        foreach (var (output, packet) in _returns)
+            _atmos.Merge(output, packet);
+        foreach (var (m, _, output) in _coolers)
+            m.ReturnTemperature = output.Temperature;
+
+        _branches.Clear();
+        _coolers.Clear();
+        _returns.Clear();
     }
 }

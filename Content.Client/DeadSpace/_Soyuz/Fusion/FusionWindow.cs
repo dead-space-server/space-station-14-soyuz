@@ -1,6 +1,6 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
-// © 2026 Ezio50 — Ezio Custom License v1.0 (только для материалов Ezio50) — https://github.com/Ezio50/Ezio-License/blob/9d6b64fe8412541e5a0fc15939189433bf897108/LICENSE
 
+using System.Globalization;
 using System.Numerics;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
@@ -44,10 +44,10 @@ internal abstract class FusionWindow : FancyWindow
 
     internal abstract void Display(FusionUiState state);
 
-    protected void Send(FusionCommand command, int value)
+    protected void Send(FusionCommand command, float value, float tritiumRate = 0)
     {
         if (Data.Connected && !Data.Scram)
-            _send(new FusionControlMessage(command, value, Data.Target));
+            _send(new FusionControlMessage(command, value, Data.Target, tritiumRate));
     }
 
     protected static string T(string key) => Loc.GetString("fusion-" + key);
@@ -113,11 +113,6 @@ internal abstract class FusionWindow : FancyWindow
     protected static Label Reading(BoxContainer parent, string key, Color? color = null)
     {
         var row = Row();
-        if (key is "density" or "delivered" or "available" or "return")
-        {
-            row.MouseFilter = MouseFilterMode.Stop;
-            row.ToolTip = T(key + "-tip");
-        }
         var label = Caption(T(key), Muted);
         label.HorizontalExpand = true;
         var number = Caption("", color, StyleClass.LabelMonospaceText);
@@ -132,6 +127,125 @@ internal abstract class FusionWindow : FancyWindow
         button.Text = T(running ? "disable" : "enable");
         button.RemoveStyleClass(running ? StyleClass.Positive : StyleClass.Negative);
         button.AddStyleClass(running ? StyleClass.Negative : StyleClass.Positive);
+    }
+
+    protected sealed class Setpoint : BoxContainer
+    {
+        private readonly LineEdit _input = new() { SelectAllOnFocus = true, HorizontalExpand = true, MinWidth = 94 };
+        private readonly Button _apply = new() { Text = T("apply"), MinWidth = 90, Disabled = true };
+        private readonly Label _unit = Caption("", Muted);
+        private readonly Label _actual = Caption("", Cold, StyleClass.LabelMonospaceText);
+        private readonly Action<float> _submit;
+        private Setpoint? _partner;
+        private Action<float, float>? _submitPair;
+        private NetEntity _target;
+        private bool _editing;
+        private bool _valid;
+        private float _value;
+
+        public Setpoint(string key, Action<float> submit, bool compact = false)
+        {
+            _submit = submit;
+            SeparationOverride = 8;
+            MinHeight = 30;
+            if (!compact)
+            {
+                AddChild(Icon(key switch
+                {
+                    "feed" => "deuterium",
+                    "tritiumfeed" => "hydrogen",
+                    _ => key,
+                }));
+            }
+
+            var label = Caption(T(key));
+            label.MinWidth = compact ? 95 : 155;
+            AddChild(label);
+            AddChild(_input);
+            _unit.MinWidth = 70;
+            AddChild(_unit);
+            AddChild(_apply);
+            if (!compact)
+            {
+                _actual.MinWidth = 186;
+                _actual.Align = Label.AlignMode.Right;
+                AddChild(_actual);
+            }
+
+            _input.OnTextChanged += _ =>
+            {
+                _editing = true;
+                _valid = float.TryParse(_input.Text.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint,
+                    CultureInfo.InvariantCulture, out _value) &&
+                    (key is "feed" or "tritiumfeed" ? FusionControlMessage.ValidFeed(_value) : FusionControlMessage.Valid(_value));
+                _unit.FontColorOverride = _valid ? Warm : Alarm;
+                RefreshApply();
+                _partner?.RefreshApply();
+            };
+            _input.OnTextEntered += _ => Apply();
+            _apply.OnPressed += _ => Apply();
+        }
+
+        private void RefreshApply()
+        {
+            if (!_editing)
+                return;
+            var both = _partner is { _editing: true };
+            _apply.Disabled = !_valid || _partner is { _editing: true, _valid: false };
+            _apply.Text = T(!_valid ? "invalid" : both ? "apply-both" : "apply");
+        }
+
+        public void PairWith(Setpoint other, Action<float, float> submit)
+        {
+            _partner = other;
+            _submitPair = submit;
+            other._partner = this;
+            other._submitPair = (second, first) => submit(first, second);
+        }
+
+        private void Apply()
+        {
+            if (_apply.Disabled || !_input.Editable)
+                return;
+            // Confirm both pending fuel edits in one server update, or just this
+            // valve if the other input was left untouched.
+            if (_partner is { _editing: true } other && _submitPair != null)
+            {
+                if (other._apply.Disabled || !other._input.Editable)
+                    return;
+                _submitPair(_value, other._value);
+                other.FinishEdit();
+            }
+            else
+                _submit(_value);
+
+            FinishEdit();
+        }
+
+        private void FinishEdit()
+        {
+            _editing = false;
+            _apply.Disabled = true;
+            _apply.Text = T("apply");
+            _unit.FontColorOverride = Muted;
+            _input.ReleaseKeyboardFocus();
+        }
+
+        public void Sync(float value, FusionUiState state, string unit, string actual = "")
+        {
+            _actual.Text = actual;
+            _unit.Text = T(unit);
+            _input.Editable = state.Connected && !state.Scram;
+            if (!_input.Editable || state.Target != _target)
+                _editing = false;
+            _target = state.Target;
+            if (_editing)
+                return;
+            _input.SetText(value.ToString("0.########", CultureInfo.InvariantCulture));
+            _apply.Text = T("apply");
+            _apply.Disabled = true;
+            _unit.FontColorOverride = Muted;
+        }
     }
 
     protected sealed class Meter : Control

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.IO;
 using Content.Shared.Tag;
@@ -13,6 +13,17 @@ public static class RepairOrderDifficulty
 {
     public const int Minimum = 1;
     public const int Maximum = 10;
+
+    public static bool CanRetain(int difficulty) => difficulty is >= 4 and <= Maximum;
+
+    public static long? GetRetentionCost(int difficulty, int maxPoints)
+    {
+        if (!CanRetain(difficulty) || maxPoints <= 0)
+            return null;
+
+        var markup = difficulty <= 6 ? (maxPoints + 5L) / 10 : 0L;
+        return maxPoints + markup;
+    }
 
     public static void Validate(int difficulty)
     {
@@ -203,6 +214,12 @@ public sealed partial class RepairRewardPrototype : IPrototype, ISerializationHo
 
     [DataField(required: true)]
     public EntProtoId Entity;
+
+    [DataField]
+    public LocId? ShopName;
+
+    [DataField]
+    public List<SpriteSpecifier> ShopIcon = new();
 
     [DataField(required: true)]
     public int Cost;

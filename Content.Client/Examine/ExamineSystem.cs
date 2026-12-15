@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using System.Threading;
+using Content.Client.DeadSpace.Psychiatry; //DS-14
 using Content.Client.Verbs;
 using Content.Shared.Examine;
 using Content.Shared.IdentityManagement;
@@ -24,13 +25,13 @@ using Direction = Robust.Shared.Maths.Direction;
 namespace Content.Client.Examine
 {
     [UsedImplicitly]
-    public sealed class ExamineSystem : ExamineSystemShared
+    public sealed partial class ExamineSystem : ExamineSystemShared
     {
-        [Dependency] private readonly IUserInterfaceManager _userInterfaceManager = default!;
-        [Dependency] private readonly IPlayerManager _playerManager = default!;
-        [Dependency] private readonly IEyeManager _eyeManager = default!;
-        [Dependency] private readonly VerbSystem _verbSystem = default!;
-        [Dependency] private readonly SpriteSystem _sprite = default!;
+        [Dependency] private IUserInterfaceManager _userInterfaceManager = default!;
+        [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private IEyeManager _eyeManager = default!;
+        [Dependency] private VerbSystem _verbSystem = default!;
+        [Dependency] private SpriteSystem _sprite = default!;
 
         private List<Verb> _verbList = new();
 
@@ -121,6 +122,11 @@ namespace Content.Client.Examine
                 return false;
             }
 
+            //DS-14 start
+            if (EntityManager.System<PsychiatryClientSystem>().HidesFromMenu(entity))
+                return false;
+            //DS-14 end
+
             DoExamine(entity);
             return true;
         }
@@ -129,6 +135,11 @@ namespace Content.Client.Examine
         {
             if (!CanExamine(args.User, args.Target))
                 return;
+
+            //DS-14 start
+            if (EntityManager.System<PsychiatryClientSystem>().HidesFromMenu(args.Target))
+                return;
+            //DS-14 end
 
             // Basic examine verb.
             ExamineVerb verb = new();
@@ -157,6 +168,11 @@ namespace Content.Client.Examine
             // opening at the old tooltip rather than the cursor/another entity,
             // since there's probably one open already if it's coming in from the server.
             var entity = GetEntity(ev.EntityUid);
+
+            // DS14-start: the server may answer about an entity this client no longer has (left view, deleted)
+            if (!entity.IsValid() || !Exists(entity))
+                return;
+            // DS14-end
 
             OpenTooltip(player.Value, entity, ev.CenterAtCursor, ev.OpenAtOldTooltip, ev.KnowTarget);
             UpdateTooltipInfo(player.Value, entity, ev.Message, ev.Verbs, getVerbs: false);
@@ -402,6 +418,11 @@ namespace Content.Client.Examine
             if (playerEnt == null)
                 return;
 
+            //DS-14 start
+            if (EntityManager.System<PsychiatryClientSystem>().HidesFromMenu(entity))
+                return;
+            //DS-14 end
+
             FormattedMessage message;
 
             OpenTooltip(playerEnt.Value, entity, centeredOnCursor, false);
@@ -451,7 +472,7 @@ namespace Content.Client.Examine
     /// <summary>
     /// An entity was examined on the client.
     /// </summary>
-    public sealed class ClientExaminedEvent : EntityEventArgs
+    public sealed partial class ClientExaminedEvent : EntityEventArgs
     {
         /// <summary>
         ///     The entity performing the examining.

@@ -1,7 +1,19 @@
+# Пример заполнения общего списка исключений:
+# - type: repairValueExclusion
+#   id: RepairExclude
+#   tags:
+#   - Paper
+#   entities:
+#   - HandmadePoster
+# Добавляйте записи в существующий RepairExclude ниже, не создавая второй прототип.
+
 - type: repairValueExclusion
-  id: RepairExcludeAdminAndDebug
-  reason: Administrative and debug test entities.
+  id: RepairExclude
+  autoExcludeUnclassified: true
+  tags: []
   entities:
+  - EmergencyChestInjector
+  - ToolSelectionBracelet
   - DebugAPCRecharging
   - DebugBatteryDischarger
   - DebugBatteryStorage
@@ -23,11 +35,6 @@
   - CargoPalletSell
   - CargoPalletBuy
   - StationAnchor
-
-- type: repairValueExclusion
-  id: RepairExcludeBiologicalAndEventEntities
-  reason: Living entities, infestations, anomalies and event-only entities.
-  entities:
   - AloePlants
   - AmbrosiaDeusPlants
   - AmbrosiaVulgarisPlants
@@ -179,12 +186,6 @@
   - WorldPeaPlants
   - sakura
   - tritiumCannabis
-
-# DS14-Soyuz start: living botany plants are not repairable station structures.
-- type: repairValueExclusion
-  id: RepairExcludeSoyuzBotanyPlants
-  reason: Living botany plants are outside station repair construction.
-  entities:
   - AgentgrainPlants
   - AvocadoPlants
   - BarrelmelonPlants
@@ -232,12 +233,6 @@
   - WhiterosePlants
   - LockerPolitRukFilled
   - LockerPolitRuk
-# DS14-Soyuz end
-
-- type: repairValueExclusion
-  id: RepairExcludeDeployableWeapons
-  reason: Armed traps and mines, not repair structures.
-  entities:
   - CircleRcdTriggerKudzu
   - CircleRcdTriggerMeleeTentacle
   - CircleRcdTriggerRangedTentacle
@@ -262,11 +257,6 @@
   - SpawnFloorTrapXenoDrone
   - StunRune
   - Tripwire
-
-- type: repairValueExclusion
-  id: RepairExcludeMarkersAndSpawners
-  reason: Mapping markers, spawn locations and invisible navigation helpers.
-  entities:
   - AITimedSpawner
   - AltarSpawner
   - AnomalyTrapBluespace
@@ -771,7 +761,6 @@
   - SpawnPointCircleEngineer
   - SpawnPointCircleFighterHeavy
   - SpawnPointCircleFighterLight
-  - SpawnPointCircleGeist
   - SpawnPointCircleMedic
   - SpawnPointClown
   - SpawnPointCoroner
@@ -886,11 +875,6 @@
   - WarpPointBeacon
   - WorldChunk
   - XenoAITimedSpawner
-
-- type: repairValueExclusion
-  id: RepairExcludeNaturalTerrain
-  reason: Natural terrain and resource deposits, outside station repair construction.
-  entities:
   - BasaltFive
   - BasaltFour
   - BasaltOne
@@ -1052,31 +1036,16 @@
   - WallRockTin
   - WallRockTungsten
   - WallRockUranium
-
-- type: repairValueExclusion
-  id: RepairExcludeTechnicalHelpers
-  reason: Trigger-only technical entities, not repair structures.
-  entities:
   - FireworkBox
-
-- type: repairValueExclusion
-  id: RepairExcludeIndestructibleStationAnchor
-  reason: Map-only indestructible station anchors cannot be rebuilt.
-  entities:
   - StationAnchorIndestructible
-
-- type: repairValueExclusion
-  id: RepairExcludeConstructionIntermediates
-  reason: Temporary construction stages are not completed repair structures.
-  entities:
   - SoyuzDugSoilMound
+  - HandmadePoster
   - SoyuzStoneGraveFrame
+  - MilitiaOperationConsole
+  - MilitiaOperationSupplyCrate
+  - MilitiaCustodyCabinet
+  - MilitiaCustodyMachineCircuitboard
   - SoyuzWoodenGraveFrame
-
-- type: repairValueExclusion
-  id: RepairExcludeTemporaryAndVirtual
-  reason: Temporary effects, portals, holograms and virtual barriers.
-  entities:
   - Acidifier
   - AluminiumMetalFoam
   - AnomalyTechBeam
@@ -1219,19 +1188,9 @@
   - WizardLightning
   - WizardSmoke
   - XenoborgDeflectorField
-
-- type: repairValueExclusion
-  id: RepairExcludeArcadeMachines
-  reason: Arcade machines should remain intact and outside repair requirements.
-  entities:
   - BlockGameArcade
   - SpaceVillainArcade
   - SpaceVillainArcadeFilled
-
-- type: repairValueExclusion
-  id: RepairExcludeGasMiners
-  reason: Gas miners should not be procedurally damaged or included in repair requirements.
-  entities:
   - GasMinerOxygen
   - GasMinerOxygenStation
   - GasMinerOxygenStationLarge
@@ -1261,24 +1220,9 @@
   - GasMinerOxygenConstructible
   - GasMinerNitrogenConstructible
   - GasMinerInfectionDeadSpace
-
-- type: repairValueExclusion
-  id: RepairExcludeChurchBell
-  reason: Church bells should not be procedurally damaged or included in repair requirements.
-  entities:
   - ChurchBell
-
-- type: repairValueExclusion
-  id: RepairExcludeBasicGenerators
-  reason: Basic thermoelectric generators cannot be rebuilt for repair orders.
-  entities:
   - GeneratorBasic
   - GeneratorBasic15kW
-
-- type: repairValueExclusion
-  id: RepairExcludeScreensAndTimers
-  reason: Screens, timers and station maps are excluded from procedural damage and repair requirements.
-  entities:
   - WallmountTelescreenFrame
   - ScreenTimer
   - WallmountTelescreen
@@ -1287,13 +1231,194 @@
   - BrigTimer
   - StationMap
   - StationMapBroken
-
-- type: repairValueExclusion
-  id: RepairExcludeLadders
-  reason: Не ебу
-  entities:
   - RMCLadder
   - RMCLadderRope
   - RMCLadderRopeAltDrawdepth
   - RMCLadderThrough
   - RMCLadderUp
+  - BaseSobrCryoCapsuleSpecialEmpty
+  - BaseSobrCryoCapsuleGammaEmpty
+  - BaseSobrCryoCapsuleRedEmpty
+  - BaseSobrCryoCapsuleAmberEmpty
+  - BaseSobrCryoCapsuleEngineersEmpty
+  - BaseSobrCryoCapsuleSierraEmpty
+  - BaseSobrCryoCapsuleCburnEmpty
+  - BaseSobrCryoCapsuleScstEmpty
+  - BaseSobrCryoCapsuleScntEmpty
+  - BaseSobrCryoCapsuleBSAAEmpty
+  - BaseSobrCryoCapsuleTestEmpty
+  - SobrCryoCapsuleSpecialDeathSquadAndNavyCaptain
+  - SobrCryoCapsuleSpecialDeathSquadAndNavyMedical
+  - SobrCryoCapsuleSpecialDeathSquadAndNavyEngineer
+  - SobrCryoCapsuleSpecialDeathSquadAndNavyOfficer
+  - SobrCryoCapsuleSpecialOnlyDeathSquad
+  - SobrCryoCapsuleAllSquadsLeader
+  - SobrCryoCapsuleAllSquadsMedical
+  - SobrCryoCapsuleAllSquadsEngineer
+  - SobrCryoCapsuleAllSquadsSecurity
+  - SobrCryoCapsuleAllSquadsCburnLeader
+  - SobrCryoCapsuleAllSquadsCburnAgent
+  - SobrCryoCapsuleGammaLeader
+  - SobrCryoCapsuleGammaEngineer
+  - SobrCryoCapsuleGammaSecurity
+  - SobrCryoCapsuleGammaMedic
+  - SobrCryoCapsuleRedLeader
+  - SobrCryoCapsuleRedEngineer
+  - SobrCryoCapsuleRedSecurity
+  - SobrCryoCapsuleRedMedic
+  - SobrCryoCapsuleAmberLeader
+  - SobrCryoCapsuleAmberEngineer
+  - SobrCryoCapsuleAmberSecurity
+  - SobrCryoCapsuleAmberMedic
+  - SobrCryoCapsuleEngineersLeader
+  - SobrCryoCapsuleEngineersEngineer
+  - SobrCryoCapsuleSierraLeader
+  - SobrCryoCapsuleSierraAgent
+  - SobrCryoCapsuleCburnLeader
+  - SobrCryoCapsuleCburnAgent
+  - SobrCryoCapsuleScstLeader
+  - SobrCryoCapsuleScstAgent
+  - SobrCryoCapsuleScntLeader
+  - SobrCryoCapsuleScntAgent
+  - SobrCryoCapsuleBsaaLeader
+  - SobrCryoCapsuleBsaaSpecialist
+  - SobrCryoCapsuleBsaaFlamer
+  - SobrCryoCapsuleBsaaMedic
+  - SobrCryoCapsuleBsaaFighter
+  - SobrCryoCapsuleMixedExample
+  - GravityGeneratorInvisible
+  - StationAnchorInvisible
+  - MaterialMarketplace
+  - MaterialMarketplacePriceConsole
+  - PublicMarket
+  - ComputerLockdown
+  - AirlockBlueShieldLocked
+  - AirlockExternalGlassShuttleNinjaLocked
+  - AirlockHatchNinjaLocked
+  - AirlockNinja
+  - AirlockNinjagGlass
+  - BluespaceMiner
+  - CrateBluespaceMinerBoard
+  - CrateDragonFoxReaper
+  - CrateDragonFoxReaper1
+  - CrateDragonFoxReaper2
+  - CratePickleSeeds
+  - EffectArchitectConstruct1
+  - EffectArchitectConstruct3
+  - ExperimentalObeliskShard
+  - FTLDiskSpawnPoint
+  - FloraTreeLavalandAsh
+  - GasCanisterPsychogen
+  - HoloFani750
+  - HolosignBulletShield
+  - LavalandAnomalousCrystalDarkReprise
+  - LavalandAnomalousCrystalEmitter
+  - LavalandAnomalousCrystalHonk
+  - LavalandAnomalousCrystalRandom
+  - LavalandAnomalousCrystalThemeWarp
+  - LavalandAshDrakeChaseLava
+  - LavalandBasaltBoulderSpawner
+  - LavalandBluespaceWell
+  - LavalandBossArenaSpawnPoint
+  - LavalandBubblegumBloodWall
+  - LavalandBubblegumBloodWallMark
+  - LavalandBubblegumDeadlyHand
+  - LavalandBubblegumWeaponSpawner
+  - LavalandCainAndAbelCrystal
+  - LavalandCainAndAbelEngraved
+  - LavalandCelestialFlower
+  - LavalandCelestialHoleFence
+  - LavalandCelestialInvisibleWall
+  - LavalandCelestialPit
+  - LavalandChromiteExit
+  - LavalandChromiteFloorCrystal
+  - LavalandChromiteFloorCrystalPurple
+  - LavalandChromiteLandingFlower
+  - LavalandChromiteLandingFlowerGlow
+  - LavalandChromitePit
+  - LavalandColossusBurstMark
+  - LavalandEliteTumor
+  - LavalandEliteTumorWall
+  - LavalandGeistAmbushTrigger
+  - LavalandGeistHoleDust
+  - LavalandGeistTrapSpawner
+  - LavalandGeistWatchTrigger
+  - LavalandGoldgrubAmbushTestSpawner
+  - LavalandHierophantArenaFloorAlt
+  - LavalandLavaStaffWarning
+  - LavalandLegionRockMark
+  - LavalandLegionSentinel
+  - LavalandLegionSentinelBeam
+  - LavalandLegionSentinelTracer
+  - LavalandLegionSpawner
+  - LavalandLegionnaireBonfire
+  - LavalandLegionnaireChargeTelegraph
+  - LavalandMadMinerSpawner
+  - LavalandMarkerBeacon
+  - LavalandMorkiteExtractor
+  - LavalandNecropolisTendrilRaidGoliath
+  - LavalandNecropolisTendrilRaidLegion
+  - LavalandNecropolisTendrilRaidWatcher
+  - LavalandPandoraSafeTelegraph
+  - LavalandPandoraTelegraph
+  - LavalandRealityHole
+  - LavalandStormShelterBlocker
+  - LavalandStormStaffSpark
+  - LavalandStormStaffTelegraph
+  - LavalandStormStaffThunderbolt
+  - LavalandWhelpFlockTrigger
+  - LavalandWildWhelpNest
+  - LavalandWildWhelpTestSpawner
+  - NTTribune
+  - NecropolisArch
+  - NecropolisArchFront
+  - NecropolisDrakeStatue
+  - NecropolisDrakeStatueFalling
+  - NecropolisGate
+  - NecropolisGateFront
+  - NecropolisGateLegion
+  - NecropolisGateLocked
+  - NecropolisStoneBlock
+  - NecropolisStoneBlockBurnt
+  - NecropolisStoneBlockCracked
+  - NecropolisStoneCenter
+  - NecropolisStoneCenterBurnt
+  - NecropolisStoneCenterCracked
+  - NecropolisStoneSlab
+  - NecropolisStoneSlabBurnt
+  - NecropolisStoneSlabCracked
+  - NecropolisStoneSurrounding
+  - NecropolisStoneSurroundingBurnt
+  - NecropolisStoneSurroundingCracked
+  - NecropolisStoneSurroundingTile
+  - NecropolisStoneSurroundingTileBurnt
+  - NecropolisStoneSurroundingTileCracked
+  - NecropolisStoneTile
+  - NecropolisStoneTileBurnt
+  - NecropolisStoneTileCracked
+  - NinjaBeam
+  - NinjaCaltrop
+  - NinjaComputerShuttle
+  - NinjaInfoConsole
+  - NinjaInfoScanner
+  - NinjaMindScannerMarker
+  - NinjaNet
+  - NinjaRespawnCapsule
+  - PickleBarrelWood
+  - RcdBuildSite
+  - SamuraiSwordCabinet
+  - ScrapGeneratorFrame
+  - ScrapGeneratorPlasma
+  - ScrapGeneratorPlasmaLeaking
+  - ScrapGeneratorUranium
+  - ScrapGeneratorUraniumLeaking
+  - SpawnPointCircleShockTrooper
+  - SpawnPointGeistMidround
+  - SpawnPointGhostGeistMidround
+  - SpawnPointGhostGeistMidroundCalled
+  - SpawnPointIAAOfficer
+  - SpawnPointSpaceNinja
+  - VendingMachineWallMedicalRescue
+  - WallLegionArena
+  - WallNecropolisLavaland
+  - WallRockChromiteCavesBoundary

@@ -6,10 +6,11 @@ using Content.Shared.Shuttles.Events;
 
 namespace Content.Server.DeadSpace.ThrustersConfig;
 
-public sealed class ThrustersConfigSystem : EntitySystem
+public sealed partial class ThrustersConfigSystem : EntitySystem
 {
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly ThrusterSystem _thrusterSystem = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private ShuttleConsoleSystem _console = default!;
+    [Dependency] private ThrusterSystem _thrusterSystem = default!;
 
     private readonly HashSet<Entity<ThrusterComponent>> _thrustersSet = new();
     private const int MaxGyroscopeThrust = 2000;
@@ -22,9 +23,22 @@ public sealed class ThrustersConfigSystem : EntitySystem
 
     private void OnThrustersRestartMessage(EntityUid ent, ShuttleConsoleComponent comp, ThrustersRestartMessage msg)
     {
-        if (msg.ThrustersThrust > MaxThrusterThrust || msg.GyroscopeThrust > MaxGyroscopeThrust) return;
+        // Nothing the client sends is trusted: no negative, NaN or oversized thrust.
+        if (!float.IsFinite(msg.ThrustersThrust) || !float.IsFinite(msg.GyroscopeThrust) ||
+            msg.ThrustersThrust < 0f || msg.ThrustersThrust > MaxThrusterThrust ||
+            msg.GyroscopeThrust < 0f || msg.GyroscopeThrust > MaxGyroscopeThrust)
+        {
+            return;
+        }
 
-        var shuttleEntity = GetEntity(msg.ShuttleEntity);
+        // Only the shuttle this console flies (its drone target, or its own grid) - never a grid the client names.
+        if (_console.GetDroneConsole(ent) is not { } consoleUid ||
+            Transform(consoleUid).GridUid is not { } shuttleEntity ||
+            !HasComp<ShuttleComponent>(shuttleEntity) ||
+            GetEntity(msg.ShuttleEntity) != shuttleEntity)
+        {
+            return;
+        }
 
         _thrustersSet.Clear();
         _lookup.GetChildEntities(shuttleEntity, _thrustersSet);

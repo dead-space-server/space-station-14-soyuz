@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client.DeadSpace.Stylesheets;
 using Content.Client.Shuttles.Systems;
+using Content.Shared.DeadSpace._Soyuz.MilitiaOperations; // DS14-Soyuz
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -18,8 +19,7 @@ namespace Content.Client.Shuttles.UI;
 [GenerateTypedNameReferences]
 public sealed partial class ShuttleDockControl : BaseShuttleControl
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
     private readonly DockingSystem _dockSystem;
     private readonly SharedShuttleSystem _shuttles;
     private readonly SharedTransformSystem _xformSystem;
@@ -122,7 +122,7 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
         // Draw nearby grids
         var controlBounds = PixelSizeBox;
         _grids.Clear();
-        _mapManager.FindGridsIntersecting(gridXform.MapID, viewBoundsWorld, ref _grids);
+        Maps.FindGridsIntersecting(gridXform.MapID, viewBoundsWorld, ref _grids);
 
         // offset the dotted-line position to the bounds.
         Vector2? viewedDockPos = _viewedState != null ? MidPointVector : null;
@@ -144,14 +144,19 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
             EntManager.TryGetComponent(grid.Owner, out IFFComponent? iffComp);
 
-            if (grid.Owner != GridEntity && !_shuttles.CanDraw(grid.Owner, iffComp: iffComp))
+            // DS14-Soyuz-start
+            var hidden = grid.Owner != GridEntity && !_shuttles.CanDraw(grid.Owner, iffComp: iffComp);
+            var operation = EntManager.HasComponent<MilitiaOperationTargetComponent>(grid.Owner);
+            if (hidden && !operation)
                 continue;
+            // DS14-Soyuz-end
 
             var curGridToWorld = _xformSystem.GetWorldMatrix(grid.Owner);
             var curGridToView = curGridToWorld * worldToSelectedDock * selectedDockToView;
             var color = _shuttles.GetIFFColor(grid.Owner, grid.Owner == GridEntity, component: iffComp);
 
-            DrawGrid(handle, curGridToView, grid, color);
+            if (!hidden) // DS14-Soyuz
+                DrawGrid(handle, curGridToView, grid, color);
 
             // Draw any docks on that grid
             if (!DockState.Docks.TryGetValue(EntManager.GetNetEntity(grid), out var gridDocks))
@@ -159,6 +164,11 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
 
             foreach (var dock in gridDocks)
             {
+                // DS14-Soyuz-start
+                if (hidden && Vector2.DistanceSquared(mapPos.Position,
+                        Vector2.Transform(dock.Coordinates.Position, curGridToWorld)) > 400f)
+                    continue;
+                // DS14-Soyuz-end
                 if (ViewedDock == dock.Entity)
                     continue;
 
@@ -311,13 +321,13 @@ public sealed partial class ShuttleDockControl : BaseShuttleControl
         var invertedPosition = Vector2.Zero;
         invertedPosition.Y = -invertedPosition.Y;
         var rotation = Matrix3Helpers.CreateRotation(-_angle.Value + MathF.PI);
-        var ourDockConnection = new UIBox2(
-            ScalePosition(Vector2.Transform(new Vector2(-0.2f, -0.7f), rotation)),
-            ScalePosition(Vector2.Transform(new Vector2(0.2f, -0.5f), rotation)));
+        var connPosA = ScalePosition(Vector2.Transform(new Vector2(-0.2f, -0.7f), rotation));
+        var connPosB = ScalePosition(Vector2.Transform(new Vector2(0.2f, -0.5f), rotation));
+        var ourDockConnection = new UIBox2(Vector2.Min(connPosA, connPosB), Vector2.Max(connPosA, connPosB));
 
-        var ourDock = new UIBox2(
-            ScalePosition(Vector2.Transform(new Vector2(-0.5f, 0.5f), rotation)),
-            ScalePosition(Vector2.Transform(new Vector2(0.5f, -0.5f), rotation)));
+        var dockPosA = ScalePosition(Vector2.Transform(new Vector2(-0.5f, 0.5f), rotation));
+        var dockPosB = ScalePosition(Vector2.Transform(new Vector2(0.5f, -0.5f), rotation));
+        var ourDock = new UIBox2(Vector2.Min(dockPosA, dockPosB), Vector2.Max(dockPosA, dockPosB));
 
         var dockColor = _viewedState?.HighlightedColor ?? _fallbackHighlightedColor;
         var connectionColor = Color.Pink;

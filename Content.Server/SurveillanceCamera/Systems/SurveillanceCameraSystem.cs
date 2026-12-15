@@ -1,5 +1,7 @@
 using Content.Server.Administration.Logs;
+using Content.Server.DeadSpace.CentComm; //DS-14
 using Content.Server.DeviceNetwork.Systems;
+using Content.Server.Station.Systems; //DS-14
 using Content.Shared.Database;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Events;
@@ -13,15 +15,16 @@ using Content.Shared.DeviceNetwork.Components;
 
 namespace Content.Server.SurveillanceCamera;
 
-public sealed class SurveillanceCameraSystem : SharedSurveillanceCameraSystem
+public sealed partial class SurveillanceCameraSystem : SharedSurveillanceCameraSystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly ViewSubscriberSystem _viewSubscriberSystem = default!;
-    [Dependency] private readonly DeviceNetworkSystem _deviceNetworkSystem = default!;
-    [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly SurveillanceCameraMapSystem _cameraMapSystem = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private ViewSubscriberSystem _viewSubscriberSystem = default!;
+    [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
+    [Dependency] private UserInterfaceSystem _userInterface = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private SurveillanceCameraMapSystem _cameraMapSystem = default!;
+    [Dependency] private StationSystem _station = default!; //DS-14
 
     // Pings a surveillance camera subnet. All cameras will always respond
     // with a data message if they are on the same subnet.
@@ -113,6 +116,11 @@ public sealed class SurveillanceCameraSystem : SharedSurveillanceCameraSystem
                         return;
                     }
 
+                    //DS-14 start
+                    if (OnCentComm(uid) != OnCentComm(args.Sender))
+                        return;
+                    //DS-14 end
+
                     dest = args.SenderAddress;
                     payload[CameraSubnetData] = subnet;
                     payload[DeviceNetworkConstants.Command] = CameraDataMessage;
@@ -152,6 +160,16 @@ public sealed class SurveillanceCameraSystem : SharedSurveillanceCameraSystem
         UpdateSetupInterface(uid, component);
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"{ToPrettyString(args.Actor)} set the name of {ToPrettyString(uid)} to \"{args.Name}.\"");
     }
+
+    //DS-14 start
+    public string? GetConfiguredName(EntityUid uid, SurveillanceCameraComponent? camera = null)
+    {
+        if (!Resolve(uid, ref camera, false) || !camera.NameSet || string.IsNullOrWhiteSpace(camera.CameraId))
+            return null;
+
+        return camera.CameraId;
+    }
+    //DS-14 end
 
     private void OnSetNetwork(EntityUid uid, SurveillanceCameraComponent component,
         SurveillanceCameraSetupSetNetwork args)
@@ -398,20 +416,27 @@ public sealed class SurveillanceCameraSystem : SharedSurveillanceCameraSystem
 
         _appearance.SetData(uid, SurveillanceCameraVisualsKey.Key, key, appearance);
     }
+
+    //DS-14 start
+    private bool OnCentComm(EntityUid uid)
+    {
+        return _station.GetOwningStation(uid) is { } station && HasComp<CentCommStationComponent>(station);
+    }
+    //DS-14 end
 }
 
-public sealed class OnSurveillanceCameraViewerAddEvent : EntityEventArgs
+public sealed partial class OnSurveillanceCameraViewerAddEvent : EntityEventArgs
 {
 
 }
 
-public sealed class OnSurveillanceCameraViewerRemoveEvent : EntityEventArgs
+public sealed partial class OnSurveillanceCameraViewerRemoveEvent : EntityEventArgs
 {
 
 }
 
 // What happens when a camera deactivates.
-public sealed class SurveillanceCameraDeactivateEvent : EntityEventArgs
+public sealed partial class SurveillanceCameraDeactivateEvent : EntityEventArgs
 {
     public EntityUid Camera { get; }
 

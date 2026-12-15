@@ -1,5 +1,6 @@
 // Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
 
+using Content.Shared.Mobs.Systems;
 using System.Numerics;
 using Content.Server.Destructible;
 using Content.Server.Physics.Controllers;
@@ -10,9 +11,14 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.DeadSpace.Blink;
 using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Examine;
 using Content.Shared.Inventory;
+using Content.Shared.Maps;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Physics;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Audio;
 using Content.Shared.Tag;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -24,18 +30,22 @@ using Robust.Shared.Map;
 
 namespace Content.Server.DeadSpace.Blink;
 
-public sealed class BlinkSystem : SharedBlinkSystem
+public sealed partial class BlinkSystem : SharedBlinkSystem
 {
-    [Dependency] private readonly AlertsSystem _alerts = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly DestructibleSystem _destructible = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private DestructibleSystem _destructible = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private PullingSystem _pulling = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
 
     private static readonly ProtoId<TagPrototype> WindowTag = "Window";
 
@@ -51,6 +61,10 @@ public sealed class BlinkSystem : SharedBlinkSystem
     private void OnDamage(Entity<DamageableComponent> ent, ref DamageChangedEvent args)
     {
         if (!args.DamageIncreased || args.Origin == null || args.Origin == ent.Owner)
+            return;
+
+        // The herald's dash pick shrugs off hits.
+        if (TryComp<BlinkStyleComponent>(ent, out var style) && style.Style == BlinkStyle.Dash)
             return;
 
         var query = EntityQueryEnumerator<BlinkItemComponent>();
@@ -77,7 +91,9 @@ public sealed class BlinkSystem : SharedBlinkSystem
     private void OnBlinkRequest(BlinkRequestEvent msg, EntitySessionEventArgs args)
     {
         var item = GetEntity(msg.Item);
+        // Nobody blinks while down in crit or dead.
         if (args.SenderSession.AttachedEntity is not { } user ||
+            _mobState.IsIncapacitated(user) ||
             !TryComp<BlinkItemComponent>(item, out var blink) ||
             !CanUseItem(user, item, blink))
             return;
@@ -87,36 +103,87 @@ public sealed class BlinkSystem : SharedBlinkSystem
         var targetMap = _transform.ToMapCoordinates(target);
         var damage = EnsureComp<BlinkUserComponent>(user);
         var now = _timing.CurTime;
+        TryComp<BlinkStyleComponent>(user, out var style);
+        var lockout = style is not { Style: BlinkStyle.Dash };
 
-        if (now < blink.NextUse || now < damage.LastDamaged + blink.DamageLockout ||
-            origin.MapId != targetMap.MapId || !TryComp<PhysicsComponent>(user, out var physics))
+        if (now < blink.NextUse || lockout && now < damage.LastDamaged + blink.DamageLockout ||
+            origin.MapId != targetMap.MapId || !_transform.IsValid(target))
             return;
 
-        var offset = targetMap.Position - origin.Position;
-        if (offset.LengthSquared() < 0.001f)
+        if (Vector2.Distance(origin.Position, targetMap.Position) > blink.Range)
             return;
 
-        var distance = offset.Length();
-        if (distance > blink.Range)
+        if (style is { Style: BlinkStyle.Teleport })
+        {
+            if (!TryTeleport(user, target, origin, targetMap, style))
+                return;
+        }
+        else if (!TryStartDash(user, targetMap, blink.DashSpeed, blink.DashTimeout, blink.DashStallTimeout, blink.DashSound))
             return;
-
-        var direction = offset.Normalized();
-        var active = EnsureComp<ActiveBlinkDashComponent>(user);
-        active.Direction = direction;
-        active.Speed = blink.DashSpeed;
-        active.Target = new MapCoordinates(origin.Position + direction * distance, origin.MapId);
-        active.EndTime = now + blink.DashTimeout;
-        active.StallTimeout = blink.DashStallTimeout;
-        active.LastPosition = origin.Position;
-        active.LastProgress = now;
-        ApplyDashCollision(user, active, physics);
-        _physics.SetLinearVelocity(user, direction * blink.DashSpeed, body: physics);
-        _audio.PlayPvs(blink.DashSound, user);
-        RaiseNetworkEvent(new BlinkDashVisualEvent(GetNetEntity(user), blink.DashTimeout));
 
         blink.NextUse = now + blink.Cooldown;
         Dirty(item, blink);
         _alerts.ShowAlert(user, blink.CooldownAlert, cooldown: (now, blink.NextUse), autoRemove: false);
+    }
+
+    /// <summary>
+    /// Jumps straight to a point the user can see, as long as nothing solid stands there.
+    /// </summary>
+    private bool TryTeleport(EntityUid user, EntityCoordinates target, MapCoordinates origin, MapCoordinates targetMap,
+        BlinkStyleComponent style)
+    {
+        if (HasComp<ActiveBlinkDashComponent>(user) ||
+            !_examine.InRangeUnOccluded(origin, targetMap, Vector2.Distance(origin.Position, targetMap.Position) + 0.5f, null) ||
+            _turf.GetTileRef(target) is not { } tile || _turf.IsTileBlocked(tile, CollisionGroup.Impassable))
+            return false;
+
+        if (TryComp<PullableComponent>(user, out var pullable) && _pulling.IsPulled(user, pullable))
+            _pulling.TryStopPull(user, pullable);
+
+        if (TryComp<PullerComponent>(user, out var puller) && puller.Pulling is { } pulled &&
+            TryComp<PullableComponent>(pulled, out var pulledComp))
+            _pulling.TryStopPull(pulled, pulledComp);
+
+        var xform = Transform(user);
+        _audio.PlayPvs(style.TeleportSound, xform.Coordinates);
+        _transform.SetCoordinates(user, xform, target);
+        _transform.AttachToGridOrMap(user, xform);
+        _audio.PlayPvs(style.TeleportSound, user);
+        return true;
+    }
+
+    public bool TryStartDash(
+        EntityUid user,
+        MapCoordinates target,
+        float speed,
+        TimeSpan duration,
+        TimeSpan stallTimeout,
+        SoundSpecifier? sound = null,
+        bool visual = true)
+    {
+        var origin = _transform.GetMapCoordinates(user);
+        var offset = target.Position - origin.Position;
+        if (origin.MapId != target.MapId || offset.LengthSquared() < 0.001f ||
+            !TryComp<PhysicsComponent>(user, out var physics))
+            return false;
+
+        var direction = offset.Normalized();
+        var active = EnsureComp<ActiveBlinkDashComponent>(user);
+        active.Direction = direction;
+        active.Speed = speed;
+        active.Target = target;
+        active.EndTime = _timing.CurTime + duration;
+        active.StallTimeout = stallTimeout;
+        active.LastPosition = origin.Position;
+        active.LastProgress = _timing.CurTime;
+        ApplyDashCollision(user, active, physics);
+        _physics.SetLinearVelocity(user, direction * speed, body: physics);
+        if (sound != null)
+            _audio.PlayPvs(sound, user);
+        // DS14: some dashes (Cain and Abel) go without the bloody blink trail.
+        if (visual)
+            RaiseNetworkEvent(new BlinkDashVisualEvent(GetNetEntity(user), duration));
+        return true;
     }
 
     private void OnDashCollide(Entity<ActiveBlinkDashComponent> ent, ref StartCollideEvent args)

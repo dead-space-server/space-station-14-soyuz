@@ -318,10 +318,12 @@
     - CargoBoardsStatic
     - MedicalBoardsStatic
     - EngineeringBoardsStatic
+    - SoyuzOrderBoards # DS14-Soyuz
     - CraftStationCircuits # DS14
     dynamicPacks:
     - EngineeringBoards
     - CargoBoards
+    - BluespaceBoards # DS14
     - MedicalBoards
     - ServiceBoards
     - ScienceBoards
@@ -382,6 +384,8 @@
     - BorgModulesStatic
     - BorgLimbsStatic
     - BorgSecLimbsStatic # DS14
+    - IPCLimbsStatic # DS14
+    - IPCOrgansStatic # DS14
     dynamicPacks:
     - Robotics
     - BorgModules
@@ -428,6 +432,7 @@
     - SecurityWeaponsStatic
     - SecurityBorgModulesStatic # DS14
     - SecDetailTechFab # DS14
+    - DeadSpaceSecurityImplantsStatic # DS14
     dynamicPacks:
     - SalvageSecurityBoards
     - SalvageSecurityWeapons
@@ -443,6 +448,7 @@
     - SecurityBorgModulesTierTwo # DS14
     - SecurityBorgModulesTierThree # DS14
     - StunBola # DS14
+    - SecurityHolographicMatrix # DS14
 # DS14-Soyuz-start
     - ArmedTechFabCircuitboard
     - ProcessingTungsten
@@ -541,6 +547,7 @@
     - MedicalClothingStatic
     - EmptyMedkitsStatic
     - SurgeryStatic
+    - DeadSpaceSurgeryStatic # DS14
     dynamicPacks:
     - Chemistry
     - MedicalDynamic # DS14
@@ -581,6 +588,7 @@
     - ClothingMedical
     - ClothingScience
     - ClothingSecurity
+    - ClothingIAAOfficer # DS14
     - ClothingService
     - WinterCoats
     - Ties

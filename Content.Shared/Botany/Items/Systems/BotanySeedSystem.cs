@@ -20,7 +20,6 @@ public sealed partial class BotanySeedSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<SeedComponent, PlantAnalyzerAttemptEvent>(OnPlantAnalyzerAttempt); // DS14-Soyuz
 
         SubscribeLocalEvent<SeedComponent, AfterInteractEvent>(OnAfterInteract);
         SubscribeLocalEvent<PlantTrayComponent, PlantingSeedAttemptEvent>(OnPlantingSeedAttempt);
@@ -31,28 +30,16 @@ public sealed partial class BotanySeedSystem : EntitySystem
     // DS14-end
 
     // DS14-start
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly BotanySystem _botany = default!;
-    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private readonly PlantTraySystem _plantTray = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private BotanySystem _botany = default!;
+    [Dependency] private ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private PlantTraySystem _plantTray = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     private EntityQuery<PlantDataComponent> _dataQuery;
     private EntityQuery<PlantTrayComponent> _trayQuery;
     private EntityQuery<PaperLabelComponent> _labelQuery;
     // DS14-end
-
-    // DS14-Soyuz start
-    private void OnPlantAnalyzerAttempt(Entity<SeedComponent> ent, ref PlantAnalyzerAttemptEvent args)
-    {
-        if (args.Handled)
-            return;
-
-        args.PlantData = ent.Comp.PlantData;
-        args.PlantProtoId = ent.Comp.PlantProtoId;
-        args.Handled = true;
-    }
-    // DS14-Soyuz end
 
     private void OnAfterInteract(Entity<SeedComponent> ent, ref AfterInteractEvent args)
     {

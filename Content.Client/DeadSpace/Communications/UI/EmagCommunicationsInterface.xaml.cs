@@ -1,4 +1,5 @@
 // Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
+using Content.Shared.DeadSpace.TTS;
 
 using System.Linq;
 using System.Numerics;
@@ -39,12 +40,12 @@ public sealed partial class EmagCommunicationsInterface : FancyWindow
     private const int ColorShortLength = 3;
     private const int ColorLongLength = 6;
 
-    [Dependency] private readonly IAudioManager _audioManager = default!;
-    [Dependency] private readonly IConfigurationManager _configuration = default!;
-    [Dependency] private readonly ILocalizationManager _localization = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
-    [Dependency] private readonly IUserInterfaceManager _uiManager = default!;
+    [Dependency] private IAudioManager _audioManager = default!;
+    [Dependency] private IConfigurationManager _configuration = default!;
+    [Dependency] private ILocalizationManager _localization = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IUserInterfaceManager _uiManager = default!;
 
     private readonly int _maxAnnouncementLength;
     private EmagCommunicationsUiMode _mode = EmagCommunicationsUiMode.Unavailable;
@@ -247,6 +248,7 @@ public sealed partial class EmagCommunicationsInterface : FancyWindow
     {
         var voices = _prototypeManager
             .EnumeratePrototypes<TTSVoicePrototype>()
+            .Where(voice => voice.Provider == _configuration.GetCVar(TTSProviderCVars.Provider))
             .OrderBy(voice => _localization.GetString(voice.Name));
 
         foreach (var voice in voices)
@@ -353,12 +355,7 @@ public sealed partial class EmagCommunicationsInterface : FancyWindow
         if (value.Length != ColorShortLength && value.Length != ColorLongLength)
             return false;
 
-        var parsed = Color.TryFromHex($"#{value}");
-        if (parsed == null)
-            return false;
-
-        color = parsed.Value;
-        return true;
+        return Color.TryFromHex($"#{value}", out color);
     }
 
     private void ToggleColorPalette()

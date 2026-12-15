@@ -35,7 +35,7 @@ namespace Content.IntegrationTests.Tests
 
         private static readonly string[] NoSpawnMaps =
         {
-            "CentComm",
+            // "CentComm", // DS14-Soyuz
             "Dart"
         };
 
@@ -64,6 +64,7 @@ namespace Content.IntegrationTests.Tests
             {"/Maps/_Soyuz/ds_silly_snow.yml", ["RubberStampClown", "RubberStampMime"]},
             {"/Maps/_Soyuz/gemini.yml", ["RubberStampClown"]},
             {"/Maps/_Soyuz/ds_box.yml", ["RubberStampSyndicate"]},
+            {"/Maps/_Soyuz/S1_deathsquad.yml", ["BoxFolderBlueFilled", "RubberStampCentcomSpecialOperationOfficer", "RubberStampMemeDeny"]},
             // DS14-Soyuz-end
         };
 
@@ -79,7 +80,7 @@ namespace Content.IntegrationTests.Tests
             "/Maps/centcomm.yml",
             "/Maps/Shuttles/AdminSpawn/**", // admin gaming
             // DS14-start
-            "/Maps/ds_taipan.yml", // Taipan // DS14-Soyuz path
+            "/Maps/ds_taipan.yml", // Taipan
             "/Maps/Shuttles/ERT/**", // ERT shuttle
             // DS14-end
             // DS14-Soyuz-start
@@ -104,7 +105,7 @@ namespace Content.IntegrationTests.Tests
         {
             "Dev",
             "TestTeg",
-            "CentComm",
+            // "CentComm", //DS14-Soyuz
             "MeteorArena",
             "dm01-entryway",
             "DSTaipan",
@@ -125,7 +126,7 @@ namespace Content.IntegrationTests.Tests
             "CorvaxPaper",
             "CorvaxPearl",
             // "CorvaxGlacier", // DS14-Soyuz disabled
-            "CorvaxSilly",
+            "Silly", // DS14-Soyuz
             // "CorvaxSpectrum", // DS14-Soyuz disabled
             "Elkridge",
             "Fland",
@@ -141,7 +142,6 @@ namespace Content.IntegrationTests.Tests
             "Packed",
             "Plasma",
             "Reach",
-            "Ishimura",
             "Saltern",
             "Snowball",
             "Serpentcrest",
@@ -151,9 +151,11 @@ namespace Content.IntegrationTests.Tests
 
         private static readonly string[] GameMapsExcludedFromTests =
         {
-            // "Aspid", // DS14-Soyuz enabled
-            // "Cluster", // DS14-Soyuz enabled
-            // "Loop", // DS14-Soyuz enabled
+            // DS14-Soyuz-start
+            // "Aspid",
+            // "Cluster",
+            // "Loop",
+            // DS14-Soyuz-end
             "Gemini", // map load failure
         };
         /// <summary>
@@ -165,6 +167,7 @@ namespace Content.IntegrationTests.Tests
             "Boxer",
             "Zookeeper",
             "Lawyer",
+            "IAAOfficer",
         };
         // DS14-end
 
@@ -428,7 +431,7 @@ namespace Content.IntegrationTests.Tests
             });
             var server = pair.Server;
 
-            var mapManager = server.ResolveDependency<IMapManager>();
+            var mapManager = server.System<SharedMapSystem>();
             var entManager = server.ResolveDependency<IEntityManager>();
             var mapLoader = entManager.System<MapLoaderSystem>();
             var mapSystem = entManager.System<SharedMapSystem>();

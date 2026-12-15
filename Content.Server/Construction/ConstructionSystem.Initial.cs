@@ -2,11 +2,13 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Construction.Components;
+using Content.Server.DeadSpace.Construction; // DS14
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
 using Content.Shared.Coordinates;
+using Content.Shared.DeadSpace._Soyuz.Nutrition; // DS14-Soyuz
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.Components;
@@ -24,13 +26,13 @@ namespace Content.Server.Construction
 {
     public sealed partial class ConstructionSystem
     {
-        [Dependency] private readonly InventorySystem _inventorySystem = default!;
-        [Dependency] private readonly SharedInteractionSystem _interactionSystem = default!;
-        [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-        [Dependency] private readonly SharedHandsSystem _handsSystem = default!;
-        [Dependency] private readonly EntityLookupSystem _lookupSystem = default!;
-        [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-        [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
+        [Dependency] private InventorySystem _inventorySystem = default!;
+        [Dependency] private SharedInteractionSystem _interactionSystem = default!;
+        [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+        [Dependency] private SharedHandsSystem _handsSystem = default!;
+        [Dependency] private EntityLookupSystem _lookupSystem = default!;
+        [Dependency] private SharedTransformSystem _transformSystem = default!;
+        [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
 
         // --- WARNING! LEGACY CODE AHEAD! ---
         // This entire file contains the legacy code for initial construction.
@@ -90,6 +92,16 @@ namespace Content.Server.Construction
                 if (_interactionSystem.InRangeUnobstructed(pos, near, 2f) && _container.IsInSameOrParentContainer(user, near))
                     yield return near;
             }
+        }
+
+        //DS-14
+        private void DropSecretStash(EntityUid entity, EntityCoordinates coords)
+        {
+            if (!TryComp<Content.Shared.Storage.Components.SecretStashComponent>(entity, out var stash)
+                || stash.ItemContainer.Count == 0)
+                return;
+
+            _container.EmptyContainer(stash.ItemContainer, force: true, destination: coords);
         }
 
         // LEGACY CODE. See warning at the top of the file!
@@ -231,6 +243,10 @@ namespace Content.Server.Construction
                                 _container.EmptyContainer(storage.Container);
                             }
 
+                            // DS14-start: and what was hidden in it (a nuke disk in a plushie sewn into slippers)
+                            DropSecretStash(entity, coords);
+                            // DS14-end
+
                             if (string.IsNullOrEmpty(arbitraryStep.Store))
                             {
                                 if (!_container.Insert(entity, container))
@@ -281,6 +297,13 @@ namespace Content.Server.Construction
                 return null;
             }
 
+            // DS14-Soyuz-start
+            var soyFood = EntityManager.System<SoyFoodSystem>();
+            var foodOrigin = default(SoyFoodOrigin);
+            foreach (var ingredient in container.ContainedEntities)
+                foodOrigin = foodOrigin.Merge(soyFood.GetOrigin(ingredient));
+            // DS14-Soyuz-end
+
             var newEntityProto = graph.Nodes[edge.Target].Entity.GetId(null, user, new(EntityManager));
             var newEntity = SpawnAttachedTo(newEntityProto, coords, rotation: angle);
 
@@ -290,6 +313,9 @@ namespace Content.Server.Construction
                 Del(newEntity); // Screw you, make proper construction graphs.
                 return null;
             }
+
+            soyFood.Apply(newEntity, foodOrigin, true); // DS14-Soyuz
+            EnsureComp<PlayerConstructedComponent>(newEntity); // DS14
 
             // We attempt to set the pathfinding target.
             SetPathfindingTarget(newEntity, targetNode.Name, construction);

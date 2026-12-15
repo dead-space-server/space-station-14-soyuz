@@ -51,39 +51,45 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 using Content.DeadSpace.Interfaces.Server;
+using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Roles.Components;
 
 namespace Content.Server.Antag;
 
 public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelectionComponent>
 {
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IBanManager _ban = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
-    [Dependency] private readonly GhostRoleSystem _ghostRole = default!;
-    [Dependency] private readonly JobSystem _jobs = default!;
-    [Dependency] private readonly LoadoutSystem _loadout = default!;
-    [Dependency] private readonly MindSystem _mind = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly PlayTimeTrackingSystem _playTime = default!;
-    [Dependency] private readonly PrisonSystem _prison = default!;
-    [Dependency] private readonly IServerPreferencesManager _pref = default!;
-    [Dependency] private readonly RoleSystem _role = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly ArrivalsSystem _arrivals = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IBanManager _ban = default!;
+    [Dependency] private IChatManager _chat = default!;
+    [Dependency] private GhostRoleSystem _ghostRole = default!;
+    [Dependency] private JobSystem _jobs = default!;
+    [Dependency] private LoadoutSystem _loadout = default!;
+    [Dependency] private MindSystem _mind = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private PlayTimeTrackingSystem _playTime = default!;
+    [Dependency] private PrisonSystem _prison = default!;
+    [Dependency] private IServerPreferencesManager _pref = default!;
+    [Dependency] private RoleSystem _role = default!;
+    [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private ArrivalsSystem _arrivals = default!;
     // DS14-start
-    [Dependency] private readonly BlobAntagRollbackSystem _blobRollback = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedSubdermalImplantSystem _subdermalImplant = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private BlobAntagRollbackSystem _blobRollback = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedSubdermalImplantSystem _subdermalImplant = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SatiationSystem _satiation = default!;
     // DS14-end
     private IServerSponsorsManager? _sponsorsManager; // DS14-sponsors
 
     // arbitrary random number to give late joining some mild interest.
     public const float LateJoinRandomChance = 0.5f;
-    private const string SleeperAgentsRule = "SleeperAgents"; // DS14
+    // DS14-start
+    private const string SleeperAgentsRule = "SleeperAgents";
+    private const string ChemicalsChangelingType = "Chemicals";
+    // DS14-end
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -557,11 +563,16 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         var componentsBeforeAssignment = SnapshotComponents(entitiesBeforeAssignment);
         // DS14-end
 
-        EntityManager.AddComponents(player, def.Components);
+        // DS14-start: selector-backed antagonists receive their components after the player chooses a body.
+        var deferredGearSelection = TryComp<Content.Server.DeadSpace.AntagGearSelector.AntagGearSelectorComponent>(ent, out var gearSelector) &&
+                                    Content.Server.DeadSpace.AntagGearSelector.AntagGearSelectorSystem.GearFor(gearSelector, def.PrefRoles) != null;
+        if (!deferredGearSelection)
+            EntityManager.AddComponents(player, def.Components);
+        // DS14-end
 
         // Equip the entity's RoleLoadout and LoadoutGroup
         List<ProtoId<StartingGearPrototype>> gear = new();
-        if (def.StartingGear is not null)
+        if (!deferredGearSelection && def.StartingGear is not null) // DS14
             gear.Add(def.StartingGear.Value);
 
         // DS14-start
@@ -569,7 +580,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         RoleLoadout? selectedAntagLoadout = null;
         RoleLoadoutPrototype? selectedAntagLoadoutPrototype = null;
         if (session != null && _pref.TryGetCachedPreferences(session.UserId, out var preferences) &&
-            preferences.SelectedCharacter is HumanoidCharacterProfile profile)
+            (_ghostRole.GetRoleLoadoutProfile(session) ?? preferences.SelectedCharacter) is HumanoidCharacterProfile profile) // DS14
         {
             foreach (var antagId in def.PrefRoles.Concat(def.FallbackRoles))
             {
@@ -586,10 +597,13 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
             }
         }
 
-        if (selectedAntagLoadout != null && selectedAntagLoadoutPrototype != null)
-            _loadout.Equip(player, gear, selectedAntagLoadout, selectedAntagLoadoutPrototype);
-        else
-            _loadout.Equip(player, gear, def.RoleLoadout);
+        if (!deferredGearSelection) // DS14
+        {
+            if (selectedAntagLoadout != null && selectedAntagLoadoutPrototype != null)
+                _loadout.Equip(player, gear, selectedAntagLoadout, selectedAntagLoadoutPrototype);
+            else
+                _loadout.Equip(player, gear, def.RoleLoadout);
+        } // DS14
         // DS14-end
 
         if (session != null)
@@ -612,7 +626,11 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
             // DS14-end
             _role.MindAddRoles(curMind.Value, def.MindRoles, null, true);
             ent.Comp.AssignedMinds.Add((curMind.Value, Name(player)));
-            SendBriefing(session, def.Briefing);
+            // DS14-start: selector-backed antagonists get the proper role briefing
+            // only after their fighter and perk have been selected.
+            if (!deferredGearSelection)
+                SendBriefing(session, def.Briefing);
+            // DS14-end
 
             Log.Debug($"Assigned {ToPrettyString(curMind)} as antagonist: {ToPrettyString(ent)}");
             _adminLogger.Add(LogType.AntagSelection, $"Assigned {ToPrettyString(curMind)} as antagonist: {ToPrettyString(ent)}");
@@ -841,6 +859,13 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
             Dirty(player, blobCarrier);
         }
 
+        // DS14-start
+        if (_role.MindHasRole<ChangelingRoleComponent>(mindId))
+        {
+            _satiation.RemoveSatiationType(player, ChemicalsChangelingType);
+        }
+        // DS14-end
+
         HashSet<EntityUid>? objectivesBeforeAssignment = null;
         if (TryComp<AntagRollbackTrackerComponent>(player, out var rollback))
         {
@@ -1025,6 +1050,11 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         if (session.Status is SessionStatus.Disconnected or SessionStatus.Zombie)
             return false;
 
+        // DS14-start
+        if (session.AttachedEntity is { } lockedBody && HasComp<AntagImmuneComponent>(lockedBody))
+            return false;
+        // DS14-end
+
         if (_prison.IsUserPrisoner(session.UserId))
             return false;
 
@@ -1037,6 +1067,11 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
             return false;
 
         mind ??= session.GetMind();
+
+        // DS14-start
+        if (mind is { } lockedMind && HasComp<AntagImmuneComponent>(lockedMind))
+            return false;
+        // DS14-end
 
         //todo: we need some way to check that we're not getting the same role twice. (double picking thieves or zombies through midrounds)
 
@@ -1083,6 +1118,11 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
 
         if (_arrivals.IsOnArrivals((entity.Value, null)))
             return false;
+
+        // DS14-start
+        if (HasComp<AntagImmuneComponent>(entity.Value))
+            return false;
+        // DS14-end
 
         // DS14-start
         if (def.RequireNotDead && _mobState.IsDead(entity.Value))

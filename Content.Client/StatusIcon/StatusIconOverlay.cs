@@ -1,9 +1,9 @@
-using Content.Client.DeadSpace._Soyuz.Overlays;
+using Content.Client.DeadSpace._Soyuz.Overlays; // DS14-Soyuz
 using Content.Shared.StatusIcon;
 using Content.Shared.StatusIcon.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Client.Player; // DS14-Soyuz
+using Robust.Client.Player; //DS-14
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -11,18 +11,19 @@ using System.Numerics;
 
 namespace Content.Client.StatusIcon;
 
-public sealed class StatusIconOverlay : Overlay
+public sealed partial class StatusIconOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 
-    [Dependency] private readonly IEntityManager _entity = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!; // DS14-Soyuz
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IEntityManager _entity = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPlayerManager _player = default!; //DS-14
 
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _transform;
     private readonly StatusIconSystem _statusIcon;
+    private readonly Content.Client.DeadSpace.Surgery.SurgeryClientSystem _surgery; //DS-14
     private readonly ShaderInstance _unshadedShader;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
@@ -34,14 +35,21 @@ public sealed class StatusIconOverlay : Overlay
         _sprite = _entity.System<SpriteSystem>();
         _transform = _entity.System<TransformSystem>();
         _statusIcon = _entity.System<StatusIconSystem>();
+        _surgery = _entity.System<Content.Client.DeadSpace.Surgery.SurgeryClientSystem>(); //DS-14
         _unshadedShader = _prototype.Index(UnshadedShader).Instance();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        // DS14-Soyuz
-        if (!SoyuzOverlayViewport.IsPrimary(args, _entity, _playerManager))
+        //DS-14 start
+        if (!_entity.TryGetComponent(_player.LocalEntity, out EyeComponent? playerEye) || args.Viewport.Eye != playerEye.Eye)
             return;
+        //DS-14 end
+
+        // DS14-Soyuz-start
+        if (!SoyuzOverlayViewport.IsPrimary(args, _entity, _player))
+            return;
+        // DS14-Soyuz-end
 
         var handle = args.WorldHandle;
 
@@ -56,6 +64,9 @@ public sealed class StatusIconOverlay : Overlay
         {
             if (xform.MapID != args.MapId || !sprite.Visible)
                 continue;
+
+            if (_surgery.Operating == uid) //DS-14
+                continue; //DS-14
 
             var bounds = comp.Bounds ?? _sprite.GetLocalBounds((uid, sprite));
 

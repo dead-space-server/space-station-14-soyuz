@@ -1,6 +1,6 @@
 # Backpack
 - type: entity
-  parent: ClothingBackpack
+  parent: ClothingBackpackDominator
   id: ClothingBackpackMysticalRay
   name: рюкзак CriticalForce
   description: Этот рюкзак предназначен для хранения медицинских принадлежностей и инструментов, необходимых для быстрого реагирования в экстренных ситуациях.
@@ -11,7 +11,7 @@
   - type: Storage
     maxItemSize: Huge
     grid:
-    - 0,0,15,6
+    - 0,0,15,7
   - type: StorageFill
     contents:
     - id: ClothingBeltMysticalRay
@@ -24,6 +24,7 @@
     - id: ClothingShoesBootsMagMysticalRay
     - id: ClothingOuterCoatMysticalRay
     - id: ClothingBeltHolsterMysticalRay
+    - id: ClothingBeltHolsterMysticalRay2
     - id: WhistleMysticalRay
     - id: ClothingEyesHudMedicalMysticalRay
     - id: JetpackVoidFilleddMysticalRay
@@ -44,12 +45,13 @@
     - id: PlushieMysticalRay
     - id: MedkitAdvancedFilled
     - id: DoubleEmergencyOxygenTankMysticalRay
+    - id: BinocularsMysticalRay
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
 # Belt
 - type: entity
-  parent: ClothingBeltStorageBase
+  parent: ClothingBeltDominatorFilled
   id: ClothingBeltMysticalRay
   name: РПС CriticalForce
   description: Разгрузочный жилет с медикаментами, необходимыми для оказания помощи и спасения жизней в экстремальных условиях.
@@ -59,8 +61,6 @@
     sprite: _DeadSpace/Sponsor/Wisdom/belt.rsi
   - type: Clothing
     sprite: _DeadSpace/Sponsor/Wisdom/belt.rsi
-  - type: Item
-    size: Huge
   - type: StorageFill
     contents:
       - id: PowerDrillMysticalRay
@@ -69,12 +69,14 @@
       - id: RCDMysticalRay
       - id: HolofanProjectorMysticalRay
       - id: MultitoolMysticalRay
+  - type: Item
+    size: Huge
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
 # Hardsuit
 - type: entity
-  parent: ClothingOuterHardsuitSecurity
+  parent: ClothingOuterHardsuitDominator
   id: ClothingOuterHardsuitMysticalRay
   name: скафандр CriticalForce
   description: Скафандр с биокодированием, обеспечивающий защиту в критических ситуациях.
@@ -86,8 +88,6 @@
     sprite: _DeadSpace/Sponsor/CriticalForce/hardsuit.rsi
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitMysticalRay
-  - type: Item
-    size: Huge
   - type: HardsuitIdentification
     nonlethal: true
   - type: Armor
@@ -99,14 +99,11 @@
         Heat: 0.5
         Radiation: 0.5
         Caustic: 0.5
-  - type: ClothingSpeedModifier
-    walkModifier: 0.9
-    sprintModifier: 0.9
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitOfficerCriticalForce
+  parent: ClothingHeadHelmetHardsuitDominator
   id: ClothingHeadHelmetHardsuitMysticalRay
   categories: [ HideSpawnMenu ]
   name: шлем скафандра CriticalForce
@@ -114,6 +111,8 @@
   components:
   - type: PointLight
     color: "#ebebeb"
+    radius: 7
+    energy: 3
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
@@ -173,7 +172,7 @@
 
 # Mask
 - type: entity
-  parent: ClothingMaskGas
+  parent: ClothingMaskGasSponsor
   id: ClothingMaskMysticalRay
   name: Заслон CriticalForce
   description: Вы недостойны смотреть ему в глаза.
@@ -184,6 +183,15 @@
     scale: 0.5, 0.5
   - type: Clothing
     sprite: _DeadSpace/Sponsor/MysticalRay/unknown.rsi
+  - type: Item
+    size: Tiny
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
@@ -228,17 +236,19 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Icon
-    sprite: _DeadSpace/Sponsor/Wisdom/pda.rsi
+    sprite: _DeadSpace/Sponsor/MysticalRay/pda.rsi
   - type: Sprite
-    sprite: _DeadSpace/Sponsor/Wisdom/pda.rsi
+    sprite: _DeadSpace/Sponsor/MysticalRay/pda.rsi
   - type: CartridgeLoader
     uiKey: enum.PdaUiKey.Key
     preinstalled:
     - CrewManifestCartridge
     - NotekeeperCartridge
     - NewsReaderCartridge
+    - BankCartridge
     - AstroNavCartridge
     - MedTekCartridge
+    - MessengerCartridge
   - type: PdaBorderColor
     borderColor: "#222227"
   - type: Tag
@@ -253,9 +263,9 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DeadSpace/Sponsor/Wisdom/coat.rsi
+    sprite: _DeadSpace/Sponsor/MysticalRay/coat.rsi
   - type: Clothing
-    sprite: _DeadSpace/Sponsor/Wisdom/coat.rsi
+    sprite: _DeadSpace/Sponsor/MysticalRay/coat.rsi
   - type: Item
     size: Normal
     shape:
@@ -267,25 +277,62 @@
 - type: entity
   parent: ClothingNeckBase
   id: ClothingBeltHolsterMysticalRay
-  name: набедренная сумка CriticalForce
-  description: Набедренная сумка для удобного ношения дефибриллятора.
+  name: накидка CriticalForce 
+  description: Нося эту накидку вы чувствуете что должны спасти кого то особенного. И конечно же за кредиты.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DeadSpace/Sponsor/Wisdom/hipbag.rsi
+    sprite: _DeadSpace/Sponsor/MysticalRay/hipbag.rsi
   - type: Clothing
-    sprite: _DeadSpace/Sponsor/Wisdom/hipbag.rsi
+    sprite: _DeadSpace/Sponsor/MysticalRay/hipbag.rsi
     slots:
     - neck
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
+- type: entity
+  parent: [ClothingNeckBase, AccessoryMedalBase]
+  id: ClothingBeltHolsterMysticalRay2
+  name: медаль CriticalForce 
+  description: Высшая награда за проявленную работу среди сотрудников CriticalForce.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Sponsor/MysticalRay/neck.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Sponsor/MysticalRay/neck.rsi
+    slots:
+    - neck
+  - type: Tag
+    tags: 
+      - Medal
+      - WhitelistChameleon
+
+# Бинокль
+
+- type: entity
+  name: бинокль CriticalForce
+  parent: Binoculars
+  id: BinocularsMysticalRay
+  description: Самое то для разведки обстановки.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Sponsor/MysticalRay/binoculars.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Clothing
+    sprite: _DeadSpace/Sponsor/MysticalRay/binoculars.rsi
+    quickEquip: false
+    slots:
+    - Neck
+
 #Свисток
 - type: entity
   parent: BaseItem
   id: WhistleMysticalRay
-  name: свисток CriticalForce
-  description: Внимание! Белый металлический свисток с эмблемой CriticalForce.
+  name: Внимание! 
+  description: Вас видят.
   categories: [ HideSpawnMenu ]
   components:
   - type: Item
@@ -423,7 +470,9 @@
     targetUser: true
     components:
     - type: TTS
-      voice: Glowtron
+      voices:
+        silero: Glowtron
+        ntts: NTTSMisterHandyFl3
 
 #melee
 - type: entity
@@ -516,7 +565,9 @@
     sprite: _DeadSpace/Sponsor/MysticalRay/toy.rsi
     state: toy
   - type: TTS
-    voice: Glowtron
+    voices:
+      silero: Glowtron
+      ntts: NTTSMisterHandyFl3
   - type: SpeakOnTrigger
     pack: PlushieMysticalRaypeech
 
@@ -568,7 +619,7 @@
   - type: MultipleTool
     statusShowBehavior: true
     entries:
-      - behavior: Screwing
+      - behavior: [ Screwing ]
         sprite:
           sprite: _DeadSpace/Sponsor/MysticalRay/tools_powerdrill.rsi
           state: drill_screw
@@ -576,7 +627,7 @@
           path: /Audio/Items/drill_use.ogg
         changeSound:
           path: /Audio/Items/change_drill.ogg
-      - behavior: Anchoring
+      - behavior: [ Anchoring ]
         sprite:
           sprite: _DeadSpace/Sponsor/MysticalRay/tools_powerdrill.rsi
           state: drill_bolt
@@ -619,13 +670,13 @@
     size: Normal
   - type: MultipleTool
     entries:
-      - behavior: Prying
+      - behavior: [ Prying ]
         sprite:
           sprite: _DeadSpace/Sponsor/MysticalRay/tools_jawsoflife.rsi
           state: syn_jaws_pry
         useSound: /Audio/Items/jaws_pry.ogg
         changeSound: /Audio/Items/change_jaws.ogg
-      - behavior: Cutting
+      - behavior: [ Cutting ]
         sprite:
           sprite: _DeadSpace/Sponsor/MysticalRay/tools_jawsoflife.rsi
           state: syn_jaws_cutter

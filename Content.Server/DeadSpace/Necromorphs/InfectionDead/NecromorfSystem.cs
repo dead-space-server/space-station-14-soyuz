@@ -1,5 +1,6 @@
 // Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
 
+using Content.Shared.DeadSpace.Necromorphs.Leviathan.Components;
 using Content.Shared.Body.Systems; // DS14 - forensics refactor moved BloodstreamSystem to Shared.
 using Content.Server.Cloning;
 using Content.Shared.Cloning.Events;
@@ -22,7 +23,6 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.DeadSpace.Abilities.ReleaseGasPerSecond.Components;
 using Content.Shared.Slippery;
-using Content.Shared.DeadSpace.Abilities.ExplosionAbility.Components;
 using Content.Shared.DeadSpace.Abilities.Invisibility.Components;
 using Content.Shared.DeadSpace.Demons.Abilities.Components;
 using Content.Shared.Charges.Components;
@@ -35,18 +35,19 @@ using Content.Shared.Humanoid;
 using Content.Shared.NPC.Components;
 using Content.Shared.Speech.Components;
 using Robust.Shared.Random;
+using Robust.Shared.Player;
 
 namespace Content.Server.DeadSpace.Necromorphs.InfectionDead;
 
 public sealed partial class NecromorfSystem : SharedInfectionDeadSystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
-    [Dependency] private readonly BloodstreamSystem _bloodstream = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
     private static readonly Color NecromorphVisionColor = new(110f / 255f, 0f, 0f, 0.067f);
 
     public override void Initialize()
@@ -65,6 +66,8 @@ public sealed partial class NecromorfSystem : SharedInfectionDeadSystem
         SubscribeLocalEvent<NecromorfComponent, CloningEvent>(
             OnNecromorfCloning,
             after: [typeof(CloningSystem)]);
+        SubscribeLocalEvent<NecromorfComponent, PlayerDetachedEvent>(ActivateNPC);
+        SubscribeLocalEvent<NecromorfComponent, PlayerAttachedEvent>(DeactivateNPC);
     }
 
     private void OnRefreshSpeed(EntityUid uid, NecromorfComponent component, RefreshMovementSpeedModifiersEvent args)
@@ -152,6 +155,10 @@ public sealed partial class NecromorfSystem : SharedInfectionDeadSystem
     private void OnMindRemoved(Entity<NecromorfComponent> ent, ref MindRemovedMessage args)
     {
         if (TerminatingOrDeleted(ent))
+            return;
+
+        // The leviathan's mind moves into its roaming mind; the body stays its own, not a free role.
+        if (TryComp<LeviathanComponent>(ent, out var leviathan) && leviathan.GhostLeviathanEntity != null)
             return;
 
         EnsureNecromorphGhostRole(ent);
@@ -257,9 +264,6 @@ public sealed partial class NecromorfSystem : SharedInfectionDeadSystem
         if (!HasComp<NoSlipComponent>(uid) && VirusEffectsConditions.HasEffect(component.StrainData.Effects, VirusEffects.NoSlip))
             AddComp<NoSlipComponent>(uid);
 
-        if (!HasComp<ExplosionAbilityComponent>(uid) && VirusEffectsConditions.HasEffect(component.StrainData.Effects, VirusEffects.Explosion))
-            AddComp<ExplosionAbilityComponent>(uid);
-
         if (!HasComp<InvisibilityComponent>(uid) && VirusEffectsConditions.HasEffect(component.StrainData.Effects, VirusEffects.Invisability))
             AddComp<InvisibilityComponent>(uid);
 
@@ -342,6 +346,9 @@ public sealed partial class NecromorfSystem : SharedInfectionDeadSystem
         {
             var effect = GetRandomEffectExcludingCurrent(component.StrainData.Effects);
 
+            if (effect == VirusEffects.None)
+                break;
+
             var weight = VirusEffectsConditions.Weights[effect];
 
             float chance = weight * mutationStrength;
@@ -365,11 +372,9 @@ public sealed partial class NecromorfSystem : SharedInfectionDeadSystem
 
     public VirusEffects GetRandomEffectExcludingCurrent(VirusEffects currentEffects)
     {
-        var allEffects = Enum.GetValues<VirusEffects>();
-
         var availableEffects = new List<VirusEffects>();
 
-        foreach (var effect in allEffects)
+        foreach (var effect in VirusEffectsConditions.Weights.Keys)
         {
             if (effect == VirusEffects.None)
                 continue;

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Numerics;
 using System.Linq;
@@ -28,17 +28,17 @@ namespace Content.Client.DeadSpace._Soyuz.RepairOrders;
 /// carries an active structural analyzer.
 /// Inventory handling intentionally mirrors the T-ray scanner behavior.
 /// </summary>
-public sealed class RepairStructuralAnalyzerSystem : EntitySystem
+public sealed partial class RepairStructuralAnalyzerSystem : EntitySystem
 {
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly IOverlayManager _overlayManager = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly ITileDefinitionManager _tileDefinitions = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private IOverlayManager _overlayManager = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private ITileDefinitionManager _tileDefinitions = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
 
     private readonly Dictionary<EntityUid, RepairAnalyzerTaskData[]> _authorizedSnapshots = new();
     private readonly Dictionary<EntityUid, RepairAnalyzerTaskData[]> _navigationSnapshots = new();
@@ -125,6 +125,7 @@ public sealed class RepairStructuralAnalyzerSystem : EntitySystem
         _settings = null;
         _settingsDevice = null;
         _overlay.NavigationTarget = null;
+        _overlay.ReconstructionSelection = null;
     }
 
     public override void Update(float frameTime)
@@ -134,6 +135,7 @@ public sealed class RepairStructuralAnalyzerSystem : EntitySystem
         var player = _player.LocalEntity;
         var range = 0f;
         _activeAnalyzer = null;
+        _overlay.ReconstructionSelection = null;
         if (player is { } playerUid)
         {
             if (_inventory.TryGetContainerSlotEnumerator(playerUid, out var enumerator))
@@ -148,7 +150,13 @@ public sealed class RepairStructuralAnalyzerSystem : EntitySystem
             foreach (var hand in _hands.EnumerateHands(playerUid))
             {
                 if (_hands.TryGetHeldItem(playerUid, hand, out var held))
+                {
                     ConsiderAnalyzer(held.Value, ref range);
+                    if (TryComp<RepairReconstructorComponent>(held, out var tablet) &&
+                        tablet.SelectionUser == GetNetEntity(playerUid) && tablet.SelectionGrid is { } grid &&
+                        tablet.SelectionStart is { } start)
+                        _overlay.ReconstructionSelection = (GetEntity(grid), start, tablet.SelectionEnd ?? start, tablet.BlockedCells);
+                }
             }
         }
 
@@ -269,8 +277,6 @@ public sealed class RepairStructuralAnalyzerSystem : EntitySystem
             _overlay.NavigationTarget = null;
             return;
         }
-        if (_overlay.NavigationTarget is { } previousTarget && previousTarget.Grid != Transform(viewer).GridUid)
-            _navigationDirty = true;
         _navigationRefresh += frameTime;
         if (!_navigationDirty && _navigationRefresh < 0.25f)
             return;
@@ -280,11 +286,10 @@ public sealed class RepairStructuralAnalyzerSystem : EntitySystem
         _overlay.NavigationTarget = null;
 
         var coordinates = _transform.GetMapCoordinates(viewer);
-        var currentGrid = Transform(viewer).GridUid;
         var layer = GetLayer(glasses);
         foreach (var (grid, tasks) in _navigationSnapshots)
         {
-            if (grid != currentGrid || !Exists(grid))
+            if (!Exists(grid) || _transform.GetMapCoordinates(grid).MapId != coordinates.MapId)
                 continue;
             foreach (var task in tasks)
             {

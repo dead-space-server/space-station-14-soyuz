@@ -36,16 +36,16 @@
             "directions": 4
         },
         {
-          "name": "incendiary"
+            "name": "incendiary"
         },
         {
-          "name": "practice"
+            "name": "practice"
         },
         {
-          "name": "uranium"
+            "name": "uranium"
         },
         {
-          "name": "tungsten"
+            "name": "tungsten"
         }
     ]
 }

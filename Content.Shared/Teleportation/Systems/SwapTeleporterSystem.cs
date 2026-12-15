@@ -18,16 +18,16 @@ namespace Content.Shared.Teleportation.Systems;
 /// <summary>
 /// This handles <see cref="SwapTeleporterComponent"/>
 /// </summary>
-public sealed class SwapTeleporterSystem : EntitySystem
+public sealed partial class SwapTeleporterSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
 
     private EntityQuery<TransformComponent> _xformQuery;
 
@@ -155,6 +155,16 @@ public sealed class SwapTeleporterSystem : EntitySystem
         var otherTeleEnt = GetTeleportingEntity((linkedEnt, Transform(linkedEnt)));
         var teleXform = Transform(teleEnt);
         var otherTeleXform = Transform(otherTeleEnt);
+
+        // DS14-start: the Celestial's maze and arena allow no teleporting in or out.
+        if (HasComp<Content.Shared.DeadSpace.Lavaland.SecretBoss.LavalandNoTeleportZoneComponent>(teleXform.MapUid) ||
+            HasComp<Content.Shared.DeadSpace.Lavaland.SecretBoss.LavalandNoTeleportZoneComponent>(otherTeleXform.MapUid))
+        {
+            _popup.PopupEntity(Loc.GetString("lavaland-teleport-jammed"), teleEnt, teleEnt, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("lavaland-teleport-jammed"), otherTeleEnt, otherTeleEnt, PopupType.MediumCaution);
+            return;
+        }
+        // DS14-end
 
         if (!CanSwapTeleport((teleEnt, teleXform), (otherTeleEnt, otherTeleXform)))
         {

@@ -20,14 +20,14 @@ using AudioComponent = Robust.Shared.Audio.Components.AudioComponent;
 
 namespace Content.Client.Weather;
 
-public sealed class WeatherSystem : SharedWeatherSystem
+public sealed partial class WeatherSystem : SharedWeatherSystem
 {
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!; // DS14
-    [Dependency] private readonly MapSystem _mapSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IStateManager _state = default!; // DS14
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IConfigurationManager _cfg = default!; // DS14
+    [Dependency] private MapSystem _mapSystem = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IStateManager _state = default!; // DS14
 
     private float _ambienceVolume; // DS14
     private readonly HashSet<EntityUid> _activeWeatherStreams = new(); // DS14
@@ -133,6 +133,25 @@ public sealed class WeatherSystem : SharedWeatherSystem
     }
 
     // DS14-start
+    /// <summary>
+    /// Left the map mid-storm: that map drops out of view and its weather is no longer run, so nothing else would
+    /// stop its sound.
+    /// </summary>
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        var query = EntityQueryEnumerator<WeatherComponent>();
+        while (query.MoveNext(out var uid, out var component))
+        {
+            foreach (var weather in component.Weather.Values)
+            {
+                if (weather.Stream != null && !TryGetWeatherAudioTarget(uid, out _))
+                    StopWeatherAudio(weather);
+            }
+        }
+    }
+
     private void SetAmbienceVolume(float value)
     {
         _ambienceVolume = SharedAudioSystem.GainToVolume(value);

@@ -42,30 +42,33 @@ using Robust.Shared.Containers;
 using Content.Shared.DeadSpace.Languages.Components;
 using Content.Shared.Beam.Components;
 using Content.Shared.Damage.Components;
+using Content.Shared.Roles.Components; //DS14
 using Robust.Shared.Audio.Systems; //DS14
 using Robust.Shared.Player; //DS14
 using Content.Shared.Actions; //DS14
+using Content.Shared.Ninja.Components; //DS14
+using Content.Shared.Silicons.Borgs.Components; //DS14
 
 namespace Content.Server.Revenant.EntitySystems;
 
 public sealed partial class RevenantSystem
 {
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly EmagSystem _emagSystem = default!;
-    [Dependency] private readonly ThrowingSystem _throwing = default!;
-    [Dependency] private readonly EntityStorageSystem _entityStorage = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly MobThresholdSystem _mobThresholdSystem = default!;
-    [Dependency] private readonly GhostSystem _ghost = default!;
-    [Dependency] private readonly TileSystem _tile = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly LightningSystem _lightning = default!;
-    [Dependency] private readonly IonStormSystem _ionStorm = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!; //DS14
-    [Dependency] private readonly SharedActionsSystem _actions = default!; //DS14
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private EmagSystem _emagSystem = default!;
+    [Dependency] private ThrowingSystem _throwing = default!;
+    [Dependency] private EntityStorageSystem _entityStorage = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private MobThresholdSystem _mobThresholdSystem = default!;
+    [Dependency] private GhostSystem _ghost = default!;
+    [Dependency] private TileSystem _tile = default!;
+    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private SharedTransformSystem _transformSystem = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private LightningSystem _lightning = default!;
+    [Dependency] private IonStormSystem _ionStorm = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private SharedAudioSystem _audio = default!; //DS14
+    [Dependency] private SharedActionsSystem _actions = default!; //DS14
 
     private static readonly ProtoId<TagPrototype> WindowTag = "Window";
 
@@ -392,9 +395,16 @@ public sealed partial class RevenantSystem
         if (args.Handled)
             return;
 
-        if (HasComp<MindShieldComponent>(args.Target))
+        if (HasComp<MindShieldComponent>(args.Target) || HasComp<SpaceNinjaComponent>(args.Target))
         {
             _popup.PopupEntity(Loc.GetString("revenant-sleep-too-powerful"), uid, uid);
+            return;
+        }
+
+        if (HasComp<BorgChassisComponent>(args.Target)
+            || (TryComp<HumanoidAppearanceComponent>(args.Target, out var humanoid) && humanoid.Species == "IPC"))
+        {
+            _popup.PopupEntity(Loc.GetString("revenant-sleep-silicon"), uid, uid);
             return;
         }
 
@@ -419,6 +429,20 @@ public sealed partial class RevenantSystem
             _popup.PopupEntity(Loc.GetString("revenant-mind-capture-corporeal"), uid);
             return;
         }
+        // DS-14-start
+        if (_mind.TryGetMind(args.Target, out var targetMindId, out var targetMind))
+        {
+            foreach (var role in targetMind.MindRoleContainer.ContainedEntities)
+            {
+                if (!HasComp<ChangelingRoleComponent>(role))
+                    continue;
+
+                _popup.PopupEntity(Loc.GetString("revenant-soul-too-powerful"), uid, uid);
+
+                return;
+            }
+        }
+        // DS-14-end
 
         if (!HasComp<MobStateComponent>(args.Target) || !_mobState.IsDead(args.Target))
         {
@@ -478,10 +502,14 @@ public sealed partial class RevenantSystem
         {
             string oldTTSProto = "";
 
-            if (!string.IsNullOrEmpty(targetTTS.VoicePrototypeId))
-                oldTTSProto = targetTTS.VoicePrototypeId;
+            if (!string.IsNullOrEmpty(targetTTS.VoiceOverride))
+                oldTTSProto = targetTTS.VoiceOverride;
 
-            targetTTS.VoicePrototypeId = revTTS.VoicePrototypeId;
+            // DS14-start
+            comp.ReturnTtsVoices = new(targetTTS.Voices);
+            targetTTS.Voices = new(revTTS.Voices);
+            targetTTS.VoiceOverride = revTTS.VoiceOverride;
+            // DS14-end
 
             comp.ReturnTTSPrototype = oldTTSProto;
         }

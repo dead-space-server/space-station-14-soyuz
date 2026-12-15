@@ -8,7 +8,10 @@ using Content.Shared.CombatMode;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DeadSpace.Body.Limbs;
 using Content.Shared.DeadSpace.Weapons.Akimbo;
+using Content.Shared.DeadSpace.Weapons.Ranged; // DS14
+using Content.Shared.Movement.Components;
 using Content.Shared.Examine;
 using Content.Shared.Hands;
 using Content.Shared.Hands.EntitySystems;
@@ -43,32 +46,32 @@ namespace Content.Shared.Weapons.Ranged.Systems;
 
 public abstract partial class SharedGunSystem : EntitySystem
 {
-    [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
-    [Dependency] private readonly INetManager _netManager = default!;
-    [Dependency] private readonly ItemSlotsSystem _slots = default!;
-    [Dependency] private readonly RechargeBasicEntityAmmoSystem _recharge = default!;
-    [Dependency] private readonly SharedCombatModeSystem _combatMode = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly UseDelaySystem _useDelay = default!;
-    [Dependency] protected readonly DamageableSystem Damageable = default!;
-    [Dependency] protected readonly ExamineSystemShared Examine = default!;
-    [Dependency] protected readonly IGameTiming Timing = default!;
-    [Dependency] protected readonly IMapManager MapManager = default!;
-    [Dependency] protected readonly IPrototypeManager ProtoManager = default!;
-    [Dependency] protected readonly IRobustRandom Random = default!;
-    [Dependency] protected readonly ISharedAdminLogManager Logs = default!;
-    [Dependency] protected readonly SharedActionsSystem Actions = default!;
-    [Dependency] protected readonly SharedAppearanceSystem Appearance = default!;
-    [Dependency] protected readonly SharedAudioSystem Audio = default!;
-    [Dependency] protected readonly SharedContainerSystem Containers = default!;
-    [Dependency] protected readonly SharedPhysicsSystem Physics = default!;
-    [Dependency] protected readonly SharedPointLightSystem Lights = default!;
-    [Dependency] protected readonly SharedPopupSystem PopupSystem = default!;
-    [Dependency] protected readonly SharedProjectileSystem Projectiles = default!;
-    [Dependency] protected readonly SharedTransformSystem TransformSystem = default!;
-    [Dependency] protected readonly TagSystem TagSystem = default!;
-    [Dependency] protected readonly ThrowingSystem ThrowingSystem = default!;
+    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private INetManager _netManager = default!;
+    [Dependency] private ItemSlotsSystem _slots = default!;
+    [Dependency] private RechargeBasicEntityAmmoSystem _recharge = default!;
+    [Dependency] private SharedCombatModeSystem _combatMode = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private UseDelaySystem _useDelay = default!;
+    [Dependency] protected DamageableSystem Damageable = default!;
+    [Dependency] protected ExamineSystemShared Examine = default!;
+    [Dependency] protected IGameTiming Timing = default!;
+    [Dependency] protected SharedMapSystem MapManager = default!;
+    [Dependency] protected IPrototypeManager ProtoManager = default!;
+    [Dependency] protected IRobustRandom Random = default!;
+    [Dependency] protected ISharedAdminLogManager Logs = default!;
+    [Dependency] protected SharedActionsSystem Actions = default!;
+    [Dependency] protected SharedAppearanceSystem Appearance = default!;
+    [Dependency] protected SharedAudioSystem Audio = default!;
+    [Dependency] protected SharedContainerSystem Containers = default!;
+    [Dependency] protected SharedPhysicsSystem Physics = default!;
+    [Dependency] protected SharedPointLightSystem Lights = default!;
+    [Dependency] protected SharedPopupSystem PopupSystem = default!;
+    [Dependency] protected SharedProjectileSystem Projectiles = default!;
+    [Dependency] protected SharedTransformSystem TransformSystem = default!;
+    [Dependency] protected TagSystem TagSystem = default!;
+    [Dependency] protected ThrowingSystem ThrowingSystem = default!;
 
     /// <summary>
     /// Default projectile speed
@@ -115,6 +118,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         InitializeContainer();
         InitializeSolution();
         InitializeTargetFinder(); // DS14 - pre-v288 explicit event subscriptions (#45247)
+        InitializeNinja(); // DS14
 
         // Interactions
         SubscribeLocalEvent<GunComponent, GetVerbsEvent<AlternativeVerb>>(OnAltVerb);
@@ -281,18 +285,37 @@ public abstract partial class SharedGunSystem : EntitySystem
     }
     // DS14-end
 
+    // DS14-start
     /// <summary>
-    /// Attempts to shoot at the target coordinates. Resets the shot counter after every shot.
+    /// Aims a projectile shot without a gun at a target, so it hits the target even lying down
+    /// (shots fly over anyone lying who isn't their target).
     /// </summary>
-    public bool AttemptShoot(EntityUid user, Entity<GunComponent> gun, EntityCoordinates toCoordinates, EntityUid? target = null)
+    public void SetProjectileTarget(EntityUid projectile, EntityUid target)
+    {
+        var targeted = EnsureComp<TargetedProjectileComponent>(projectile);
+        targeted.Target = target;
+        Dirty(projectile, targeted);
+    }
+    // DS14-end
+
+    // DS14-Soyuz-start
+    /// <summary>
+    /// Attempts to shoot at the target coordinates. Can keep the trigger held in full-auto mode.
+    /// </summary>
+    public bool AttemptShoot(EntityUid user, Entity<GunComponent> gun, EntityCoordinates toCoordinates, EntityUid? target = null,
+        bool holdTrigger = false)
     {
         gun.Comp.ShootCoordinates = toCoordinates;
         gun.Comp.Target = target;
         var result = AttemptShoot(user, gun);
-        gun.Comp.ShotCounter = 0;
-        DirtyField(gun.AsNullable(), nameof(GunComponent.ShotCounter));
+        if (!holdTrigger || gun.Comp.SelectedMode != SelectiveFire.FullAuto)
+        {
+            gun.Comp.ShotCounter = 0;
+            DirtyField(gun.AsNullable(), nameof(GunComponent.ShotCounter));
+        }
         return result;
     }
+    // DS14-Soyuz-end
 
     /// <summary>
     /// Shoots by assuming the gun is the user at default coordinates.
@@ -344,6 +367,17 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (prevention.Cancelled)
             return false;
 
+        // DS14-Soyuz-start
+        if (prevention.AimOverride is { } aim)
+        {
+            if (!TryGetShootMapDirection(fromCoordinates, aim, out _, out _))
+                return false;
+
+            toCoordinates = aim;
+            gun.Comp.ShootCoordinates = aim;
+        }
+        // DS14-Soyuz-end
+
         // Need to do this to play the clicking sound for empty automatic weapons
         // but not play anything for burst fire.
         if (gun.Comp.NextFire > curTime)
@@ -352,7 +386,18 @@ public abstract partial class SharedGunSystem : EntitySystem
         var fireRate = TimeSpan.FromSeconds(1f / gun.Comp.FireRateModified);
 
         if (gun.Comp.SelectedMode == SelectiveFire.Burst || gun.Comp.BurstActivated)
-            fireRate = TimeSpan.FromSeconds(1f / gun.Comp.BurstFireRate);
+        {
+            var burst = gun.Comp.BurstFireRate;
+            // DS14-start
+            // DS14-Soyuz-start
+            // Rename variable aim>>aimComp
+            if (TryComp<LimbAimComponent>(user, out var aimComp) && aimComp.Aiming
+                && (!TryComp<InputMoverComponent>(user, out var mover) || LimbWoundRules.AimIsPrecise(mover.HasDirectionalMovement, mover.Sprinting)))
+            // DS14-Soyuz-end
+                burst *= LimbWoundRules.AimFireRate;
+            // DS14-end
+            fireRate = TimeSpan.FromSeconds(1f / burst);
+        }
 
         // First shot
         // Previously we checked shotcounter but in some cases all the bullets got dumped at once
@@ -411,13 +456,16 @@ public abstract partial class SharedGunSystem : EntitySystem
         }
 
         // Remove ammo
-        var ev = new TakeAmmoEvent(shots, [], fromCoordinates, user);
+        // DS14-start: a gun firing bullets side by side spends a round for each of them
+        var roundsPerShot = TryComp<GunParallelShotComponent>(gun, out var parallel) ? Math.Max(1, parallel.Count) : 1;
+        var ev = new TakeAmmoEvent(shots * roundsPerShot, [], fromCoordinates, user);
+        // DS14-end
 
         // Listen it just makes the other code around it easier if shots == 0 to do this.
         if (shots > 0)
             RaiseLocalEvent(gun, ev);
 
-        DebugTools.Assert(ev.Ammo.Count <= shots);
+        DebugTools.Assert(ev.Ammo.Count <= shots * roundsPerShot); // DS14
         DebugTools.Assert(shots >= 0);
         UpdateAmmoCount(gun);
 
@@ -472,6 +520,13 @@ public abstract partial class SharedGunSystem : EntitySystem
         Shoot(gun, ev.Ammo, fromCoordinates, toCoordinates.Value, out var userImpulse, user, throwItems: attemptEv.ThrowItems);
         var shotEv = new GunShotEvent(user, ev.Ammo, toCoordinates.Value);
         RaiseLocalEvent(gun, ref shotEv);
+        // DS14-Soyuz-start
+        if (gun.Comp.Target is { } target && target != user && !TerminatingOrDeleted(target))
+        {
+            var targetedShot = new GunShotAtTargetEvent(user);
+            RaiseLocalEvent(target, ref targetedShot);
+        }
+        // DS14-Soyuz-end
 
         if (!userImpulse || !TryComp<PhysicsComponent>(user, out var userPhysics))
             return true;
@@ -517,7 +572,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         Physics.SetLinearVelocity(uid, finalLinear, body: physics);
 
         var projectile = EnsureComp<ProjectileComponent>(uid);
-        projectile.Weapon = gunUid;
+        Projectiles.SetWeapon(uid, projectile, gunUid); //DS-14
         var shooter = user ?? gunUid;
         if (shooter != null)
             Projectiles.SetShooter(uid, projectile, shooter.Value);
@@ -749,7 +804,7 @@ public abstract partial class SharedGunSystem : EntitySystem
     /// Used for animated effects on the client.
     /// </summary>
     [Serializable, NetSerializable]
-    public sealed class HitscanEvent : EntityEventArgs
+    public sealed partial class HitscanEvent : EntityEventArgs
     {
         // DS14-start: animated hitscan visuals.
         public List<(NetCoordinates coordinates, Angle angle, SpriteSpecifier Sprite, float Distance)> Sprites = [];
@@ -787,6 +842,7 @@ public abstract partial class SharedGunSystem : EntitySystem
     {
         UpdateBattery(frameTime);
         UpdateBallistic(frameTime);
+        UpdateRevolver(); //DS-14
     }
 }
 

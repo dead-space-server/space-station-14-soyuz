@@ -23,15 +23,15 @@ using static Robust.Client.UserInterface.Controls.BoxContainer;
 
 namespace Content.Client.LateJoin
 {
-    public sealed class LateJoinGui : DefaultWindow
+    public sealed partial class LateJoinGui : DefaultWindow
     {
-        [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-        [Dependency] private readonly IClientConsoleHost _consoleHost = default!;
-        [Dependency] private readonly IConfigurationManager _configManager = default!;
-        [Dependency] private readonly IEntitySystemManager _entitySystem = default!;
-        [Dependency] private readonly JobRequirementsManager _jobRequirements = default!;
-        [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
-        [Dependency] private readonly ILogManager _logManager = default!;
+        [Dependency] private IPrototypeManager _prototypeManager = default!;
+        [Dependency] private IClientConsoleHost _consoleHost = default!;
+        [Dependency] private IConfigurationManager _configManager = default!;
+        [Dependency] private IEntitySystemManager _entitySystem = default!;
+        [Dependency] private JobRequirementsManager _jobRequirements = default!;
+        [Dependency] private IClientPreferencesManager _preferencesManager = default!;
+        [Dependency] private ILogManager _logManager = default!;
 
         public event Action<(NetEntity, string)> SelectedId;
 
@@ -98,7 +98,9 @@ namespace Content.Client.LateJoin
             if (!_gameTicker.DisallowedLateJoin && _gameTicker.StationNames.Count == 0)
                 _sawmill.Warning("No stations exist, nothing to display in late-join GUI");
 
-            foreach (var (id, name) in _gameTicker.StationNames)
+            // DS14-start: the station first (opened), lavaland with the ash walkers below it
+            foreach (var (id, name) in _gameTicker.StationNames.OrderBy(pair => IsLavalandOnly(pair.Key) ? 1 : 0).ToList())
+            // DS14-end
             {
                 var jobList = new BoxContainer
                 {
@@ -358,6 +360,22 @@ namespace Content.Client.LateJoin
         }
 
         // DS14-start
+        private static readonly ProtoId<DepartmentPrototype> LavalandDepartment = "Lavaland";
+
+        /// <summary>A "station" whose every job is of the Lavaland department (the ash walkers).</summary>
+        private bool IsLavalandOnly(NetEntity station)
+        {
+            if (!_gameTicker.JobsAvailable.TryGetValue(station, out var jobs) || jobs.Count == 0 ||
+                !_prototypeManager.TryIndex(LavalandDepartment, out var lavaland))
+            {
+                return false;
+            }
+
+            return jobs.Keys.All(job => lavaland.Roles.Contains(job));
+        }
+        // DS14-end
+
+        // DS14-start
         internal static string GetJobRowStyleClass(int rowIndex)
         {
             // Every row must use identical list geometry. Previously only odd rows received a list class, so even
@@ -444,7 +462,7 @@ namespace Content.Client.LateJoin
         }
     }
 
-    sealed class JobButton : ContainerButton
+    sealed partial class JobButton : ContainerButton
     {
         public Label JobLabel { get; }
         public string JobId { get; }

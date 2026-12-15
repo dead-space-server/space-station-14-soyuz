@@ -8,11 +8,12 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Decals.Overlays;
 
-public sealed class DecalPlacementOverlay : Overlay
+public sealed partial class DecalPlacementOverlay : Overlay
 {
-    [Dependency] private readonly IEyeManager _eyeManager = default!;
-    [Dependency] private readonly IInputManager _inputManager = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private IEyeManager _eyeManager = default!;
+    [Dependency] private IInputManager _inputManager = default!;
+    private SharedMapSystem? _mapManagerCache;
+    private SharedMapSystem _mapManager => _mapManagerCache ??= IoCManager.Resolve<IEntityManager>().System<SharedMapSystem>();
     private readonly DecalPlacementSystem _placement;
     private readonly SharedTransformSystem _transform;
     private readonly SpriteSystem _sprite;
@@ -30,7 +31,7 @@ public sealed class DecalPlacementOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        var (decal, snap, rotation, color) = _placement.GetActiveDecal();
+        var (decal, snap, rotation, color, offset) = _placement.GetActiveDecal(); //DS-14
 
         if (decal == null)
             return;
@@ -59,6 +60,8 @@ public sealed class DecalPlacementOverlay : Overlay
         {
             localPos = localPos.Floored() + grid.TileSizeHalfVector;
         }
+
+        localPos += offset; //DS-14
 
         // Nothing uses snap cardinals so probably don't need preview?
         var aabb = Box2.UnitCentered.Translated(localPos);

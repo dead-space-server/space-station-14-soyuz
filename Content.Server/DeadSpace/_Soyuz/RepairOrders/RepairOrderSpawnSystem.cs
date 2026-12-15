@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Numerics;
 using System.Linq;
@@ -31,28 +31,29 @@ public enum RepairOrderSpawnFailure : byte
 /// <summary>
 /// Loads and places damaged repair grids without exposing a partially completed activation.
 /// </summary>
-public sealed class RepairOrderSpawnSystem : EntitySystem
+public sealed partial class RepairOrderSpawnSystem : EntitySystem
 {
     private const float MinimumSpawnDistance = 32f;
     private const float LateralOffset = 8f;
     private const int PlacementAttempts = 20;
     private static readonly ProtoId<SourcePortPrototype> DockStatusPort = "DockStatus";
     private static readonly ProtoId<SinkPortPrototype> RepairOrderDockPort = "RepairOrderDock";
+    private static readonly ProtoId<RepairDamageProfilePrototype> FallbackDamageProfile = "RepairDamageLight";
 
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly MapLoaderSystem _loader = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly DeviceLinkSystem _deviceLink = default!;
-    [Dependency] private readonly DockingSystem _docking = default!;
-    [Dependency] private readonly RepairOrderGridPlacementSystem _placement = default!;
-    [Dependency] private readonly ShuttleSystem _shuttle = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private MapLoaderSystem _loader = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private DeviceLinkSystem _deviceLink = default!;
+    [Dependency] private DockingSystem _docking = default!;
+    [Dependency] private RepairOrderGridPlacementSystem _placement = default!;
+    [Dependency] private ShuttleSystem _shuttle = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
-    [Dependency] private readonly RepairOrderDamageSystem _damage = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly Robust.Shared.Prototypes.IPrototypeManager _prototypes = default!;
+    [Dependency] private RepairOrderDamageSystem _damage = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private Robust.Shared.Prototypes.IPrototypeManager _prototypes = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -130,8 +131,19 @@ public sealed class RepairOrderSpawnSystem : EntitySystem
             loadedGridUid = damagedGrid.Owner;
             _metaData.SetEntityName(loadedGridUid, Loc.GetString(order.ObjectName));
             stageFailure = RepairOrderSpawnFailure.DamageFailed;
-            var profile = _prototypes.Index(order.DamageProfile);
-            var snapshot = _damage.Snapshot(damagedGrid, order);
+            if (!_prototypes.TryIndex(order.DamageProfile, out var profile) || !RepairDamageConfiguration.IsValid(profile) ||
+                !RepairDamageConfiguration.HasValidEvents(_prototypes, profile))
+            {
+                _sawmill.Warning($"{order.ID}: missing or invalid damage profile {order.DamageProfile}; trying {FallbackDamageProfile}.");
+                if (!_prototypes.TryIndex(FallbackDamageProfile, out profile) || !RepairDamageConfiguration.IsValid(profile) ||
+                    !RepairDamageConfiguration.HasValidEvents(_prototypes, profile))
+                {
+                    failure = RepairOrderSpawnFailure.DamageFailed;
+                    return false;
+                }
+            }
+            var values = _validation.GetValueCatalog();
+            var snapshot = _damage.Snapshot(damagedGrid, order, values);
             if (!_damage.TryGeneratePlan(snapshot, profile, offer.DamageSeed, out var plan, out var rejection))
             {
                 failure = RepairOrderSpawnFailure.DamageFailed;
@@ -141,7 +153,7 @@ public sealed class RepairOrderSpawnSystem : EntitySystem
             _damage.ApplyPlan(damagedGrid, snapshot, profile, plan);
             stageFailure = RepairOrderSpawnFailure.PrepareFailed;
             if (!_validation.TryPrepareSession(stationUid.Value, offer.RuntimeId, offer.Prototype,
-                    damagedGrid.Owner, out preparedActive))
+                    damagedGrid.Owner, out preparedActive, values))
             {
                 failure = RepairOrderSpawnFailure.PrepareFailed;
                 return false;

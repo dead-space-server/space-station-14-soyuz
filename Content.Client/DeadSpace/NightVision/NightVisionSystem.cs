@@ -10,13 +10,13 @@ using Robust.Client.Audio;
 
 namespace Content.Client.DeadSpace.NightVision;
 
-public sealed class NightVisionSystem : EntitySystem
+public sealed partial class NightVisionSystem : EntitySystem
 {
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IOverlayManager _overlayMan = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IOverlayManager _overlayMan = default!;
     [Dependency] ILightManager _lightManager = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private AudioSystem _audio = default!;
     private NightVisionOverlay _overlay = default!;
     public override void Initialize()
     {
@@ -63,6 +63,10 @@ public sealed class NightVisionSystem : EntitySystem
             return;
 
         args.Handled = true;
+
+        // DS14: the lavaland deep night keeps it off - not even switched on here for a moment.
+        if (!component.IsNightVision && HasComp<Content.Shared.DeadSpace.Lavaland.LavalandLightBlockedComponent>(uid))
+            return;
 
         component.ClientLastToggleTick = _timing.CurTick.Value;
         component.IsToggled = true;

@@ -1,3 +1,4 @@
+using Content.Shared.DeadSpace.TTS;
 using System.Linq;
 using Content.Server.Administration.Logs;
 using Content.Server.AlertLevel;
@@ -34,25 +35,25 @@ using Content.Shared.GameTicking; //DS14
 
 namespace Content.Server.Communications
 {
-    public sealed class CommunicationsConsoleSystem : EntitySystem
+    public sealed partial class CommunicationsConsoleSystem : EntitySystem
     {
-        [Dependency] private readonly AccessReaderSystem _accessReaderSystem = default!;
-        [Dependency] private readonly AlertLevelSystem _alertLevelSystem = default!;
-        [Dependency] private readonly ChatSystem _chatSystem = default!;
-        [Dependency] private readonly DeviceNetworkSystem _deviceNetworkSystem = default!;
-        [Dependency] private readonly EmergencyShuttleSystem _emergency = default!;
-        [Dependency] private readonly PopupSystem _popupSystem = default!;
-        [Dependency] private readonly RoundEndSystem _roundEndSystem = default!;
-        [Dependency] private readonly StationSystem _stationSystem = default!;
-        [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
-        [Dependency] private readonly IConfigurationManager _cfg = default!;
-        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-        [Dependency] private readonly EmagSystem _emag = default!; // DS14
-        [Dependency] private readonly IPrototypeManager _prototypeManager = default!; // DS14
+        [Dependency] private AccessReaderSystem _accessReaderSystem = default!;
+        [Dependency] private AlertLevelSystem _alertLevelSystem = default!;
+        [Dependency] private ChatSystem _chatSystem = default!;
+        [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
+        [Dependency] private EmergencyShuttleSystem _emergency = default!;
+        [Dependency] private PopupSystem _popupSystem = default!;
+        [Dependency] private RoundEndSystem _roundEndSystem = default!;
+        [Dependency] private StationSystem _stationSystem = default!;
+        [Dependency] private UserInterfaceSystem _uiSystem = default!;
+        [Dependency] private IConfigurationManager _cfg = default!;
+        [Dependency] private IAdminLogManager _adminLogger = default!;
+        [Dependency] private EmagSystem _emag = default!; // DS14
+        [Dependency] private IPrototypeManager _prototypeManager = default!; // DS14
         private const float UIUpdateInterval = 5.0f;
 
         // DS14-start
-        private const string DefaultEmagAnnouncementColor = "#b64444"; //DS14-Soyuz
+        private const string DefaultEmagAnnouncementColor = "#1d8bad";
         private static readonly ProtoId<SoundCollectionPrototype> EmagAnnouncementSounds = "EmagAnnouncementSounds";
         // DS14-end
 
@@ -232,6 +233,12 @@ namespace Content.Server.Communications
             if (!comp.CanShuttle)
                 return false;
 
+            //DS14-start
+            var stationUid = _stationSystem.GetOwningStation(comp.Owner);
+            if (stationUid != null && _alertLevelSystem.IsCallEvacBlocked(stationUid.Value))
+                return false;
+            //DS14-end
+
             // Calling shuttle checks
             if (_roundEndSystem.ExpectedCountdownEnd is null)
                 return true;
@@ -308,7 +315,7 @@ namespace Content.Server.Communications
                 languageId = languageComponent.SelectedLanguage;
 
             if (TryComp<TTSComponent>(message.Actor, out var tts))
-                voice = tts.VoicePrototypeId;
+                voice = TTSVoices.GetVoice(tts, _cfg.GetCVar(TTSProviderCVars.Provider)); // DS14
             // DS14-Languages-end
 
             if (comp.AnnounceSentBy)
@@ -330,7 +337,8 @@ namespace Content.Server.Communications
                 colorOverride:
                 comp.Color,
                 voice: voice,
-                languageId: languageId);
+                languageId: languageId, // DS14
+                ttsAuthor: message.Actor); // DS14
 
             _adminLogger.Add(LogType.Chat, LogImpact.Low, $"{ToPrettyString(message.Actor):player} has sent the following station announcement: {msg}");
 
@@ -584,7 +592,12 @@ namespace Content.Server.Communications
                 if (message.UseCustomTts)
                 {
                     voice = message.VoiceId?.Trim();
-                    if (string.IsNullOrEmpty(voice) || !_prototypeManager.HasIndex<TTSVoicePrototype>(voice))
+                    // DS14-start
+                    var invalidVoice = string.IsNullOrEmpty(voice) ||
+                        !_prototypeManager.TryIndex<TTSVoicePrototype>(voice, out var voicePrototype) ||
+                        voicePrototype.Provider != _cfg.GetCVar(TTSProviderCVars.Provider);
+                    // DS14-end
+                    if (invalidVoice) // DS14
                     {
                         SendEmagAccessState(uid, component, actor, error: EmagCommunicationsUiError.InvalidVoice);
                         return;
@@ -692,7 +705,7 @@ namespace Content.Server.Communications
             else if (!hex.StartsWith('#'))
                 hex = $"#{hex}";
 
-            return Color.TryFromHex(hex) is { } color
+            return Color.TryFromHex(hex, out var color)
                 ? (hex, color)
                 : (DefaultEmagAnnouncementColor, Color.FromHex(DefaultEmagAnnouncementColor));
         }

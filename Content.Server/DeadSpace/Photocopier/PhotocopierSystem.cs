@@ -24,20 +24,20 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace.Photocopier;
 
-public sealed class PhotocopierSystem : EntitySystem
+public sealed partial class PhotocopierSystem : EntitySystem
 {
-    [Dependency] private readonly ItemSlotsSystem _itemSlotsSystem = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] private readonly PopupSystem _popupSystem = default!;
-    [Dependency] private readonly PaperSystem _paperSystem = default!;
-    [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
-    [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IResourceManager _resourceManager = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly HandsSystem _hands = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private ItemSlotsSystem _itemSlotsSystem = default!;
+    [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private PopupSystem _popupSystem = default!;
+    [Dependency] private PaperSystem _paperSystem = default!;
+    [Dependency] private SharedAudioSystem _audioSystem = default!;
+    [Dependency] private UserInterfaceSystem _userInterface = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private IResourceManager _resourceManager = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private HandsSystem _hands = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     private const string PaperSlotId = "Paper";
 
@@ -245,6 +245,14 @@ public sealed class PhotocopierSystem : EntitySystem
 
     private void OnFormButtonPressed(EntityUid uid, PhotocopierComponent component, PhotocopierChoseFormMessage args)
     {
+        // Only an existing form: the id comes from the client.
+        if (!_proto.TryIndex(args.PaperworkForm, out var form))
+            return;
+
+        // And only of a category this photocopier offers (an emagged one offers them all), as the menu shows them.
+        if (!component.WasEmagged && component.AllowedFormCategories?.Contains(form.Category) != true)
+            return;
+
         component.ChosenPaper = args.PaperworkForm;
         UpdateUserInterface(uid, component);
     }
@@ -263,6 +271,10 @@ public sealed class PhotocopierSystem : EntitySystem
 
     private void OnPrintButtonPressed(EntityUid uid, PhotocopierComponent component, PhotocopierPrintMessage args)
     {
+        // The amount comes from the client: a negative one would add toner, a huge one would flood the print queue.
+        if (args.Amount < 1 || args.Amount > component.MaxCopiesPerPrint)
+            return;
+
         if (args.Amount > component.TonerLeft)
         {
             _popupSystem.PopupEntity(Loc.GetString("photocopier-popup-low-toner-amount"), uid, args.Actor);
@@ -283,10 +295,8 @@ public sealed class PhotocopierSystem : EntitySystem
         }
         else if (args.Mode == PhotocopierMode.Print)
         {
-            if (component.ChosenPaper is not { } form)
+            if (component.ChosenPaper is not { } form || !_proto.TryIndex(form, out var formPrototype))
                 return;
-
-            var formPrototype = _proto.Index(form);
 
             PrintForm(uid, args.Amount, formPrototype, component);
             _adminLogger.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(args.Actor):actor} start printing {args.Amount} copys of '{Loc.GetString(formPrototype.Name)}' on photocopier");
@@ -348,7 +358,7 @@ public sealed class PhotocopierSystem : EntitySystem
 
     private void PrintForm(EntityUid uid, int сopiesAmount, PaperworkFormPrototype formPrototype, PhotocopierComponent? component = null)
     {
-        if (!Resolve(uid, ref component))
+        if (!Resolve(uid, ref component) || !formPrototype.Listed)
             return;
 
         string text = _resourceManager.ContentFileReadText(formPrototype.Text).ReadToEnd();

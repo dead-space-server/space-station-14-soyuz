@@ -1,8 +1,8 @@
 using Content.Shared.Administration.Logs;
+using Content.Shared.DeadSpace.RCD; //DS-14
 using Content.Shared.Charges.Systems;
 using Content.Shared.Construction;
 using Content.Shared.Database;
-using Content.Shared.DeadSpace._Soyuz.Construction;
 using Content.Shared.DoAfter;
 using Content.Shared.Examine;
 using Content.Shared.Hands.EntitySystems;
@@ -29,26 +29,26 @@ using System.Linq;
 namespace Content.Shared.RCD.Systems;
 
 // DS14 - pre-v288 engine
-public sealed class RCDSystem : EntitySystem
+public sealed partial class RCDSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly ITileDefinitionManager _tileDefMan = default!;
-    [Dependency] private readonly FloorTileSystem _floors = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedChargesSystem _sharedCharges = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly TileSystem _tile = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
-    [Dependency] private readonly TileCenterCollisionSystem _tileCenterCollision = default!; // DS14-Soyuz
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private ITileDefinitionManager _tileDefMan = default!;
+    [Dependency] private FloorTileSystem _floors = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedChargesSystem _sharedCharges = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private TileSystem _tile = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private RcdBuildSiteSystem _sites = default!; //DS-14
 
     private readonly int _instantConstructionDelay = 0;
     private readonly EntProtoId _instantConstructionFx = "EffectRCDConstruct0";
@@ -89,18 +89,28 @@ public sealed class RCDSystem : EntitySystem
 
     private void OnMapInit(EntityUid uid, RCDComponent component, MapInitEvent args)
     {
+        InitializeDevice((uid, component));
+    }
+
+    // DS14-start
+    public void InitializeDevice(Entity<RCDComponent> ent)
+    {
+        if (_net.IsClient)
+            return;
+
         // On init, set the RCD to its first available recipe
-        if (component.AvailablePrototypes.Count > 0)
+        if (ent.Comp.AvailablePrototypes.Count > 0)
         {
-            component.ProtoId = component.AvailablePrototypes.ElementAt(0);
-            Dirty(uid, component);
+            ent.Comp.ProtoId = ent.Comp.AvailablePrototypes.ElementAt(0);
+            Dirty(ent);
 
             return;
         }
 
         // The RCD has no valid recipes somehow? Get rid of it
-        QueueDel(uid);
+        QueueDel(ent);
     }
+    // DS14-end
 
     private void OnRCDSystemMessage(EntityUid uid, RCDComponent component, RCDSystemMessage args)
     {
@@ -229,15 +239,37 @@ public sealed class RCDSystem : EntitySystem
 
         #endregion
 
+        // DS14-start
+        if (prototype.Mode != RcdMode.Deconstruct)
+        {
+            var constructionEffect = delay <= 0
+                ? component.InstantConstructionEffect
+                : component.ConstructionEffect;
+            effectPrototype = constructionEffect ?? effectPrototype;
+        }
+        // DS14-end
+
+        //DS-14 start
+        // A device with its own construction effect (the Architect's arm) keeps the old behaviour:
+        // its effect plays over the full delay and no build site is left behind.
+        var fullDelay = delay;
+        var deviceEffect = prototype.Mode != RcdMode.Deconstruct && component.ConstructionEffect != null;
+        if (delay > 0 && !deviceEffect)
+            delay = _sites.RemainingDelay(gridUid.Value, position, prototype, component.ConstructionDirection, target, delay);
+
+        EntityUid? effect = null;
+        if (fullDelay <= 0 || deviceEffect)
+            effect = Spawn(effectPrototype, _mapSystem.ToCenterCoordinates(tile, mapGrid));
+        //DS-14 end
+
         // Try to start the do after
-        var effect = Spawn(effectPrototype, _mapSystem.ToCenterCoordinates(tile, mapGrid));
         var ev = new RCDDoAfterEvent(
             GetNetCoordinates(location),
             GetNetEntity(gridUid.Value),
             component.ConstructionDirection,
             component.ProtoId,
             cost,
-            GetNetEntity(effect));
+            effect == null ? null : GetNetEntity(effect.Value));
         var doAfterArgs = new DoAfterArgs(EntityManager, user, delay, ev, uid, target: target, used: uid) // DS14
         {
             BreakOnDamage = true,
@@ -251,7 +283,16 @@ public sealed class RCDSystem : EntitySystem
         args.Handled = true;
 
         if (!_doAfter.TryStartDoAfter(doAfterArgs))
-            QueueDel(effect);
+        {
+            if (effect != null)
+                QueueDel(effect.Value);
+            return;
+        }
+
+        //DS-14 start
+        if (fullDelay > 0 && delay > 0 && !deviceEffect)
+            _sites.Begin(gridUid.Value, mapGrid, tile, position, prototype, component.ConstructionDirection, target, user, uid, fullDelay);
+        //DS-14 end
     }
 
     // DS14-start
@@ -326,7 +367,11 @@ public sealed class RCDSystem : EntitySystem
         {
             // Delete the effect entity if the do-after was cancelled (server-side only)
             if (_net.IsServer)
-                QueueDel(GetEntity(args.Effect));
+            {
+                if (args.Effect != null)
+                    QueueDel(GetEntity(args.Effect));
+                _sites.Pause(GetEntity(args.TargetGridId), GetCoordinates(args.Location), args.StartingProtoId, args.Direction, args.Target); //DS-14
+            }
             return;
         }
 
@@ -347,11 +392,13 @@ public sealed class RCDSystem : EntitySystem
         // Ensure the RCD operation is still valid
         if (!IsRCDOperationStillValid(uid, component, gridUid, mapGrid, tile, position, args.Direction, args.Target, args.User))
         {
+            _sites.Pause(gridUid, location, args.StartingProtoId, args.Direction, args.Target); //DS-14
             return;
         }
 
         // Finalize the operation (this should handle prediction properly)
         FinalizeRCDOperation(uid, component, gridUid, mapGrid, tile, position, args.Direction, args.Target, args.User);
+        _sites.Clear(gridUid, position, args.StartingProtoId, args.Direction, args.Target); //DS-14
 
         // Play audio and consume charges
         _audio.PlayPredicted(component.SuccessSound, uid, args.User);
@@ -566,15 +613,9 @@ public sealed class RCDSystem : EntitySystem
                     if (!fixture.Hard || fixture.CollisionLayer <= 0 || (fixture.CollisionLayer & (int)prototype.CollisionMask) == 0)
                         continue;
 
-                    var intersects = prototype.CollisionPolygon != null
-                        ? DoesCustomBoundsIntersectWithFixture(prototype.CollisionPolygon, component.ConstructionTransform, ent, fixture)
-                        : _tileCenterCollision.FixtureContainsTileCenter(
-                            (gridUid, mapGrid),
-                            position,
-                            ent,
-                            fixture);
-
-                    if (!intersects)
+                    // Continue if our custom collision bounds are not intersected
+                    if (prototype.CollisionPolygon != null &&
+                        !DoesCustomBoundsIntersectWithFixture(prototype.CollisionPolygon, component.ConstructionTransform, ent, fixture))
                         continue;
 
                     // Collision was detected
@@ -604,12 +645,7 @@ public sealed class RCDSystem : EntitySystem
             }
 
             // The tile has a structure sitting on it
-            // DS14-Soyuz
-            if (TryComp<MapGridComponent>(tile.GridUid, out var grid) &&
-                _tileCenterCollision.IsBlocked(
-                    (tile.GridUid, grid),
-                    tile.GridIndices,
-                    collisionMask: (int) CollisionGroup.Impassable))
+            if (_turf.IsTileBlocked(tile, CollisionGroup.MobMask))
             {
                 if (popMsgs)
                     _popup.PopupClient(Loc.GetString("rcd-component-tile-obstructed-message"), uid, user);

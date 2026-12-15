@@ -1,0 +1,416 @@
+- type: entity
+  id: MilitiaOperationCombatMedicineBottle
+  parent: [BaseChemistryBottleFilled, BaseSyndicateContraband]
+  name: флакон боевого регенератора
+  description: Препарат для лечения пулевых ранений и ожогов. На этикетке стоит маркировка полевой медицинской службы "Рассвета".
+  suffix: Деритрацин
+  components:
+  - type: Label
+    currentLabel: reagent-name-derytracine
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: Derytracine
+          Quantity: 30
+
+- type: entity
+  id: MilitiaOperationHemostaticBottle
+  parent: [BaseChemistryBottleFilled, BaseSyndicateContraband]
+  name: флакон кровезамещающей смеси
+  description: Полевая смесь для остановки кровотечения и восполнения крови. На этикетке указано - 10 единиц транексамовой кислоты и 20 единиц физраствора.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      drink:
+        maxVol: 30
+        reagents:
+        - ReagentId: TranexamicAcid
+          Quantity: 10
+        - ReagentId: Saline
+          Quantity: 20
+
+- type: entity
+  id: MilitiaOperationHemostaticHypospray
+  parent: SyndiHypo
+  name: кровоостанавливающий гипоспрей
+  description: Полевой гипоспрей с фильтром для физраствора и транексамовой кислоты.
+  components:
+  - type: Injector
+    reagentWhitelist: [TranexamicAcid, Saline]
+
+- type: entity
+  id: MilitiaOperationLaserRay
+  parent: RedMediumLaser
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicRaycast
+    maxDistance: 18
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 10
+
+- type: entity
+  id: WeaponAdvancedLaserMilitiaOperation
+  parent: WeaponAdvancedLaser
+  name: продвинутый лазерный пистолет "Рассвета"
+  description: Самозарядный лазерный пистолет, который оперативники Рассвета носят как запасное оружие.
+  components:
+  - type: Gun
+    fireRate: 2
+  - type: BatteryAmmoProvider
+    proto: MilitiaOperationLaserRay
+
+- type: entity
+  id: ClothingBackpackSatchelMilitiaOperations
+  parent: ClothingBackpackSatchelTaipan
+  name: полевая сумка "Рассвета"
+  description: Сумка с удлинённым оружейным отделением и карманом для запасного лазера.
+  components:
+  - type: Storage
+    grid:
+    - 0,0,1,3
+    - 2,1,2,3
+    - 4,0,10,3
+    - 12,1,12,3
+    - 13,0,14,3
+    - 16,0,17,1
+
+- type: militiaEquipment
+  id: MilitiaEquipmentBase
+  abstract: true
+  secondaryWeapon: WeaponAdvancedLaserMilitiaOperation
+  secondaryAmmo: MilitiaOperationLaserRay
+  equipment:
+    ears:
+    - ClothingHeadsetAltSyndicate
+    underwearb:
+    - ClothingUnderwearBottomBoxersSyndicateAgent
+    jumpsuit:
+    - ClothingUniformJumpsuitOperative
+    - ClothingUniformJumpsuitSyndieFormal
+    mask:
+    - ClothingMaskGasSyndicate
+    gloves:
+    - ClothingHandsGlovesCombat
+    back:
+    - ClothingBackpackSatchelMilitiaOperations
+    belt:
+    - ClothingBeltMilitaryWebbing
+    shoes:
+    - ClothingShoesBootsMagSyndie
+    - ClothingShoesBootsCombat
+    id:
+    - SyndiPDA
+    eyes:
+    - ClothingEyesHudSyndicate
+  magazineVariants:
+    MagazineGurza:
+    - MagazineGurza
+    - MagazinePistolHighCapacityincendiary
+    - MagazinePistolHighCapacityUranium
+    - MagazinePistolTungsten
+    MagazineEagle:
+    - MagazineEagle
+    - MagazineEagleAP
+    MagazineEagleGold:
+    - MagazineEagleGold
+    - MagazineEagleAP
+    MagazinePistolSubMachineGun:
+    - MagazinePistolSubMachineGun
+    - MagazinePistolSubMachineGunIncendiary
+    - MagazinePistolSubMachineGunUranium
+    - MagazinePistolSubMachineGunTungsten
+    - MagazinePistolSubMachineGunExtended
+    - MagazinePistolSubMachineGunExtendedIncendiary
+    - MagazinePistolSubMachineGunExtendedUranium
+    MagazineCaselessRifle:
+    - MagazineCaselessRifleIncendiary
+    - MagazineCaselessRifleUranium
+    - MagazineCaselessRifleBurn
+    MagazineRifle:
+    - MagazineRifle
+    - MagazineRifleIncendiary
+    - MagazineRifleUranium
+    - MagazineRifleTungsten
+    - ADTExtMagazineRifle
+    - ADTExtMagazineRifleIncendiary
+    - ADTExtMagazineRifleUranium
+    ADTExtMagazineRifle:
+    - ADTExtMagazineRifle
+    - ADTExtMagazineRifleIncendiary
+    - ADTExtMagazineRifleUranium
+    - MagazineRifle
+    - MagazineRifleIncendiary
+    - MagazineRifleUranium
+    - MagazineRifleTungsten
+    MagazineCarbineSKS:
+    - MagazineCarbineSKS
+    - MagazineCarbineSKSIncendiary
+    - MagazineCarbineSKSUranium
+    MagazineR17:
+    - MagazineR17
+    - MagazineR17Incendiary
+    - MagazineR17Uranium
+    MagazineLightRifle:
+    - MagazineLightRifle
+    - MagazineLightRifleIncendiary
+    - MagazineLightRifleUranium
+    - MagazineLightRifleTungsten
+    - MagazineLightRifleExtended
+    MagazineHristov:
+    - MagazineHristov
+    - MagazineHristovAP
+    MagazineRifleASH:
+    - MagazineRifleASH
+    - MagazineRifleASHMagnumAP
+    MagazineLightRifleAsVal:
+    - MagazineLightRifleAsVal
+    - MagazineLightRifleAsValIncendiary
+    - MagazineLightRifleAsValUranium
+    - MagazineLightRifleAsValTungsten
+  meleeWeapons:
+  - EnergySword
+  supplies:
+  - Crowbar
+  - MedicatedSuture
+  - RegenerativeMesh
+  reloadTime: 2.5s
+  grenades:
+  - ExGrenade
+  - GrenadeFlashBang
+  minimumGrenades: 2
+  maximumGrenades: 3
+
+- type: militiaEquipment
+  id: MilitiaEquipmentScout
+  parent: MilitiaEquipmentBase
+  protection:
+  - suit: ClothingOuterHardsuitSyndie
+    helmet: ClothingHeadHelmetHardsuitSyndie
+  - suit: ClothingOuterHardsuitSyndieElite
+    helmet: ClothingHeadHelmetHardsuitSyndieElite
+  - suit: ClothingOuterHardsuitAgentForestGhost
+    helmet: ClothingHeadHelmetHardsuitAgentForestGhost
+  - suit: ClothingOuterArmorRaid
+    helmet: ClothingHeadHelmetRaid
+  - suit: ClothingOuterHardsuitTaipanRecruit
+    helmet: ClothingHeadHelmetHardsuitTaipanRecruit
+  weapons:
+  - weapon: WeaponPistolGurza
+    magazine: MagazineGurza
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponPistolDesertEagle
+    weight: 0.35
+    magazine: MagazineEagle
+    minimumMagazines: 1
+    maximumMagazines: 1
+  - weapon: WeaponPistolGoldDesertEagle
+    weight: 0.15
+    magazine: MagazineEagleGold
+    minimumMagazines: 1
+    maximumMagazines: 1
+  - weapon: WeaponSubMachineGunC20r
+    magazine: MagazinePistolSubMachineGun
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponCarbineSKS
+    magazine: MagazineCarbineSKS
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponSniperR17
+    magazine: MagazineR17
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRiflehkg3a1
+    magazine: MagazineCarbineSKS
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRifleAsValSoyuz
+    magazine: MagazineLightRifleAsVal
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRifleSG336
+    magazine: MagazineLightRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRifleAEK
+    magazine: MagazineLightRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
+
+- type: militiaEquipment
+  id: MilitiaEquipmentAssault
+  parent: MilitiaEquipmentBase
+  protection:
+  - suit: ClothingOuterHardsuitSyndie
+    helmet: ClothingHeadHelmetHardsuitSyndie
+  - suit: ClothingOuterHardsuitSyndieElite
+    helmet: ClothingHeadHelmetHardsuitSyndieElite
+  - suit: ClothingOuterHardsuitAgentForestGhost
+    helmet: ClothingHeadHelmetHardsuitAgentForestGhost
+  - suit: ClothingOuterArmorRaid
+    helmet: ClothingHeadHelmetRaid
+  - suit: ClothingOuterHardsuitTaipanRecruit
+    helmet: ClothingHeadHelmetHardsuitTaipanRecruit
+  - suit: ADTClothingOuterHardsuitCybersunBodyGuard
+    helmet: ADTClothingHeadHelmetHardsuitCybersunBodyGuard
+  weapons:
+  - weapon: WeaponSubMachineGunC20r
+    magazine: MagazinePistolSubMachineGun
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRifleM90GrenadeLauncher
+    magazine: MagazineRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRifleAk
+    magazine: MagazineLightRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRifleXC67
+    magazine: ADTExtMagazineRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponCarbineSKS
+    magazine: MagazineCarbineSKS
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRiflehkg3a1
+    magazine: MagazineCarbineSKS
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRifleASH12
+    magazine: MagazineRifleASH
+    minimumMagazines: 4
+    maximumMagazines: 4
+
+- type: militiaEquipment
+  id: MilitiaEquipmentGuard
+  parent: MilitiaEquipmentBase
+  protection:
+  - suit: ClothingOuterHardsuitSyndieElite
+    helmet: ClothingHeadHelmetHardsuitSyndieElite
+  - suit: ClothingOuterHardsuitSyndieCommander
+    helmet: ClothingHeadHelmetHardsuitSyndieCommander
+  - suit: ClothingOuterHardsuitJuggernaut
+    helmet: ClothingHeadHelmetHardsuitCybersun
+  - suit: ADTClothingOuterHardsuitCybersunBodyGuard
+    helmet: ADTClothingHeadHelmetHardsuitCybersunBodyGuard
+  - suit: ClothingOuterArmorRaid
+    helmet: ClothingHeadHelmetRaid
+  weapons:
+  - weapon: WeaponLightMachineGunL6
+    magazine: MagazineLightRifleBox
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponSniperR17
+    magazine: MagazineR17
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponSniperHristov
+    magazine: MagazineHristov
+    minimumMagazines: 2
+    maximumMagazines: 2
+  - weapon: WeaponRifleASH12
+    magazine: MagazineRifleASH
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponLightMachineGunRPL20
+    magazine: MagazineRPL20
+    minimumMagazines: 4
+    maximumMagazines: 4
+  reloadTime: 3.5s
+
+- type: militiaEquipment
+  id: MilitiaEquipmentSaboteur
+  parent: MilitiaEquipmentBase
+  protection:
+  - suit: ClothingOuterHardsuitSyndie
+    helmet: ClothingHeadHelmetHardsuitSyndie
+  - suit: ClothingOuterHardsuitSyndieElite
+    helmet: ClothingHeadHelmetHardsuitSyndieElite
+  - suit: ClothingOuterHardsuitAgentForestGhost
+    helmet: ClothingHeadHelmetHardsuitAgentForestGhost
+  - suit: ClothingOuterArmorRaid
+    helmet: ClothingHeadHelmetRaid
+  - suit: ClothingOuterHardsuitTaipanRecruit
+    helmet: ClothingHeadHelmetHardsuitTaipanRecruit
+  weapons:
+  - weapon: WeaponPistolGurza
+    magazine: MagazineGurza
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponPistolDesertEagle
+    magazine: MagazineEagle
+    minimumMagazines: 1
+    maximumMagazines: 1
+  - weapon: WeaponSubMachineGunC20r
+    magazine: MagazinePistolSubMachineGun
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponVeresk
+    magazine: MagazineCaselessRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRifleXC67
+    magazine: ADTExtMagazineRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponCarbineSKS
+    magazine: MagazineCarbineSKS
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponSniperR17
+    magazine: MagazineR17
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponRifleM90GrenadeLauncher
+    magazine: MagazineRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
+
+- type: militiaEquipment
+  id: MilitiaEquipmentMedic
+  parent: MilitiaEquipmentBase
+  protection:
+  - suit: ClothingOuterHardsuitSyndieMedic
+    helmet: ClothingHeadHelmetHardsuitSyndieMedic
+  - suit: ClothingOuterHardsuitTaipanParamedic
+    helmet: ClothingHeadHelmetHardsuitTaipanParamedic
+  - suit: ClothingOuterHardsuitSyndieElite
+    helmet: ClothingHeadHelmetHardsuitSyndieElite
+  weapons:
+  - weapon: WeaponPistolGurza
+    magazine: MagazineGurza
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponPistolDesertEagle
+    magazine: MagazineEagle
+    minimumMagazines: 1
+    maximumMagazines: 1
+  - weapon: WeaponSubMachineGunC20r
+    magazine: MagazinePistolSubMachineGun
+    minimumMagazines: 4
+    maximumMagazines: 4
+  - weapon: WeaponVeresk
+    magazine: MagazineCaselessRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
+  supplies:
+  - Crowbar
+  - MilitiaOperationHemostaticHypospray
+  - SyndiHypo
+  - ChemistryBottleOmnizine
+  - ChemistryBottleOmnizine
+  - ChemistryBottleOmnizine
+  - MilitiaOperationCombatMedicineBottle
+  - MilitiaOperationHemostaticBottle
+  - MilitiaOperationHemostaticBottle
+  - MedicatedSuture
+  - MedicatedSuture
+  - RegenerativeMesh
+  - RegenerativeMesh

@@ -12,13 +12,13 @@
     speedModifier: 2
   - type: MultipleTool
     entries:
-    - behavior: Screwing
+    - behavior: [ Screwing ]
       sprite:
         sprite: _DeadSpace/_Soyuz/Objects/Tools/RepairOrders/repair_crew_drill.rsi
         state: drill_screw
       useSound: /Audio/Items/drill_use.ogg
       changeSound: /Audio/Items/change_drill.ogg
-    - behavior: Anchoring
+    - behavior: [ Anchoring ]
       sprite:
         sprite: _DeadSpace/_Soyuz/Objects/Tools/RepairOrders/repair_crew_drill.rsi
         state: drill_bolt
@@ -56,13 +56,13 @@
     speedModifier: 2.25
   - type: MultipleTool
     entries:
-    - behavior: Prying
+    - behavior: [ Prying ]
       sprite:
         sprite: _DeadSpace/_Soyuz/Objects/Tools/RepairOrders/repair_crew_jaws.rsi
         state: jaws_pry
       useSound: /Audio/Items/jaws_pry.ogg
       changeSound: /Audio/Items/change_jaws.ogg
-    - behavior: Cutting
+    - behavior: [ Cutting ]
       sprite:
         sprite: _DeadSpace/_Soyuz/Objects/Tools/RepairOrders/repair_crew_jaws.rsi
         state: jaws_cutter
@@ -140,7 +140,7 @@
   parent: ClothingNeckBase
   id: ClothingNeckCloakRepairRestorer
   name: repair crew commendation cloak
-  description: A personalized cloak awarded for distinguished service in the repair crew, with a built-in warm-white light.
+  description: A personalized cloak awarded for distinguished service in the repair crew.
   components:
   - type: Sprite
     sprite: _DeadSpace/_Soyuz/Clothing/Neck/Cloaks/repair_restorer.rsi
@@ -149,15 +149,21 @@
   - type: Item
     sprite: _DeadSpace/_Soyuz/Clothing/Neck/Cloaks/repair_restorer.rsi
   - type: RepairOrderKeepsake
-  - type: ItemToggle
-    verbToggleOn: repair-orders-keepsake-light-on
-    verbToggleOff: repair-orders-keepsake-light-off
-  - type: ItemTogglePointLight
-  - type: PointLight
-    enabled: false
-    radius: 6
-    energy: 3
-    color: "#FFE6CC"
+
+- type: entity
+  parent: BaseFlatpack
+  id: RepairOrderAutolatheFlatpack
+  name: autolathe flatpack
+  description: A flatpack used for constructing an autolathe.
+  components:
+  - type: Flatpack
+    entity: Autolathe
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#EFB341"
+    - state: icon-default
 
 - type: entity
   parent: BaseFlatpack
@@ -300,8 +306,7 @@
         - id: AirAlarmElectronics
           amount: 2
 
-# Ported visually from DeltaV PR #5846. These variants intentionally use only ordinary Storage:
-# no magnet pickup, toggle, research, recipes, lathe or cargo acquisition is registered.
+# Ported visually from DeltaV PR #5846.
 - type: entity
   parent: BaseStorageItem
   id: ConstructionBag
@@ -387,6 +392,9 @@
     state: icon
   - type: Clothing
     sprite: _DeadSpace/_Soyuz/Clothing/Shoes/Boots/repair_crew_magboots.rsi
+  - type: HideLayerClothing
+    hiddenBy:
+      outerClothing: [ClothingOuterHardsuitRepairOrderEngineer]
   - type: ClothingSpeedModifier
     walkModifier: 1.05
     sprintModifier: 1.05

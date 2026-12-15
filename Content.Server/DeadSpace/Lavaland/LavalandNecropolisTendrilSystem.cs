@@ -4,6 +4,8 @@ using Content.Server.Parallax;
 using Content.Server.Tiles;
 using Content.Shared.Chasm;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
+using Content.Shared.DeadSpace.Lavaland.Components;
 using Content.Shared.Destructible;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
@@ -19,16 +21,19 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace.Lavaland;
 
-public sealed class LavalandNecropolisTendrilSystem : EntitySystem
+public sealed partial class LavalandNecropolisTendrilSystem : EntitySystem
 {
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly BiomeSystem _biome = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private LavalandFaunaRaidSystem _raid = default!;
+    [Dependency] private BiomeSystem _biome = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private TurfSystem _turf = default!;
+
+    private const int MaxSpawnsPerTick = 2;
 
     private readonly List<(Vector2i Index, Tile Tile)> _reservedTiles = new();
     private readonly List<Vector2i> _spawnTiles = new();
@@ -39,6 +44,7 @@ public sealed class LavalandNecropolisTendrilSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<LavalandNecropolisTendrilComponent, MapInitEvent>(OnTendrilMapInit);
+        SubscribeLocalEvent<LavalandNecropolisTendrilComponent, BeforeDamageChangedEvent>(OnTendrilBeforeDamage);
         SubscribeLocalEvent<LavalandNecropolisTendrilComponent, DestructionEventArgs>(OnTendrilDestroyed);
         SubscribeLocalEvent<LavalandTendrilCollapseComponent, MapInitEvent>(OnCollapseMapInit);
     }
@@ -48,6 +54,7 @@ public sealed class LavalandNecropolisTendrilSystem : EntitySystem
         base.Update(frameTime);
 
         var now = _timing.CurTime;
+        var spawns = 0;
         var tendrilQuery = EntityQueryEnumerator<LavalandNecropolisTendrilComponent, TransformComponent>();
         while (tendrilQuery.MoveNext(out var uid, out var tendril, out var xform))
         {
@@ -56,6 +63,9 @@ public sealed class LavalandNecropolisTendrilSystem : EntitySystem
             {
                 continue;
             }
+
+            if (spawns++ >= MaxSpawnsPerTick)
+                break;
 
             tendril.NextSpawnTime = now + ClampInterval(tendril.SpawnInterval);
             SpawnMob((uid, tendril, xform));
@@ -74,9 +84,32 @@ public sealed class LavalandNecropolisTendrilSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Its own fauna (and any other) don't break tendrils, smashing their way to the outpost - with their claws,
+    /// their shots or what they throw. A raid's tendril takes no damage from nobody in particular either.
+    /// </summary>
+    private void OnTendrilBeforeDamage(Entity<LavalandNecropolisTendrilComponent> ent, ref BeforeDamageChangedEvent args)
+    {
+        if (args.Origin is not { } origin)
+        {
+            if (HasComp<LavalandRaidTendrilComponent>(ent))
+                args.Cancelled = true;
+            return;
+        }
+
+        // A shot or a thrown thing counts as whoever sent it.
+        if (TryComp<Content.Shared.Projectiles.ProjectileComponent>(origin, out var projectile) && projectile.Shooter is { } shooter)
+            origin = shooter;
+        else if (TryComp<Content.Shared.Throwing.ThrownItemComponent>(origin, out var thrown) && thrown.Thrower is { } thrower)
+            origin = thrower;
+
+        if (HasComp<LavalandFaunaComponent>(origin))
+            args.Cancelled = true;
+    }
+
     private void OnTendrilMapInit(Entity<LavalandNecropolisTendrilComponent> ent, ref MapInitEvent args)
     {
-        ent.Comp.NextSpawnTime = _timing.CurTime + ClampInterval(ent.Comp.SpawnInterval);
+        ent.Comp.NextSpawnTime = _timing.CurTime + ClampInterval(ent.Comp.SpawnInterval) * _random.NextDouble();
         ClearTerrainAround(ent.Owner, ent.Comp.ClearRadius);
     }
 
@@ -116,6 +149,10 @@ public sealed class LavalandNecropolisTendrilSystem : EntitySystem
         var prototype = _random.Pick(ent.Comp1.SpawnPrototypes);
         var spawned = Spawn(prototype.Id, coordinates);
         ent.Comp1.ActiveMobs.Add(spawned);
+
+        // A raid tendril sends its fauna at the outpost.
+        if (HasComp<LavalandRaidTendrilComponent>(ent))
+            _raid.MakeRaider(spawned);
     }
 
     private bool TryGetMobSpawnCoordinates(

@@ -1,3 +1,4 @@
+# Plastitanium
 - type: construction
   id: TitaniumGirder
   graph: TitaniumGirder
@@ -671,9 +672,5 @@
   conditions:
     - !type:TileNotBlocked
       failIfSpace: false
-    - !type:TileType
-      targets:
-        - Lattice
-        - Plating
   objectType: Structure
   placementMode: SnapgridCenter

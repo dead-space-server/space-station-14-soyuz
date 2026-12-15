@@ -4,21 +4,37 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.Weapons.Marker;
 
-public sealed class DamageMarkerSystem : SharedDamageMarkerSystem
+public sealed partial class DamageMarkerSystem : SharedDamageMarkerSystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<DamageMarkerComponent, ComponentStartup>(OnMarkerStartup);
+        SubscribeLocalEvent<DamageMarkerComponent, AfterAutoHandleStateEvent>(OnMarkerAutoHandleState); // DS14
         SubscribeLocalEvent<DamageMarkerComponent, ComponentShutdown>(OnMarkerShutdown);
     }
 
     private void OnMarkerStartup(EntityUid uid, DamageMarkerComponent component, ComponentStartup args)
     {
-        if (!_timing.ApplyingState || component.Effect == null || !TryComp<SpriteComponent>(uid, out var sprite))
+        // DS14-start
+        if (!_timing.ApplyingState)
+            return;
+
+        ApplyMarkerSprite(uid, component);
+    }
+
+    private void OnMarkerAutoHandleState(EntityUid uid, DamageMarkerComponent component, ref AfterAutoHandleStateEvent args)
+    {
+        ApplyMarkerSprite(uid, component);
+    }
+
+    private void ApplyMarkerSprite(EntityUid uid, DamageMarkerComponent component)
+    {
+        if (component.Effect == null || !TryComp<SpriteComponent>(uid, out var sprite))
+        // DS14-end
             return;
 
         var layer = _sprite.LayerMapReserve((uid, sprite), DamageMarkerKey.Key);

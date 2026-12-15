@@ -42,34 +42,36 @@ using Content.Shared.Chat;
 using Content.Shared.Damage.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Temperature.Components;
+using Content.Shared.DeadSpace._Soyuz.Nutrition; // DS14-Soyuz
 
 namespace Content.Server.Kitchen.EntitySystems
 {
-    public sealed class MicrowaveSystem : EntitySystem
+    public sealed partial class MicrowaveSystem : EntitySystem
     {
-        [Dependency] private readonly BodySystem _bodySystem = default!;
-        [Dependency] private readonly DeviceLinkSystem _deviceLink = default!;
-        [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
-        [Dependency] private readonly PowerReceiverSystem _power = default!;
-        [Dependency] private readonly RecipeManager _recipeManager = default!;
-        [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-        [Dependency] private readonly SharedAudioSystem _audio = default!;
-        [Dependency] private readonly LightningSystem _lightning = default!;
-        [Dependency] private readonly IRobustRandom _random = default!;
-        [Dependency] private readonly IGameTiming _gameTiming = default!;
-        [Dependency] private readonly ExplosionSystem _explosion = default!;
-        [Dependency] private readonly SharedContainerSystem _container = default!;
-        [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-        [Dependency] private readonly TagSystem _tag = default!;
-        [Dependency] private readonly TemperatureSystem _temperature = default!;
-        [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
-        [Dependency] private readonly HandsSystem _handsSystem = default!;
-        [Dependency] private readonly SharedItemSystem _item = default!;
-        [Dependency] private readonly SharedStackSystem _stack = default!;
-        [Dependency] private readonly IPrototypeManager _prototype = default!;
-        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-        [Dependency] private readonly SharedSuicideSystem _suicide = default!;
-        [Dependency] private readonly SharedPowerStateSystem _powerState = default!;
+        [Dependency] private BodySystem _bodySystem = default!;
+        [Dependency] private DeviceLinkSystem _deviceLink = default!;
+        [Dependency] private SharedPopupSystem _popupSystem = default!;
+        [Dependency] private PowerReceiverSystem _power = default!;
+        [Dependency] private RecipeManager _recipeManager = default!;
+        [Dependency] private SharedAppearanceSystem _appearance = default!;
+        [Dependency] private SharedAudioSystem _audio = default!;
+        [Dependency] private LightningSystem _lightning = default!;
+        [Dependency] private IRobustRandom _random = default!;
+        [Dependency] private IGameTiming _gameTiming = default!;
+        [Dependency] private ExplosionSystem _explosion = default!;
+        [Dependency] private SharedContainerSystem _container = default!;
+        [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+        [Dependency] private TagSystem _tag = default!;
+        [Dependency] private TemperatureSystem _temperature = default!;
+        [Dependency] private UserInterfaceSystem _userInterface = default!;
+        [Dependency] private HandsSystem _handsSystem = default!;
+        [Dependency] private SharedItemSystem _item = default!;
+        [Dependency] private SharedStackSystem _stack = default!;
+        [Dependency] private IPrototypeManager _prototype = default!;
+        [Dependency] private IAdminLogManager _adminLogger = default!;
+        [Dependency] private SharedSuicideSystem _suicide = default!;
+        [Dependency] private SharedPowerStateSystem _powerState = default!;
+        [Dependency] private SoyFoodSystem _soyFood = default!; // DS14-Soyuz
 
         private static readonly EntProtoId MalfunctionSpark = "Spark";
 
@@ -198,8 +200,34 @@ namespace Content.Server.Kitchen.EntitySystems
             }
         }
 
-        private void SubtractContents(MicrowaveComponent component, FoodRecipePrototype recipe)
+        // DS14-Soyuz-start
+        private string? GetIngredientId(EntityUid item)
         {
+            return TryComp<StackComponent>(item, out var stack)
+                ? _prototype.Index(stack.StackTypeId).Spawn
+                : _soyFood.GetIngredientId(item);
+        }
+
+        private bool TrySubtractContents(MicrowaveComponent component, FoodRecipePrototype recipe, out SoyFoodOrigin origin)
+        {
+            origin = default;
+            var solids = new Dictionary<string, int>();
+            var reagents = new Dictionary<string, FixedPoint2>();
+            foreach (var item in component.Storage.ContainedEntities)
+            {
+                if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item))
+                    return false;
+                if (GetIngredientId(item) is { } id)
+                    solids[id] = solids.GetValueOrDefault(id) + (TryComp<StackComponent>(item, out var stack) ? stack.Count : 1);
+                if (!_solutionContainer.TryGetDrainableSolution(item, out _, out var solution))
+                    continue;
+                foreach (var (reagent, quantity) in solution.Contents)
+                    reagents[reagent.Prototype] = reagents.GetValueOrDefault(reagent.Prototype) + quantity;
+            }
+            if (CanSatisfyRecipe(component, recipe, solids, reagents).Item2 <= 0)
+                return false;
+        // DS14-Soyuz-end
+
             // TODO Turn recipe.IngredientsReagents into a ReagentQuantity[]
 
             var totalReagentsToRemove = new Dictionary<string, FixedPoint2>(recipe.IngredientsReagents);
@@ -261,25 +289,22 @@ namespace Content.Server.Kitchen.EntitySystems
                             continue;
                         }
 
-                        if (stackComp is not null)
-                        {
-                            if (stackComp.Count == 1)
-                            {
-                                _container.Remove(item, component.Storage);
-                            }
-                            _stack.ReduceCount((item, stackComp), 1);
-                            break;
-                        }
-                        else
+                        origin = origin.Merge(_soyFood.GetOrigin(item));
+                        if (stackComp != null && stackComp.Count == 1)
                         {
                             _container.Remove(item, component.Storage);
-                            Del(item);
-                            break;
                         }
+                        if (stackComp != null)
+                        {
+                            _stack.ReduceCount((item, stackComp), 1);
+                        }
+                        break;
                     }
                 }
             }
+            return true;
         }
+        // DS14-Soyuz-end
 
         private void OnInit(Entity<MicrowaveComponent> ent, ref ComponentInit args)
         {
@@ -586,9 +611,9 @@ namespace Content.Server.Kitchen.EntitySystems
                 }
                 else
                 {
-                    var metaData = MetaData(item); //this simply begs for cooking refactor
-                    if (metaData.EntityPrototype is not null)
-                        solidID = metaData.EntityPrototype.ID;
+                    // DS14-Soyuz-start
+                    solidID = _soyFood.GetIngredientId(item);
+                    // DS14-Soyuz-end
                 }
 
                 if (solidID is null)
@@ -707,8 +732,12 @@ namespace Content.Server.Kitchen.EntitySystems
                     var coords = Transform(uid).Coordinates;
                     for (var i = 0; i < active.PortionedRecipe.Item2; i++)
                     {
-                        SubtractContents(microwave, active.PortionedRecipe.Item1);
-                        Spawn(active.PortionedRecipe.Item1.Result, coords);
+                        // DS14-Soyuz-start
+                        if (!TrySubtractContents(microwave, active.PortionedRecipe.Item1, out var origin))
+                            break;
+                        var result = Spawn(active.PortionedRecipe.Item1.Result, coords);
+                        _soyFood.Apply(result, origin, true);
+                        // DS14-Soyuz-end
                     }
                 }
 

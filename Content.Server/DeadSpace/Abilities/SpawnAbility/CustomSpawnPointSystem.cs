@@ -9,20 +9,26 @@ using Content.Shared.Physics;
 using Robust.Shared.Map;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Content.Shared.DeadSpace.EntityPanel;
 using Content.Shared.Mobs.Components;
 
 namespace Content.Server.DeadSpace.Abilities.SpawnAbility;
 
-public sealed class CustomSpawnPointSystem : EntitySystem
+public sealed partial class CustomSpawnPointSystem : EntitySystem
 {
-    [Dependency] private readonly PopupSystem _popupSystem = default!;
-    [Dependency] private readonly SharedActionsSystem _actionsSystem = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private PopupSystem _popupSystem = default!;
+    [Dependency] private SharedActionsSystem _actionsSystem = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+
+    /// <summary>
+    /// Those the server has just shown the menu to, through their own action: only they may pick, and only once.
+    /// </summary>
+    private readonly HashSet<EntityUid> _awaitingSelection = new();
 
     public override void Initialize()
     {
@@ -65,20 +71,28 @@ public sealed class CustomSpawnPointSystem : EntitySystem
 
             ev.Prototypes.Sort();
             RaiseNetworkEvent(ev, actorComponent.PlayerSession);
+            _awaitingSelection.Add(uid);
         }
 
         args.Handled = true;
     }
 
-    private void OnSelectEntity(SelectEntityEvent msg)
+    private void OnSelectEntity(SelectEntityEvent msg, EntitySessionEventArgs args)
     {
-        if (msg.IsUseSpawnPointSystem)
+        if (!msg.IsUseSpawnPointSystem)
+            return;
+
+        // The client names neither whom nor what freely: its own body, the menu it was shown, one of its options.
+        if (args.SenderSession.AttachedEntity is not { Valid: true } uid ||
+            uid.Id != msg.Target ||
+            !TryComp<CustomSpawnPointComponent>(uid, out var customSpawnPointComponent) ||
+            !_awaitingSelection.Remove(uid) ||
+            !customSpawnPointComponent.SpawnedEntities.Contains(new EntProtoId(msg.PrototypeId)))
         {
-            if (TryComp<CustomSpawnPointComponent>(new EntityUid(msg.Target), out var CustomSpawnPointComponent))
-            {
-                CustomSpawnPointComponent.SelectEntity = msg.PrototypeId;
-            }
+            return;
         }
+
+        customSpawnPointComponent.SelectEntity = msg.PrototypeId;
     }
     private void OnSpawnPointAction(EntityUid uid, CustomSpawnPointComponent component, SpawnPointActionEvent args)
     {

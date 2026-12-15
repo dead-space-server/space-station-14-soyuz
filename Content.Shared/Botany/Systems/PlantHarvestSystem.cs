@@ -19,7 +19,7 @@ public sealed partial class PlantHarvestSystem : EntitySystem
     {
         base.Initialize();
 
-        // DS14-Soyuz: tray hand-harvesting subscription removed; tray interaction opens its UI.
+        SubscribeLocalEvent<PlantTrayComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<PlantHolderComponent, PlantGrowEvent>(OnPlantGrow);
         SubscribeLocalEvent<PlantHolderComponent, InteractHandEvent>(OnInteractHand);
         SubscribeLocalEvent<PlantHolderComponent, DoHarvestEvent>(OnHandledDoHarvest);
@@ -32,12 +32,12 @@ public sealed partial class PlantHarvestSystem : EntitySystem
     // DS14-end
 
     // DS14-start
-    [Dependency] private readonly BotanySystem _botany = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly PlantSystem _plant = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly PlantHolderSystem _plantHolder = default!;
-    // DS14-Soyuz: PlantTraySystem dependency removed with the tray hand-harvesting handler.
+    [Dependency] private BotanySystem _botany = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private PlantSystem _plant = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private PlantHolderSystem _plantHolder = default!;
+    [Dependency] private PlantTraySystem _plantTray = default!;
 
     private EntityQuery<PlantHolderComponent> _holderQuery;
     private EntityQuery<PlantHarvestComponent> _harvestQuery;
@@ -45,7 +45,23 @@ public sealed partial class PlantHarvestSystem : EntitySystem
     private EntityQuery<PlantDataComponent> _dataQuery;
     // DS14-end
 
-    // DS14-Soyuz: tray OnInteractHand handler removed; plant harvesting remains unchanged.
+    private void OnInteractHand(Entity<PlantTrayComponent> ent, ref InteractHandEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        if (!_plantTray.TryGetPlant(ent.AsNullable(), out var plantUid)
+            // DS14-start
+            || !_holderQuery.TryComp(plantUid, out var holder)
+            || !holder.ReadyForHarvest)
+            // DS14-end
+            return;
+
+        // TODO: Remove this once trays have a proper UI.
+        TryHandleHarvest(plantUid.Value, args.User);
+        args.Handled = true;
+    }
+
     private void OnPlantGrow(Entity<PlantHolderComponent> ent, ref PlantGrowEvent args) // DS14
     {
         // DS14-start

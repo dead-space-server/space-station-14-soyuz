@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Power.Components;
@@ -6,9 +6,9 @@ using Content.Shared.Atmos;
 
 namespace Content.Server.DeadSpace._Soyuz.Atmos;
 
-public sealed class SoyuzImpulseSystem : EntitySystem
+public sealed partial class SoyuzImpulseSystem : EntitySystem
 {
-    [Dependency] private readonly AtmosphereSystem _atmos = default!;
+    [Dependency] private AtmosphereSystem _atmos = default!;
 
     private readonly Dictionary<EntityUid, PowerSupplierComponent> _suppliers = new();
     private float _elapsed;
@@ -23,7 +23,6 @@ public sealed class SoyuzImpulseSystem : EntitySystem
         _suppliers[uid] = component;
     }
 
-    // Called by PowerNetSystem's existing shutdown subscription, before freeing the network supply.
     public void RemoveSupplier(EntityUid uid, PowerSupplierComponent component)
     {
         _suppliers.Remove(uid);

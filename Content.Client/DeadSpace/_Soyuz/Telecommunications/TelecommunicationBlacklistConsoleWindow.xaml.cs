@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Content.Shared.DeadSpace._Soyuz.Telecommunications;
 using Content.Shared.Radio;
@@ -14,7 +14,7 @@ namespace Content.Client.DeadSpace._Soyuz.Telecommunications;
 [GenerateTypedNameReferences]
 public sealed partial class TelecommunicationBlacklistConsoleWindow : DefaultWindow
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     public event Action<NetEntity>? OnTargetSelected;
     public event Action<NetEntity, List<ProtoId<RadioChannelPrototype>>>? OnApply;

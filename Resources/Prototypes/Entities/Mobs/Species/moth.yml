@@ -5,10 +5,18 @@
   id: BaseMobMoth
   abstract: true
   components:
+  - type: PackCall
+    emote: Chitter
+    minJoinDelay: 0.8
+    maxJoinDelay: 2
   - type: HumanoidAppearance
     species: Moth
     hideLayersOnEquip:
     - HeadTop
+  # DS14-start
+  - type: CorpseBurning
+    messageType: chitin
+  # DS14-end
   - type: Icon
     sprite: Mobs/Species/Moth/parts.rsi
     state: full
@@ -35,8 +43,8 @@
       reagents:
       - ReagentId: InsectBlood
         Quantity: 300
-  - type: DamageVisuals
-    damageOverlayGroups:
+  - type: LimbWoundVisuals
+    groups:
       Brute:
         sprite: Mobs/Effects/brute_damage.rsi
         color: "#808A51"

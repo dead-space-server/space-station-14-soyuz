@@ -1,13 +1,14 @@
 using Content.Server.Light.Components;
+using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server.Light.EntitySystems;
 
 /// <inheritdoc/>
-public sealed class RoofSystem : SharedRoofSystem
+public sealed partial class RoofSystem : SharedRoofSystem
 {
-    [Dependency] private readonly SharedMapSystem _maps = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
 
     private EntityQuery<MapGridComponent> _gridQuery;
 
@@ -25,7 +26,8 @@ public sealed class RoofSystem : SharedRoofSystem
         if (_gridQuery.TryComp(xform.GridUid, out var grid))
         {
             var index = _maps.LocalToTile(xform.GridUid.Value, grid, xform.Coordinates);
-            SetRoof((xform.GridUid.Value, grid, null), index, ent.Comp.Value);
+            var roof = EnsureComp<RoofComponent>(xform.GridUid.Value);
+            SetRoof((xform.GridUid.Value, grid, roof), index, ent.Comp.Value);
         }
 
         QueueDel(ent.Owner);

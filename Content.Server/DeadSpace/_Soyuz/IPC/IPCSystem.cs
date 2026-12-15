@@ -20,17 +20,17 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.IPC;
 
-public sealed class IPCSystem : EntitySystem
+public sealed partial class IPCSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly AlertsSystem _alerts = default!;
-    [Dependency] private readonly SharedBatteryDrainerSystem _batteryDrainer = default!;
-    [Dependency] private readonly SharedBatterySystem _battery = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeedModifier = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private SharedBatteryDrainerSystem _batteryDrainer = default!;
+    [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeedModifier = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private IGameTiming _timing = default!;
     private const string PortableRechargerProto = "PortableRecharger"; // DS14
     private const string RoboBurgerProto = "FoodBurgerRobot"; // DS14
     private const string MachineOilReagent = "MachineOil"; // DS14

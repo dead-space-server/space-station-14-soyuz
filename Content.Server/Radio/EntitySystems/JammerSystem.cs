@@ -3,9 +3,9 @@ using Content.Shared.Radio.Components;
 
 namespace Content.Server.Radio.EntitySystems;
 
-public sealed class JammerSystem : SharedJammerSystem
+public sealed partial class JammerSystem : SharedJammerSystem
 {
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -17,13 +17,13 @@ public sealed class JammerSystem : SharedJammerSystem
 
     private void OnRadioSendAttempt(ref RadioSendAttemptEvent args)
     {
-        if (ShouldCancel(args.RadioSource, args.Frequency)) // DS14-Soyuz
+        if (ShouldCancel(args.RadioSource, args.Channel.Frequency))
             args.Cancelled = true;
     }
 
     private void OnRadioReceiveAttempt(ref RadioReceiveAttemptEvent args)
     {
-        if (ShouldCancel(args.RadioReceiver, args.Frequency)) // DS14-Soyuz
+        if (ShouldCancel(args.RadioReceiver, args.Channel.Frequency))
             args.Cancelled = true;
     }
 

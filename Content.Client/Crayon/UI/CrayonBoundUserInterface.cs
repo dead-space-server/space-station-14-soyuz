@@ -8,10 +8,10 @@ using Content.Client.DeadSpace.Crayon; //DS-14
 
 namespace Content.Client.Crayon.UI
 {
-    public sealed class CrayonBoundUserInterface : BoundUserInterface
+    public sealed partial class CrayonBoundUserInterface : BoundUserInterface
     {
-        [Dependency] private readonly IPrototypeManager _protoManager = default!;
-        [Dependency] private readonly CrayonGhostSystem _crayonGhostSystem = default!; //DS-14
+        [Dependency] private IPrototypeManager _protoManager = default!;
+        [Dependency] private CrayonGhostSystem _crayonGhostSystem = default!; //DS-14
 
         [ViewVariables]
         private CrayonWindow? _menu;
@@ -32,6 +32,9 @@ namespace Content.Client.Crayon.UI
                 _crayonGhostSystem.SetRotation(rotation);
                 SendMessage(new CrayonRotationMessage(rotation));
             };
+            _menu.OnOpacityChanged += opacity => SendMessage(new CrayonOpacityMessage(opacity));
+            if (EntMan.TryGetComponent<CrayonComponent>(Owner, out var crayon))
+                _menu.SetOpacity(crayon);
             //DS-14 End
             PopulateCrayons();
         }
@@ -67,6 +70,8 @@ namespace Content.Client.Crayon.UI
             base.UpdateState(state);
 
             _menu?.UpdateState((CrayonBoundUserInterfaceState) state);
+            if (_menu != null && EntMan.TryGetComponent<CrayonComponent>(Owner, out var crayon))
+                _menu.SetOpacity(crayon); //DS-14
         }
 
         public void Select(string state)

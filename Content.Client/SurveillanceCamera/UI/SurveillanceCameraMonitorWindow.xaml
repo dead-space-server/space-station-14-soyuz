@@ -1,6 +1,7 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                xmlns:viewport="clr-namespace:Content.Client.Viewport"
                xmlns:local="clr-namespace:Content.Client.SurveillanceCamera.UI"
+               xmlns:archive="clr-namespace:Content.Client.DeadSpace.CameraArchives"
                Title="{Loc 'surveillance-camera-monitor-ui-window'}">
     <BoxContainer>
         <!-- Panel with tabs -->

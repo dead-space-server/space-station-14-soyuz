@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using Content.Server.Power.EntitySystems;
@@ -9,16 +9,43 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Storage.Components;
+using Robust.Shared.Random;
 
 namespace Content.Server.DeadSpace._Soyuz.MedicalOrders;
 
 public sealed partial class MedicalOrderSystem
 {
+    private readonly HashSet<EntityUid> _patientCleanup = new();
+
+    private void CleanupPatients()
+    {
+        foreach (var body in _patientCleanup.ToArray())
+        {
+            if (!Exists(body))
+            {
+                _patientCleanup.Remove(body);
+                continue;
+            }
+            if (Terminating(body) || EntityManager.IsQueuedForDeletion(body) ||
+                _repairOrders.TryFindPlayerInRepairEntity(body, out _))
+                continue;
+            try
+            {
+                Del(body);
+                _patientCleanup.Remove(body);
+            }
+            catch (Exception exception)
+            {
+                _sawmill.Error($"Medical patient cleanup failed for {body}: {exception}");
+            }
+        }
+    }
+
     private bool CanReceivePatient(EntityUid receiver)
     {
         return Exists(receiver) && !Terminating(receiver) && !EntityManager.IsQueuedForDeletion(receiver) &&
             TryComp<EntityStorageComponent>(receiver, out var storage) && !storage.Open &&
-            storage.Contents.ContainedEntities.Count == 0;
+            storage.Contents is { ContainedEntities.Count: 0 };
     }
 
     private MedicalOrderActive? PreparePatient(EntityUid station, EntityUid receiver, EntityUid actor,
@@ -39,12 +66,32 @@ public sealed partial class MedicalOrderSystem
                 Transform(receiver).Coordinates, string.Empty);
             gown = Spawn(config.PatientGown, Transform(receiver).Coordinates);
             if (!_inventory.TryEquip(body.Value, gown.Value, "outerClothing", silent: true, force: true) ||
-                !HasComp<DamageableComponent>(body.Value) || !HasComp<MobStateComponent>(body.Value))
+                !TryComp<DamageableComponent>(body.Value, out var damageable) || !HasComp<MobStateComponent>(body.Value))
                 return null;
 
+            var supportedTypes = config.Damages.Where(d => d.CanGenerate &&
+                damageable.Damage.DamageDict.ContainsKey(d.DamageType.Id)).ToArray();
+            if (supportedTypes.Length == 0)
+                return null;
+
+            var preparedOffer = CopyOffer(offer);
             var damage = new DamageSpecifier();
             foreach (var line in offer.Lines)
-                damage.DamageDict[line.ID] = FixedPoint2.New(line.Amount);
+            {
+                var type = damageable.Damage.DamageDict.ContainsKey(line.ID)
+                    ? line.ID : _random.Pick(supportedTypes).DamageType.Id;
+                damage.DamageDict[type] = damage.DamageDict.GetValueOrDefault(type) + FixedPoint2.New(line.Amount);
+            }
+            preparedOffer.Lines.Clear();
+            foreach (var (type, amount) in damage.DamageDict)
+            {
+                preparedOffer.Lines.Add(new MedicalOrderRequirement
+                {
+                    ID = type,
+                    Amount = amount.Int(),
+                    PointsPerUnit = config.PointsPerDamage,
+                });
+            }
             if (!_damageable.TryChangeDamage(body.Value, damage, ignoreResistances: true))
                 return null;
 
@@ -66,7 +113,7 @@ public sealed partial class MedicalOrderSystem
 
             var prepared = new MedicalOrderActive
             {
-                Offer = CopyOffer(offer),
+                Offer = preparedOffer,
                 Terminal = receiver,
                 AcceptedAt = _timing.CurTime,
                 Deadline = deadline,
@@ -101,12 +148,12 @@ public sealed partial class MedicalOrderSystem
         try
         {
             if (prepared.Patient is { } body && Exists(body) && !Terminating(body))
-                QueueDel(body);
+                _patientCleanup.Add(body);
         }
         finally
         {
             if (prepared.Gown is { } gown && Exists(gown) && !Terminating(gown))
-                QueueDel(gown);
+                _patientCleanup.Add(gown);
         }
     }
 
@@ -115,14 +162,18 @@ public sealed partial class MedicalOrderSystem
     {
         error = "medical-orders-error-no-patient";
         if (!TryComp<EntityStorageComponent>(sender, out var storage) || storage.Open ||
-            storage.Contents.ContainedEntities.Count != 1)
+            storage.Contents is not { ContainedEntities.Count: 1 } contents)
             return false;
 
         error = "medical-orders-error-wrong-patient";
         if (active.Patient is not { } body || IsPatientMissing(active) ||
-            !storage.Contents.ContainedEntities.Contains(body) ||
+            !contents.ContainedEntities.Contains(body) ||
             !TryComp<MedicalOrderPatientComponent>(body, out var marker) || marker.Station != station ||
             marker.RuntimeId != active.Offer.RuntimeId || marker.SpecialRuntimeId != specialRuntimeId)
+            return false;
+
+        error = "medical-orders-error-patient-occupied";
+        if (_repairOrders.TryFindPlayerInRepairEntity(body, out _))
             return false;
 
         error = "medical-orders-error-not-alive";

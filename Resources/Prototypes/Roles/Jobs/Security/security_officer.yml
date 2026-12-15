@@ -28,13 +28,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant ]
+#DS14-Soyuz-end
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: BaseSkills
-      # DS14-End
-#DS14-Soyuz-end
+    - type: Callsign
+      base: Бастион
   ranks:
     SGMRankSeniorSergeant:
     - !type:RoleTimeRequirement

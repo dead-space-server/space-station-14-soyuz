@@ -29,6 +29,7 @@
   # DS14-end
   - Snoring
   - Uncloning # DS14
+  - Bark # DS14: the clone babbles in the same voice
   - Unrevivable
   # accents
   - Accentless
@@ -99,6 +100,10 @@
   copyEquipment: null
   copyInternalStorage: false
   copyImplants: false
+  # DS14-start
+  eventComponents:
+  - ChangelingIdentity
+  # DS14-end
 
 # for paradox clones
 - type: cloningSettings

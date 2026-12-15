@@ -1,5 +1,4 @@
 using Robust.Shared.GameStates;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Shared.Corvax.TTS;
 
@@ -10,10 +9,24 @@ namespace Content.Shared.Corvax.TTS;
 // ReSharper disable once InconsistentNaming
 public sealed partial class TTSComponent : Component
 {
+    // DS14-start
+    [DataField("voice")]
+    public string? VoiceOverride;
+
+    internal Func<TTSComponent, string?>? ResolveVoicePrototypeId;
+
     /// <summary>
-    /// Prototype of used voice for TTS.
+    /// Voice resolved for the current provider. Assigning a value overrides the saved choices.
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
-    [DataField("voice", customTypeSerializer: typeof(PrototypeIdSerializer<TTSVoicePrototype>))]
-    public string? VoicePrototypeId { get; set; }
+    public string? VoicePrototypeId
+    {
+        get => ResolveVoicePrototypeId is { } resolve ? resolve(this) : VoiceOverride;
+        set => VoiceOverride = value;
+    }
+
+    [ViewVariables(VVAccess.ReadWrite)]
+    [DataField("voices")]
+    public Dictionary<string, string> Voices { get; set; } = new();
+    // DS14-end
 }

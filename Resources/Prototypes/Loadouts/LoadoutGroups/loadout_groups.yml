@@ -58,7 +58,7 @@
   - PlushieDrGnarAlt
   # IV rang start
   - PlushieSmetanaJonita
-  - PlushieScarlettPvrsifvlAlt2
+  - PlushieScarlett
   - PlushieColleen
   - PlushieHermione
   - PlushieRIP
@@ -90,6 +90,12 @@
   - PlushieZutiKuz
   - PlushieZutiIgna
   - PlushieSastrBon
+  - PlushieIvanKuvalda
+  - PlushieBog
+  - PlushieMargo
+  - PlushieGenesis
+  - PlushieGnar
+  - PlushieFyrmorAlt
   # IV rang end
   - PlushieSilAily
   - PlushieSilAizek
@@ -950,6 +956,10 @@
   loadouts:
   - MusicianJumpsuit
   - MusicianJumpskirt
+  # DS14-Soyuz-start
+  - MusicianTetoJumpskirt
+  - MusicianMikuJumpskirt
+  # DS14-Soyuz-end
 
 - type: loadoutGroup
   id: MusicianOuterClothing

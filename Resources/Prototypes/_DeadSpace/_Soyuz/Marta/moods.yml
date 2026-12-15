@@ -1,0 +1,47 @@
+- type: martaMood
+  id: SoyuzMartaMoodNeutral
+  label: soyuz-marta-mood-neutral
+  portrait: /Textures/_DeadSpace/_Soyuz/Interface/Marta/neutral.png
+  situation: Default
+  color: "#a888ff"
+
+- type: martaMood
+  id: SoyuzMartaMoodWorried
+  label: soyuz-marta-mood-worried
+  portrait: /Textures/_DeadSpace/_Soyuz/Interface/Marta/worried.png
+  situation: Alert
+  alertLevels:
+  - red
+  - gamma
+  - sierra
+  - delta
+  - epsilon
+  color: "#ff6b81"
+
+- type: martaMood
+  id: SoyuzMartaMoodSleepy
+  label: soyuz-marta-mood-sleepy
+  portrait: /Textures/_DeadSpace/_Soyuz/Interface/Marta/sleepy.png
+  situation: Idle
+  color: "#6f6aa8"
+
+- type: martaMood
+  id: SoyuzMartaMoodAnnoyed
+  label: soyuz-marta-mood-annoyed
+  portrait: /Textures/_DeadSpace/_Soyuz/Interface/Marta/annoyed.png
+  situation: Spam
+  color: "#ffb347"
+
+- type: martaMood
+  id: SoyuzMartaMoodHappy
+  label: soyuz-marta-mood-happy
+  portrait: /Textures/_DeadSpace/_Soyuz/Interface/Marta/happy.png
+  situation: RoundStart
+  color: "#7dffb2"
+
+- type: martaMood
+  id: SoyuzMartaMoodSad
+  label: soyuz-marta-mood-sad
+  portrait: /Textures/_DeadSpace/_Soyuz/Interface/Marta/sad.png
+  situation: Farewell
+  color: "#7a8cff"

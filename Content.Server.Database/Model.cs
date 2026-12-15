@@ -364,6 +364,13 @@ namespace Content.Server.Database
         public string Gender { get; set; } = null!;
         public string Species { get; set; } = null!;
         public string Voice { get; set; } = null!; // Corvax-TTS
+
+        [Column(TypeName = "jsonb")] public JsonDocument? TtsVoices { get; set; } // DS14
+        // DS14-barks-start
+        public string BarkVoice { get; set; } = string.Empty;
+        public float BarkPitch { get; set; } = 1f;
+        public float BarkSpeed { get; set; } = 1f;
+        // DS14-barks-end
         [Column(TypeName = "jsonb")] public JsonDocument? Markings { get; set; } = null!;
         public string HairName { get; set; } = null!;
         public string HairColor { get; set; } = null!;

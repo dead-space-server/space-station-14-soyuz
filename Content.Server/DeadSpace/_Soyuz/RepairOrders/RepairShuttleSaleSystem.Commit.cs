@@ -148,9 +148,12 @@ public sealed partial class RepairShuttleSaleSystem
         }
         finally
         {
-            // A deferred rollback keeps the hull reserved until the transfer is restored.
+            // Retry only the failed hull. Unrelated repairs and offers remain available.
             if (!committed && transfer is { } rollback && !TryRestore(rollback))
+            {
+                result = "repair-shuttle-sale-restore-pending";
                 _rollbacks.Enqueue((rollback, station), _timing.CurTime + RefreshDelay);
+            }
             else
                 _reservedGrids.Remove(berth.Grid);
             _reservedOffers.Remove(offerId);
@@ -159,7 +162,7 @@ public sealed partial class RepairShuttleSaleSystem
         }
     }
 
-    private bool IsOccupied(EntityUid grid)
+    internal bool IsOccupied(EntityUid grid)
     {
         if (_orders.TryFindPlayerOnRepairGrid(grid, out _))
             return true;
@@ -179,24 +182,47 @@ public sealed partial class RepairShuttleSaleSystem
         return false;
     }
 
-    private bool TryRestore(ShuttleTransfer transfer)
+    internal bool TryRestore(ShuttleTransfer transfer)
     {
         if (TerminatingOrDeleted(transfer.Grid))
-            return true;
-        if (TerminatingOrDeleted(transfer.Origin.EntityId))
-        {
-            Log.Error($"Original map was removed before shuttle {transfer.Grid} could be restored.");
-            return true;
-        }
+            return false;
+
         try
         {
-            _transform.SetCoordinates((transfer.Grid, Transform(transfer.Grid), MetaData(transfer.Grid)),
-                transfer.Origin, transfer.Rotation);
+            // Only move the hull once. A later retry must never drag a flying or re-docked ship back.
+            if (!transfer.Returned)
+            {
+                if (TerminatingOrDeleted(transfer.Origin.EntityId))
+                    return false;
+
+                _transform.SetCoordinates((transfer.Grid, Transform(transfer.Grid), MetaData(transfer.Grid)),
+                    transfer.Origin, transfer.Rotation);
+                if (Transform(transfer.Grid).ParentUid != transfer.Origin.EntityId)
+                    return false;
+                transfer.Returned = true;
+            }
+
             foreach (var (dock, other) in transfer.Docks)
             {
-                if (TryComp<DockingComponent>(dock, out var first) && TryComp<DockingComponent>(other, out var second) &&
-                    _docking.CanDock((dock, first), (other, second)))
+                if (!TryComp<DockingComponent>(dock, out var first) ||
+                    !TryComp<DockingComponent>(other, out var second) ||
+                    Transform(dock).GridUid != transfer.Grid)
+                    continue;
+
+                if (first.DockedWith == other && second.DockedWith == dock)
+                    continue;
+
+                if (_docking.CanDock((dock, first), (other, second)))
                     _docking.Dock((dock, first), (other, second));
+            }
+
+            // Docking events may also have disconnected a previously restored pair.
+            foreach (var (dock, other) in transfer.Docks)
+            {
+                if (!TryComp<DockingComponent>(dock, out var first) || first.DockedWith != other ||
+                    Transform(dock).GridUid != transfer.Grid ||
+                    !TryComp<DockingComponent>(other, out var second) || second.DockedWith != dock)
+                    return false;
             }
             return true;
         }
@@ -231,10 +257,22 @@ public sealed partial class RepairShuttleSaleSystem
         while (_rollbacks.TryPeek(out var rollback, out var due) && due <= now)
         {
             _rollbacks.Dequeue();
-            if (!TryRestore(rollback.Transfer))
+            if (TerminatingOrDeleted(rollback.Transfer.Grid) || TerminatingOrDeleted(rollback.Transfer.Origin.EntityId))
             {
-                _rollbacks.Enqueue(rollback, now + RefreshDelay);
-                continue;
+                Log.Warning($"Shuttle sale cancelled. Original map or hull missing for {rollback.Transfer.Grid}.");
+            }
+            else if (!TryRestore(rollback.Transfer))
+            {
+                // Keep isolated grids reserved. Once back on the map, a missing or occupied
+                // port must not lock an unpurchased ship out of future sales forever.
+                var attempts = ++rollback.Transfer.Retries;
+                if (!rollback.Transfer.Returned || attempts < 5)
+                {
+                    var delay = attempts < 5 ? RefreshDelay : TimeSpan.FromSeconds(30);
+                    _rollbacks.Enqueue(rollback, now + delay);
+                    continue;
+                }
+                Log.Warning($"Shuttle {rollback.Transfer.Grid} returned without all original docks; sale cancelled.");
             }
             _reservedGrids.Remove(rollback.Transfer.Grid);
             Publish(rollback.Station);
@@ -252,6 +290,10 @@ public sealed partial class RepairShuttleSaleSystem
                 message == "repair-shuttle-sale-paid" ? PopupType.Medium : PopupType.MediumCaution));
 
     private readonly PriorityQueue<(EntityUid Station, EntityUid Grid), TimeSpan> _disposals = new();
-    private sealed record ShuttleTransfer(EntityUid Grid, EntityCoordinates Origin, Angle Rotation,
-        (EntityUid Dock, EntityUid Other)[] Docks);
+    internal sealed record ShuttleTransfer(EntityUid Grid, EntityCoordinates Origin, Angle Rotation,
+        (EntityUid Dock, EntityUid Other)[] Docks)
+    {
+        public bool Returned;
+        public int Retries;
+    }
 }

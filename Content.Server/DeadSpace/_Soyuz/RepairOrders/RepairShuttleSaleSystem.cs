@@ -192,7 +192,7 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
         }
     }
 
-    private bool IsEligible(EntityUid grid)
+    internal bool IsEligible(EntityUid grid)
         => !TerminatingOrDeleted(grid) && !EntityManager.IsQueuedForDeletion(grid) &&
            !_reservedGrids.Contains(grid) && HasComp<ShuttleComponent>(grid) && Transform(grid).MapUid != _disposalMap &&
            !HasComp<RepairRetainedGridComponent>(grid) &&
@@ -341,7 +341,12 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
             foreach (var station in changed)
                 Publish(station);
         }
-        while (_pending.TryPeek(out var scan, out var due) && due <= _timing.CurTime)
+        FinishScans(_timing.CurTime);
+    }
+
+    internal void FinishScans(TimeSpan now)
+    {
+        while (_pending.TryPeek(out var scan, out var due) && due <= now)
         {
             _pending.Dequeue();
             if (!_scans.TryGetValue(scan.Berth.Dock, out var current) || !ReferenceEquals(current, scan))
@@ -380,7 +385,7 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
     private void Publish(EntityUid station)
         => _orders.RunPostCommitEffect("shuttle sale UI refresh", () => _orders.RefreshStationUis(station));
 
-    private readonly record struct Berth(EntityUid Station, EntityUid Dock, EntityUid ShipDock, EntityUid Grid);
+    internal readonly record struct Berth(EntityUid Station, EntityUid Dock, EntityUid ShipDock, EntityUid Grid);
     private readonly record struct Offer(int Id, string Profile);
 
     private sealed class OfferBook
@@ -399,6 +404,6 @@ public sealed partial class RepairShuttleSaleSystem : EntitySystem
         public string Status = "repair-shuttle-sale-refresh-needed";
     }
 
-    private sealed record Inspection(long Price, Dictionary<string, int> Equipment,
+    internal sealed record Inspection(long Price, Dictionary<string, int> Equipment,
         Dictionary<EntityUid, float> Batteries, string Status, RepairShuttleSaleAppraisalEntry[]? Appraisal = null);
 }

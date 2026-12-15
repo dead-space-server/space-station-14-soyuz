@@ -23,7 +23,7 @@ public sealed partial class RepairShuttleSaleSystem
     private const int MaxAppraisalStructures = 16384;
     private const float ChargeTolerance = 1f;
 
-    private Inspection Inspect(Berth berth)
+    internal Inspection Inspect(Berth berth)
     {
         var counts = new Dictionary<string, int>();
         var batteries = new Dictionary<EntityUid, float>();
@@ -191,11 +191,11 @@ public sealed partial class RepairShuttleSaleSystem
         return StablePower(previous, current);
     }
 
-    private static bool StablePower(Dictionary<EntityUid, float> previous, Dictionary<EntityUid, float> current)
+    internal static bool StablePower(Dictionary<EntityUid, float> previous, Dictionary<EntityUid, float> current)
         => previous.Count > 0 && previous.Count == current.Count &&
             previous.All(sample => current.TryGetValue(sample.Key, out var charge) && charge + ChargeTolerance >= sample.Value);
 
-    private static bool HasAccessibleRoom(Dictionary<Vector2i, HullCell> cells, Vector2i entrance, Vector2i dock)
+    internal static bool HasAccessibleRoom(Dictionary<Vector2i, HullCell> cells, Vector2i entrance, Vector2i dock)
     {
         if (!cells.TryGetValue(entrance, out var entry) || !entry.Walkable && !entry.Door)
             return false;
@@ -253,5 +253,5 @@ public sealed partial class RepairShuttleSaleSystem
         return false;
     }
 
-    private readonly record struct HullCell(bool Deck, bool Walkable, bool Door, AtmosDirection Airflow);
+    internal readonly record struct HullCell(bool Deck, bool Walkable, bool Door, AtmosDirection Airflow);
 }

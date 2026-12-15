@@ -4,7 +4,7 @@ repair-shuttle-sale-refresh = Refresh appraisal
 repair-shuttle-sale-quote = The station will receive { $points } repair points and { $reputation } reputation for "{ $shuttle }".
 repair-shuttle-sale-briefing =
     Shuttle sales
-    The shuttle needs a pilot console, thrusters, onboard power, and a sealed room with at least six walkable tiles accessible from the docking airlock.
+    The shuttle needs a pilot console, a mass scanner console, thrusters, onboard power, and a sealed room with at least six walkable tiles accessible from the docking airlock.
     Dock at an airlock linked to the console and choose an eligible request. Use the Appraisal breakdown button to see what the shuttle is worth. Each completed sale also awards the station { $reputation } reputation.
 repair-shuttle-sale-appraisal = Appraisal breakdown
 repair-shuttle-sale-appraisal-empty = Dock a shuttle to see the value of its hull and equipment.
@@ -42,3 +42,4 @@ repair-shuttle-sale-botany = Botany shuttle
 
 repair-orders-report-partial-reward-note = [bold]Note.[/bold] The station received a partial payout for the work completed.
 repair-orders-report-partial-reward-pending-note = [bold]Note.[/bold] The partial payout for the work completed is pending.
+repair-shuttle-sale-restore-pending = Sale cancelled. Retrying docking. If the port is occupied, check it and dock the shuttle manually.

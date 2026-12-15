@@ -452,7 +452,7 @@ public sealed partial class CCCCVars
         CVarDef.Create("deadspace.psychiatry_remap_radius", 12f, CVar.SERVER | CVar.REPLICATED);
 
     public static readonly CVarDef<bool> CentCommEnabled =
-        CVarDef.Create("deadspace.centcomm.enabled", false, CVar.SERVERONLY);
+        CVarDef.Create("deadspace.centcomm.enabled", true, CVar.SERVERONLY); // DS14-Soyuz
 
     public static readonly CVarDef<bool> RoundEndCreditsEnabled =
         CVarDef.Create("deadspace.round_end_credits.enabled", true, CVar.SERVERONLY);
@@ -482,5 +482,5 @@ public sealed partial class CCCCVars
         CVarDef.Create("deadspace.round_end_credits.max_time", 300f, CVar.SERVERONLY);
 
     public static readonly CVarDef<bool> RoundEndCreditsPauseMaps =
-        CVarDef.Create("deadspace.round_end_credits.pause_maps", true, CVar.SERVERONLY);
+        CVarDef.Create("deadspace.round_end_credits.pause_maps", false, CVar.SERVERONLY); // DS14-Soyuz
 }

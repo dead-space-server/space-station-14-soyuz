@@ -9,9 +9,11 @@ namespace Content.Shared.CCVar;
 
 public sealed partial class CCVars
 {
-    [CVarControl(AdminFlags.Server)]
+    // DS14-Soyuz-start
+    [CVarControl(AdminFlags.Admin)]
     public static readonly CVarDef<bool> LimbEnabled =
-        CVarDef.Create("limb.enabled", true, CVar.SERVER | CVar.REPLICATED);
+        CVarDef.Create("limb.enabled", false, CVar.SERVER | CVar.REPLICATED);
+    // DS14-Soyuz-end
 
     public static readonly CVarDef<float> LimbBurnFirst =
         CVarDef.Create("limb.burn_first", LimbWoundRules.BurnFirst, CVar.SERVER | CVar.REPLICATED);

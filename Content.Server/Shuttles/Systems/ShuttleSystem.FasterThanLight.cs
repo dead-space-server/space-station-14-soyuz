@@ -697,8 +697,11 @@ public sealed partial class ShuttleSystem
                 // Arriving, play effects
                 case FTLState.Travelling:
                     //DS-14 start
-                    if (comp.RoundEndCreditsFlight && _roundEndCredits.KeepEvacuationInFlight)
-                        break;
+                    // DS14-Soyuz-start
+                    // Disabled
+                    // if (comp.RoundEndCreditsFlight && _roundEndCredits.KeepEvacuationInFlight)
+                    //     break;
+                    // DS14-Soyuz-end
                     //DS-14 end
                     UpdateFTLTravelling(entity);
                     break;

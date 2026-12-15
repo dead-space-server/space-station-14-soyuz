@@ -10,6 +10,7 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared;
 using Robust.Shared.Prototypes;
+using SoyuzCCCCVars = Content.Shared.DeadSpace._Soyuz.CCCCVars.CCCCVars; // DS14-Soyuz
 
 namespace Content.Client.Options.UI.Tabs;
 
@@ -83,6 +84,9 @@ public sealed partial class MiscTab : Control
         Control.AddOptionCheckBox(CCCCVars.ActionsRestoreItemSlots, ActionsRestoreItemSlotsCheckBox); // DS14
         Control.AddOptionCheckBox(CCCCVars.GunAmmoModeAction, GunAmmoModeActionCheckBox); // DS14
         Control.AddOptionCheckBox(CCCCVars.PopOutChat, PopOutChat); // DS14
+        // DS14-Soyuz-start
+        Control.AddOptionCheckBox(SoyuzCCCCVars.RoundEndCreditsClientEnabled, RoundEndCreditsClientCheckBox);
+        // DS14-Soyuz-end
 
         Control.Initialize();
     }

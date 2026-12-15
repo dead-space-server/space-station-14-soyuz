@@ -370,15 +370,13 @@ public sealed partial class RoundEndCreditsSystem : EntitySystem
         votes[msg.Nomination] = msg.Candidate;
     }
 
+    // DS14-Soyuz-start
     private void OnSkip(RoundEndCreditsSkipEvent msg, EntitySessionEventArgs args)
     {
-        // Skipping only closes the credits: a player still in their character stays in it, only a ghost or someone
-        // without a body goes back to the lobby.
-        if (args.SenderSession.AttachedEntity is { } attached && !HasComp<GhostComponent>(attached))
-            return;
-
-        _ticker.ReturnToLobbyAfterRound(args.SenderSession);
+        // МЕТОД ОТКЛЮЧЁН. НЕ ВОЗВРАЩАТЬ ЕМУ КОД
+        // В ином случае игра будет кикать игроков в лобби после титров
     }
+    // DS14-Soyuz-end
 
     private List<RoundEndCreditsVoteResult> TallyVotes()
     {

@@ -292,6 +292,10 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
 
             _deviceNetworkSystem.QueuePacket(shuttle, null, payload, net.TransmitFrequency);
         }
+        // DS14-Soyuz-start
+        if (!_roundEndCredits.CreditsStarted)
+            _roundEnd.EndRound();
+        // DS14-Soyuz-end
     }
 
     /// <summary>

@@ -9,6 +9,7 @@ using Content.Client.RoundEnd;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Shared.DeadSpace.Arena;
 using Content.Shared.DeadSpace.CCCCVars;
+using SoyuzCCCCVars = Content.Shared.DeadSpace._Soyuz.CCCCVars.CCCCVars; // DS14-Soyuz
 using Content.Shared.DeadSpace.RoundEnd.Credits;
 using Content.Shared.GameTicking;
 using JetBrains.Annotations;
@@ -82,6 +83,11 @@ public sealed partial class RoundEndCreditsUIController : UIController,
 
     public void OnRoundEnd(RoundEndMessageEvent message)
     {
+        // DS14-Soyuz-start
+        if (!_configuration.GetCVar(SoyuzCCCCVars.RoundEndCreditsClientEnabled))
+            return;
+        // DS14-Soyuz-end
+
         if (!_roundOver && _overlay is { } live && live.RoundId == message.RoundId)
             return;
 

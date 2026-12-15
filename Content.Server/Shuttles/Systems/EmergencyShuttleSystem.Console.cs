@@ -282,12 +282,11 @@ public sealed partial class EmergencyShuttleSystem
         if (!ShuttlesLeft && _consoleAccumulator <= 0f)
         {
             ShuttlesLeft = true;
-            //DS-14 start
-            _roundEnd.StartRoundEndTimer(_roundEndCredits.GetShuttleRoundEndDelay(TimeSpan.FromMilliseconds((int)(TransitTime * 1000) + _bufferTime.Milliseconds)));
-            _chatSystem.DispatchGlobalAnnouncement(roundEndCreditsFlight
-                ? Loc.GetString("emergency-shuttle-left-credits")
-                : Loc.GetString("emergency-shuttle-left", ("transitTime", $"{TransitTime:0}")));
-            //DS-14 end
+            // DS14-Soyuz-start
+            _chatSystem.DispatchGlobalAnnouncement(Loc.GetString("emergency-shuttle-left", ("transitTime", $"{TransitTime:0}")));
+
+            _roundEnd.StartRoundEndTimer(TimeSpan.FromMilliseconds((int)(TransitTime * 1000) + _bufferTime.Milliseconds));
+            // DS14-Soyuz-end
         }
 
         // All the others.

@@ -30,11 +30,10 @@
   - type: GuideHelp
     guides: [SoyuzFusion, GasCanisters]
   - type: Sprite
-    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
     layers:
-    - state: canister
-    - sprite: Structures/Storage/canister.rsi
-      state: paper
+    - sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+      state: canister
+    - state: paper
       visible: false
       map: ["enum.PaperLabelVisuals.Layer"]
   - type: GasCanister
@@ -99,6 +98,12 @@
   - type: FusionChamber
   - type: Repairable
     doAfterDelay: 3
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      fusion-coil: !type:ContainerSlot
+      fusion-lining: !type:ContainerSlot
   - type: ItemSlots
     slots:
       fusion-coil:
@@ -215,6 +220,11 @@
   - type: Repairable
     doAfterDelay: 3
   - type: AtmosDevice
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      fusion-insert: !type:ContainerSlot
   - type: ItemSlots
     slots:
       fusion-insert:

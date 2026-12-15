@@ -24,10 +24,16 @@ public sealed partial class FusionPowerSystem : EntitySystem
     private const string LiningSlot = "fusion-lining";
     private const string InsertSlot = "fusion-insert";
 
+    private void SetSlotLock(EntityUid uid, string slot, bool locked)
+    {
+        if (TryComp(uid, out ItemSlotsComponent? slots))
+            _slots.SetLock(uid, slot, locked, slots);
+    }
+
     private void LockChamber(EntityUid uid, bool locked)
     {
-        _slots.SetLock(uid, CoilSlot, locked);
-        _slots.SetLock(uid, LiningSlot, locked);
+        SetSlotLock(uid, CoilSlot, locked);
+        SetSlotLock(uid, LiningSlot, locked);
     }
 
     public override void Initialize()
@@ -38,12 +44,12 @@ public sealed partial class FusionPowerSystem : EntitySystem
         SubscribeLocalEvent<FusionChamberComponent, MapInitEvent>((uid, _, _) =>
             LockChamber(uid, !_wires.IsPanelOpen(uid)));
         SubscribeLocalEvent<NeutronConverterComponent, MapInitEvent>((uid, _, _) =>
-            _slots.SetLock(uid, InsertSlot, !_wires.IsPanelOpen(uid)));
+            SetSlotLock(uid, InsertSlot, !_wires.IsPanelOpen(uid)));
         SubscribeLocalEvent<FusionChamberComponent, PanelChangedEvent>(
             (Entity<FusionChamberComponent> ent, ref PanelChangedEvent ev) => LockChamber(ent.Owner, !ev.Open));
         SubscribeLocalEvent<NeutronConverterComponent, PanelChangedEvent>(
             (Entity<NeutronConverterComponent> ent, ref PanelChangedEvent ev) =>
-                _slots.SetLock(ent.Owner, InsertSlot, !ev.Open));
+                SetSlotLock(ent.Owner, InsertSlot, !ev.Open));
     }
 
     private string PartName(EntityUid uid, string slot, string fallback) =>

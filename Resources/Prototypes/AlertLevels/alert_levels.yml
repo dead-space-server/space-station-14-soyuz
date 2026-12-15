@@ -45,6 +45,7 @@
       color: PaleVioletRed
       emergencyLightColor: PaleVioletRed
       forceEnableEmergencyLights: true
+      callEvacBlocker: true #DS14
     sierra:
       announcement: alert-level-sierra-announcement
       selectable: false
@@ -53,6 +54,7 @@
       color: LightSeaGreen
       emergencyLightColor: LightSeaGreen
       forceEnableEmergencyLights: true
+      callEvacBlocker: true #DS14
     enigma:
       announcement: alert-level-enigma-announcement
       selectable: false
@@ -61,6 +63,7 @@
       color: '#EF7200'
       emergencyLightColor: '#EF7200'
       forceEnableEmergencyLights: true
+      callEvacBlocker: true #DS14
     delta:
       announcement: alert-level-delta-announcement
       selectable: false
@@ -79,14 +82,4 @@
       emergencyLightColor: DarkViolet
       forceEnableEmergencyLights: true
       shuttleTime: 1200
-# DS14-soyuz-start
-    reinheit:
-      announcement: alert-level-reinheit-announcement
-      selectable: false
-      sound: /Audio/_DeadSpace/_Soyuz/AlertLevels/sigma_code_new_style.ogg 
-      disableSelection: true
-      color: '#781f19'
-      emergencyLightColor: '#a92c23'
-      forceEnableEmergencyLights: true
-      shuttleTime: 1200
-# DS14-soyuz-end
+      callEvacBlocker: true #DS14

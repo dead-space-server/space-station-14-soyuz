@@ -12,11 +12,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Fusion;
 
-public sealed class FusionFrameSystem : EntitySystem
+public sealed partial class FusionFrameSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly FusionPlacementSystem _placement = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private FusionPlacementSystem _placement = default!;
 
     public override void Initialize()
     {
@@ -37,7 +37,7 @@ public sealed class FusionFrameSystem : EntitySystem
     {
         TryComp(uid, out FusionStructureComponent? frame);
         if (!_prototypes.TryIndex(board.Prototype, out var machine) ||
-            !machine.TryGetComponent(out FusionStructureComponent? part, EntityManager.ComponentFactory))
+            !machine.TryComp(out FusionStructureComponent? part, EntityManager.ComponentFactory))
             return frame == null;
 
         return frame is { Frame: true } && frame.Kind == part.Kind;

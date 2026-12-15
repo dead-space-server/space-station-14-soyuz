@@ -13,12 +13,12 @@ using static Content.Server.DeadSpace._Soyuz.Fusion.FusionPhysics;
 namespace Content.Server.DeadSpace._Soyuz.Fusion;
 
 /// <summary>Bind the four contacts and publish only prepaid energy before each network solve.</summary>
-public sealed class FusionPowerSystem : EntitySystem
+public sealed partial class FusionPowerSystem : EntitySystem
 {
-    [Dependency] private readonly SharedMapSystem _map = default!;
+    [Dependency] private SharedMapSystem _map = default!;
 
-    [Dependency] private readonly SharedWiresSystem _wires = default!;
-    [Dependency] private readonly ItemSlotsSystem _slots = default!;
+    [Dependency] private SharedWiresSystem _wires = default!;
+    [Dependency] private ItemSlotsSystem _slots = default!;
 
     private const string CoilSlot = "fusion-coil";
     private const string LiningSlot = "fusion-lining";

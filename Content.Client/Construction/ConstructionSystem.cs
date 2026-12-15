@@ -23,13 +23,13 @@ namespace Content.Client.Construction
     /// The client-side implementation of the construction system, which is used for constructing entities in game.
     /// </summary>
     [UsedImplicitly]
-    public sealed class ConstructionSystem : SharedConstructionSystem
+    public sealed partial class ConstructionSystem : SharedConstructionSystem
     {
-        [Dependency] private readonly IPlayerManager _playerManager = default!;
-        [Dependency] private readonly ExamineSystemShared _examineSystem = default!;
-        [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-        [Dependency] private readonly SpriteSystem _sprite = default!;
-        [Dependency] private readonly PopupSystem _popupSystem = default!;
+        [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private ExamineSystemShared _examineSystem = default!;
+        [Dependency] private SharedTransformSystem _transformSystem = default!;
+        [Dependency] private SpriteSystem _sprite = default!;
+        [Dependency] private PopupSystem _popupSystem = default!;
 
         private readonly Dictionary<int, EntityUid> _ghosts = new();
         private readonly Dictionary<string, ConstructionGuide> _guideCache = new();
@@ -294,7 +294,7 @@ namespace Content.Client.Construction
             // DS14-Soyuz-start
             // A frame can be clicked through the transparent gaps between its beams.
             if (prototype.Conditions.Any(condition => condition is FusionPlacement) &&
-                targetProto.TryGetComponent(out ClickableComponent? clickable, EntityManager.ComponentFactory))
+                targetProto.TryComp(out ClickableComponent? clickable, EntityManager.ComponentFactory))
                 Comp<ClickableComponent>(ghost.Value).Bounds = clickable.Bounds;
             // DS14-Soyuz-end
 
@@ -420,7 +420,7 @@ namespace Content.Client.Construction
         }
     }
 
-    public sealed class CraftingAvailabilityChangedArgs : EventArgs
+    public sealed partial class CraftingAvailabilityChangedArgs : EventArgs
     {
         public bool Available { get; }
 

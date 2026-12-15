@@ -25,15 +25,15 @@ namespace Content.Server.DeadSpace._Soyuz.Fusion;
 
 public sealed partial class FusionSystem : EntitySystem
 {
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedWiresSystem _wires = default!;
-    [Dependency] private readonly NodeContainerSystem _nodes = default!;
-    [Dependency] private readonly AtmosphereSystem _atmos = default!;
-    [Dependency] private readonly AppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly ExplosionSystem _explosion = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedWiresSystem _wires = default!;
+    [Dependency] private NodeContainerSystem _nodes = default!;
+    [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private AppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private ExplosionSystem _explosion = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
     private readonly Dictionary<GasMixture, int> _branches = new(ReferenceEqualityComparer.Instance);
     private readonly List<(NeutronConverterComponent Module, GasMixture Input, GasMixture Output)> _coolers = new();
     private readonly List<(GasMixture Output, GasMixture Packet)> _returns = new();

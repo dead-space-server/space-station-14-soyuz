@@ -4,9 +4,9 @@ using Robust.Shared.Containers;
 
 namespace Content.Shared._Soyuz.Implant;
 
-public sealed class ComponentInjectorImplantSystem : EntitySystem
+public sealed partial class ComponentInjectorImplantSystem : EntitySystem
 {
-    [Dependency] private readonly IComponentFactory _componentFactory = default!;
+    [Dependency] private IComponentFactory _componentFactory = default!;
 
     public override void Initialize()
     {

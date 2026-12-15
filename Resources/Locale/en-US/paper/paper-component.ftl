@@ -27,6 +27,8 @@ paper-ui-toolbar-underline = Underline
 paper-ui-toolbar-strikethrough = Strikethrough
 paper-ui-toolbar-mono = Monospace font
 paper-ui-toolbar-color = Text color
+paper-ui-toolbar-insert = Insert
+paper-ui-toolbar-insert-tooltip = Insert helper: station, time, your name and job, crew manifest
 paper-ui-toolbar-small = Small text
 paper-ui-toolbar-shift = Dense text
 paper-ui-toolbar-confusion = Handwritten text
@@ -49,8 +51,6 @@ paper-ui-toolbar-heading-3 = Heading 3
 paper-ui-toolbar-bullet = List
 paper-ui-toolbar-preview = Preview
 paper-ui-toolbar-edit = Edit
-paper-ui-toolbar-insert = Insert
-paper-ui-toolbar-insert-tooltip = Insert helper: station, time, your name and job, crew manifest
 
 paper-ui-insert-title = Insert information
 paper-ui-insert-document = Document details

@@ -133,8 +133,15 @@ public sealed partial class RepairOrderRegressionTest
             void Change(long delta) => command.Execute(shell, string.Empty,
                 [em.GetNetEntity(station.Owner).ToString(), delta.ToString()]);
 
+            // TestingServerConsoleHost turns every WriteError into an NUnit assertion.
+            void ExpectOverflow(long delta)
+            {
+                var error = Assert.Throws<AssertionException>(() => Change(delta));
+                Assert.That(error!.Message, Does.Contain("Изменение выходит за допустимые пределы баланса."));
+            }
+
             Change(-100);
-            Change(long.MinValue);
+            ExpectOverflow(long.MinValue);
             Assert.That(station.Comp.RepairPoints, Is.EqualTo(-100));
             var order = SelectOrder(server.ProtoMan);
             var active = new ActiveRepairOrder(1, order.ID, map.Grid.Owner);
@@ -145,7 +152,7 @@ public sealed partial class RepairOrderRegressionTest
             Assert.That(station.Comp.RepairPoints, Is.EqualTo(-45));
             Change(45);
             Change(long.MaxValue);
-            Change(1);
+            ExpectOverflow(1);
             Assert.That(station.Comp.RepairPoints, Is.EqualTo(long.MaxValue));
             em.DeleteEntity(station.Owner);
         });

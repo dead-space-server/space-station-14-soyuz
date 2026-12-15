@@ -33,24 +33,24 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 public sealed partial class RepairShuttleSaleSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly AtmosphereSystem _atmos = default!;
-    [Dependency] private readonly DockingSystem _docking = default!;
-    [Dependency] private readonly DeviceLinkSystem _links = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly TileCenterCollisionSystem _collision = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly PowerReceiverSystem _power = default!;
-    [Dependency] private readonly MobStateSystem _mobs = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RepairOrderSystem _orders = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly RepairDamageProtectionSystem _protection = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private AtmosphereSystem _atmos = default!;
+    [Dependency] private DockingSystem _docking = default!;
+    [Dependency] private DeviceLinkSystem _links = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TileCenterCollisionSystem _collision = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private PowerReceiverSystem _power = default!;
+    [Dependency] private MobStateSystem _mobs = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RepairOrderSystem _orders = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private RepairDamageProtectionSystem _protection = default!;
 
     private static readonly ProtoId<SourcePortPrototype> DockStatus = "DockStatus";
     private static readonly ProtoId<SinkPortPrototype> RepairDock = "RepairOrderDock";

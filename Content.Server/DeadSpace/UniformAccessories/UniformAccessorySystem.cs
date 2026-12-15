@@ -1,11 +1,14 @@
 ﻿using System.Linq;
 using Content.Shared.DeadSpace.UniformAccessories;
 using Content.Shared.DeadSpace.UniformAccessories.Components;
+using Robust.Shared.Containers;
 
 namespace Content.Server.DeadSpace.UniformAccessories;
 
-public sealed class UniformAccessorySystem : SharedUniformAccessorySystem
+public sealed partial class UniformAccessorySystem : SharedUniformAccessorySystem
 {
+    [Dependency] private SharedContainerSystem _container = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -20,13 +23,20 @@ public sealed class UniformAccessorySystem : SharedUniformAccessorySystem
         if (container == null || container.ContainedEntities.Count == 0)
             return;
 
-        // DS14-Soyuz-start
-        foreach (var accessory in container.ContainedEntities.ToArray())
+        var transform = Transform(holder);
+        var coordinates = transform.Coordinates;
+        var accessories = container.ContainedEntities.ToArray();
+
+        foreach (var accessory in accessories)
         {
-            if (!TerminatingOrDeleted(accessory))
-                QueueDel(accessory);
+            if (!_container.Remove(accessory, container, reparent: false))
+                continue;
+
+            if (!coordinates.IsValid(EntityManager) || TerminatingOrDeleted(coordinates.EntityId))
+                continue;
+
+            Transform(accessory).Coordinates = coordinates;
         }
-        // DS14-Soyuz-end
     }
 
 }

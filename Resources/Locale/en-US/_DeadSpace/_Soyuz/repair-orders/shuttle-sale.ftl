@@ -39,3 +39,6 @@ repair-shuttle-sale-medical = Medical shuttle
 repair-shuttle-sale-engineering = Engineering shuttle
 repair-shuttle-sale-science = Science shuttle
 repair-shuttle-sale-botany = Botany shuttle
+
+repair-orders-report-partial-reward-note = [bold]Note.[/bold] The station received a partial payout for the work completed.
+repair-orders-report-partial-reward-pending-note = [bold]Note.[/bold] The partial payout for the work completed is pending.

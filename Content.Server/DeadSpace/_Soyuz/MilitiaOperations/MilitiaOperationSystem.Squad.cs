@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using System.Numerics;
@@ -40,14 +40,14 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
 public sealed partial class MilitiaOperationSystem
 {
-    [Dependency] private readonly NPCSteeringSystem _steering = default!;
-    [Dependency] private readonly EntityLookupSystem _squadLookup = default!;
-    [Dependency] private readonly SharedPhysicsSystem _squadPhysics = default!;
-    [Dependency] private readonly RayCastSystem _squadRayCast = default!;
-    [Dependency] private readonly SharedDoorSystem _squadDoors = default!;
-    [Dependency] private readonly MeleeWeaponSystem _squadMelee = default!;
-    [Dependency] private readonly TagSystem _squadTags = default!;
-    [Dependency] private readonly IComponentFactory _squadComponents = default!;
+    [Dependency] private NPCSteeringSystem _steering = default!;
+    [Dependency] private EntityLookupSystem _squadLookup = default!;
+    [Dependency] private SharedPhysicsSystem _squadPhysics = default!;
+    [Dependency] private RayCastSystem _squadRayCast = default!;
+    [Dependency] private SharedDoorSystem _squadDoors = default!;
+    [Dependency] private MeleeWeaponSystem _squadMelee = default!;
+    [Dependency] private TagSystem _squadTags = default!;
+    [Dependency] private IComponentFactory _squadComponents = default!;
     private static readonly ProtoId<TagPrototype> GrenadeTag = "Grenade";
     private static readonly ProtoId<TagPrototype> HandGrenadeTag = "HandGrenade";
     private static readonly ProtoId<TagPrototype> FlashGrenadeTag = "GrenadeFlashBang";

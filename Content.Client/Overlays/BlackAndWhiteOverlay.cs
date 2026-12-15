@@ -10,9 +10,11 @@ public sealed partial class BlackAndWhiteOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "GreyscaleFullscreen";
 
-    [Dependency] private readonly IEntityManager _entityManager = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!; // DS14-Soyuz
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    // DS14-Soyuz-start
+    [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+     // DS14-Soyuz-end
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;

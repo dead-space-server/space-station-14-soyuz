@@ -13,6 +13,7 @@
                 <ui:OptionDropDown Name="DropDownHudTheme" Title="{Loc 'ui-options-hud-theme'}" />
                 <ui:OptionDropDown Name="DropDownHudLayout" Title="{Loc 'ui-options-hud-layout'}" />
                 <ui:OptionDropDown Name="BackgroundHudLayout" Title="{Loc 'ui-options-background-hud-layout'}" />
+                <ui:OptionDropDown Name="DropDownRoundEndCreditsStyle" Title="{Loc 'ui-options-round-end-credits-style'}" /> <!--DS14-->
                 <!-- DS14-start -->
                 <Label Text="{Loc 'ui-options-general-discord'}"
                        StyleClasses="DeadSpaceSectionTitle"/>
@@ -26,6 +27,7 @@
                 <CheckBox Name="ShowLoocAboveHeadCheckBox" Text="{Loc 'ui-options-show-looc-on-head'}" />
                 <CheckBox Name="FancySpeechBubblesCheckBox" Text="{Loc 'ui-options-fancy-speech'}" />
                 <CheckBox Name="FancyNameBackgroundsCheckBox" Text="{Loc 'ui-options-fancy-name-background'}" />
+                <CheckBox Name="PointingBubblesCheckBox" Text="{Loc 'ui-options-pointing-bubbles'}" /> <!--DS14-->
                 <CheckBox Name="PopOutChat" Text="{Loc 'ui-options-fancy-name-pop-out-chat'}" ToolTip="!!!ВНИМАНИЕ РАБОТАЕТ ТОЛЬКО ПОСЛЕ ПЕРЕЗАГРУЗКИ ИГРЫ!!!" /> <!--DS14-->
                 <!-- DS14-start -->
                 <Label Text="{Loc 'ui-options-general-cursor'}"
@@ -43,6 +45,11 @@
                 <CheckBox Name="ActionsRestoreItemSlotsCheckBox" Text="{Loc 'ui-options-actions-restore-item-slots'}" /><!--DS14-->
                 <CheckBox Name="GunAmmoModeActionCheckBox" Text="{Loc 'ui-options-gun-ammo-mode-action'}" /><!--DS14-->
                 <!-- <CheckBox Name="ToggleWalk" Text="{Loc 'ui-options-hotkey-toggle-walk'}" /> -->
+                <!-- DS14-Soyuz-start -->
+                <Label Text="{Loc 'ui-options-end-round'}"
+                       StyleClasses="DeadSpaceSectionTitle"/>
+                <CheckBox Name="RoundEndCreditsClientCheckBox" Text="{Loc 'ui-options-round-end-credits'}"/>
+                <!-- DS14-Soyuz-end -->
             </BoxContainer>
         </ScrollContainer>
         <ui:OptionsTabControlRow Name="Control" Access="Public" />

@@ -11,10 +11,10 @@ using Robust.Shared.Console;
 namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 [AdminCommand(AdminFlags.Admin)]
-public sealed class RepairOrderPointsCommand : IConsoleCommand
+public sealed partial class RepairOrderPointsCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private ISharedAdminLogManager _adminLog = default!;
 
     public string Command => "repairorderpoints";
     public string Description => "Показывает балансы станций и начисляет или снимает очки ремонта.";

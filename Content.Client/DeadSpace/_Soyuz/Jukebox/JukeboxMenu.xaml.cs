@@ -22,8 +22,8 @@ namespace Content.Client.DeadSpace._Soyuz.Jukebox;
 [GenerateTypedNameReferences]
 public sealed partial class JukeboxMenu : FancyWindow
 {
-    [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!; // DS-14
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private IResourceCache _resourceCache = default!; // DS-14
     private AudioSystem _audioSystem;
     // DS-14 Start: The menu now owns filtered list state and a local volume preview so
     // dragging the slider feels immediate before replicated component state catches up.
@@ -409,9 +409,9 @@ public sealed partial class JukeboxMenu : FancyWindow
     // DS-14 End
 }
 
-public sealed class JukeboxBoundUserInterface : BoundUserInterface
+public sealed partial class JukeboxBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     [ViewVariables]
     private JukeboxMenu? _menu;

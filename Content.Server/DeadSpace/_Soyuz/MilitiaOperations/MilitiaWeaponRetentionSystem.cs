@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using Content.Server.Hands.Systems;
 using Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
@@ -9,9 +9,9 @@ using Content.Shared.Standing;
 
 namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
-public sealed class MilitiaWeaponRetentionSystem : EntitySystem
+public sealed partial class MilitiaWeaponRetentionSystem : EntitySystem
 {
-    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
     public override void Initialize()
     {

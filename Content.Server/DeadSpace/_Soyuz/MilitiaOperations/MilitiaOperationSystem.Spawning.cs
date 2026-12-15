@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using System.Numerics;
@@ -22,13 +22,13 @@ public sealed partial class MilitiaOperationSystem
     private const float MinimumSpawnDistance = 150f;
     private const float MaximumSpawnDistance = 300f;
 
-    [Dependency] private readonly MapLoaderSystem _loader = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly HTNSystem _htn = default!;
+    [Dependency] private MapLoaderSystem _loader = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private HTNSystem _htn = default!;
     private readonly HashSet<MapId> _preparationMaps = new();
+    private List<Entity<MapGridComponent>> _intersectingGrids = new();
 
     private bool TryPrepareOperation(Entity<MilitiaOperationStateComponent> controller, EntityUid console, MilitiaOperationConfigPrototype config,
         MilitiaOperationPrototype prototype, MilitiaPendingOperation offer, out MilitiaActiveOperation active)
@@ -207,9 +207,9 @@ public sealed partial class MilitiaOperationSystem
     {
         try
         {
-            if (_mapManager.MapExists(map))
+            if (_maps.MapExists(map))
             {
-                if (_repair.TryFindPlayerInRepairEntity(_mapManager.GetMapEntityId(map), out _))
+                if (_repair.TryFindPlayerInRepairEntity(_maps.GetMapOrInvalid(map), out _))
                     return;
                 _maps.DeleteMap(map);
             }
@@ -325,7 +325,9 @@ public sealed partial class MilitiaOperationSystem
             if (nearest is < MinimumSpawnDistance or > MaximumSpawnDistance)
                 continue;
             var footprint = new Box2Rotated(localBounds.Enlarged(8f).Translated(candidate), candidateRotation, candidate);
-            if (_mapManager.FindGridsIntersecting(map, footprint).Any())
+            _intersectingGrids.Clear();
+            _maps.FindGridsIntersecting(map, footprint, ref _intersectingGrids);
+            if (_intersectingGrids.Count > 0)
                 continue;
             position = candidate;
             rotation = candidateRotation;

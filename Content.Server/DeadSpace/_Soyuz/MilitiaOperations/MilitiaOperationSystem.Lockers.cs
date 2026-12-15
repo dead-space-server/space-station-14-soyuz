@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using System.Numerics;
@@ -13,8 +13,8 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
 public sealed partial class MilitiaOperationSystem
 {
-    [Dependency] private readonly EntityStorageSystem _lockerStorage = default!;
-    [Dependency] private readonly LockSystem _lockerLocks = default!;
+    [Dependency] private EntityStorageSystem _lockerStorage = default!;
+    [Dependency] private LockSystem _lockerLocks = default!;
 
     private bool TryGetClosedLocker(EntityUid occupant, out EntityUid locker)
     {

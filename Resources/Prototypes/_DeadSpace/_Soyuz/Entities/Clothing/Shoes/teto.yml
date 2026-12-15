@@ -1,0 +1,10 @@
+- type: entity
+  parent: ClothingUniformSkirtBase
+  id: SoyuzClothingShoesBootsTeto
+  name: крутые ботинки музыканта
+  description: Смотря на них... Я не знаю что вы чувствуете.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Clothing/Shoes/Boots/teto-boots.rsi
+  - type: Clothing
+    sprite: _DeadSpace/_Soyuz/Clothing/Shoes/Boots/teto-boots.rsi

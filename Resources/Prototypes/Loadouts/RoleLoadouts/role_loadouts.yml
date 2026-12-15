@@ -252,6 +252,10 @@
   - Instruments
   - GroupSpeciesBreathTool
   - MusicianUnderwear # DS14-Underwear
+  # DS14-Soyuz-start
+  - MusicianWig
+  - MusicianBoots
+  # DS14-Soyuz-end
 
 # Cargo
 - type: roleLoadout

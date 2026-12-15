@@ -6,7 +6,7 @@
   - !type:JobRequirementLoadoutEffect
     requirement:
       !type:RoleTimeRequirement
-      role: Musician
+      role: JobMusician
       time: 180000 # 30 hours
 
 ## Jumpskirt

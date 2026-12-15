@@ -97,6 +97,7 @@
   - type: DestructionResistance
   - type: WeaponRetention
   - type: MilitiaOperative
+  - type: LimbImmune
   - type: RandomMetadata
     nameSegments:
     - NamesSyndicateNormal

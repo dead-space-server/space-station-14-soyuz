@@ -12,6 +12,7 @@ using Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -159,7 +160,9 @@ public sealed class MilitiaOperationLaunchTest
         await server.WaitAssertion(() =>
         {
             mission.AssertFinished("militia-operation-success", rewarded: true);
+            var offers = mission.State.Offers.ToArray();
             mission.Send(MilitiaOperationAction.Submit, mission.Active.Id);
+            Assert.That(mission.State.Offers, Is.EqualTo(offers));
             mission.AssertFinished("militia-operation-success", rewarded: true);
         });
         await CheckCleanup(pair, map, mission);
@@ -263,7 +266,12 @@ public sealed class MilitiaOperationLaunchTest
             Assert.That(State.Active, Is.Null);
             Assert.That(view.Active, Is.Null);
             Assert.That(view.Status, Is.EqualTo(status));
-            Assert.That(view.History, Has.Length.EqualTo(1));
+            // The console shows the whole controller's history, newest first, capped at 30.
+            var entry = Loc.GetString("militia-operation-history-entry", ("name", Loc.GetString(Active.Name)),
+                ("result", Loc.GetString(status)), ("points", rewarded ? Active.Points : 0));
+            var expectedHistory = Initial.History.Prepend(entry).Take(30).ToArray();
+            Assert.That(State.History, Is.EqualTo(expectedHistory));
+            Assert.That(view.History, Is.EqualTo(expectedHistory));
             Assert.That(view.Points, Is.EqualTo(Initial.Points + (rewarded ? Active.Points : 0)));
             Assert.That(view.Reputation, Is.EqualTo(Initial.Reputation + (rewarded ? Active.Reputation : 0)));
             Assert.That(view.Offers, Has.Count.EqualTo(2));

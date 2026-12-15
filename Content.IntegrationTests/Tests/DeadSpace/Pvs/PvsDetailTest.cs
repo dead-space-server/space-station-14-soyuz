@@ -16,6 +16,7 @@ using Content.Shared.Storage.EntitySystems;
 using Robust.Shared;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
+using Robust.Shared.GameStates; // DS14-Soyuz
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
@@ -26,6 +27,16 @@ namespace Content.IntegrationTests.Tests.DeadSpace.Pvs;
 [NonParallelizable]
 public sealed class PvsDetailTest
 {
+    // DS14-Soyuz-start
+    private const float DetailRange = 4f;
+    private const float ViewSize = 24f;
+    // PVS measures from the chunk centre. Stay between the detail and normal visibility limits.
+    private const float FarOffset = ChunkEntitySystem.ChunkSize / 2f + (DetailRange + ViewSize / 2f) / 2f;
+
+    private static Vector2 ChunkCenter(Vector2 position)
+        => ((Vector2) ChunkEntitySystem.GetChunkIndices(position) + new Vector2(0.5f)) * ChunkEntitySystem.ChunkSize;
+    // DS14-Soyuz-end
+
     [Test]
     public async Task ClosedStorageContentsOnlyNearby()
     {
@@ -45,9 +56,9 @@ public sealed class PvsDetailTest
         await server.WaitPost(() =>
         {
             server.CfgMan.SetCVar(CVars.NetPVS, true);
-            server.CfgMan.SetCVar(CVars.NetMaxUpdateRange, 24f);
+            server.CfgMan.SetCVar(CVars.NetMaxUpdateRange, ViewSize); // DS14-Soyuz
             server.CfgMan.SetCVar(CVars.NetPvsPriorityRange, 30f);
-            server.CfgMan.SetCVar(CVars.NetPvsDetailRange, 4f);
+            server.CfgMan.SetCVar(CVars.NetPvsDetailRange, DetailRange); // DS14-Soyuz
             server.CfgMan.SetCVar(CCVars.GameDummyTicker, false);
             server.CfgMan.SetCVar(CCVars.GameMap, "Box");
             ticker.RestartRound();
@@ -77,11 +88,11 @@ public sealed class PvsDetailTest
 
                 locker = uid;
                 item = storage.Contents.ContainedEntities[0];
-                var chunk = new Vector2(MathF.Floor(xform.LocalPosition.X / 8f) + 0.5f, MathF.Floor(xform.LocalPosition.Y / 8f) + 0.5f) * 8f;
+                var chunk = ChunkCenter(xform.LocalPosition); // DS14-Soyuz
                 // Keep the nearby fixtures in the locker's chunk, even when it is on the chunk edge.
                 var nearOffset = MathF.CopySign(1f, chunk.X - xform.LocalPosition.X);
                 near = xform.Coordinates.Offset(new Vector2(nearOffset, 0f));
-                far = new EntityCoordinates(grid, chunk + new Vector2(12f, 0f));
+                far = new EntityCoordinates(grid, chunk + new Vector2(FarOffset, 0f)); // DS14-Soyuz
                 break;
             }
 
@@ -193,9 +204,9 @@ public sealed class PvsDetailTest
         await server.WaitPost(() =>
         {
             server.CfgMan.SetCVar(CVars.NetPVS, true);
-            server.CfgMan.SetCVar(CVars.NetMaxUpdateRange, 24f);
+            server.CfgMan.SetCVar(CVars.NetMaxUpdateRange, ViewSize); // DS14-Soyuz
             server.CfgMan.SetCVar(CVars.NetPvsPriorityRange, 30f);
-            server.CfgMan.SetCVar(CVars.NetPvsDetailRange, 4f);
+            server.CfgMan.SetCVar(CVars.NetPvsDetailRange, DetailRange); // DS14-Soyuz
             server.CfgMan.SetCVar(CCVars.GameDummyTicker, false);
             server.CfgMan.SetCVar(CCVars.GameMap, "Box");
             ticker.RestartRound();
@@ -227,8 +238,8 @@ public sealed class PvsDetailTest
             var xformCable = sEntMan.GetComponent<TransformComponent>(cable);
             var gridComp = sEntMan.GetComponent<MapGridComponent>(grid);
             tile = maps.TileIndicesFor(grid, gridComp, xformCable.Coordinates);
-            var chunk = new Vector2(MathF.Floor(xformCable.LocalPosition.X / 8f) + 0.5f, MathF.Floor(xformCable.LocalPosition.Y / 8f) + 0.5f) * 8f;
-            var mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, chunk + new Vector2(12f, 0f)));
+            var chunk = ChunkCenter(xformCable.LocalPosition); // DS14-Soyuz
+            var mob = sEntMan.SpawnAttachedTo("MobHuman", new EntityCoordinates(grid, chunk + new Vector2(FarOffset, 0f))); // DS14-Soyuz
             server.PlayerMan.SetAttachedEntity(server.PlayerMan.Sessions.First(), mob);
         });
 

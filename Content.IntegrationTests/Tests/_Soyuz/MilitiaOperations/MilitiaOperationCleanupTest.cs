@@ -2,7 +2,13 @@
 
 using System.Linq;
 using Content.Server.DeadSpace._Soyuz.MilitiaOperations;
+using Content.Shared.CCVar;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
+using Content.Shared.Damage.Systems;
 using Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
+using Content.Shared.DeadSpace.Body.Limbs;
+using Content.Shared.FixedPoint;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
@@ -18,6 +24,45 @@ namespace Content.IntegrationTests.Tests._Soyuz.MilitiaOperations;
 public sealed class MilitiaOperationCleanupTest
 {
     private static readonly EntProtoId DeathLootCase = "MilitiaOperationLootCase";
+
+    [Test]
+    [NonParallelizable]
+    public async Task RaidersIgnoreLimbDamageButStillTakeOrdinaryDamage()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            server.CfgMan.SetCVar(CCVars.LimbEnabled, true);
+            Assert.That(LimbTuning.Enabled, Is.True);
+            var entities = server.EntMan;
+            var damage = server.System<DamageableSystem>();
+            var hit = new DamageSpecifier();
+            hit.DamageDict["Slash"] = FixedPoint2.New(10);
+            var human = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var limbs = entities.GetComponent<LimbBodyComponent>(human);
+            limbs.LedgerZone = LimbZone.LegLeft;
+            damage.ChangeDamage(human, hit, ignoreResistances: true);
+            Assert.That(limbs.Zones[(int) LimbZone.LegLeft].HitSlash, Is.Positive);
+            entities.DeleteEntity(human);
+
+            foreach (var role in new[] { "Scout", "Assault", "Guard", "Saboteur", "Custodian", "Medic" })
+            {
+                var raider = entities.SpawnEntity("MilitiaOperationRaider" + role, map.GridCoords);
+                Assert.That(entities.HasComponent<LimbImmuneComponent>(raider), Is.True, role);
+                var health = entities.GetComponent<DamageableComponent>(raider);
+                var before = health.TotalDamage;
+                damage.ChangeDamage(raider, hit, ignoreResistances: true);
+                Assert.That(health.TotalDamage > before, Is.True, role);
+                Assert.That(entities.HasComponent<LimbBodyComponent>(raider), Is.False, role);
+                Assert.That(entities.HasComponent<LimbTargetComponent>(raider), Is.False, role);
+                Assert.That(entities.HasComponent<LimbActiveComponent>(raider), Is.False, role);
+                entities.DeleteEntity(raider);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [Test]
     public async Task UnopenedConsoleLeavesNoEntitiesAfterMaintenance()

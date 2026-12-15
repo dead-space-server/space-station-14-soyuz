@@ -19,6 +19,7 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests.DeadSpace.Limbs;
 
 [TestFixture]
+[NonParallelizable] // DS14-Soyuz: LimbTuning is shared by the test process.
 public sealed class LimbWoundTest
 {
     [Test]
@@ -79,6 +80,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -108,6 +110,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -136,6 +139,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -164,6 +168,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -234,6 +239,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -256,6 +262,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -340,6 +347,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -388,6 +396,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -415,6 +424,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -487,6 +497,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -541,6 +552,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
         var human = EntityUid.Invalid;
 
@@ -572,6 +584,7 @@ public sealed class LimbWoundTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>

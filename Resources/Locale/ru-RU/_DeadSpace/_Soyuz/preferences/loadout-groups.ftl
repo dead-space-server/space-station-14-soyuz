@@ -27,3 +27,7 @@ loadout-group-operatorgs-underwear = Оператор ГШ, нижнее бел�
 
 # САП
 loadout-group-posa-head = САП, голова
+
+# Музыкант
+loadout-group-musician-wig = Музыкант, Парик
+loadout-group-musician-boots = Музыкант, Ботинки

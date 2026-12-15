@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using Content.Server.Atmos.Components;
@@ -19,7 +19,7 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
 public sealed partial class MilitiaOperationSystem
 {
-    [Dependency] private readonly EntityTableSystem _operationLootTables = default!;
+    [Dependency] private EntityTableSystem _operationLootTables = default!;
     private static readonly EntProtoId DeathLootCase = "MilitiaOperationLootCase";
     private static readonly EntProtoId PremiumDeathLootCase = "MilitiaOperationPremiumLootCase";
     private const double DeathLootCaseChance = 0.45;

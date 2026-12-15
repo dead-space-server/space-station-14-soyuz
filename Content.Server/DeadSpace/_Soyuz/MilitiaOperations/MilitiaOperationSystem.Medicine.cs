@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using Content.Server.NPC.HTN;
@@ -24,10 +24,10 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
 public sealed partial class MilitiaOperationSystem
 {
-    [Dependency] private readonly SharedSolutionContainerSystem _medicalSolutions = default!;
-    [Dependency] private readonly MobThresholdSystem _medicalThresholds = default!;
-    [Dependency] private readonly InjectorSystem _medicalInjectors = default!;
-    [Dependency] private readonly BloodstreamSystem _medicalBloodstream = default!;
+    [Dependency] private SharedSolutionContainerSystem _medicalSolutions = default!;
+    [Dependency] private MobThresholdSystem _medicalThresholds = default!;
+    [Dependency] private InjectorSystem _medicalInjectors = default!;
+    [Dependency] private BloodstreamSystem _medicalBloodstream = default!;
     private readonly Dictionary<EntityUid, HashSet<EntityUid>> _treatmentReservations = new();
     private static readonly ProtoId<ReagentPrototype> MilitiaMedicine = "Omnizine";
     private static readonly ProtoId<ReagentPrototype> MilitiaCombatMedicine = "Derytracine";

@@ -2487,3 +2487,12 @@ Entries:
   changes:
   - type: Fix
     message: Автоматический чейнджлог
+- id: 232
+  author: Genes1us
+  time: '2026-12-16T13:09:19.683254+00:00'
+  pr: 586
+  changes:
+  - type: Fix
+    message: Костюм тето
+  - type: Fix
+    message: Запись в чейнджлог

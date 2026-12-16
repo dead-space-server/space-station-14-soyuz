@@ -4,6 +4,10 @@ using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.DeadSpace._Soyuz.Cyberware;
 using Content.Shared.FixedPoint;
+using Content.Shared.Movement.Events;
+using Content.Shared.Temperature.Components;
+using Content.Shared.Weapons.Melee.Events;
+using Robust.Shared.Audio;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 
@@ -21,6 +25,21 @@ public sealed partial class SoyuzCyberwareBaseValuesComponent : Component
 
     [ViewVariables]
     public float? BaseBleedReduction;
+
+    [ViewVariables]
+    public float? BaseMaxSaturation;
+
+    [ViewVariables]
+    public float? BaseHeatThreshold;
+
+    [ViewVariables]
+    public float? BaseColdThreshold;
+
+    [ViewVariables]
+    public FixedPoint2? BaseBloodRefresh;
+
+    [ViewVariables]
+    public float? BaseBloodlossThreshold;
 }
 
 /// <summary>Исходная вместимость метаболизатора органа.</summary>
@@ -37,9 +56,26 @@ public sealed class SoyuzCyberwareBodyParametersSystem : EntitySystem
     [Dependency] private readonly MobThresholdSystem _thresholds = default!;
     [Dependency] private readonly SharedBodySystem _body = default!;
 
+    private const string SoyuzSilentStepPath = "/Audio/Effects/Footsteps/asteroid1.ogg";
+
     public override void Initialize()
     {
         SubscribeLocalEvent<SoyuzCyberwareImplantedComponent, SoyuzCyberwareParametersChangedEvent>(OnChanged);
+        SubscribeLocalEvent<SoyuzCyberwareImplantedComponent, GetFootstepSoundEvent>(SoyuzOnGetFootstep);
+        SubscribeLocalEvent<SoyuzCyberwareImplantedComponent, GetMeleeAttackRateEvent>(SoyuzOnGetMeleeAttackRate);
+    }
+
+    private void SoyuzOnGetFootstep(Entity<SoyuzCyberwareImplantedComponent> ent, ref GetFootstepSoundEvent args)
+    {
+        if (ent.Comp.Aggregate.Get(SoyuzCyberwareParameters.SilentSteps, 0f) <= 0f)
+            return;
+
+        args.Sound = new SoundPathSpecifier(SoyuzSilentStepPath, AudioParams.Default.WithVolume(-80f));
+    }
+
+    private void SoyuzOnGetMeleeAttackRate(Entity<SoyuzCyberwareImplantedComponent> ent, ref GetMeleeAttackRateEvent args)
+    {
+        args.Multipliers *= ent.Comp.Aggregate.Get(SoyuzCyberwareParameters.AttackRate, 1f);
     }
 
     private void OnChanged(Entity<SoyuzCyberwareImplantedComponent> ent, ref SoyuzCyberwareParametersChangedEvent args)
@@ -63,6 +99,17 @@ public sealed class SoyuzCyberwareBodyParametersSystem : EntitySystem
         catch (Exception e)
         {
             Log.Error($"Cyberware bleeding failed for {ToPrettyString(uid)}: {e}");
+        }
+
+        try
+        {
+            SoyuzApplyRespirator(uid, baseValues, args.Aggregate);
+            SoyuzApplyTemperature(uid, baseValues, args.Aggregate);
+            SoyuzApplyBlood(uid, baseValues, args.Aggregate);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Cyberware extra parameters failed for {ToPrettyString(uid)}: {e}");
         }
 
         try
@@ -120,6 +167,37 @@ public sealed class SoyuzCyberwareBodyParametersSystem : EntitySystem
 
             organ.Comp1.MaxReagentsProcessable = marker.Base + bonus;
         }
+    }
+
+    private void SoyuzApplyRespirator(EntityUid uid, SoyuzCyberwareBaseValuesComponent baseValues, SoyuzCyberwareAggregate aggregate)
+    {
+        if (!TryComp<RespiratorComponent>(uid, out var respirator))
+            return;
+
+        baseValues.BaseMaxSaturation ??= respirator.MaxSaturation;
+        respirator.MaxSaturation = baseValues.BaseMaxSaturation.Value + aggregate.Get(SoyuzCyberwareParameters.RespiratorSaturation, 0f);
+    }
+
+    private void SoyuzApplyTemperature(EntityUid uid, SoyuzCyberwareBaseValuesComponent baseValues, SoyuzCyberwareAggregate aggregate)
+    {
+        if (!TryComp<TemperatureDamageComponent>(uid, out var temperature))
+            return;
+
+        baseValues.BaseHeatThreshold ??= temperature.HeatDamageThreshold;
+        baseValues.BaseColdThreshold ??= temperature.ColdDamageThreshold;
+        temperature.HeatDamageThreshold = baseValues.BaseHeatThreshold.Value + aggregate.Get(SoyuzCyberwareParameters.HeatThresholdBonus, 0f);
+        temperature.ColdDamageThreshold = baseValues.BaseColdThreshold.Value + aggregate.Get(SoyuzCyberwareParameters.ColdThresholdBonus, 0f);
+    }
+
+    private void SoyuzApplyBlood(EntityUid uid, SoyuzCyberwareBaseValuesComponent baseValues, SoyuzCyberwareAggregate aggregate)
+    {
+        if (!TryComp<BloodstreamComponent>(uid, out var blood))
+            return;
+
+        baseValues.BaseBloodRefresh ??= blood.BloodRefreshAmount;
+        baseValues.BaseBloodlossThreshold ??= blood.BloodlossThreshold;
+        blood.BloodRefreshAmount = baseValues.BaseBloodRefresh.Value * FixedPoint2.New(aggregate.Get(SoyuzCyberwareParameters.BloodRefresh, 1f));
+        blood.BloodlossThreshold = baseValues.BaseBloodlossThreshold.Value + aggregate.Get(SoyuzCyberwareParameters.BloodlossThresholdShift, 0f);
     }
 #pragma warning restore RA0002
 }

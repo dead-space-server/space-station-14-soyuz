@@ -200,3 +200,200 @@
     effects:
     - !type:SoyuzCyberwareSpeedEffect
       walk: 1.05
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareSilentSteps
+  name: глушитель шагов
+  description: Гасит звук шагов.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotNervousSystem
+    class: Civil
+    humanityCost: 6
+    effects:
+    - !type:SoyuzCyberwareParameterEffect
+      description: Шаги не слышны.
+      name: SilentSteps
+      mode: Add
+      value: 1
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareJumpDrives
+  name: прыжковые приводы
+  description: Мощные приводы ног, позволяют совершать длинные прыжки.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotLegs
+    class: Military
+    humanityCost: 14
+    effects:
+    - !type:SoyuzCyberwareAddComponentsEffect
+      description: Даёт способность прыжка.
+      components:
+      - type: DeadSpaceJumpAbility
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareMagneticSoles
+  name: магнитные подошвы
+  description: Электромагниты в стопах, удерживают на поверхности.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotLegs
+    class: Civil
+    humanityCost: 9
+    effects:
+    - !type:SoyuzCyberwareAddComponentsEffect
+      description: Позволяет ходить в невесомости.
+      components:
+      - type: MovementIgnoreGravity
+        weightless: false
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareUnbendableFrame
+  name: несгибаемый каркас
+  description: Усиленный каркас, защищающий от оглушения.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotSkeleton
+    class: Military
+    humanityCost: 18
+    effects:
+    - !type:SoyuzCyberwareAddComponentsEffect
+      description: Иммунитет к оглушению.
+      components:
+      - type: StunImmune
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareThermalInsulation
+  name: термоизоляция
+  description: Многослойное покрытие кожи, которое защищает от жары и холода.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotIntegumentarySystem
+    class: Civil
+    humanityCost: 10
+    effects:
+    - !type:SoyuzCyberwareParameterEffect
+      description: Порог урона от жары выше на 60 градусов.
+      name: HeatThresholdBonus
+      mode: Add
+      value: 60
+    - !type:SoyuzCyberwareParameterEffect
+      description: Порог урона от холода ниже на 60 градусов.
+      name: ColdThresholdBonus
+      mode: Add
+      value: -60
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareSyntheticBlood
+  name: синтетическая кровь
+  description: Кровезаменитель с насосом, восполняющим потерю крови.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotCirculatorySystem
+    class: Civil
+    humanityCost: 12
+    effects:
+    - !type:SoyuzCyberwareParameterEffect
+      description: Кровь восстанавливается в 2,5 раза быстрее.
+      name: BloodRefresh
+      mode: Multiply
+      value: 2.5
+    - !type:SoyuzCyberwareParameterEffect
+      description: Потеря крови становится опасной позже.
+      name: BloodlossThresholdShift
+      mode: Add
+      value: -0.2
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareBreathingReservoir
+  name: дыхательный резервуар
+  description: Запас кислорода в крови, позволяет дольше не дышать.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotCirculatorySystem
+    class: Civil
+    humanityCost: 9
+    effects:
+    - !type:SoyuzCyberwareParameterEffect
+      description: Запас воздуха в три раза больше.
+      name: RespiratorSaturation
+      mode: Add
+      value: 10
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareReflexBooster
+  name: рефлекторный ускоритель
+  description: Ускоряет реакцию нервной системы, удары наносятся чаще.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotNervousSystem
+    class: Military
+    humanityCost: 15
+    effects:
+    - !type:SoyuzCyberwareParameterEffect
+      description: Скорость ближних атак выше на 30 процентов.
+      name: AttackRate
+      mode: Multiply
+      value: 1.3
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwarePainSuppressor
+  name: подавитель боли
+  description: Блокирует болевые сигналы, боль не замедляет движения.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotNervousSystem
+    class: Civil
+    humanityCost: 8
+    effects:
+    - !type:SoyuzCyberwareAddComponentsEffect
+      description: Полученный урон не замедляет движение.
+      components:
+      - type: PainNumbnessSlowImmunity
+      - type: IgnoreSlowOnDamage
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareCoolBlood
+  name: хладнокровие
+  description: Модуль самоконтроля, смягчает признаки потери человечности.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotFrontalCortex
+    class: Civil
+    humanityCost: 5
+    effects:
+    - !type:SoyuzCyberwareParameterEffect
+      description: Дрожь и замедление от потери человечности слабее на 40 процентов.
+      name: HumanityResist
+      mode: Add
+      value: 0.4
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareHeadset
+  name: встроенная гарнитура
+  description: Радиомодуль в черепе, работает как гарнитура.
+  components:
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotFace
+    class: Civil
+    effects:
+    - !type:SoyuzCyberwareAddComponentsEffect
+      description: Позволяет слушать и передавать сообщения по общему каналу.
+      components:
+      - type: IntrinsicRadioReceiver
+      - type: IntrinsicRadioTransmitter
+      - type: ActiveRadio
+        channels:
+        - Common

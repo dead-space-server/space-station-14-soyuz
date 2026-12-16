@@ -19,6 +19,14 @@ public static class SoyuzCyberwareParameters
     public const string DeadThresholdBonus = "DeadThresholdBonus";
     public const string BleedReduction = "BleedReduction";
     public const string MaxReagentsProcessable = "MaxReagentsProcessable";
+    public const string SilentSteps = "SilentSteps";
+    public const string AttackRate = "AttackRate";
+    public const string HumanityResist = "HumanityResist";
+    public const string RespiratorSaturation = "RespiratorSaturation";
+    public const string HeatThresholdBonus = "HeatThresholdBonus";
+    public const string ColdThresholdBonus = "ColdThresholdBonus";
+    public const string BloodRefresh = "BloodRefresh";
+    public const string BloodlossThresholdShift = "BloodlossThresholdShift";
 }
 
 /// <summary>Суммарные параметры всех установленных имплантов тела: (база + сложение) * умножение.</summary>

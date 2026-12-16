@@ -32,7 +32,8 @@ public sealed class SoyuzHumanitySystem : EntitySystem
             return;
 
         var stage = comp.Stages[comp.StageIndex];
-        args.ModifySpeed(stage.WalkModifier, stage.SprintModifier);
+        var resist = SoyuzGetResist(uid);
+        args.ModifySpeed(1f - (1f - stage.WalkModifier) * (1f - resist), 1f - (1f - stage.SprintModifier) * (1f - resist));
     }
 
     /// <summary>Единственное место, где пересчитывается человечность: Max - цена имплантов - безвозвратные потери.</summary>
@@ -55,6 +56,14 @@ public sealed class SoyuzHumanitySystem : EntitySystem
             ShowStageMessage(uid, comp.Stages[comp.StageIndex]);
 
         _psychosis.Refresh(uid);
+    }
+
+    private float SoyuzGetResist(EntityUid uid)
+    {
+        if (!TryComp<SoyuzCyberwareImplantedComponent>(uid, out var implanted))
+            return 0f;
+
+        return Math.Clamp(implanted.Aggregate.Get(SoyuzCyberwareParameters.HumanityResist, 0f), 0f, 0.95f);
     }
 
     private static int GetStageIndex(SoyuzHumanityComponent comp)
@@ -105,8 +114,10 @@ public sealed class SoyuzHumanitySystem : EntitySystem
                 continue;
 
             var stage = comp.Stages[comp.StageIndex];
-            if (stage.JitterAmplitude > 0f)
-                _jitter.DoJitter(uid, TimeSpan.FromSeconds(3), true, stage.JitterAmplitude, stage.JitterFrequency);
+            var amplitude = stage.JitterAmplitude * (1f - SoyuzGetResist(uid));
+
+            if (amplitude > 0.01f)
+                _jitter.DoJitter(uid, TimeSpan.FromSeconds(3), true, amplitude, stage.JitterFrequency);
         }
     }
 }

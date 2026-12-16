@@ -1,5 +1,5 @@
 - type: entity
-  parent: ClothingUniformSkirtBase
+  parent: ClothingShoesBaseButcherable
   id: SoyuzClothingShoesBootsTeto
   name: крутые ботинки музыканта
   description: Смотря на них... Я не знаю что вы чувствуете.

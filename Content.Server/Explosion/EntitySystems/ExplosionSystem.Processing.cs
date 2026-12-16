@@ -469,15 +469,6 @@ public sealed partial class ExplosionSystem
         }
         // DS14-end
 
-        // DS14-Soyuz-start
-        // Only deleteEntity should bypass normal damage and resistance checks.
-        // if (originalDamage is not null)
-        // {
-        //     QueueDeleteExplosionEntity(uid);
-        //     return;
-        // }
-        // DS14-Soyuz-end
-
         if (originalDamage is not null)
         {
             // DS14-start

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -35,13 +35,13 @@ public interface IShopService
     Task<EquipResult> SetEquippedAsync(Guid userId, string productId, bool equip);
 }
 
-public sealed class ShopService : IShopService
+public sealed partial class ShopService : IShopService
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly ICreditPerkCache _perks = default!;
-    [Dependency] private readonly ICreditWebhook _webhook = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly ICreditDiscordLinks _links = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private ICreditPerkCache _perks = default!;
+    [Dependency] private ICreditWebhook _webhook = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private ICreditDiscordLinks _links = default!;
 
     private static readonly ConcurrentDictionary<string, SemaphoreSlim> StockLocks = new();
 

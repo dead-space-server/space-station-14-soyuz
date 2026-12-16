@@ -13,12 +13,12 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.DeadSpace._Soyuz.MaterialMarketplace;
 
-public sealed class MaterialMarketplaceMenu : FancyWindow
+public sealed partial class MaterialMarketplaceMenu : FancyWindow
 {
     private const string ItemsFilterKey = "__items";
 
-    [Dependency] private readonly IPrototypeManager _prototype = null!;
-    [Dependency] private readonly IEntitySystemManager _sysMan = null!;
+    [Dependency] private IPrototypeManager _prototype = null!;
+    [Dependency] private IEntitySystemManager _sysMan = null!;
 
     private readonly SpriteSystem _spriteSystem;
     private readonly OptionButton _categoryFilter;

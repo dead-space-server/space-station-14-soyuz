@@ -471,13 +471,6 @@ public sealed partial class ExplosionSystem
 
         if (originalDamage is not null)
         {
-            QueueDeleteExplosionEntity(uid);
-            return;
-        }
-        // DS14-end
-
-        if (originalDamage is not null)
-        {
             // DS14-start
             var distance = 0f;
             var own = xform;

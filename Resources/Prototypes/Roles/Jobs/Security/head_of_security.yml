@@ -39,12 +39,14 @@
   #end-backmen: currency
   special:
   - !type:AddImplantSpecial
-    implants: [ MindShieldImplant ]
+    implants: [ MindShieldImplant, CombatAdrenalineImplant ]
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
-  - !type:AddComponentSpecial
-#DS14-Soyuz-end
+#DS14-Soyuz-start
+      - type: Callsign
+        base: Бастион
+        isHead: true
   ranks:
     RMCRankMarineCommandant:
     - !type:RoleTimeRequirement

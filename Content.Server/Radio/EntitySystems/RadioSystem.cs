@@ -26,26 +26,29 @@ using System.Text.RegularExpressions;
 using Content.Shared.DeadSpace.Languages.Components;
 using Content.Server.DeadSpace.Languages;
 using Content.Shared.DeadSpace.Languages.Prototypes;
-using Content.Shared.DeadSpace._Soyuz.Radio; // DS14-Soyuz
-using Robust.Shared.Audio; // DS14-Soyuz
+// DS14-Soyuz-start
+using Content.Shared.DeadSpace._Soyuz.Radio;
+using Content.Shared.DeadSpace._Soyuz.StationSpecialization;
+using Robust.Shared.Audio;
+// DS14-Soyuz-end
 
 namespace Content.Server.Radio.EntitySystems;
 
 /// <summary>
 ///     This system handles intrinsic radios and the general process of converting radio messages into chat messages.
 /// </summary>
-public sealed class RadioSystem : EntitySystem
+public sealed partial class RadioSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _netMan = default!;
-    [Dependency] private readonly IReplayRecordingManager _replay = default!;
-    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly LanguageSystem _language = default!; // DS14-Languages
-    [Dependency] private readonly IAdminManager _admin = default!; // DS14
-    [Dependency] private readonly GameTicker _gameTicker = default!; // DS14
+    [Dependency] private INetManager _netMan = default!;
+    [Dependency] private IReplayRecordingManager _replay = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private LanguageSystem _language = default!; // DS14-Languages
+    [Dependency] private IAdminManager _admin = default!; // DS14
+    [Dependency] private GameTicker _gameTicker = default!; // DS14
 
     // set used to prevent radio feedback loops.
     private readonly HashSet<(EntityUid Source, string Message, string Channel, int Frequency)> _messages = new(); // DS14-Soyuz
@@ -168,23 +171,31 @@ public sealed class RadioSystem : EntitySystem
     /// <param name="radioSource">Entity that picked up the message and will send it, e.g. headset</param>
     public void SendRadioMessage(EntityUid messageSource, string message, RadioChannelPrototype channel, EntityUid radioSource, bool escapeMarkup = true, ResolvedSoundSpecifier? sound = null, AudioParams? soundParams = null) // DS14-Soyuz
     {
-        // DS14-Soyuz start
+        // DS14-Soyuz-start
         var frequency = channel.ID == TunableRadioComponent.Channel.Id &&
             TryComp<TunableRadioComponent>(radioSource, out var tuning) ? tuning.Frequency : channel.Frequency;
-        // DS14-Soyuz end
+        // DS14-Soyuz-end
         // TODO if radios ever garble / modify messages, feedback-prevention needs to be handled better than this.
-        // DS14-Soyuz start
+        // DS14-Soyuz-start
         var messageKey = (messageSource, message, channel.ID, frequency);
         if (!_messages.Add(messageKey))
             return;
 
         try
         {
-            // DS14-Soyuz end
+            // DS14-Soyuz-end
             var evt = new TransformSpeakerNameEvent(messageSource, MetaData(messageSource).EntityName);
             RaiseLocalEvent(messageSource, evt);
 
             var name = evt.VoiceName;
+
+            // DS14-Soyuz-start
+            var radioNameEv = new RadioSpeakerNameEvent(name);
+            RaiseLocalEvent(messageSource, ref radioNameEv);
+            name = radioNameEv.Name;
+            var useCallsignFormat = radioNameEv.IsCallsign;
+            // DS14-Soyuz-end
+
             name = FormattedMessage.EscapeText(name);
 
             SpeechVerbPrototype speech;
@@ -227,7 +238,11 @@ public sealed class RadioSystem : EntitySystem
 
             string langName = _language.GetLangName(languageId);
 
-            var wrappedMessage = Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold-lang" : "chat-radio-message-wrap-lang",
+            // DS14-Soyuz-start
+            var wrappedMessage = useCallsignFormat
+                ? CallsignWrap(speech, channel, name, content, headsetColor)
+                : Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold-lang" : "chat-radio-message-wrap-lang",
+            // DS14-Soyuz-end    
                 ("channel-color", channel.Color),
                 ("fontType", speech.FontId),
                 ("fontSize", speech.FontSize),
@@ -264,7 +279,11 @@ public sealed class RadioSystem : EntitySystem
 
                 lexiconContent = Highlight(lexiconContent);
 
-                var wrappedLexiconMessage = Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
+                // DS14-Soyuz-start
+                var wrappedLexiconMessage = useCallsignFormat
+                ? CallsignWrap(speech, channel, name, lexiconContent, headsetColor)
+                : Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
+                // DS14-Soyuz-end
                 ("channel-color", channel.Color),
                 ("fontType", speech.FontId),
                 ("fontSize", speech.FontSize),
@@ -328,28 +347,42 @@ public sealed class RadioSystem : EntitySystem
 
             var selectedLanguage = language != null ? language.SelectedLanguage : string.Empty; // DS14-Languages
 
-            // DS14-Soyuz start
+            // DS14-Soyuz-start
             if (canSend && sound == null)
                 RaiseLocalEvent(new RadioSpokeEvent(messageSource, message, lexiconMessage, selectedLanguage, ev.Receivers.ToArray()));
-            // DS14-Soyuz end
+            // DS14-Soyuz-end
 
             if (name != Name(messageSource))
                 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName}: {message}");
             else
                 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName}: {message}");
 
-            // DS14-Soyuz start
+            // DS14-Soyuz-start
             if (canSend)
                 _replay.RecordServerMessage(chat);
-            // DS14-Soyuz end
-            // DS14-Soyuz start
+            // DS14-Soyuz-end
+            // DS14-Soyuz-start
         }
         finally
         {
             _messages.Remove(messageKey);
         }
-        // DS14-Soyuz end
+        // DS14-Soyuz-end
     }
+
+    // DS14-Soyuz-start
+    private string CallsignWrap(SpeechVerbPrototype speech, RadioChannelPrototype channel, string name, string content, object headsetColor)
+    {
+        return Loc.GetString(speech.Bold ? "chat-radio-message-wrap-callsign-bold" : "chat-radio-message-wrap-callsign",
+            ("channel-color", channel.Color),
+            ("fontType", speech.FontId),
+            ("fontSize", speech.FontSize),
+            ("channel", $"\\[{channel.LocalizedName}\\]"),
+            ("name", name),
+            ("message", content),
+            ("headset-color", headsetColor));
+    }
+    // DS14-Soyuz-end
 
     /// <inheritdoc cref="TelecomServerComponent"/>
     private bool HasActiveServer(MapId mapId, string channelId)

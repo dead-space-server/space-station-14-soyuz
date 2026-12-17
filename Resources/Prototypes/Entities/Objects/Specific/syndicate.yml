@@ -122,11 +122,6 @@
     balance:
       Telecrystal: 35 #DS14-Soyuz value 40>35
   - type: Tag
-    tags:
-    - NukeOpsUplink
-# DS14-start
-    - Grenade
-  - type: Sprite
     sprite: _DeadSpace/_Soyuz/Objects/Misc/nokia.rsi
     layers:
     - state: nokia3310

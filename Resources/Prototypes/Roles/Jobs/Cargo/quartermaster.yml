@@ -40,10 +40,15 @@
   #end-backmen: currency
   special:
   - !type:AddImplantSpecial
-    implants: [ MindShieldImplant ]
+    implants: [ MindShieldImplant, CombatAdrenalineImplant ] # DS14
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
+# DS14-Soyuz-start
+      - type: Callsign
+        base: Мост
+        isHead: True
+# DS14-Soyuz-end
 
 - type: startingGear
   id: QuartermasterGear

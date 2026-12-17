@@ -2,7 +2,7 @@
   parent: JobIcon
   id: JobIconPolitruk
   icon:
-    sprite: /Textures/_DeadSpace/_Soyuz/interface/Misc/job_icons.rsi
+    sprite: /Textures/_DeadSpace/_Soyuz/Interface/Misc/job_icons.rsi
     state: Politruk
   jobName: job-name-politruk
 
@@ -10,7 +10,7 @@
   parent: JobIcon
   id: JobIconPolitkom
   icon:
-    sprite: /Textures/_DeadSpace/_Soyuz/interface/Misc/job_icons.rsi
+    sprite: /Textures/_DeadSpace/_Soyuz/Interface/Misc/job_icons.rsi
     state: Politkom
   jobName: job-name-Politkom
 
@@ -18,7 +18,7 @@
   parent: JobIcon
   id: JobIconNavyCaptain
   icon:
-    sprite: _DeadSpace/_Soyuz/interface/Misc/job_icons.rsi
+    sprite: _DeadSpace/_Soyuz/Interface/Misc/job_icons.rsi
     state: NavyCaptain
   jobName: job-name-navy-captain
 
@@ -26,7 +26,7 @@
   parent: JobIcon
   id: JobIconNavyEngineer
   icon:
-    sprite: _DeadSpace/_Soyuz/interface/Misc/job_icons.rsi
+    sprite: _DeadSpace/_Soyuz/Interface/Misc/job_icons.rsi
     state: NavyEngineer
   jobName: job-name-navy-engineer
 
@@ -34,7 +34,7 @@
   parent: JobIcon
   id: JobIconNavyMedical
   icon:
-    sprite: _DeadSpace/_Soyuz/interface/Misc/job_icons.rsi
+    sprite: _DeadSpace/_Soyuz/Interface/Misc/job_icons.rsi
     state: NavyMedical
   jobName: job-name-navy-medical
 
@@ -42,6 +42,6 @@
   parent: JobIcon
   id: JobIconNavyOfficer
   icon:
-    sprite: _DeadSpace/_Soyuz/interface/Misc/job_icons.rsi
+    sprite: _DeadSpace/_Soyuz/Interface/Misc/job_icons.rsi
     state: NavyOfficer
   jobName: job-name-navy-officer

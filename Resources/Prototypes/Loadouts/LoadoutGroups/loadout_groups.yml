@@ -956,6 +956,10 @@
   loadouts:
   - MusicianJumpsuit
   - MusicianJumpskirt
+  # DS14-Soyuz-start
+  - MusicianTetoJumpskirt
+  - MusicianMikuJumpskirt
+  # DS14-Soyuz-end
 
 - type: loadoutGroup
   id: MusicianOuterClothing

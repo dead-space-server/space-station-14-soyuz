@@ -56,6 +56,13 @@ public sealed partial class StampWidget : PanelContainer
     private const int LegacyStampMaxFontSize = 15;
     private const int LegacyStampMinFontSize = 8;
     // DS14-end
+    // DS14-Soyuz-start
+    private const float HeadDepartmentTextTop = 25.0f;
+    private const float HeadDepartmentTextBottom = 51.0f;
+    private const float DepartmentForceTextTop = 120.0f;
+    private const float DepartmentForceTextBottom = 150.0f;
+
+    // DS14-Soyuz-end
 
     private readonly IResourceCache _resCache;
     private StyleBoxTexture _borderTexture;
@@ -85,6 +92,10 @@ public sealed partial class StampWidget : PanelContainer
     private float _patternTextTop;
     private float _patternTextLineHeight;
     // DS14-end
+    // DS14-Soyuz-start
+    private bool _isHeadDepartmentPattern;
+    private bool _isDepartmentForcePattern;
+    // DS14-Soyuz-end
     private float _orientation;
 
     public float Orientation
@@ -122,6 +133,10 @@ public sealed partial class StampWidget : PanelContainer
                 _stampTextureModulate = value.StampedColor;
                 _stampScale = GetPrototypeStampScale(value.StampScale);
                 _isNtPattern = value.StampPatternTexture.EndsWith("nt_print_pattern.png", StringComparison.Ordinal);
+                // DS14-Soyuz-start
+                _isHeadDepartmentPattern = value.StampPatternTexture.EndsWith("headdep_print_pattern.png", StringComparison.Ordinal);
+                _isDepartmentForcePattern = value.StampPatternTexture.EndsWith("deparmforce_print_pattern.png", StringComparison.Ordinal);
+                // DS14-Soyuz-end
                 var hasHeader = value.StampHeaderText != null;
                 _isLowPattern = _stampPatternTexture.Size.Y <= 60;
                 var stampFontSize = _isLowPattern ? LowPatternStampFontSize : hasHeader ? HeadStampFontSize : StampFontSize;
@@ -190,6 +205,10 @@ public sealed partial class StampWidget : PanelContainer
         _stampBackgroundText = null;
         _stampTextMaxScale = 0.0f;
         _isNtPattern = false;
+        // DS14-Soyuz-start
+        _isHeadDepartmentPattern = false;
+        _isDepartmentForcePattern = false;
+        // DS14-Soyuz-end
         _isLowPattern = false;
         _stampTextureSize = Vector2.Zero;
         _stampPatternSize = Vector2.Zero;

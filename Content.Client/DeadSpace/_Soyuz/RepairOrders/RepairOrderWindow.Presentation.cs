@@ -13,11 +13,11 @@ namespace Content.Client.DeadSpace._Soyuz.RepairOrders;
 
 public sealed partial class RepairOrderWindow
 {
-    private const string InterfaceTextures = "/Textures/_DeadSpace/_Soyuz/interface/RepairOrders";
+    private const string InterfaceTextures = "/Textures/_DeadSpace/_Soyuz/Interface/RepairOrders";
     private static readonly Color Amber = Color.FromHex("#ECAF4F");
     private static readonly Color Muted = Color.FromHex("#94A6AD");
 
-    [Dependency] private readonly IResourceCache _resources = default!;
+    [Dependency] private IResourceCache _resources = default!;
 
     private readonly List<ContainerButton> _navigation = new();
     private int? _selectedOfferId;
@@ -186,7 +186,7 @@ public sealed partial class RepairOrderWindow
         var description = new RichTextLabel { HorizontalExpand = true };
         description.SetMessage(Loc.GetString(order.Description));
         content.AddChild(description);
-        if (order.Difficulty >= 7)
+        if (RepairOrderDifficulty.CanRetain(order.Difficulty))
         {
             var retention = new RichTextLabel { HorizontalExpand = true };
             retention.SetMessage(Loc.GetString("repair-orders-offer-retention"), Amber);

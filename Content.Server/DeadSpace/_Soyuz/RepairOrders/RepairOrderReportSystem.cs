@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using Content.Server.Popups;
@@ -20,25 +20,25 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>
 /// Produces physical, server-authored reports for active and terminal repair orders.
 /// </summary>
-public sealed class RepairOrderReportSystem : EntitySystem
+public sealed partial class RepairOrderReportSystem : EntitySystem
 {
     private static readonly EntProtoId GeneralStaffStamp = "RubberStampCentcom";
 
     private static readonly SoundSpecifier PrintSound =
         new SoundPathSpecifier("/Audio/Machines/short_print_and_rip.ogg");
 
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly PaperSystem _paper = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private PaperSystem _paper = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private StationSystem _station = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -183,6 +183,8 @@ public sealed class RepairOrderReportSystem : EntitySystem
         AddLine(report, "repair-orders-report-progress", ("percent", RepairOrderProgress.CalculatePercent(
             active.CompletedTasks,
             active.TotalTasks)));
+        AddLine(report, "repair-orders-reputation-progress", ("percent",
+            RepairOrderProgress.CalculateReputationPercent(active.FinalPoints, active.MaxPoints)));
         AddLine(report, "repair-orders-report-tasks", ("completed", active.CompletedTasks), ("total", active.TotalTasks));
         AddLine(report, "repair-orders-report-points", ("current", active.CurrentPoints), ("max", active.MaxPoints));
         AddLine(report, "repair-orders-report-remaining", ("time", FormatRemaining(active.ExpiresAt - _timing.CurTime)));
@@ -198,6 +200,8 @@ public sealed class RepairOrderReportSystem : EntitySystem
         AddLine(report, "repair-orders-report-final-progress", ("percent", RepairOrderProgress.CalculatePercent(
             active.CompletedTasks,
             active.TotalTasks)));
+        AddLine(report, "repair-orders-reputation-progress", ("percent",
+            RepairOrderProgress.CalculateReputationPercent(active.FinalPoints, active.MaxPoints)));
         AddLine(report, "repair-orders-report-tasks", ("completed", active.CompletedTasks), ("total", active.TotalTasks));
         AddLine(report, "repair-orders-report-final-points", ("current", active.FinalPoints), ("max", active.MaxPoints));
         AddLine(report, "repair-orders-report-reward-budget", ("budget", active.ExpiredRewardBudget));
@@ -219,6 +223,8 @@ public sealed class RepairOrderReportSystem : EntitySystem
         AddDamageSummary(report, completed.DamageGeneration);
         AddExclusions(report, completed.Exclusions, completed.FinalPoints, completed.MaxPoints);
         AddLine(report, "repair-orders-report-final-progress", ("percent", completed.RepairPercent));
+        AddLine(report, "repair-orders-reputation-progress", ("percent",
+            RepairOrderProgress.CalculateReputationPercent(completed.FinalPoints, completed.MaxPoints)));
         AddLine(
             report,
             "repair-orders-report-tasks",

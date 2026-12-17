@@ -132,6 +132,11 @@
   - selector:
       parents: [BlastDoor]
     canonical: BlastDoor
+  # All finished intercom variants match the hand-built intercom.
+  - selector:
+      parents: [IntercomConstructed]
+      includeAbstractParents: true
+    canonical: IntercomConstructed
   # Filled bookshelves match the hand-built empty bookshelf.
   - selector:
       entities: [BookshelfFilled]

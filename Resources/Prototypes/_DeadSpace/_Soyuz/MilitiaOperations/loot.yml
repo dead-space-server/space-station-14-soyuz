@@ -1,0 +1,353 @@
+- type: entity
+  parent: MarkerBase
+  id: MilitiaOperationSmallLootSpawner
+  name: спавнер мелкого лута операции милиции
+  description: При запуске операции заменяется оружейным кейсом на этом месте.
+  components:
+  - type: Sprite
+    layers:
+    - state: blue
+  - type: MilitiaOperationLootCache
+    table: MilitiaOperationSmallLoot
+
+- type: entity
+  parent: MarkerBase
+  id: MilitiaOperationCrateLootSpawner
+  name: спавнер ящика с лутом операции милиции
+  description: При запуске операции заменяется защищённым ящиком на этом месте.
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+  - type: MilitiaOperationLootCache
+    table: MilitiaOperationCrateLoot
+
+- type: entityTable
+  id: MilitiaOperationSmallLoot
+  table: !type:EntSelector
+    id: MilitiaOperationLootCase
+
+- type: entityTable
+  id: MilitiaOperationCrateLoot
+  table: !type:EntSelector
+    id: MilitiaOperationLootCrate
+
+- type: entity
+  parent: BriefcaseWeapon
+  id: MilitiaOperationLootCase
+  name: защищённый оружейный кейс
+  description: Прочный кейс для перевозки оружия, боеприпасов и полевых медикаментов.
+  suffix: Операции милиции
+  components:
+  - type: Storage
+    grid:
+    - 0,0,7,5
+  - type: EntityTableContainerFill
+    sort: true
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - !type:NestedSelector
+          tableId: MilitiaOperationCaseSupplies
+          rolls: !type:RangeNumberSelector
+            range: 2, 5
+        - !type:GroupSelector
+          children:
+          - !type:NestedSelector
+            tableId: MilitiaOperationCaseSupplies
+            weight: 9
+          - id: MedkitAdvancedFilled
+            weight: 1
+        - !type:GroupSelector
+          children:
+          - !type:NestedSelector
+            tableId: MilitiaOperationCaseSupplies
+            weight: 32
+          - id: WeaponPistolViper
+            weight: 7
+          - id: WeaponPistolMk58
+            weight: 6
+          - id: WeaponPistolCobra
+            weight: 4
+          - id: WeaponRevolverInspector
+            weight: 4
+          - id: WeaponPistolBerettaM92
+            weight: 4
+          - id: WeaponPistolOTS
+            weight: 2
+          - id: WeaponPistolN1984
+            weight: 2
+          - id: WeaponRevolverPython
+            weight: 3
+          - id: WeaponRevolverVerdict
+            weight: 3
+          - id: WeaponRevolverSelerat
+            weight: 1.5
+          - id: WeaponShotgunSawn
+            weight: 3
+          - id: WeaponShotgunShorty
+            weight: 3
+          - id: WeaponSubMachineGunMP5
+            weight: 2
+          - id: WeaponSubMachineGunMP7
+            weight: 2
+          - id: WeaponPistolGurza
+            weight: 4
+          - id: WeaponRevolverDeckard
+            weight: 3
+          - id: EnergyDagger
+            weight: 2
+          - id: WeaponSubMachineGunWt550
+            weight: 2
+          - id: WeaponShotgunImprovisedLoaded
+            weight: 3
+          - id: WeaponDisabler
+            weight: 2
+
+- type: entityTable
+  id: MilitiaOperationCaseSupplies
+  table: !type:GroupSelector
+    children:
+    - id: MagazinePistolIncendiary
+      weight: 8
+    - id: MagazinePistolUranium
+      weight: 5
+    - id: MagazinePistolCaselessRiflePoisoned
+      weight: 3
+    - id: MagazineMagnumAP
+      weight: 4
+    - id: MagazinePistolSubMachineGunExtended
+      weight: 4
+    - id: MagazinePistolSubMachineGunTopMountedIncendiary
+      weight: 3
+    - id: MagazinePistolHighCapacityUranium
+      weight: 3
+    - id: SpeedLoaderMagnumIncendiary
+      weight: 5
+    - id: SpeedLoaderMagnumUranium
+      weight: 4
+    - id: BoxShotgunIncendiary
+      weight: 5
+    - id: GrenadeFlashBang
+      weight: 7
+    - id: SmokeGrenade
+      weight: 9
+    - id: FlippoSyndicateLighter
+      weight: 7
+    - id: SoapSyndie
+      weight: 6
+    - id: CombatMedipen
+      weight: 7
+    - id: PowerDrill
+      weight: 3
+    - id: WelderIndustrialAdvanced
+      weight: 2
+    - id: AntiPoisonMedipen
+      weight: 3
+    - id: ChemistryBottleBicaridine
+      weight: 6
+    - id: ChemistryBottleKelotane
+      weight: 6
+    - id: ChemistryBottleSaline
+      weight: 5
+    - id: ChemistryBottleInaprovaline
+      weight: 5
+    - id: ChemistryBottleDylovene
+      weight: 5
+    - id: ChemistryBottleTranexamicAcid
+      weight: 3
+    - id: ChemistryBottleDermaline
+      weight: 3
+    - id: ChemistryBottleDexalinPlus
+      weight: 3
+    - id: ChemistryBottleOmnizine
+      weight: 2
+
+- type: entity
+  parent: CrateSyndicateSecure
+  id: MilitiaOperationLootCrate
+  name: защищённый ящик снабжения
+  description: Стальной ящик с усиленным замком. Используется для перевозки оружия и полевых припасов Рассвета.
+  suffix: Операции милиции
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - !type:NestedSelector
+          tableId: MilitiaOperationCrateWeapons
+        # Ship gun boards count toward the same two-weapon limit.
+        - !type:GroupSelector
+          prob: 0.15
+          children:
+          - !type:NestedSelector
+            tableId: MilitiaOperationCrateWeapons
+            weight: 18
+          - id: ShuttleGunDusterCircuitboard
+          - id: ShuttleGunFriendshipCircuitboard
+        - !type:NestedSelector
+          tableId: MilitiaOperationCrateSupplies
+          rolls: !type:RangeNumberSelector
+            range: 5, 9
+
+- type: entityTable
+  id: MilitiaOperationCrateWeapons
+  table: !type:GroupSelector
+    children:
+    - id: WeaponRifleM90GrenadeLauncher
+      weight: 3
+    - id: WeaponSubMachineGunC20r
+      weight: 5
+    - id: WeaponShotgunBulldog
+      weight: 3
+    - id: WeaponShotgunHushpup
+      weight: 4
+    - id: WeaponShotgunHammerhead
+      weight: 1.5
+    - id: WeaponPistolDesertEagle
+      weight: 4
+    - id: EnergySword
+      weight: 2
+    - id: WeaponRifleAk
+      weight: 4
+    - id: WeaponRifleXC67
+      weight: 4
+    - id: WeaponCarbineSKS
+      weight: 5
+    - id: WeaponRiflehkg3a1
+      weight: 3
+    - id: WeaponRifleEstoc
+      weight: 3
+    - id: WeaponRifleASH12
+      weight: 1.5
+    - id: WeaponLightMachineGunRPL20
+      weight: 1.5
+    - id: WeaponSniperR17
+      weight: 1.5
+    - id: WeaponVSK
+      weight: 3
+    - id: WeaponVeresk
+      weight: 4
+    - id: WeaponSMGTommyGun
+      weight: 3
+    - id: WeaponSubMachineGunAtreides
+      weight: 2
+    - id: WeaponRevolverPythonAP
+      weight: 3
+    - id: WeaponRifleAsValSoyuz
+      weight: 2
+    - id: WeaponRifleVSS
+      weight: 2
+    - id: WeaponRifleSG336
+      weight: 3
+    - id: WeaponRifleAk305
+      weight: 2
+    - id: WeaponRifleAMD76
+      weight: 3
+    - id: WeaponRifleAbakan
+      weight: 2
+    - id: WeaponSubMachineGunMP5SD
+      weight: 3
+    - id: WeaponSubMachineGunDrozd
+      weight: 3
+
+- type: entityTable
+  id: MilitiaOperationCrateSupplies
+  table: !type:GroupSelector
+    children:
+    - id: MagazineRifleTungsten
+      weight: 12
+    - id: MagazinePistolSubMachineGunExtendedUranium
+      weight: 10
+    - id: MagazineShotgunDrumIncendiary
+      weight: 8
+    - id: BoxShotgunUranium
+      weight: 8
+    - id: MagazineEagleAP
+      weight: 10
+    - id: MagazineLightRifleTungsten
+      weight: 10
+    - id: ADTExtMagazineRifle
+      weight: 5
+    - id: MagazineCarbineSKSUranium
+      weight: 9
+    - id: MagazineRifleASHMagnumAP
+      weight: 3
+    - id: MagazineR17Uranium
+      weight: 3
+    - id: MagazineCaselessRifleUranium
+      weight: 7
+    - id: MagazineDrumTommyGun
+      weight: 5
+    - id: SpeedLoaderMagnumAP
+      weight: 5
+    - id: MagazineLightRifleAsValTungsten
+      weight: 4
+    - id: MagazineLightRifleVSSUranium
+      weight: 4
+    - id: MagazineLightRifleExtended
+      weight: 4
+    - id: MagazineLightRifleAMDIncendiary
+      weight: 5
+    - id: MagazineBoxLightRifleUranium
+      weight: 4
+    - id: MagazineRifleIncendiary
+      weight: 3
+    - id: MagazineLightRifleIncendiary
+      weight: 3
+    - id: MagazineShotgunIncendiary
+      weight: 2
+    - id: ClothingEyesPNVAdvSyndicate
+      weight: 12
+    - id: ADTCyberHypospray
+      weight: 1.5
+    - id: CombatMedipen
+      weight: 8
+    - id: Stimpack
+      weight: 2
+    - id: RadioJammer
+      weight: 2
+    - id: CameraBug
+      weight: 2
+    - id: C4
+      weight: 2
+    - id: ExGrenade
+      weight: 2
+    - id: EmpGrenade
+      weight: 3
+    - id: GrenadeIncendiary
+      weight: 2
+    - id: ClothingEyesGlassesThermalVisor
+      weight: 1
+    - id: FreedomImplanter
+      weight: 1
+    - id: AccessBreaker
+      weight: 1.5
+    - id: EncryptionKeySyndie
+      weight: 5
+    - id: SmokeGrenade
+      weight: 8
+    - id: GrenadeFlashBang
+      weight: 8
+    - id: MagazineGrenadeBlast
+      weight: 0.4
+    - id: GrenadeBlast
+      weight: 0.6
+    - id: JawsOfLife
+      weight: 2
+    - id: WelderExperimental
+      weight: 1
+    - id: ClothingEyesHudSyndicate
+      weight: 2
+    - id: AdrenalImplanter
+      weight: 1
+    - id: Bloodpack
+      weight: 8
+    - id: BruteAutoInjector
+      weight: 8
+    - id: BurnAutoInjector
+      weight: 8
+    - id: DerytracineMedipen
+      weight: 3
+    - id: ChemistryBottleSaline
+      weight: 5

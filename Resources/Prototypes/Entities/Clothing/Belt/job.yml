@@ -223,6 +223,7 @@
       - Injector
       - Pill
       - HandLabeler
+      - SurgeryMarker # DS14
   - type: ItemMapper
     sprite: *BeltOverlay
     mapLayers:
@@ -441,6 +442,9 @@
       - DoorRemote
       - Whistle
       - BalloonPopper
+      - Ensnaring # DS14
+      - SwitchableWeapon # DS 14
+      - Blocking # DS 14
   - type: ItemMapper
     sprite: *BeltOverlay
     mapLayers:

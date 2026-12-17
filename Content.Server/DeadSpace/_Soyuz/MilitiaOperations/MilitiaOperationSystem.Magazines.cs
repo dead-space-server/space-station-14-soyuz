@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
 using Content.Shared.Item;
@@ -14,7 +14,7 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
 public sealed partial class MilitiaOperationSystem
 {
-    [Dependency] private readonly EntityWhitelistSystem _magazineWhitelist = default!;
+    [Dependency] private EntityWhitelistSystem _magazineWhitelist = default!;
 
     private static MilitiaWeaponSet RandomWeapon(MilitiaEquipmentPrototype profile, Random random)
     {
@@ -87,6 +87,9 @@ public sealed partial class MilitiaOperationSystem
 
     private EntityUid FindMagazine(EntityUid uid, MilitiaOperationActorComponent actor)
     {
+        // The self-charging sidearm has no magazine slot; do not search every storage for it.
+        if (UsingSecondary(actor))
+            return EntityUid.Invalid;
         if (!OwnsItem(uid, actor.Webbing) || !TryComp<StorageComponent>(actor.Webbing, out var webbing))
             return EntityUid.Invalid;
         foreach (var item in webbing.Container.ContainedEntities)

@@ -21,7 +21,7 @@ namespace Content.Client.DeadSpace._Soyuz.Lockdown;
 [GenerateTypedNameReferences]
 public sealed partial class LockdownConsoleWindow : FancyWindow
 {
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
 
     public event Action<string>? OnStartDepartment;
     public event Action<string>? OnCancelDepartment;

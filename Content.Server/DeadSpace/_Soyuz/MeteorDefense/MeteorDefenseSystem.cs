@@ -1,4 +1,4 @@
-// Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE.TXT
+﻿// Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE.TXT
 
 using System.Collections.Generic;
 using Content.Server.Popups;
@@ -19,18 +19,18 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.DeadSpace._Soyuz.MeteorDefense;
 
-public sealed class MeteorDefenseSystem : EntitySystem
+public sealed partial class MeteorDefenseSystem : EntitySystem
 {
     private static readonly ProtoId<RadioChannelPrototype> EngineeringChannel = "Engineering";
 
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly SharedBatterySystem _battery = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RadioSystem _radio = default!;
-    [Dependency] private readonly NavMapSystem _navMap = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RadioSystem _radio = default!;
+    [Dependency] private NavMapSystem _navMap = default!;
 
     private readonly Dictionary<EntityUid, int> _pendingInterceptions = new();
     private float _uiElapsed;

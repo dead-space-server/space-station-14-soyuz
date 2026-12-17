@@ -1,0 +1,70 @@
+## General Effect
+
+- type: loadoutEffectGroup
+  id: MusicianVocaloid
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobMusician
+      time: 180000 # 30 hours
+
+## Jumpskirt
+
+# Teto
+- type: loadout
+  id: MusicianTetoJumpskirt
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MusicianVocaloid
+  equipment:
+    jumpsuit: SoyuzClothingShoesJumpskirtTeto
+
+# Miku
+- type: loadout
+  id: MusicianMikuJumpskirt
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MusicianVocaloid
+  equipment:
+    jumpsuit: ClothingUniformJumpskirtPerformer
+
+## Boots
+
+# Teto
+- type: loadout
+  id: MusicianTetoBoots
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MusicianVocaloid
+  equipment:
+    shoes: SoyuzClothingShoesBootsTeto
+
+# Miku
+- type: loadout
+  id: MusicianMikuBoots
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MusicianVocaloid
+  equipment:
+    shoes: ClothingShoesBootsPerformer
+
+## Wig
+
+# Teto
+- type: loadout
+  id: MusicianTetoWig
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MusicianVocaloid
+  equipment:
+    shoes: SoyuzClothingHeadTetoWig
+
+# Miku
+- type: loadout
+  id: MusicianMikuWig
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MusicianVocaloid
+  equipment:
+    shoes: ClothingHeadPerformerWig

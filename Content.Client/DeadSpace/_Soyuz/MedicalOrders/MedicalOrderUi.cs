@@ -58,8 +58,8 @@ public sealed class MedicalOrderBoundUserInterface : BoundUserInterface
 
 public sealed partial class MedicalOrderWindow : FancyWindow
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private readonly Label _header;
     private readonly Label _heading;

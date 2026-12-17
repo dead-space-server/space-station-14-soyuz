@@ -79,10 +79,10 @@ public sealed class ToolBraceletMessage(int slot, NetEntity? item = null, bool s
     public readonly NetEntity? ExpectedBinding = expectedBinding;
 }
 
-public sealed class WearableUtilityAccessSystem : EntitySystem
+public sealed partial class WearableUtilityAccessSystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
     public override void Initialize()
     {

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using Content.Server.Discord;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
@@ -24,12 +25,13 @@ namespace Content.Server.GameTicking
         [ViewVariables]
         private string? DiscordRoundEndRole { get; set; }
 
-        private WebhookIdentifier? _webhookIdentifier;
-        private WebhookIdentifier? _webhookIdentifierSecondary; // DS14-Soyuz
+        private Task<WebhookData?>? _roundWebhook; // DS14
+        // DS14-Soyuz-start
+        private WebhookIdentifier? _webhookIdentifierSecondary;
 
         [ViewVariables]
-        private string? DiscordRoundEndRoleSecondary { get; set; } // DS14-Soyuz
-
+        private string? DiscordRoundEndRoleSecondary { get; set; }
+        // DS14-Soyuz-end
         [ViewVariables]
         private string? RoundEndSoundCollection { get; set; }
 
@@ -62,10 +64,7 @@ namespace Content.Server.GameTicking
             }, true);
             Subs.CVar(_cfg, CCVars.DiscordRoundUpdateWebhook, value =>
             {
-                if (!string.IsNullOrWhiteSpace(value))
-                {
-                    _discord.GetWebhook(value, data => _webhookIdentifier = data.ToIdentifier());
-                }
+                _roundWebhook = string.IsNullOrWhiteSpace(value) ? null : _discord.GetWebhook(value); // DS14
             }, true);
             Subs.CVar(_cfg, CCVars.DiscordRoundUpdateWebhookSecondary, value => // DS14-Soyuz - start
             {

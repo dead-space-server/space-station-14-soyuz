@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -19,7 +19,7 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// Игроки в AFK (IAfkManager, порог задаётся стандартным CVar afk.time) не считаются: им не идёт ни время игры,
 /// ни награда за него, ни прогресс по реферальному порогу. Отключается CVar soyuz.credits.afk_check.
 /// </summary>
-public sealed class CreditPlaytimeSystem : EntitySystem
+public sealed partial class CreditPlaytimeSystem : EntitySystem
 {
     [Dependency] private readonly IPlayerManager _players = default!;
     [Dependency] private readonly ICreditsDbFactory _db = default!;

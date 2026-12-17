@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
@@ -49,7 +49,7 @@ public interface IPromoService
     Task<PromoRedeemOutcome> RedeemAsync(Guid userId, string code);
 }
 
-public sealed class CreditPromoService : IPromoService
+public sealed partial class CreditPromoService : IPromoService
 {
     [Dependency] private readonly ICreditRepository _repo = default!;
     [Dependency] private readonly IShopService _shop = default!;

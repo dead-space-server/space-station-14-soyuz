@@ -1,0 +1,15 @@
+- type: entity
+  parent: ClothingHeadBase
+  id: SoyuzClothingHeadTetoWig
+  name: крутой парик музыканта
+  description: Смотря на него... Я не знаю что вы чувствуете.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Clothing/Head/Misc/teto-wig.rsi
+  - type: Clothing
+    sprite: _DeadSpace/_Soyuz/Clothing/Head/Misc/teto-wig.rsi
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide

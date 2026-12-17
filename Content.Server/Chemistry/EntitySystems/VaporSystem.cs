@@ -16,23 +16,25 @@ using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Spawners;
 using System.Numerics;
-using System.Linq; // DS14-Soyuz
-using Content.Server.Chemistry.TileReactions; // DS14-Soyuz
-using Robust.Shared.Timing; // DS14-Soyuz
+// DS14-Soyuz-start
+using System.Linq;
+using Content.Server.Chemistry.TileReactions;
+using Robust.Shared.Timing;
+// DS14-Soyuz-end
 
 namespace Content.Server.Chemistry.EntitySystems
 {
     [UsedImplicitly]
-    internal sealed class VaporSystem : EntitySystem
+    internal sealed partial class VaporSystem : EntitySystem
     {
-        [Dependency] private readonly IPrototypeManager _protoManager = default!;
-        [Dependency] private readonly SharedMapSystem _map = default!;
-        [Dependency] private readonly SharedPhysicsSystem _physics = default!;
-        [Dependency] private readonly SharedSolutionContainerSystem _solutionContainerSystem = default!;
-        [Dependency] private readonly ThrowingSystem _throwing = default!;
-        [Dependency] private readonly ReactiveSystem _reactive = default!;
-        [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-        [Dependency] private readonly IGameTiming _timing = default!; // DS14-Soyuz
+        [Dependency] private IPrototypeManager _protoManager = default!;
+        [Dependency] private SharedMapSystem _map = default!;
+        [Dependency] private SharedPhysicsSystem _physics = default!;
+        [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
+        [Dependency] private ThrowingSystem _throwing = default!;
+        [Dependency] private ReactiveSystem _reactive = default!;
+        [Dependency] private SharedTransformSystem _transformSystem = default!;
+        [Dependency] private IGameTiming _timing = default!; // DS14-Soyuz
 
         public override void Initialize()
         {

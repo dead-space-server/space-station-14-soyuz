@@ -15,19 +15,19 @@ using Content.Shared._RMC14.Marines.Roles.Ranks; // DS14-Soyuz
 
 namespace Content.Server.GameTicking.Rules;
 
-public sealed class ParadoxCloneRuleSystem : GameRuleSystem<ParadoxCloneRuleComponent>
+public sealed partial class ParadoxCloneRuleSystem : GameRuleSystem<ParadoxCloneRuleComponent>
 {
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly CloningSystem _cloning = default!;
-    [Dependency] private readonly SuitSensorSystem _sensor = default!;
-    [Dependency] private readonly SharedRankSystem _rankSystem = default!; // DS14-Soyuz
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private CloningSystem _cloning = default!;
+    [Dependency] private SuitSensorSystem _sensor = default!;
+    [Dependency] private SharedRankSystem _rankSystem = default!; // DS14-Soyuz
     // DS14-start
     internal const int MaxCloneTargetAttempts = 3;
 
-    [Dependency] private readonly SharedJobSystem _jobs = default!;
-    [Dependency] private readonly SharedRoleSystem _roles = default!;
+    [Dependency] private SharedJobSystem _jobs = default!;
+    [Dependency] private SharedRoleSystem _roles = default!;
     // DS14-end
 
     public override void Initialize()

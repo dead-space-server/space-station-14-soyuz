@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,9 +11,9 @@ using Robust.Shared.IoC;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits;
 
-public sealed class CreditRepository : ICreditRepository
+public sealed partial class CreditRepository : ICreditRepository
 {
-    [Dependency] private readonly ICreditsDbFactory _factory = default!;
+    [Dependency] private ICreditsDbFactory _factory = default!;
 
     private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 

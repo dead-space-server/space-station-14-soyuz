@@ -2,7 +2,7 @@
   id: MilitiaOperationCombatMedicineBottle
   parent: [BaseChemistryBottleFilled, BaseSyndicateContraband]
   name: флакон боевого регенератора
-  description: Препарат для лечения пулевых ранений и ожогов. На этикетке стоит маркировка полевой медицинской службы «Рассвета».
+  description: Препарат для лечения пулевых ранений и ожогов. На этикетке стоит маркировка полевой медицинской службы "Рассвета".
   suffix: Деритрацин
   components:
   - type: Label
@@ -40,10 +40,54 @@
   - type: Injector
     reagentWhitelist: [TranexamicAcid, Saline]
 
+- type: entity
+  id: MilitiaOperationLaserRay
+  parent: RedMediumLaser
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HitscanBasicRaycast
+    maxDistance: 18
+  - type: HitscanBasicDamage
+    damage:
+      types:
+        Heat: 10
+
+- type: entity
+  id: WeaponAdvancedLaserMilitiaOperation
+  parent: WeaponAdvancedLaser
+  name: продвинутый лазерный пистолет "Рассвета"
+  description: Самозарядный лазерный пистолет, который оперативники Рассвета носят как запасное оружие.
+  components:
+  - type: Gun
+    fireRate: 2
+  - type: BatteryAmmoProvider
+    proto: MilitiaOperationLaserRay
+
+- type: entity
+  id: ClothingBackpackSatchelMilitiaOperations
+  parent: ClothingBackpackSatchelTaipan
+  name: полевая сумка "Рассвета"
+  description: Сумка с удлинённым оружейным отделением и карманом для запасного лазера.
+  components:
+  - type: Storage
+    grid:
+    - 0,0,1,3
+    - 2,1,2,3
+    - 4,0,10,3
+    - 12,1,12,3
+    - 13,0,14,3
+    - 16,0,17,1
+
 - type: militiaEquipment
   id: MilitiaEquipmentBase
   abstract: true
+  secondaryWeapon: WeaponAdvancedLaserMilitiaOperation
+  secondaryAmmo: MilitiaOperationLaserRay
   equipment:
+    ears:
+    - ClothingHeadsetAltSyndicate
+    underwearb:
+    - ClothingUnderwearBottomBoxersSyndicateAgent
     jumpsuit:
     - ClothingUniformJumpsuitOperative
     - ClothingUniformJumpsuitSyndieFormal
@@ -52,7 +96,7 @@
     gloves:
     - ClothingHandsGlovesCombat
     back:
-    - ClothingBackpackSatchelTaipan
+    - ClothingBackpackSatchelMilitiaOperations
     belt:
     - ClothingBeltMilitaryWebbing
     shoes:
@@ -82,6 +126,10 @@
     - MagazinePistolSubMachineGunExtended
     - MagazinePistolSubMachineGunExtendedIncendiary
     - MagazinePistolSubMachineGunExtendedUranium
+    MagazineCaselessRifle:
+    - MagazineCaselessRifleIncendiary
+    - MagazineCaselessRifleUranium
+    - MagazineCaselessRifleBurn
     MagazineRifle:
     - MagazineRifle
     - MagazineRifleIncendiary
@@ -123,19 +171,11 @@
     - MagazineLightRifleAsValIncendiary
     - MagazineLightRifleAsValUranium
     - MagazineLightRifleAsValTungsten
-    MagazineLightRifleVSS:
-    - MagazineLightRifleVSS
-    - MagazineLightRifleVSSIncendiary
-    - MagazineLightRifleVSSUranium
-    - MagazineLightRifleVSSTungsten
   meleeWeapons:
-  - CombatKnife
   - EnergySword
   supplies:
   - Crowbar
   - MedicatedSuture
-  - MedicatedSuture
-  - RegenerativeMesh
   - RegenerativeMesh
   reloadTime: 2.5s
   grenades:
@@ -177,10 +217,6 @@
     magazine: MagazinePistolSubMachineGun
     minimumMagazines: 4
     maximumMagazines: 4
-  - weapon: WeaponRifleEstoc
-    magazine: MagazineRifle
-    minimumMagazines: 4
-    maximumMagazines: 4
   - weapon: WeaponCarbineSKS
     magazine: MagazineCarbineSKS
     minimumMagazines: 4
@@ -189,20 +225,12 @@
     magazine: MagazineR17
     minimumMagazines: 4
     maximumMagazines: 4
-  - weapon: WeaponVSK
-    magazine: MagazineVSK
-    minimumMagazines: 4
-    maximumMagazines: 4
   - weapon: WeaponRiflehkg3a1
     magazine: MagazineCarbineSKS
     minimumMagazines: 4
     maximumMagazines: 4
   - weapon: WeaponRifleAsValSoyuz
     magazine: MagazineLightRifleAsVal
-    minimumMagazines: 4
-    maximumMagazines: 4
-  - weapon: WeaponRifleVSS
-    magazine: MagazineLightRifleVSS
     minimumMagazines: 4
     maximumMagazines: 4
   - weapon: WeaponRifleSG336
@@ -247,10 +275,6 @@
     magazine: ADTExtMagazineRifle
     minimumMagazines: 4
     maximumMagazines: 4
-  - weapon: WeaponRifleEstoc
-    magazine: MagazineRifle
-    minimumMagazines: 4
-    maximumMagazines: 4
   - weapon: WeaponCarbineSKS
     magazine: MagazineCarbineSKS
     minimumMagazines: 4
@@ -289,8 +313,8 @@
     maximumMagazines: 4
   - weapon: WeaponSniperHristov
     magazine: MagazineHristov
-    minimumMagazines: 4
-    maximumMagazines: 4
+    minimumMagazines: 2
+    maximumMagazines: 2
   - weapon: WeaponRifleASH12
     magazine: MagazineRifleASH
     minimumMagazines: 4
@@ -328,6 +352,10 @@
     magazine: MagazinePistolSubMachineGun
     minimumMagazines: 4
     maximumMagazines: 4
+  - weapon: WeaponVeresk
+    magazine: MagazineCaselessRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
   - weapon: WeaponRifleXC67
     magazine: ADTExtMagazineRifle
     minimumMagazines: 4
@@ -342,10 +370,6 @@
     maximumMagazines: 4
   - weapon: WeaponRifleM90GrenadeLauncher
     magazine: MagazineRifle
-    minimumMagazines: 4
-    maximumMagazines: 4
-  - weapon: WeaponVSK
-    magazine: MagazineVSK
     minimumMagazines: 4
     maximumMagazines: 4
 
@@ -372,6 +396,10 @@
     magazine: MagazinePistolSubMachineGun
     minimumMagazines: 4
     maximumMagazines: 4
+  - weapon: WeaponVeresk
+    magazine: MagazineCaselessRifle
+    minimumMagazines: 4
+    maximumMagazines: 4
   supplies:
   - Crowbar
   - MilitiaOperationHemostaticHypospray
@@ -379,8 +407,6 @@
   - ChemistryBottleOmnizine
   - ChemistryBottleOmnizine
   - ChemistryBottleOmnizine
-  - MilitiaOperationCombatMedicineBottle
-  - MilitiaOperationCombatMedicineBottle
   - MilitiaOperationCombatMedicineBottle
   - MilitiaOperationHemostaticBottle
   - MilitiaOperationHemostaticBottle

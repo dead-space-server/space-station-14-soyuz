@@ -197,13 +197,18 @@
                                 </soyuzLobby:LobbyTabColumn>
                             </soyuzLobby:AdaptiveSlot>
                             <soyuzLobby:AdaptiveSlot Priority="2"
-                                                     VerticalExpand="True">
-                                <lobbyUi:ServerListBox Name="ServerListBox"
-                                                       Access="Public"
-                                                       MinSize="0 60"
-                                                       VerticalExpand="True"
-                                                       HorizontalExpand="True"
-                                                       HorizontalAlignment="Stretch"/>
+                                                     MinFit="110"
+                                                     VerticalExpand="True"
+                                                     RectClipContent="True">
+                                <ScrollContainer VerticalExpand="True"
+                                                 HorizontalExpand="True"
+                                                 HScrollEnabled="False">
+                                    <lobbyUi:ServerListBox Name="ServerListBox"
+                                                           Access="Public"
+                                                           MinSize="0 30"
+                                                           HorizontalExpand="True"
+                                                           HorizontalAlignment="Stretch"/>
+                                </ScrollContainer>
                             </soyuzLobby:AdaptiveSlot>
                         </soyuzLobby:AdaptiveColumn>
                     </soyuzLobby:GlassPanel>
@@ -400,7 +405,8 @@
                             <soyuzLobby:AdaptiveSlot Priority="1">
                                 <marta:MartaPanel Name="MartaPanel" Access="Public"/>
                             </soyuzLobby:AdaptiveSlot>
-                            <soyuzLobby:AdaptiveSlot VerticalExpand="True">
+                            <soyuzLobby:AdaptiveSlot MinFit="120"
+                                                     VerticalExpand="True">
                                 <PanelContainer StyleClasses="DeadSpaceInset"
                                                 VerticalExpand="True"
                                                 HorizontalExpand="True">

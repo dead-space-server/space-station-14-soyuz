@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -39,7 +39,7 @@ public interface IShopService
     Task<EquipResult> SetEquippedAsync(Guid userId, string productId, bool equip);
 }
 
-public sealed class ShopService : IShopService
+public sealed partial class ShopService : IShopService
 {
     [Dependency] private readonly ICreditRepository _repo = default!;
     [Dependency] private readonly ICreditPerkCache _perks = default!;

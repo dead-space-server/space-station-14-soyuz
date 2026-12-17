@@ -1,7 +1,7 @@
 - type: entity
   parent: ClothingOuterHardsuitBase
   id: ClothingOuterHardsuitMilitiaOperation
-  name: скафандр оперативной группы «Рубеж»
+  name: скафандр оперативной группы "Рубеж"
   description: Штурмовой скафандр милиции СССП. Усиленная броня защищает при досмотре опасных судов, а фиксаторы перчаток удерживают предметы в руках при падении и оглушении. Фиксаторы не мешают добровольно отпустить оружие и отключаются при критическом состоянии владельца.
   components:
   - type: Sprite
@@ -40,7 +40,7 @@
 - type: entity
   parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase]
   id: ClothingHeadHelmetHardsuitMilitiaOperation
-  name: шлем скафандра «Рубеж»
+  name: шлем скафандра "Рубеж"
   description: Герметичный шлем оперативной группы милиции СССП с фонарём и защищённым визором.
   categories: [HideSpawnMenu]
   components:

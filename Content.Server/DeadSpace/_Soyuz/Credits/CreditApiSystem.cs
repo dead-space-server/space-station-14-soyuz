@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -25,7 +25,7 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// <summary>
 /// HTTP API для Discord-бота (на порту статуса сервера, пути /soyuz/credits/...)
 /// </summary>
-public sealed class CreditApiSystem : EntitySystem
+public sealed partial class CreditApiSystem : EntitySystem
 {
     [Dependency] private readonly IStatusHost _status = default!;
     [Dependency] private readonly IConfigurationManager _cfg = default!;

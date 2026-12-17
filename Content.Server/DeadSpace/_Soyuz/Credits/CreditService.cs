@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -48,17 +48,17 @@ public interface ICreditService
         CreditLogFilter? filter = null);
 }
 
-public sealed class CreditService : ICreditService
+public sealed partial class CreditService : ICreditService
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly ICreditNotifier _notifier = default!;
-    [Dependency] private readonly ICreditWebhook _webhook = default!;
-    [Dependency] private readonly ICreditPerkCache _perks = default!;
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly ILogManager _log = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private ICreditNotifier _notifier = default!;
+    [Dependency] private ICreditWebhook _webhook = default!;
+    [Dependency] private ICreditPerkCache _perks = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ILogManager _log = default!;
 
     public const long MaxGrant = 1_000_000;
     public const int MaxReasonLength = 256;

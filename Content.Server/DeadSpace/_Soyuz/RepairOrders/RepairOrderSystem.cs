@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using Content.Server.Popups;
@@ -27,24 +27,24 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>
 /// Generates station-scoped offers and coordinates their authoritative activation.
 /// </summary>
-public sealed class RepairOrderSystem : EntitySystem
+public sealed partial class RepairOrderSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly EmagSystem _emag = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RepairOrderSpawnSystem _spawn = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly DockingSystem _docking = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RepairOrderSpawnSystem _spawn = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private DockingSystem _docking = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
 
     private ISawmill _sawmill = default!;
     private TimeSpan _nextConsoleDiscovery;
@@ -463,14 +463,18 @@ public sealed class RepairOrderSystem : EntitySystem
         out EntityUid repairGrid)
     {
         repairGrid = EntityUid.Invalid;
-        var retaining = completed.Result == RepairOrderResult.Retained;
-        var retentionCost = retaining ? expectedActive.MaxPoints : 0;
-        if (retaining && (!_prototype.TryIndex<RepairOrderPrototype>(expectedActive.Prototype, out var order) ||
-            order.Difficulty < 7 || order.Difficulty > 10 || retentionCost <= 0 || completed.RewardBudget != 0 ||
-            completed.RetentionCost != retentionCost ||
-            !TryComp<RepairRetainedGridComponent>(expectedActive.GridUid, out var retained) ||
-            retained.Station != stationUid || retained.OwnershipRegistered))
-            return false;
+        var retentionCost = 0L;
+        if (completed.Result == RepairOrderResult.Retained)
+        {
+            if (!_prototype.TryIndex<RepairOrderPrototype>(expectedActive.Prototype, out var order) ||
+                RepairOrderDifficulty.GetRetentionCost(order.Difficulty, expectedActive.MaxPoints) is not { } price ||
+                completed.RewardBudget != 0 || completed.RetentionCost != price ||
+                !TryComp<RepairRetainedGridComponent>(expectedActive.GridUid, out var retained) ||
+                retained.Station != stationUid || retained.OwnershipRegistered)
+                return false;
+
+            retentionCost = price;
+        }
         if (!TryComp<RepairOrderStationComponent>(stationUid, out var state) ||
             !ReferenceEquals(state.Active, expectedActive) ||
             completed.RuntimeId != expectedActive.RuntimeId ||
@@ -814,9 +818,8 @@ public sealed class RepairOrderSystem : EntitySystem
                 damageEvents: activeOrder.DamageGeneration?.SelectedEvents.ToArray(),
                 exclusions: activeOrder.Exclusions?.Totals ?? new RepairExclusionTotals(0, 0, RepairTechnicalExclusion.MaxWaivedPoints(activeOrder.MaxPoints), activeOrder.CurrentPoints),
                 earlySubmissionAvailableAt: activeOrder.StartedAt + RepairOrderProgress.EarlySubmissionDelay,
-                retentionCost: _prototype.TryIndex<RepairOrderPrototype>(activeOrder.Prototype, out var activePrototype) &&
-                               activePrototype.Difficulty is >= 7 and <= 10
-                    ? activeOrder.MaxPoints
+                retentionCost: _prototype.TryIndex<RepairOrderPrototype>(activeOrder.Prototype, out var activePrototype)
+                    ? RepairOrderDifficulty.GetRetentionCost(activePrototype.Difficulty, activeOrder.MaxPoints)
                     : null);
         }
 

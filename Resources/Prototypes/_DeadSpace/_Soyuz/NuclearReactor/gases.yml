@@ -1,0 +1,71 @@
+- type: soyuzReactorGas
+  id: SoyuzReactorGasFrezon
+  name: reactor-gas-frezon
+  gas: Frezon
+  rate: 0.2
+  coolingPerMole: 4000000
+  stabilityPerSecond: 0.002
+
+- type: soyuzReactorGas
+  id: SoyuzReactorGasNitrogen
+  name: reactor-gas-nitrogen
+  gas: Nitrogen
+  rate: 1.0
+  coolingPerMole: 300000
+  stabilityPerSecond: 0.0005
+
+- type: soyuzReactorGas
+  id: SoyuzReactorGasCarbonDioxide
+  name: reactor-gas-carbon-dioxide
+  gas: CarbonDioxide
+  rate: 0.5
+  coolingPerMole: 200000
+  stabilityPerSecond: 0.004
+  outputBonus: -0.15
+
+- type: soyuzReactorGas
+  id: SoyuzReactorGasAmmonia
+  name: reactor-gas-ammonia
+  gas: Ammonia
+  rate: 0.3
+  coolingPerMole: 1000000
+  stabilityPerSecond: 0.001
+
+- type: soyuzReactorGas
+  id: SoyuzReactorGasNobliumStabilizer
+  name: reactor-gas-noblium
+  gas: HyperNoblium
+  rate: 0.05
+  stabilityPerSecond: 0.02
+
+- type: soyuzReactorGas
+  id: SoyuzReactorGasOxygen
+  name: reactor-gas-oxygen
+  gas: Oxygen
+  rate: 0.2
+  stabilityPerSecond: -0.002
+  outputBonus: 0.3
+
+- type: soyuzReactorGas
+  id: SoyuzReactorGasNitrousOxide
+  name: reactor-gas-nitrous-oxide
+  gas: NitrousOxide
+  rate: 0.2
+  stabilityPerSecond: 0.002
+  outputBonus: 0.15
+
+- type: soyuzReactorGas
+  id: SoyuzReactorGasPlasma
+  name: reactor-gas-plasma
+  gas: Plasma
+  rate: 0.3
+  stabilityPerSecond: -0.006
+  outputBonus: 0.5
+
+- type: soyuzReactorGas
+  id: SoyuzReactorGasTritium
+  name: reactor-gas-tritium
+  gas: Tritium
+  rate: 0.3
+  stabilityPerSecond: -0.01
+  outputBonus: 0.8

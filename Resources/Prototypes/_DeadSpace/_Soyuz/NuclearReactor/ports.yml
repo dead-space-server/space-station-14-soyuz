@@ -1,0 +1,29 @@
+- type: entity
+  id: SoyuzReactorPortPipe
+  name: порт трубы
+  description: Невидимый соединительный порт большой машины.
+  save: false
+  components:
+  - type: Transform
+  - type: NodeContainer
+    nodes:
+      pipe:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: South
+
+- type: entity
+  id: SoyuzReactorPortPower
+  name: порт питания
+  description: Невидимый соединительный порт большой машины.
+  save: false
+  components:
+  - type: Transform
+  - type: NodeContainer
+    nodes:
+      output:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: PowerSupplier
+    supplyRampRate: 20000000
+    supplyRampTolerance: 5000

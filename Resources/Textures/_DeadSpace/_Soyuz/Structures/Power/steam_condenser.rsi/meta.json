@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created by pered6664 (discord) by Space Station 14 Союз-1",
+  "size": {
+    "x": 64,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "condenser_off"
+    },
+    {
+      "name": "condenser_active",
+      "delays": [
+        [
+          0.25,
+          0.25
+        ]
+      ]
+    }
+  ]
+}

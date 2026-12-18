@@ -1,0 +1,161 @@
+- type: entity
+  id: SoyuzNuclearReactor
+  name: ядерный реактор
+  description: Паровой ядерный реактор. Нагревает пар за счёт стержней. Вход пара, вход добавок и выход горячего пара расположены снизу слева направо.
+  components:
+  - type: Transform
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.5,-0.5,1.5,1.5"
+        mass: 800
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Anchorable
+  - type: Pullable
+  - type: Rotatable
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Power/nuclear_reactor.rsi
+    offset: 0,0.5
+    layers:
+    - state: reactor_off
+      map: ["reactor"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ReactorVisuals.State:
+        reactor:
+          Off: { state: reactor_off }
+          Active: { state: reactor_active }
+          Warning: { state: reactor_warning }
+          Critical: { state: reactor_critical }
+  - type: AtmosDevice
+  - type: NuclearReactor
+  - type: RadiationSource
+    intensity: 0.2
+    slope: 0.5
+    enabled: false
+  - type: MultiTilePorts
+    ports:
+    - key: steam_in
+      prototype: SoyuzReactorPortPipe
+      offset: -1,0
+    - key: additive_in
+      prototype: SoyuzReactorPortPipe
+      offset: 0,0
+    - key: steam_out
+      prototype: SoyuzReactorPortPipe
+      offset: 1,0
+  - type: ItemSlots
+    slots:
+      rod0: &RodSlot
+        name: reactor-slot-name
+        whitelist:
+          components:
+          - ReactorRod
+        disableEject: true
+      rod1: *RodSlot
+      rod2: *RodSlot
+      rod3: *RodSlot
+      rod4: *RodSlot
+      rod5: *RodSlot
+  - type: ContainerContainer
+    containers:
+      rod0: !type:ContainerSlot
+      rod1: !type:ContainerSlot
+      rod2: !type:ContainerSlot
+      rod3: !type:ContainerSlot
+      rod4: !type:ContainerSlot
+      rod5: !type:ContainerSlot
+  - type: ActivatableUI
+    key: enum.ReactorDeviceUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ReactorDeviceUiKey.Key:
+        type: ReactorDeviceBoundUserInterface
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzReactorRodUranium
+  name: урановый стержень
+  description: Топливный стержень реактора. Средняя мощность, стабилен. После выработки становится радиоактивным.
+  components:
+  - type: Item
+    size: Large
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Power/reactor_rods.rsi
+    layers:
+    - state: uranium
+      map: ["rod"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ReactorRodVisuals.Spent:
+        rod:
+          True: { state: uranium-spent }
+          False: { state: uranium }
+  - type: ReactorRod
+    heatWatts: 1500000
+    instability: 0.0006
+    burnPerSecond: 0.000278
+    radiationFresh: 0.3
+    radiationSpent: 3
+  - type: RadiationSource
+    intensity: 0.3
+    slope: 0.8
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzReactorRodPlutonium
+  name: плутониевый стержень
+  description: Топливный стержень реактора. Максимальная мощность, но очень нестабилен и быстро вырабатывается.
+  components:
+  - type: Item
+    size: Large
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Power/reactor_rods.rsi
+    layers:
+    - state: plutonium
+      map: ["rod"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ReactorRodVisuals.Spent:
+        rod:
+          True: { state: plutonium-spent }
+          False: { state: plutonium }
+  - type: ReactorRod
+    heatWatts: 4500000
+    instability: 0.003
+    burnPerSecond: 0.00055
+    decayHeatWatts: 250000
+    radiationFresh: 1
+    radiationSpent: 6
+  - type: RadiationSource
+    intensity: 1
+    slope: 0.8
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzReactorRodModerator
+  name: стержень-замедлитель
+  description: Не греется сам, но гасит нагрев и повышает стабильность реактора. Не вырабатывается.
+  components:
+  - type: Item
+    size: Large
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Power/reactor_rods.rsi
+    state: moderator
+  - type: ReactorRod
+    heatWatts: 0
+    moderatorFactor: 0.9
+    stabilityPerSecond: 0.004
+    burnPerSecond: 0

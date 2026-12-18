@@ -47,7 +47,6 @@ namespace Content.Client.LateJoin
         private readonly List<ContainerButton> _stationButtons = new(); // DS14
 
         private readonly Control _base;
-        private readonly Dictionary<NetEntity, Label> _recommendations = new(); // DS14-Soyuz
 
         public LateJoinGui()
         {
@@ -92,7 +91,6 @@ namespace Content.Client.LateJoin
         private void RebuildUI()
         {
             _base.RemoveAllChildren();
-            _recommendations.Clear(); // DS14-Soyuz
             _jobLists.Clear();
             _stationButtons.Clear(); // DS14
             _jobButtons.Clear();
@@ -181,29 +179,12 @@ namespace Content.Client.LateJoin
                 };
 
                 // DS14-start
-                // DS14-Soyuz-start
-                var recommendation = new Label
-                {
-                    Align = Label.AlignMode.Center,
-                    FontColorOverride = PriorityBadge.Gold,
-                    ClipText = true,
-                    Visible = false,
-                    Margin = new Thickness(4),
-                };
-                _recommendations[id] = recommendation;
-                var stationJobs = new BoxContainer
-                {
-                    Orientation = LayoutOrientation.Vertical,
-                    VerticalExpand = true,
-                    Children = { recommendation, jobListScroll },
-                };
-                // DS14-Soyuz-end
                 var jobListPanel = new PanelContainer
                 {
                     StyleClasses = { DeadSpaceStyleClass.Inset },
                     VerticalExpand = true,
                     Visible = false,
-                    Children = { stationJobs }, // DS14-Soyuz
+                    Children = { jobListScroll },
                 };
                 // DS14-end
 
@@ -396,22 +377,12 @@ namespace Content.Client.LateJoin
         {
             foreach (var (station, jobs) in _jobButtons)
             {
-                var banner = _recommendations[station];
-                banner.Visible = false;
-                var hasPriority = _gameTicker.RecommendedJobs.TryGetValue(station, out var priority);
+                _gameTicker.RecommendedJobs.TryGetValue(station, out var priorities);
                 foreach (var (id, buttons) in jobs)
                 {
+                    var recommended = priorities?.Contains(id) == true;
                     foreach (var button in buttons)
-                    {
-                        var show = hasPriority && priority.Id == id && !button.Disabled;
-                        button.PriorityIcon.Visible = show;
-                        if (!show)
-                            continue;
-
-                        banner.Text = Loc.GetString("priority-console-recommend", ("job", button.JobLocalisedName));
-                        banner.ToolTip = banner.Text;
-                        banner.Visible = true;
-                    }
+                        button.PriorityIcon.Visible = recommended && !button.Disabled;
                 }
             }
         }

@@ -57,8 +57,8 @@ public sealed partial class StationJobsComponent : Component
     [DataField]
     public Dictionary<ProtoId<JobPrototype>, int?> JobList = new();
 
-    // DS14-Soyuz: one recommendation per station for this shift only.
-    [ViewVariables] public ProtoId<JobPrototype>? RecommendedJob;
+    // DS14-Soyuz: recommendations for this station and shift only.
+    [ViewVariables] public readonly HashSet<ProtoId<JobPrototype>> RecommendedJobs = new();
 
     /// <summary>
     /// Overflow jobs that round-start can spawn infinitely many of.

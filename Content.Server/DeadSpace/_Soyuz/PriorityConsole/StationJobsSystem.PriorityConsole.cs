@@ -8,7 +8,6 @@ using Content.Shared.DeadSpace._Soyuz.PriorityConsole;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Roles;
 using Robust.Server.GameObjects;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server.Station.Systems;
 
@@ -46,14 +45,14 @@ public sealed partial class StationJobsSystem
         var station = _station.GetOwningStation(uid);
         if (station is not { } id || !_cachedAvailableJobs.JobsAvailableByStation.TryGetValue(GetNetEntity(id), out var jobs))
         {
-            _ui.SetUiState(uid, PriorityConsoleUiKey.Key, new PriorityConsoleState(default, new(), null));
+            _ui.SetUiState(uid, PriorityConsoleUiKey.Key, new PriorityConsoleState(default, new(), new()));
             return;
         }
 
         var net = GetNetEntity(id);
         var available = jobs.Where(pair => pair.Value != 0).ToDictionary(pair => pair.Key, pair => pair.Value);
-        ProtoId<JobPrototype>? selected = _cachedAvailableJobs.RecommendedJobs.TryGetValue(net, out var job) ? job : (ProtoId<JobPrototype>?) null;
-        _ui.SetUiState(uid, PriorityConsoleUiKey.Key, new PriorityConsoleState(net, available, selected));
+        _cachedAvailableJobs.RecommendedJobs.TryGetValue(net, out var selected);
+        _ui.SetUiState(uid, PriorityConsoleUiKey.Key, new PriorityConsoleState(net, available, selected ?? new()));
     }
 
     private void OnSetRecommendedJob(EntityUid uid, PriorityConsoleComponent component, SetRecommendedJobMessage args)
@@ -65,15 +64,24 @@ public sealed partial class StationJobsSystem
             !TryComp<StationJobsComponent>(station, out var jobs))
             return;
 
-        if (args.Job is { } job &&
-            (string.IsNullOrEmpty(job.Id) || !jobs.JobList.TryGetValue(job, out var slots) || slots == 0 ||
-             !_prototypeManager.EnumeratePrototypes<DepartmentPrototype>().Any(dept => dept.Roles.Contains(job))))
-            return;
+        if (args.Job is not { } job)
+        {
+            if (args.Enabled || jobs.RecommendedJobs.Count == 0)
+                return;
 
-        if (jobs.RecommendedJob == args.Job)
-            return;
+            jobs.RecommendedJobs.Clear();
+        }
+        else
+        {
+            if (string.IsNullOrEmpty(job.Id) || !jobs.JobList.TryGetValue(job, out var slots) || slots == 0 ||
+                !_prototypeManager.EnumeratePrototypes<DepartmentPrototype>().Any(dept => dept.Roles.Contains(job)))
+                return;
 
-        jobs.RecommendedJob = args.Job;
+            var changed = args.Enabled ? jobs.RecommendedJobs.Add(job) : jobs.RecommendedJobs.Remove(job);
+            if (!changed)
+                return;
+        }
+
         UpdateJobsAvailable();
     }
 }

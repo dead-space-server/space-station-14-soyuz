@@ -525,13 +525,9 @@ public sealed partial class StationJobsSystem : EntitySystem
             var list = comp.JobList.ToDictionary(x => x.Key, x => x.Value);
             jobs.Add(netStation, list);
             // DS14-Soyuz-start
-            if (comp.RecommendedJob is { } job)
-            {
-                if (list.TryGetValue(job, out var remaining) && remaining != 0)
-                    result.RecommendedJobs.Add(netStation, job);
-                else
-                    comp.RecommendedJob = null;
-            }
+            comp.RecommendedJobs.RemoveWhere(job => !list.TryGetValue(job, out var remaining) || remaining == 0);
+            if (comp.RecommendedJobs.Count > 0)
+                result.RecommendedJobs.Add(netStation, new(comp.RecommendedJobs));
             // DS14-Soyuz-end
             stationNames.Add(netStation, Name(station));
             jobWeights.Add(netStation, TryComp<StationDataComponent>(station, out var stationData)

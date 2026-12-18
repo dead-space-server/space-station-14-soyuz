@@ -163,7 +163,7 @@ namespace Content.Shared.GameTicking
         public Dictionary<NetEntity, ProtoId<JobWeightPrototype>?> JobWeightsByStation { get; } = jobWeightsByStation;
 
         // DS14-Soyuz
-        public Dictionary<NetEntity, ProtoId<JobPrototype>> RecommendedJobs { get; } = new();
+        public Dictionary<NetEntity, HashSet<ProtoId<JobPrototype>>> RecommendedJobs { get; } = new();
     }
 
     [Serializable, NetSerializable, DataDefinition]

@@ -13,19 +13,21 @@ public sealed partial class PriorityConsoleComponent : Component { }
 public enum PriorityConsoleUiKey : byte { Key }
 
 [Serializable, NetSerializable]
-public sealed class SetRecommendedJobMessage(NetEntity station, ProtoId<JobPrototype>? job) : BoundUserInterfaceMessage
+public sealed class SetRecommendedJobMessage(NetEntity station, ProtoId<JobPrototype>? job, bool enabled) : BoundUserInterfaceMessage
 {
     public readonly NetEntity Station = station;
+    // A null job clears all recommendations for this station.
     public readonly ProtoId<JobPrototype>? Job = job;
+    public readonly bool Enabled = enabled;
 }
 
 [Serializable, NetSerializable]
 public sealed class PriorityConsoleState(
     NetEntity station,
     Dictionary<ProtoId<JobPrototype>, int?> jobs,
-    ProtoId<JobPrototype>? selected) : BoundUserInterfaceState
+    HashSet<ProtoId<JobPrototype>> selected) : BoundUserInterfaceState
 {
     public readonly NetEntity Station = station;
     public readonly Dictionary<ProtoId<JobPrototype>, int?> Jobs = jobs;
-    public readonly ProtoId<JobPrototype>? Selected = selected;
+    public readonly HashSet<ProtoId<JobPrototype>> Selected = selected;
 }

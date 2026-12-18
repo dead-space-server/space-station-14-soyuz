@@ -41,7 +41,7 @@ public sealed class PriorityConsoleBoundUserInterface(EntityUid owner, Enum uiKe
     {
         base.Open();
         _window = this.CreateWindow<PriorityConsoleWindow>();
-        _window.SelectJob += (station, job) => SendMessage(new SetRecommendedJobMessage(station, job));
+        _window.SelectJob += message => SendMessage(message);
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
@@ -62,7 +62,7 @@ public sealed class PriorityConsoleWindow : DefaultWindow
     private readonly BoxContainer _jobs = new() { Orientation = LayoutOrientation.Vertical, SeparationOverride = 1 };
     private readonly TextureRect _badge = PriorityBadge.Create();
     private PriorityConsoleState? _state;
-    public event Action<NetEntity, ProtoId<JobPrototype>?>? SelectJob;
+    public event Action<SetRecommendedJobMessage>? SelectJob;
 
     public PriorityConsoleWindow()
     {
@@ -94,8 +94,8 @@ public sealed class PriorityConsoleWindow : DefaultWindow
         _search.OnTextChanged += _ => RefreshList();
         _clear.OnPressed += _ =>
         {
-            if (_state is { Selected: not null } state)
-                SelectJob?.Invoke(state.Station, null);
+            if (_state is { Selected.Count: > 0 } state)
+                SelectJob?.Invoke(new SetRecommendedJobMessage(state.Station, null, false));
         };
         _current.Text = Loc.GetString("priority-console-none");
     }
@@ -103,12 +103,16 @@ public sealed class PriorityConsoleWindow : DefaultWindow
     public void Display(PriorityConsoleState state)
     {
         _state = state;
-        _clear.Disabled = state.Selected == null;
-        _badge.Visible = state.Selected != null;
-        _current.Text = state.Selected is { } selected
-            ? _prototypes.Index(selected).LocalizedName
-            : Loc.GetString("priority-console-none");
-        _current.ToolTip = _current.Text;
+        var names = state.Selected.Select(id => _prototypes.Index(id).LocalizedName).OrderBy(name => name).ToArray();
+        _clear.Disabled = names.Length == 0;
+        _badge.Visible = names.Length > 0;
+        _current.Text = names.Length switch
+        {
+            0 => Loc.GetString("priority-console-none"),
+            1 => names[0],
+            _ => Loc.GetString("priority-console-selected", ("count", names.Length)),
+        };
+        _current.ToolTip = string.Join("\n", names);
         RefreshList();
     }
 
@@ -147,7 +151,7 @@ public sealed class PriorityConsoleWindow : DefaultWindow
                     });
                 }
 
-                var selected = state.Selected == id;
+                var selected = state.Selected.Contains(id);
                 var button = new ContainerButton { HorizontalExpand = true, ToolTip = job.LocalizedName };
                 button.AddStyleClass(LateJoinGui.GetJobRowStyleClass(index++));
                 var row = new BoxContainer { SeparationOverride = 8, HorizontalExpand = true };
@@ -159,12 +163,9 @@ public sealed class PriorityConsoleWindow : DefaultWindow
                     HorizontalExpand = true,
                     FontColorOverride = selected ? PriorityBadge.Gold : null,
                 });
-                if (selected)
-                {
-                    var badge = PriorityBadge.Create();
-                    badge.Visible = true;
-                    row.AddChild(badge);
-                }
+                var badge = PriorityBadge.Create();
+                badge.Visible = selected;
+                row.AddChild(new Control { MinSize = new Vector2(16, 16), Children = { badge } });
 
                 row.AddChild(new Label
                 {
@@ -173,7 +174,7 @@ public sealed class PriorityConsoleWindow : DefaultWindow
                     Align = Label.AlignMode.Right,
                 });
                 button.AddChild(row);
-                button.OnPressed += _ => SelectJob?.Invoke(state.Station, id);
+                button.OnPressed += _ => SelectJob?.Invoke(new SetRecommendedJobMessage(state.Station, id, !selected));
                 _jobs.AddChild(button);
             }
         }

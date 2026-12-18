@@ -10,4 +10,4 @@
   category: NTPersonnel
   name: paperwork-form-title-personnel-discipline
   text: "/Paperwork/Command/discipline.xml"
-  paperPrototype: PaperPrintedCommand
+  paperPrototype: PaperPrintedUSSPCommand # DS14-Soyuz

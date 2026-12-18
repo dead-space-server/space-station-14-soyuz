@@ -1354,4 +1354,6 @@ ADTDoubleBedBottom: null
 NTFlag: BlankFlag
 SpawnPointSeniorCourier: SpawnPointSeniorSalvageSpecialist
 SoyuzPlantAnalyzer: PlantAnalyzer # DS14-Soyuz
+RubberStampCentcom: RubberStampGeneralStaff
+SmartFridge: SmartFridgeMedical
 # DS14-Soyuz-end

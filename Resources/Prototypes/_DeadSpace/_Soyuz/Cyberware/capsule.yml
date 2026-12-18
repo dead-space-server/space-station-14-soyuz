@@ -25,8 +25,6 @@
         mask:
         - TableMask
   - type: Strap
-    position: Down
-    rotation: -90
     buckleOffset: "0,-0.22"
   - type: AccessReader
     access: [["Medical"]]

@@ -2487,3 +2487,26 @@ Entries:
   changes:
   - type: Fix
     message: Автоматический чейнджлог
+- id: 232
+  author: Genes1us
+  time: '2026-12-16T13:09:19.683254+00:00'
+  pr: 586
+  changes:
+  - type: Fix
+    message: Костюм тето
+  - type: Fix
+    message: Запись в чейнджлог
+- id: 233
+  author: Ezio50
+  time: '2026-12-18T12:59:46.005668+00:00'
+  pr: 572
+  changes:
+  - type: Add
+    message: 'Система реплик. Выключается командой: cvar soyuz.militia_speech.enabled
+      false'
+  - type: Tweak
+    message: Легион штурмует группой, а не всем штатом.
+  - type: Fix
+    message: Броски гранат в окно.
+  - type: Fix
+    message: Время реакции ботов.

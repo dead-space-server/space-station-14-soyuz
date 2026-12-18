@@ -428,6 +428,11 @@
       - !type:Polymorph
         prototype: ArtifactLizard # Does the same thing as the original YML I made for this reagent.
         conditions:
+        # DS14-Soyuz-start
+        - !type:TagCondition
+          tag: MilitiaWehResistance
+          inverted: true
+        # DS14-Soyuz-end
         - !type:MetabolizerTypeCondition
           type: [Animal]
           inverted: true

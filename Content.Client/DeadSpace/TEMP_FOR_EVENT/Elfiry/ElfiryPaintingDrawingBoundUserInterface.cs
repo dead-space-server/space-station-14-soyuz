@@ -369,7 +369,7 @@ public sealed partial class ElfiryPaintingDrawingWindow : DefaultWindow
 
 public sealed partial class ElfiryPaintingCanvas : Control
 {
-    [Dependency] private readonly IClyde _clyde = default!;
+    [Dependency] private IClyde _clyde = default!;
     public uint[] Pixels { get; private set; } = new uint[ElfiryPaintingDrawing.PixelCount];
     public bool Editable;
     internal Func<bool>? CanStartStroke;

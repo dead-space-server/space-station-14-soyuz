@@ -1,8 +1,8 @@
 - type: entity
   parent: BaseStructure
   id: SoyuzCyberwareCapsule
-  name: капсула протезирования
-  description: Медицинская капсула для установки и извлечения имплантов. Импланты кладутся в неё предметом в руке, пациент пристёгивается внутри.
+  name: стол рипера
+  description: Медицинский стол для установки и извлечения имплантов.
   components:
   - type: SoyuzCyberwareCapsule
     storageCapacity: 12

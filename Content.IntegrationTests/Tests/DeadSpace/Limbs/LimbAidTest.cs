@@ -22,6 +22,7 @@ using Robust.Shared.Map;
 namespace Content.IntegrationTests.Tests.DeadSpace.Limbs;
 
 [TestFixture]
+[NonParallelizable] // DS14-Soyuz: LimbTuning is shared by the test process.
 public sealed class LimbAidTest
 {
     [Test]
@@ -103,6 +104,7 @@ public sealed class LimbAidTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>
@@ -127,6 +129,7 @@ public sealed class LimbAidTest
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
+        await server.WaitPost(() => server.CfgMan.SetCVar(Content.Shared.CCVar.CCVars.LimbEnabled, true)); // DS14-Soyuz
         var map = await pair.CreateTestMap();
 
         await server.WaitAssertion(() =>

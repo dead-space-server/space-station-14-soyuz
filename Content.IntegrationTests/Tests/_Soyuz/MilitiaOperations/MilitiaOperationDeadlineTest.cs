@@ -40,6 +40,8 @@ public sealed class MilitiaOperationDeadlineTest
             server.System<StationSystem>().AddGridToStation(station, map.Grid);
             alerts.SetLevel(station, "red", playSound: false, announce: false, force: true);
             console = entities.SpawnEntity("MilitiaOperationConsole", map.GridCoords);
+            var user = entities.SpawnEntity("MobHuman", map.GridCoords);
+            ui.OpenUi(console, MilitiaOperationUiKey.Key, user);
         });
         await pair.RunTicksSync(timing.TickRate * 2);
 

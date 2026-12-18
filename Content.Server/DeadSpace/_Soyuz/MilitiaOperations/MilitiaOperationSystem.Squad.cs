@@ -14,6 +14,7 @@ using Content.Shared.Construction;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
 using Content.Shared.Interaction;
+using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.EnergySword;
 using Content.Shared.Explosion.Components;
 using Content.Shared.NPC;
@@ -68,7 +69,10 @@ public sealed partial class MilitiaOperationSystem
     private bool _reuseSquadQueries;
     private const CollisionGroup SquadSight = CollisionGroup.Impassable | CollisionGroup.InteractImpassable;
     private static readonly TimeSpan RecentTargetCheckInterval = TimeSpan.FromSeconds(0.1);
-    private static readonly TimeSpan RecentContactDuration = TimeSpan.FromSeconds(1.5);
+    internal static readonly TimeSpan RecentContactDuration = TimeSpan.FromSeconds(1.5);
+    private const float SquadFireReactionDelay = 0.25f;
+    internal const float MaximumRememberedAim = SquadFireReactionDelay - 0.10f;
+    private const float SquadAimSpreadDegrees = 2.5f;
 
     private bool SquadMember(EntityUid uid)
         => AvailableActor(uid, out _) && HasComp<ActiveNPCComponent>(uid) && !MetaData(uid).EntityPaused &&
@@ -446,6 +450,7 @@ public sealed partial class MilitiaOperationSystem
             }
         }
         var contacts = latestContacts.OrderByDescending(contact => contact.SeenAt).ToArray();
+        var intruders = contacts.Where(IsInteriorContact).ToArray();
         var orders = new List<(EntityUid Uid, MilitiaSquadOrder? Order)>();
         var occupied = new List<MapCoordinates>();
         HashSet<EntityUid>? assignedLockers = null;
@@ -459,7 +464,8 @@ public sealed partial class MilitiaOperationSystem
         foreach (var uid in group.OrderBy(uid =>
                  {
                      var member = Comp<MilitiaOperationActorComponent>(uid);
-                     return member.SquadOrder?.Task == MilitiaSquadTask.BreachGirder ? 0 : member.Medic ? 1 : 2;
+                     return member.SquadOrder?.Task == MilitiaSquadTask.BreachGirder ? 0 :
+                         member.Medic ? 1 : DirectContact(uid, member) ? 2 : 3;
                  }))
         {
             var actor = Comp<MilitiaOperationActorComponent>(uid);
@@ -481,6 +487,15 @@ public sealed partial class MilitiaOperationSystem
             if (actor.MedicalRefill != null || actor.Patient.IsValid() || ReceivingTreatment(uid) || actor.ReloadUntil != null)
                 continue;
             var direct = DirectContact(uid, actor);
+            var canAssault = CanJoinAssault(uid, actor);
+            var canAdvance = direct && canAssault;
+            MilitiaSquadContact? intruder = null;
+            if (!canAssault && !actor.TriageRequired && intruders.Length > 0 && transform.GridUid is { } defenseGrid)
+            {
+                var origin = _transform.GetWorldPosition(uid);
+                intruder = intruders.Where(contact => contact.Position.EntityId == defenseGrid)
+                    .MinBy(contact => Vector2.DistanceSquared(origin, _transform.ToMapCoordinates(contact.Position).Position));
+            }
             var danger = actor.Grenades.Length > 0;
             var medicWithdrawing = actor.MedicWithdrawUntil > _timing.CurTime;
             if (medicWithdrawing && !danger && PlanMedicWithdrawal(uid, actor, group, contacts, occupied) is { } withdrawal)
@@ -495,10 +510,10 @@ public sealed partial class MilitiaOperationSystem
             var needsSpace = crowded || actor.FireBlockedUntil > _timing.CurTime || lockerDetour;
             var incoming = RecentDamageThreat(uid, actor) ?? RememberedWindowThreats(actor).Select(point => (MapCoordinates?) point).FirstOrDefault();
             var underFire = actor.DamageThreatUntil > _timing.CurTime;
-            var melee = MeleePursuit(uid, actor);
+            var melee = canAdvance && MeleePursuit(uid, actor);
             var coveringBreach = assignedGirders?.Contains(actor.TransparentBarrier) == true;
             var followBreach = direct && actor.GirderPushExit.IsValid(EntityManager) && GirderAssault(actor, actor.DirectTarget);
-            var blockedContact = !coveringBreach && ProactiveBreakout(uid, actor);
+            var blockedContact = canAdvance && !coveringBreach && ProactiveBreakout(uid, actor);
             var exposedWithoutReturnFire = actor.WindowExposed && !CanHoldFiringPosition(uid, actor);
             var escaping = exposedWithoutReturnFire && actor.RangedDangerUntil > _timing.CurTime;
             var needsRetreat = medicWithdrawing || exposedWithoutReturnFire ||
@@ -509,6 +524,8 @@ public sealed partial class MilitiaOperationSystem
             var selfTreatment = TryComp<DamageableComponent>(uid, out var injury) && HasTreatment(uid, actor, uid, injury);
             var medic = !selfTreatment && NeedsMedic(uid, actor) ? FindMedic(uid, medicalCandidates) : EntityUid.Invalid;
             var seekingMedic = medic.IsValid();
+            if (seekingMedic)
+                _squadSpeech.RequestAid(uid, medic);
             var canBreach = !danger && !medicWithdrawing && !seekingMedic && !melee && !lockerDetour && !followBreach &&
                 (actor.TransparentBarrier.IsValid() || actor.SquadOrder?.Task == MilitiaSquadTask.BreachGirder);
 
@@ -517,6 +534,7 @@ public sealed partial class MilitiaOperationSystem
                 if (!canBreach || PlanGirderBreach(uid, actor, assignedGirders ??= new HashSet<EntityUid>(), occupied, contacts) is not { } breach)
                     return false;
 
+                ReserveAssault(uid, actor);
                 assignedGirders.Add(breach.Girder);
                 if (actor.TransparentBarrier.IsValid())
                     assignedGirders.Add(actor.TransparentBarrier);
@@ -534,6 +552,7 @@ public sealed partial class MilitiaOperationSystem
                 (!needsRetreat || !NeedsRecovery(uid, actor)) &&
                 PlanLockerSweep(uid, actor, contacts, assignedLockers ??= new HashSet<EntityUid>(), occupied) is { } sweep)
             {
+                ReserveAssault(uid, actor);
                 assignedLockers.Add(sweep.Locker);
                 orders.Add((uid, sweep));
                 var approach = ReferenceEquals(actor.RunningSquadOrder, sweep) ? actor.SquadPosition : sweep.Positions[0];
@@ -542,6 +561,7 @@ public sealed partial class MilitiaOperationSystem
             }
             if (actor.SquadOrder is { } current && current.Until > _timing.CurTime && current.Positions.Length > 0 &&
                 current.Task != MilitiaSquadTask.BreachGirder && (!coveringBreach || current.Task != MilitiaSquadTask.Advance) &&
+                (intruder == null || current.Task != MilitiaSquadTask.Patrol) &&
                 (!followBreach || current.Task != MilitiaSquadTask.Retreat) &&
                 current.Positions.All(position => position.IsValid(EntityManager)) &&
                 !(current.Task == MilitiaSquadTask.Separate && escaping && actor.NextBreakoutAttempt <= _timing.CurTime) &&
@@ -566,11 +586,11 @@ public sealed partial class MilitiaOperationSystem
                     Vector2.DistanceSquared(_transform.ToMapCoordinates(current.Positions[0]).Position, _transform.GetWorldPosition(medic)) < 6.25f
                     : current.Task != MilitiaSquadTask.SeekMedic) &&
                 (danger ? current.Task == MilitiaSquadTask.Evade : current.Task != MilitiaSquadTask.Evade) &&
-                (!direct || current.Task is MilitiaSquadTask.Advance or MilitiaSquadTask.Cover or MilitiaSquadTask.Peek or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.Separate or MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee ||
+                (!direct || current.Task is MilitiaSquadTask.Advance or MilitiaSquadTask.Cover or MilitiaSquadTask.Peek or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.Separate or MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee or MilitiaSquadTask.Patrol or MilitiaSquadTask.DefendInterior ||
                     current.Task == MilitiaSquadTask.Retreat && (medicWithdrawing || actor.ReturningFromPeek || actor.TriageRequired ||
                         exposedWithoutReturnFire)) &&
                 (direct || current.Task is MilitiaSquadTask.Advance or MilitiaSquadTask.Cover && RecentContact(actor, current.Target) ||
-                    current.Task is MilitiaSquadTask.Rally or MilitiaSquadTask.Retreat or MilitiaSquadTask.Peek or MilitiaSquadTask.Evade or MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.Separate or MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee) &&
+                    current.Task is MilitiaSquadTask.Rally or MilitiaSquadTask.Retreat or MilitiaSquadTask.Peek or MilitiaSquadTask.Evade or MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.Separate or MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee or MilitiaSquadTask.Patrol or MilitiaSquadTask.DefendInterior) &&
                 (danger || !needsRetreat || RetreatTask(current.Task) ||
                     current.Task is MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee || underFire && current.Task == MilitiaSquadTask.Separate))
             {
@@ -583,7 +603,7 @@ public sealed partial class MilitiaOperationSystem
             if (contact == null)
                 actor.ReturningFromPeek = false;
             var task = danger ? MilitiaSquadTask.Evade : medicWithdrawing ? MilitiaSquadTask.Retreat : seekingMedic ? MilitiaSquadTask.SeekMedic : melee ? MilitiaSquadTask.Melee : needsSpace && !actor.WindowExposed ? MilitiaSquadTask.Separate : actor.ReturningFromPeek || (contact != null || underFire || escaping) && needsRetreat
-                ? MilitiaSquadTask.Retreat : direct ? MilitiaSquadTask.Advance : MilitiaSquadTask.Rally;
+                ? MilitiaSquadTask.Retreat : canAdvance ? MilitiaSquadTask.Advance : MilitiaSquadTask.Rally;
             if (coveringBreach && task == MilitiaSquadTask.Advance)
                 task = MilitiaSquadTask.Cover;
             var reference = task == MilitiaSquadTask.SeekMedic ? Transform(medic).Coordinates
@@ -592,16 +612,30 @@ public sealed partial class MilitiaOperationSystem
             if (task == MilitiaSquadTask.Retreat && !actor.ReturningFromPeek &&
                 (contact == null && incoming == null || (underFire || actor.WindowExposed) && actor.RetreatRetryAfter > _timing.CurTime))
                 task = MilitiaSquadTask.Separate;
-            var supporting = group.Where(other => other != uid && DirectContact(other, Comp<MilitiaOperationActorComponent>(other)))
-                .OrderBy(other => Vector2.DistanceSquared(_transform.GetWorldPosition(uid), _transform.GetWorldPosition(other))).FirstOrDefault();
-            if (task != MilitiaSquadTask.Separate && !danger && !seekingMedic && !actor.Medic && !direct && !actor.ReturningFromPeek && !holdingWindowCover && !needsRetreat && supporting.IsValid() && contact != null)
+            if (canAssault && task != MilitiaSquadTask.Separate && !danger && !seekingMedic && !actor.Medic && !direct && !actor.ReturningFromPeek &&
+                !holdingWindowCover && !needsRetreat && contact != null)
             {
-                task = MilitiaSquadTask.Reinforce;
-                reference = Transform(supporting).Coordinates;
+                var origin = _transform.GetWorldPosition(uid);
+                var nearest = float.PositiveInfinity;
+                foreach (var other in group)
+                {
+                    if (other == uid)
+                        continue;
+                    var ally = Comp<MilitiaOperationActorComponent>(other);
+                    if (!DirectContact(other, ally))
+                        continue;
+                    var distance = Vector2.DistanceSquared(origin, _transform.GetWorldPosition(other));
+                    if (distance >= nearest)
+                        continue;
+
+                    nearest = distance;
+                    task = MilitiaSquadTask.Reinforce;
+                    reference = Transform(other).Coordinates;
+                }
             }
             EntityCoordinates? home = null;
             if (task is not (MilitiaSquadTask.Reinforce or MilitiaSquadTask.Separate) && !danger && !direct && !actor.ReturningFromPeek && actor.WindowHoldUntil <= _timing.CurTime && !NeedsRecovery(uid, actor) && !actor.Medic &&
-                !peeking && actor.NextPeek <= _timing.CurTime && contact != null &&
+                canAssault && !peeking && actor.NextPeek <= _timing.CurTime && contact != null &&
                 !CoverExposed(_transform.GetMapCoordinates(uid), _transform.ToMapCoordinates(contact.Position)) &&
                 Vector2.DistanceSquared(_transform.GetWorldPosition(uid), _transform.ToMapCoordinates(contact.Position).Position) < 64f)
             {
@@ -610,8 +644,25 @@ public sealed partial class MilitiaOperationSystem
             }
             if (task == MilitiaSquadTask.Rally)
                 reference = holdingWindowCover ? actor.WindowSafePosition : actor.DefensivePosition;
-            if (task == MilitiaSquadTask.Rally &&
-                Vector2.DistanceSquared(_transform.GetWorldPosition(uid), _transform.ToMapCoordinates(reference).Position) < 0.56f)
+            if (task == MilitiaSquadTask.Rally && !canAssault && !holdingWindowCover && !needsRetreat && !actor.TriageRequired)
+            {
+                if (intruder == null)
+                    task = MilitiaSquadTask.Patrol;
+                else if (direct && actor.DirectTarget == intruder.Target &&
+                    Vector2.DistanceSquared(_transform.GetWorldPosition(uid), _transform.ToMapCoordinates(intruder.Position).Position) <= 25f &&
+                    CanReturnFire(uid, actor))
+                {
+                    orders.Add((uid, null));
+                    continue;
+                }
+                else
+                {
+                    task = MilitiaSquadTask.DefendInterior;
+                    reference = intruder.Position;
+                }
+            }
+            if (task == MilitiaSquadTask.Rally && (direct ||
+                Vector2.DistanceSquared(_transform.GetWorldPosition(uid), _transform.ToMapCoordinates(reference).Position) < 0.56f))
             {
                 orders.Add((uid, null));
                 continue;
@@ -635,6 +686,7 @@ public sealed partial class MilitiaOperationSystem
                     if (escaping && task is (MilitiaSquadTask.Retreat or MilitiaSquadTask.Separate))
                         actor.NextRangedRetreatSearch = _timing.CurTime + TimeSpan.FromSeconds(0.5);
                     positions = task == MilitiaSquadTask.Melee ? MeleePositions(uid, actor, occupied)
+                        : task == MilitiaSquadTask.Patrol ? DefensivePatrolPositions(uid, actor, occupied, reservations ??= SquadReservations(uid))
                         : actor.ReturningFromPeek && task == MilitiaSquadTask.Retreat
                             ? new[] { actor.PeekHome } : SquadPositions(uid, actor, task, reference, occupied, group,
                                 reservations: reservations ??= SquadReservations(uid));
@@ -662,24 +714,30 @@ public sealed partial class MilitiaOperationSystem
             if (escaping && positions.Length == 0 && (searchingRetreat || actor.SquadOrder?.Task == MilitiaSquadTask.BreachGirder) &&
                 AssignGirderBreach())
                 continue;
-            if (positions.Length == 0 && task is not (MilitiaSquadTask.Peek or MilitiaSquadTask.Evade or MilitiaSquadTask.Separate or MilitiaSquadTask.Melee) && !escaping && !blockedContact &&
+            if (positions.Length == 0 && task is not (MilitiaSquadTask.Peek or MilitiaSquadTask.Evade or MilitiaSquadTask.Separate or MilitiaSquadTask.Melee or MilitiaSquadTask.Patrol or MilitiaSquadTask.DefendInterior) &&
+                (actor.AssaultRoster == null || task is not (MilitiaSquadTask.Advance or MilitiaSquadTask.Reinforce)) && !escaping && !blockedContact &&
                 SquadPositionAvailable(uid, transform.Coordinates))
                 positions = new[] { transform.Coordinates };
             var order = breakout;
             if (order == null && positions.Length > 0)
             {
-                var duration = task == MilitiaSquadTask.Melee ? 2f :
-                    task is MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.Separate ? 12f :
+                var duration = task is MilitiaSquadTask.Melee or MilitiaSquadTask.Patrol ? 6f :
+                    task is MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.Separate or MilitiaSquadTask.DefendInterior ? 12f :
                     task is MilitiaSquadTask.Peek or MilitiaSquadTask.Retreat or MilitiaSquadTask.Rally ? 8f :
                     task == MilitiaSquadTask.Evade ? 4f : 2f + (float) _random.NextDouble();
                 var orderTarget = task == MilitiaSquadTask.SeekMedic ? medic
-                    : task is MilitiaSquadTask.Advance or MilitiaSquadTask.Cover ? actor.DirectTarget : contact?.Target ?? EntityUid.Invalid;
+                    : task == MilitiaSquadTask.DefendInterior ? intruder!.Target
+                    : task is MilitiaSquadTask.Advance or MilitiaSquadTask.Cover or MilitiaSquadTask.Melee
+                        ? actor.DirectTarget : contact?.Target ?? EntityUid.Invalid;
                 order = new MilitiaSquadOrder(orderTarget,
                     positions, task, _timing.CurTime + TimeSpan.FromSeconds(duration), contacts, home);
             }
             orders.Add((uid, order));
             if (order == null)
                 continue;
+            if (task is MilitiaSquadTask.Advance or MilitiaSquadTask.Reinforce or MilitiaSquadTask.Peek or MilitiaSquadTask.Melee ||
+                task == MilitiaSquadTask.Breakout && order.BreakoutGoals!.Values.Contains(MilitiaBreakoutGoal.Fight))
+                ReserveAssault(uid, actor);
             if (task == MilitiaSquadTask.Peek)
                 actor.NextPeek = order.Until + TimeSpan.FromSeconds(2);
             peeking |= task == MilitiaSquadTask.Peek;
@@ -712,6 +770,10 @@ public sealed partial class MilitiaOperationSystem
             ? ValidBreakoutOrder(uid, Comp<MilitiaOperationActorComponent>(uid), order)
             : order.Task == MilitiaSquadTask.Melee
             ? ValidMeleeOrder(uid, Comp<MilitiaOperationActorComponent>(uid), order)
+            : order.Task == MilitiaSquadTask.Patrol
+            ? ValidDefensivePatrol(uid, order)
+            : order.Task == MilitiaSquadTask.DefendInterior
+            ? ValidInteriorDefense(uid, order)
             : order.Task == MilitiaSquadTask.SeekMedic
             ? NeedsMedic(uid, Comp<MilitiaOperationActorComponent>(uid)) && FindMedic(uid) == order.Target
             : order.Task is MilitiaSquadTask.Rally or MilitiaSquadTask.Evade or MilitiaSquadTask.Separate ||
@@ -757,7 +819,8 @@ public sealed partial class MilitiaOperationSystem
         var origin = _transform.GetWorldPosition(uid);
         var target = _transform.ToMapCoordinates(reference);
         var home = _transform.ToMapCoordinates(actor.DefensivePosition);
-        var maxPositions = task == MilitiaSquadTask.Separate ? 5 : 6;
+        var defendInterior = task == MilitiaSquadTask.DefendInterior;
+        var maxPositions = defendInterior ? 3 : task == MilitiaSquadTask.Separate ? 5 : 6;
         var candidates = new List<(EntityCoordinates Position, float Score)>(maxPositions + 1);
         var transform = Transform(uid);
         if (!SquadMember(uid) || transform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var gridComp))
@@ -765,7 +828,8 @@ public sealed partial class MilitiaOperationSystem
         var originMap = _transform.GetMapCoordinates(uid);
         reservations ??= SquadReservations(uid);
         var tilePositions = task == MilitiaSquadTask.Separate ? new Dictionary<Vector2i, EntityCoordinates?>() : null;
-        var center = _maps.CoordinatesToTile(grid, gridComp, task is MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.MedicWithdraw ? reference : transform.Coordinates);
+        var center = _maps.CoordinatesToTile(grid, gridComp, task is MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or
+            MilitiaSquadTask.MedicWithdraw or MilitiaSquadTask.DefendInterior ? reference : transform.Coordinates);
         var friends = group.Where(other => other != uid).Select(other => _transform.GetWorldPosition(other)).ToArray();
         var fireLanePositions = friends.Concat(occupied.Select(position => position.Position)).ToArray();
         var grenades = GrenadePositions(actor);
@@ -774,11 +838,11 @@ public sealed partial class MilitiaOperationSystem
         if (RecentDamageThreat(uid, actor) is { } incoming)
             threats = threats.Append(incoming).ToArray();
         var needsFirePosition = task is not (MilitiaSquadTask.Retreat or MilitiaSquadTask.Rally or MilitiaSquadTask.Evade or
-            MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.MedicWithdraw);
+            MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.MedicWithdraw or MilitiaSquadTask.DefendInterior);
         var checkFireStep = needsFirePosition && task != MilitiaSquadTask.Separate;
         var shotSpread = needsFirePosition ? HolographicFireSpread(actor) : 0f;
         var shotCollision = needsFirePosition ? GetShotCollision(actor.Weapon) : default;
-        var radius = (actor.WindowExposed ? 8 : task is MilitiaSquadTask.Evade or MilitiaSquadTask.Separate ? 6 : 4) + extraRadius;
+        var radius = (defendInterior ? 3 : actor.WindowExposed ? 8 : task is MilitiaSquadTask.Evade or MilitiaSquadTask.Separate ? 6 : 4) + extraRadius;
         var nearestGrenade = grenades.Length == 0 ? float.PositiveInfinity : grenades.Min(g => Vector2.Distance(origin, g.Position));
         var reflectingFields = needsFirePosition && shotSpread > 0f
             ? ReflectingFieldBounds(originMap, 24f + (radius + 1) * gridComp.TileSize * MathF.Sqrt(2f))
@@ -811,7 +875,7 @@ public sealed partial class MilitiaOperationSystem
         for (var y = -radius; y <= radius; y++)
         {
             var tile = _maps.GetTileRef(grid, gridComp, center + new Vector2i(x, y));
-            if (tile.Tile.IsEmpty)
+            if (tile.Tile.IsEmpty || defendInterior && !IsOperationInterior(tile))
                 continue;
             if (checkFireStep)
             {
@@ -883,6 +947,13 @@ public sealed partial class MilitiaOperationSystem
                 score += Vector2.Distance(position.Position, target.Position) * 5f;
             else if (task is MilitiaSquadTask.Reinforce or MilitiaSquadTask.MedicWithdraw)
                 score += Vector2.Distance(position.Position, target.Position) * 4f;
+            else if (defendInterior)
+            {
+                var distance = Vector2.Distance(position.Position, target.Position);
+                if (distance < 1.5f || travel < 0.6f)
+                    continue;
+                score += MathF.Abs(distance - standoff) * 4f;
+            }
             else if (task == MilitiaSquadTask.SeekMedic)
             {
                 if (Vector2.Distance(position.Position, target.Position) < 0.75f ||
@@ -967,7 +1038,7 @@ public sealed partial class MilitiaOperationSystem
             !ValidSquadTarget(uid, order) ||
             !order.Positions.All(position => position.IsValid(EntityManager)) ||
             !retreat && !evade && actor.DoorPry == null && order.Task is not (MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee or MilitiaSquadTask.SweepLocker or MilitiaSquadTask.MedicWithdraw or MilitiaSquadTask.BreachGirder) &&
-            (NeedsWeapon(uid, actor, ref magazine) || NeedsReload(uid, actor, ref magazine) || order.Task is not (MilitiaSquadTask.Rally or MilitiaSquadTask.Reinforce or MilitiaSquadTask.Separate) &&
+            (NeedsWeapon(uid, actor, ref magazine) || NeedsReload(uid, actor, ref magazine) || order.Task is not (MilitiaSquadTask.Rally or MilitiaSquadTask.Reinforce or MilitiaSquadTask.Separate or MilitiaSquadTask.Patrol or MilitiaSquadTask.DefendInterior) &&
                 (_hands.GetActiveItem(uid) != actor.Weapon || !OwnsItem(uid, actor.Weapon) || !WeaponReady(actor.Weapon))))
             return null;
         return order;
@@ -1083,6 +1154,8 @@ public sealed partial class MilitiaOperationSystem
         var limit = MathF.Max(actor.DefensiveRange + (task == MilitiaSquadTask.Evade ? 4f : 0f),
             Vector2.Distance(origin.Position, home.Position)) + 0.25f;
         var steps = Math.Max(1, (int) MathF.Ceiling(Vector2.Distance(from.Position, to.Position) / 0.4f));
+        var interiorMove = task is MilitiaSquadTask.Patrol or MilitiaSquadTask.DefendInterior;
+        var interiorGrid = interiorMove ? Transform(uid).GridUid : null;
         var rangedEscape = actor.RangedDangerUntil > _timing.CurTime && actor.WindowExposed;
         var windowCovered = false;
         for (var step = 0; step <= steps; step++)
@@ -1101,6 +1174,7 @@ public sealed partial class MilitiaOperationSystem
             var coordinates = _transform.ToCoordinates(point);
             // Exposed tiles like lattice still support walking. Only a gap in the hull blocks the route.
             if (_turf.GetTileRef(coordinates) is not { } tile || tile.Tile.IsEmpty ||
+                interiorMove && (tile.GridUid != interiorGrid || !IsOperationInterior(tile, includeDoorways: true)) ||
                 !OnDefensiveGrid(uid, coordinates) ||
                 Vector2.Distance(point.Position, home.Position) > limit ||
                 task is not (MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee or MilitiaSquadTask.Evade) && TooCloseToThreat(point.Position))
@@ -1148,7 +1222,7 @@ public sealed partial class MilitiaOperationSystem
 
     public MilitiaSquadPlan? PrepareDirectSquadPath(EntityUid uid, MilitiaSquadOrder order, EntityCoordinates position)
     {
-        if (order.Task is not (MilitiaSquadTask.Advance or MilitiaSquadTask.Retreat or MilitiaSquadTask.Evade or MilitiaSquadTask.Breakout or MilitiaSquadTask.BreachGirder) ||
+        if (order.Task is not (MilitiaSquadTask.Advance or MilitiaSquadTask.Retreat or MilitiaSquadTask.Evade or MilitiaSquadTask.Breakout or MilitiaSquadTask.BreachGirder or MilitiaSquadTask.Melee or MilitiaSquadTask.Patrol or MilitiaSquadTask.DefendInterior) ||
             !position.IsValid(EntityManager))
             return null;
         var destination = _transform.ToMapCoordinates(position);
@@ -1371,7 +1445,10 @@ public sealed partial class MilitiaOperationSystem
             return HTNOperatorStatus.Failed;
         var status = AdvanceRoute(uid, path.Route, path.Doors, ref actor.SquadRouteIndex);
         if (status == HTNOperatorStatus.Failed && actor.Patient != uid)
+        {
             actor.UnreachablePatients[actor.Patient] = _timing.CurTime + TimeSpan.FromSeconds(5);
+            _squadSpeech.Treatment(uid, actor.Patient, MilitiaSpeechKind.NoPath);
+        }
         return status;
     }
 
@@ -1418,6 +1495,7 @@ public sealed partial class MilitiaOperationSystem
             actor.RetreatOrigin = _transform.ToCoordinates(plan.Position.EntityId, _transform.GetMapCoordinates(uid));
             actor.RunningSquadOrder = order;
             actor.SquadPosition = plan.Position;
+            _squadSpeech.StopHoldingSector(uid);
             if (order.Task == MilitiaSquadTask.BreachGirder)
                 EndGuard(uid);
             if (order.Task == MilitiaSquadTask.Peek && order.ReturnPosition is { } home)
@@ -1427,6 +1505,10 @@ public sealed partial class MilitiaOperationSystem
                 actor.PeekFireUntil = TimeSpan.Zero;
             }
             committed = true;
+            if (order.Task is MilitiaSquadTask.Retreat or MilitiaSquadTask.MedicWithdraw ||
+                order.Task == MilitiaSquadTask.Breakout && order.BreakoutGoals?.GetValueOrDefault(plan.Position) is
+                    MilitiaBreakoutGoal.Cover or MilitiaBreakoutGoal.Withdraw or MilitiaBreakoutGoal.Escape)
+                _squadSpeech.Report(uid, MilitiaSpeechKind.Retreating, order.Target, order: order);
         }
         finally
         {
@@ -1444,13 +1526,24 @@ public sealed partial class MilitiaOperationSystem
             EndGuard(uid);
             return;
         }
-        var desired = pursuingMelee ? actor.Backup : DesiredWeapon(uid, actor);
+        var paired = actor.PrimaryAmmoExhausted && UsingSecondary(actor) && HasSwordAndLaserInHands(uid, actor);
+        var desired = pursuingMelee && !paired ? actor.Backup : DesiredWeapon(uid, actor);
         if (!desired.IsValid())
         {
             EndGuard(uid);
             return;
         }
         var meleeMode = desired == actor.Backup;
+        if (paired && !meleeMode)
+        {
+            _combat.SetInCombatMode(uid, true);
+            StrikeBackup(uid, actor, target);
+            if (!SecondaryInRange(actor, _transform.GetMapCoordinates(uid), _transform.GetMapCoordinates(target)))
+            {
+                EndGuard(uid);
+                return;
+            }
+        }
         if (!meleeMode && UnsafeRangedTarget(actor, target))
         {
             EndGuard(uid);
@@ -1460,6 +1553,8 @@ public sealed partial class MilitiaOperationSystem
         var targetPosition = _transform.GetMapCoordinates(target);
         if (!meleeMode && SquadShotBlocked(uid, target, origin, targetPosition, GetShotCollision(actor.Weapon), HolographicFireSpread(actor)))
         {
+            if (TryShootBlockingFoam(uid, actor, origin, targetPosition))
+                return;
             RepositionBlockedFire(uid, actor);
             EndGuard(uid);
             return;
@@ -1477,14 +1572,18 @@ public sealed partial class MilitiaOperationSystem
             return;
         }
         RemComp<NPCRangedCombatComponent>(uid);
-        if (desired != actor.Backup || _hands.GetActiveItem(uid) != actor.Backup)
-            return;
-        if (_squadMelee.TryGetWeapon(uid, out var weaponUid, out var weapon) && weapon.NextAttack <= _timing.CurTime &&
+        if (meleeMode && _hands.GetActiveItem(uid) == actor.Backup)
+            StrikeBackup(uid, actor, target);
+    }
+
+    private void StrikeBackup(EntityUid uid, MilitiaOperationActorComponent actor, EntityUid target)
+    {
+        if (TryComp<MeleeWeaponComponent>(actor.Backup, out var weapon) && weapon.NextAttack <= _timing.CurTime &&
             Transform(uid).Coordinates.TryDistance(EntityManager, Transform(target).Coordinates, out var distance) &&
             distance <= weapon.Range && SquadLineClear(uid, target, weapon.Range))
         {
             _squadHostileQueries.Clear();
-            _squadMelee.AttemptLightAttack(uid, weaponUid, weapon, target);
+            _squadMelee.AttemptLightAttack(uid, actor.Backup, weapon, target);
             actor.AlertUntil = _timing.CurTime + TimeSpan.FromSeconds(12);
         }
     }
@@ -1495,27 +1594,35 @@ public sealed partial class MilitiaOperationSystem
             _guns.TrySelectFireMode(gun, SelectiveFire.FullAuto);
 
         var ranged = EnsureComp<NPCRangedCombatComponent>(uid);
+        ref var memory = ref actor.RecentRangedAim;
+        var sameAim = memory.Target == target && memory.Weapon == gun.Owner;
+        if (!sameAim || ranged.Target != target || !ranged.TargetInLOS)
+        {
+            if (ranged.Target.IsValid())
+                _guns.StopExecutionShooting(gun);
+            var now = _timing.CurTime;
+            var elapsed = sameAim && memory.Until > now ? memory.Elapsed : 0f;
+            ranged.ShootAccumulator = elapsed;
+            memory = (target, gun.Owner, now + RecentContactDuration, elapsed);
+        }
+
         ranged.UseOpaqueForLOSChecks = gun.Owner == actor.LaserWeapon;
         ranged.HoldAutomaticTrigger = gun.Comp.SelectedMode == SelectiveFire.FullAuto;
-        ranged.ShootDelay = ranged.HoldAutomaticTrigger || gun.Owner == actor.LaserWeapon ? 0f : 0.1f;
-        if (HasRecentPrimaryAim(actor, target, gun.Owner))
-            ranged.ShootAccumulator = MathF.Max(ranged.ShootAccumulator, ranged.ShootDelay);
+        ranged.ShootDelay = SquadFireReactionDelay;
         ranged.Target = target;
         ranged.TargetInLOS = true;
         ranged.LOSAccumulator = 0.5f;
         ranged.Status = CombatStatus.Normal;
     }
 
-    private bool HasRecentPrimaryAim(MilitiaOperationActorComponent actor, EntityUid target, EntityUid weapon)
-        => weapon == actor.PrimaryWeapon && actor.RecentPrimaryAim.Target == target &&
-           actor.RecentPrimaryAim.Weapon == weapon && actor.RecentPrimaryAim.Until > _timing.CurTime;
-
     private void TryResumePrimaryFire(EntityUid uid, MilitiaOperationActorComponent actor)
     {
         var now = _timing.CurTime;
         var target = actor.LastDirectTarget;
+        var memory = actor.RecentRangedAim;
         if (now < actor.NextRecentTargetCheck || now >= actor.ThreatScanValidUntil ||
-            !RecentContact(actor, target) || !HasRecentPrimaryAim(actor, target, actor.Weapon) ||
+            !RecentContact(actor, target) || memory.Target != target || memory.Weapon != actor.PrimaryWeapon ||
+            actor.Weapon != actor.PrimaryWeapon || memory.Until <= now ||
             actor.DirectTarget.IsValid() && actor.DirectTarget != target ||
             TryComp<NPCRangedCombatComponent>(uid, out var ranged) && (ranged.Target != target || ranged.TargetInLOS))
             return;
@@ -1575,7 +1682,8 @@ public sealed partial class MilitiaOperationSystem
         var actor = Comp<MilitiaOperationActorComponent>(uid);
         if (actor.SquadOrder is { } order && order.Until > _timing.CurTime &&
             (order.Task is MilitiaSquadTask.Retreat or MilitiaSquadTask.Evade or MilitiaSquadTask.SeekMedic or
-                MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee or MilitiaSquadTask.SweepLocker or MilitiaSquadTask.MedicWithdraw or MilitiaSquadTask.BreachGirder ||
+                   MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee or MilitiaSquadTask.SweepLocker or MilitiaSquadTask.MedicWithdraw or MilitiaSquadTask.BreachGirder ||
+             order.Task is (MilitiaSquadTask.Patrol or MilitiaSquadTask.DefendInterior) && ReferenceEquals(GetSquadOrder(uid, false), order) ||
              order.Task == MilitiaSquadTask.Separate && (actor.WindowExposed || actor.LockerDetourUntil > _timing.CurTime) ||
              order.Task == MilitiaSquadTask.Advance && order.Positions.Any(position =>
                  actor.RejectedSquadPositions.GetValueOrDefault(position) <= _timing.CurTime &&
@@ -1591,7 +1699,10 @@ public sealed partial class MilitiaOperationSystem
         if (MedicSupportPriority(actor))
             return HTNOperatorStatus.Finished;
         if (DirectContact(uid, actor))
+        {
             FireAtTarget(uid, actor, actor.DirectTarget);
+            ReportHeldSector(uid, actor);
+        }
         else
             EndGuard(uid);
         return HTNOperatorStatus.Continuing;
@@ -1604,6 +1715,7 @@ public sealed partial class MilitiaOperationSystem
 
     public void EndGuard(EntityUid uid, bool preserveRangedFire = false)
     {
+        _squadSpeech.StopHoldingSector(uid);
         TryComp<MilitiaOperationActorComponent>(uid, out var actor);
         RemComp<NPCMeleeCombatComponent>(uid);
         if (preserveRangedFire && actor != null && KeepReturnFire(uid, actor))
@@ -1613,6 +1725,12 @@ public sealed partial class MilitiaOperationSystem
         if (actor != null && TryComp<GunComponent>(actor.Weapon, out var gun))
             _guns.StopExecutionShooting((actor.Weapon, gun));
         _combat.SetInCombatMode(uid, false);
+    }
+
+    private void ReportHeldSector(EntityUid uid, MilitiaOperationActorComponent actor)
+    {
+        if (TryComp<NPCRangedCombatComponent>(uid, out var ranged) && ranged.Target == actor.DirectTarget && ranged.TargetInLOS)
+            _squadSpeech.HoldSector(uid, ranged.Target);
     }
 
     public HTNOperatorStatus RunSquadOrder(EntityUid uid)
@@ -1649,7 +1767,7 @@ public sealed partial class MilitiaOperationSystem
             actor.WindowSafePosition = Transform(uid).Coordinates;
         if (actor.DoorPry != null)
             return HTNOperatorStatus.Continuing;
-        if (order.Task is MilitiaSquadTask.Retreat or MilitiaSquadTask.Rally or MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.Separate or MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee or MilitiaSquadTask.MedicWithdraw)
+        if (order.Task is MilitiaSquadTask.Retreat or MilitiaSquadTask.Rally or MilitiaSquadTask.Reinforce or MilitiaSquadTask.SeekMedic or MilitiaSquadTask.Separate or MilitiaSquadTask.Breakout or MilitiaSquadTask.Melee or MilitiaSquadTask.MedicWithdraw or MilitiaSquadTask.Patrol or MilitiaSquadTask.DefendInterior)
         {
             if (arrived && order.Task == MilitiaSquadTask.Separate)
             {
@@ -1685,7 +1803,11 @@ public sealed partial class MilitiaOperationSystem
             }
         }
         if (DirectContact(uid, actor))
+        {
             FireAtTarget(uid, actor, actor.DirectTarget);
+            if (arrived && order.Task is MilitiaSquadTask.Advance or MilitiaSquadTask.Cover)
+                ReportHeldSector(uid, actor);
+        }
         else
             EndGuard(uid);
         return HTNOperatorStatus.Continuing;
@@ -1906,8 +2028,10 @@ public sealed partial class MilitiaOperationSystem
                         }
                     }
                 }
-                var barrier = actor.DirectTarget.IsValid()
-                    ? FindTransparentBarrier(origin, _transform.GetMapCoordinates(actor.DirectTarget), includeGirders: true)
+                var targetLocation = actor.DirectTarget.IsValid() ? _transform.GetMapCoordinates(actor.DirectTarget) : (MapCoordinates?) null;
+                _squadSpeech.ObserveContact(uid, actor.DirectTarget, targetLocation, visible);
+                var barrier = targetLocation is { } location
+                    ? FindTransparentBarrier(origin, location, includeGirders: true)
                     : EntityUid.Invalid;
                 var throughGirder = barrier.IsValid() && HasPrototypeAncestor(barrier, "Girder");
                 actor.TransparentBarrier = barrier;
@@ -1918,10 +2042,11 @@ public sealed partial class MilitiaOperationSystem
                     MarkGirderAssault(uid, actor, actor.DirectTarget);
                 actor.WindowExposed = WindowThreatExposed(actor, origin);
                 actor.ExposedToThreat |= actor.WindowExposed;
-                if (actor.DirectTarget.IsValid())
+                if (targetLocation != null)
                 {
                     actor.LastDirectTarget = actor.DirectTarget;
                     actor.LastDirectAt = _timing.CurTime;
+                    actor.LastDirectPosition = Transform(actor.DirectTarget).Coordinates;
                 }
                 actor.ThreatScanValidUntil = _timing.CurTime + TimeSpan.FromSeconds(0.5);
                 if (!scan)
@@ -1936,6 +2061,11 @@ public sealed partial class MilitiaOperationSystem
                 var grenades = ScanSquadGrenades(uid, actor, _transform.GetMapCoordinates(uid));
                 if (grenades.Any(grenade => !actor.Grenades.Contains(grenade)))
                 {
+                    foreach (var grenade in grenades)
+                    {
+                        if (!actor.Grenades.Contains(grenade))
+                            _squadSpeech.Report(uid, MilitiaSpeechKind.Grenade, grenade, _transform.GetMapCoordinates(grenade));
+                    }
                     actor.AlertUntil = _timing.CurTime + TimeSpan.FromSeconds(12);
                     actor.ReturningFromPeek = false;
                     actor.SquadOrder = null;
@@ -1958,7 +2088,7 @@ public sealed partial class MilitiaOperationSystem
                             actor.RunningSquadOrder?.Task != MilitiaSquadTask.BreachGirder && _timing.CurTime >= actor.NextGrenade)
                             throwers.Add(uid);
                     }
-                    else
+                    else if (!TryShootBlockingFoam(uid, actor, origin))
                         EndGuard(uid);
                 }
             }
@@ -2069,6 +2199,10 @@ public sealed partial class MilitiaOperationSystem
     {
         if (HasPlayerMind(actor.Owner))
             return;
+        // The breach routine validates this one shot against scenery and friendly fire before firing.
+        if (actor.Comp.FoamShotTarget.IsValid() && args.Used.Owner == actor.Comp.PrimaryWeapon &&
+            args.Used.Comp.Target == actor.Comp.FoamShotTarget)
+            return;
         if (!SquadMember(actor.Owner) || BarrierClimbBusy(actor.Owner) || actor.Comp.InLockerFootprint || actor.Comp.MedicalRefill != null || actor.Comp.DoorPry != null || actor.Comp.ReloadUntil != null || actor.Comp.Patient.IsValid() || ReceivingTreatment(actor.Owner) ||
             MedicSupportPriority(actor.Comp) || actor.Comp.RunningSquadOrder?.Task == MilitiaSquadTask.BreachGirder ||
             !TryComp<NPCRangedCombatComponent>(actor.Owner, out var ranged) ||
@@ -2082,9 +2216,19 @@ public sealed partial class MilitiaOperationSystem
             RemComp<NPCRangedCombatComponent>(actor.Owner);
             return;
         }
+        // A pending burst must wait for the same reaction time as a fresh trigger pull.
+        if (ranged.ShootAccumulator < ranged.ShootDelay)
+        {
+            args.Cancel();
+            _guns.StopExecutionShooting(args.Used);
+            return;
+        }
+
         var shotOrigin = _transform.GetMapCoordinates(actor.Owner);
         var predictedTarget = _transform.ToMapCoordinates(aim);
-        var shotTarget = predictedTarget;
+        var aimOffset = Angle.FromDegrees(_random.NextFloat(-SquadAimSpreadDegrees, SquadAimSpreadDegrees));
+        var shotTarget = new MapCoordinates(shotOrigin.Position + aimOffset.RotateVec(predictedTarget.Position - shotOrigin.Position),
+            predictedTarget.MapId);
         var ammo = new GetAmmoCountEvent();
         RaiseLocalEvent(args.Used, ref ammo);
         var spread = ReflectionShotSpread(args.Used, in ammo);
@@ -2093,7 +2237,7 @@ public sealed partial class MilitiaOperationSystem
         var targetPosition = _transform.ToMapCoordinates(targetCoordinates);
         if (args.Used.Owner == actor.Comp.LaserWeapon &&
                 (actor.Comp.SecondaryDepleted || !SecondaryInRange(actor.Comp, shotOrigin, targetPosition)) ||
-            !TryResolveSquadAim(actor.Owner, ranged.Target, shotOrigin, targetPosition, collision, spread, ref shotTarget))
+            !TryResolveSquadAim(actor.Owner, ranged.Target, shotOrigin, targetPosition, collision, spread, predictedTarget, ref shotTarget))
         {
             RepositionBlockedFire(actor.Owner, actor.Comp);
             args.Cancel();
@@ -2112,25 +2256,30 @@ public sealed partial class MilitiaOperationSystem
             return;
         }
         if (shotTarget != predictedTarget)
-            args.AimOverride = targetCoordinates;
+            args.AimOverride = shotTarget == targetPosition ? targetCoordinates : _transform.ToCoordinates(aim.EntityId, shotTarget);
 
         actor.Comp.FireBlockedUntil = TimeSpan.Zero;
         actor.Comp.AlertUntil = _timing.CurTime + TimeSpan.FromSeconds(12);
-        if (args.Used.Owner == actor.Comp.PrimaryWeapon)
-            actor.Comp.RecentPrimaryAim = (ranged.Target, args.Used.Owner, _timing.CurTime + RecentContactDuration);
     }
 
     private bool TryResolveSquadAim(EntityUid uid, EntityUid target, MapCoordinates origin, MapCoordinates targetPosition,
-        ShotCollision collision, float spread, ref MapCoordinates aim)
+        ShotCollision collision, float spread, MapCoordinates predictedTarget, ref MapCoordinates aim)
     {
         if (SquadShotBlocked(uid, target, origin, aim, collision, spread))
         {
-            // A bad lead can point into an obstacle even when the target is exposed.
-            if (collision.Hitscan || aim == targetPosition || SquadShotBlocked(uid, target, origin, targetPosition, collision, spread))
-                return false;
+            // A narrow opening can block the offset while leaving the intended shot clear.
+            if (aim != predictedTarget && !SquadShotBlocked(uid, target, origin, predictedTarget, collision, spread))
+                aim = predictedTarget;
+            else
+            {
+                // A bad lead can point into an obstacle even when the target is exposed.
+                if (collision.Hitscan || aim == targetPosition || predictedTarget == targetPosition ||
+                    SquadShotBlocked(uid, target, origin, targetPosition, collision, spread))
+                    return false;
 
-            aim = targetPosition;
-            return true;
+                aim = targetPosition;
+                return true;
+            }
         }
 
         // Check the actual target too, so leading does not let the bot fire at someone already behind a wall.
@@ -2140,7 +2289,7 @@ public sealed partial class MilitiaOperationSystem
     }
 
     private bool SquadFireLaneBlocked(EntityUid uid, EntityUid target, MapCoordinates origin, MapCoordinates destination,
-        float reflectionSpread, out bool blockedByReflector)
+        float reflectionSpread, out bool blockedByReflector, bool? energyShot = null)
     {
         blockedByReflector = false;
         var delta = destination.Position - origin.Position;
@@ -2149,14 +2298,14 @@ public sealed partial class MilitiaOperationSystem
         var direction = Vector2.Normalize(delta);
         var distance = MathF.Max(24f, delta.Length() + 0.65f);
         var shooterVelocity = _squadPhysics.GetMapLinearVelocity(new EntityCoordinates(uid, Vector2.Zero));
-        var energyShot = TryComp<MilitiaOperationActorComponent>(uid, out var actor) && UsingSecondary(actor);
+        var reflectsEnergy = energyShot ?? (TryComp<MilitiaOperationActorComponent>(uid, out var actor) && UsingSecondary(actor));
         foreach (var other in _squadLookup.GetEntitiesInRange<NpcFactionMemberComponent>(origin, distance))
         {
             if (other.Owner == uid || other.Owner == target || TerminatingOrDeleted(other.Owner) ||
                 CompOrNull<RequireProjectileTargetComponent>(other.Owner)?.Active == true)
                 continue;
             var friendly = !_mobs.IsDead(other.Owner) && _factions.IsEntityFriendly(uid, (other.Owner, other.Comp));
-            var hasReflector = HasRangedReflector(other.Owner, energyShot);
+            var hasReflector = HasRangedReflector(other.Owner, reflectsEnergy);
             if (!friendly && !hasReflector)
                 continue;
             var offset = _transform.GetWorldPosition(other.Owner) - origin.Position;
@@ -2280,7 +2429,7 @@ public sealed partial class MilitiaOperationSystem
 }
 
 public enum MilitiaSquadRole : byte { Line, Flanker, Support }
-public enum MilitiaSquadTask : byte { Advance, Cover, Retreat, Rally, Peek, Evade, Treat, Reinforce, SeekMedic, Separate, Breakout, Melee, SweepLocker, MedicWithdraw, BreachGirder }
+public enum MilitiaSquadTask : byte { Advance, Cover, Retreat, Rally, Peek, Evade, Treat, Reinforce, SeekMedic, Separate, Breakout, Melee, SweepLocker, MedicWithdraw, BreachGirder, Patrol, DefendInterior }
 public enum MilitiaBreakoutGoal : byte { Cover, Fight, Withdraw, Escape }
 public sealed record MilitiaSquadContact(EntityUid Target, EntityCoordinates Position, TimeSpan SeenAt, TimeSpan Expires);
 public sealed record MilitiaSquadOrder(EntityUid Target, EntityCoordinates[] Positions, MilitiaSquadTask Task, TimeSpan Until, MilitiaSquadContact[] Contacts, EntityCoordinates? ReturnPosition = null)

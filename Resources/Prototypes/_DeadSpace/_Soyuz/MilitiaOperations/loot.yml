@@ -164,6 +164,22 @@
       weight: 2
 
 - type: entity
+  parent: BriefcaseWeapon
+  id: MilitiaOperationPremiumLootCase
+  name: увеличенный оружейный кейс
+  description: Прочный кейс для перевозки длинноствольного оружия и полевых припасов.
+  suffix: Операции милиции, трофейный
+  components:
+  - type: Storage
+    grid:
+    - 0,0,15,7
+  - type: EntityTableContainerFill
+    sort: true
+    containers:
+      storagebase: !type:NestedSelector
+        tableId: MilitiaOperationCrateContents
+
+- type: entity
   parent: CrateSyndicateSecure
   id: MilitiaOperationLootCrate
   name: защищённый ящик снабжения
@@ -172,23 +188,28 @@
   components:
   - type: EntityTableContainerFill
     containers:
-      entity_storage: !type:AllSelector
-        children:
-        - !type:NestedSelector
-          tableId: MilitiaOperationCrateWeapons
-        # Ship gun boards count toward the same two-weapon limit.
-        - !type:GroupSelector
-          prob: 0.15
-          children:
-          - !type:NestedSelector
-            tableId: MilitiaOperationCrateWeapons
-            weight: 18
-          - id: ShuttleGunDusterCircuitboard
-          - id: ShuttleGunFriendshipCircuitboard
-        - !type:NestedSelector
-          tableId: MilitiaOperationCrateSupplies
-          rolls: !type:RangeNumberSelector
-            range: 5, 9
+      entity_storage: !type:NestedSelector
+        tableId: MilitiaOperationCrateContents
+
+- type: entityTable
+  id: MilitiaOperationCrateContents
+  table: !type:AllSelector
+    children:
+    - !type:NestedSelector
+      tableId: MilitiaOperationCrateWeapons
+    # Ship gun boards count toward the same two-weapon limit.
+    - !type:GroupSelector
+      prob: 0.15
+      children:
+      - !type:NestedSelector
+        tableId: MilitiaOperationCrateWeapons
+        weight: 18
+      - id: ShuttleGunDusterCircuitboard
+      - id: ShuttleGunFriendshipCircuitboard
+    - !type:NestedSelector
+      tableId: MilitiaOperationCrateSupplies
+      rolls: !type:RangeNumberSelector
+        range: 5, 9
 
 - type: entityTable
   id: MilitiaOperationCrateWeapons

@@ -146,7 +146,8 @@ public sealed partial class MilitiaOperationSystem
             !HasComp<ActiveTimerTriggerComponent>(item) && (!explosive || HasComp<ExplosiveComponent>(item)));
         if (!grenade.IsValid())
             return;
-        var target = _transform.GetMapCoordinates(actor.DirectTarget);
+        var targetCoordinates = Transform(actor.DirectTarget).Coordinates;
+        var target = _transform.ToMapCoordinates(targetCoordinates);
         var origin = _transform.GetMapCoordinates(uid);
         var distance = Vector2.Distance(origin.Position, target.Position);
         var axis = distance > 0 ? (target.Position - origin.Position) / distance : Vector2.Zero;
@@ -172,7 +173,12 @@ public sealed partial class MilitiaOperationSystem
             if (!EquipOwnedItem(uid, actor, grenade, false) || !_hands.TryDrop(uid, grenade))
                 return;
             dropped = true;
-            _throwing.TryThrow(grenade, Transform(actor.DirectTarget).Coordinates, baseThrowSpeed: 10f, user: uid,
+            var throwOrigin = _transform.GetMapCoordinates(grenade);
+            var throwTarget = _transform.ToMapCoordinates(targetCoordinates);
+            if ((throwOrigin != origin || throwTarget != target) &&
+                !SquadGrenadeFlightClear(uid, actor.DirectTarget, grenade, throwOrigin, throwTarget))
+                return;
+            _throwing.TryThrow(grenade, targetCoordinates, baseThrowSpeed: 10f, user: uid,
                 pushbackRatio: 0f, compensateFriction: true, recoil: false);
             if (!HasComp<ThrownItemComponent>(grenade))
                 return;
@@ -214,10 +220,25 @@ public sealed partial class MilitiaOperationSystem
     }
 
     private bool SquadGrenadeFlightClear(EntityUid uid, EntityUid target, EntityUid grenade, MapCoordinates origin, MapCoordinates destination)
-        => !_squadRayCast.CastShape(origin.MapId, GrenadeFlightShape, _squadPhysics.GetPhysicsTransform(uid),
-            destination.Position - origin.Position, new QueryFilter
-            {
-                MaskBits = (long) CollisionGroup.ThrownItem,
-                IsIgnored = entity => entity == uid || entity == grenade || entity == target || _mobs.IsDead(entity),
-            }, RayCastSystem.RayCastClosestCallback).Hit;
+    {
+        const int mask = (int) (CollisionGroup.ThrownItem | CollisionGroup.InteractImpassable);
+        var delta = destination.Position - origin.Position;
+        var distance = delta.Length();
+        if (origin.MapId != destination.MapId || distance < 0.001f || ShotEndsInDoor(destination, mask))
+            return false;
+
+        var start = new Robust.Shared.Physics.Transform(origin.Position, Angle.Zero);
+        var filter = new QueryFilter { MaskBits = mask, IsIgnored = IgnoreObstacle };
+        if (_squadRayCast.CastShape(origin.MapId, GrenadeFlightShape, start, delta, filter, RayCastSystem.RayCastClosestCallback).Hit)
+            return false;
+
+        // A shape cast can skip a window the grenade's sweep already overlaps at the start.
+        // Check the center line against the actual fixtures before committing to the throw.
+        var ray = new CollisionRay(origin.Position, delta / distance, mask);
+        return !_squadPhysics.IntersectRayWithPredicate(origin.MapId, ray, distance,
+            entity => IgnoreObstacle(entity) || !ShotIntersectsObstacle(entity, origin.Position, delta, mask)).Any();
+
+        bool IgnoreObstacle(EntityUid entity)
+            => entity == uid || entity == grenade || entity == target || _mobs.IsDead(entity);
+    }
 }

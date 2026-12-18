@@ -51,6 +51,9 @@ public sealed partial class MilitiaOperationSystem
     private MilitiaSquadOrder? PlanGirderBreach(EntityUid uid, MilitiaOperationActorComponent actor,
         HashSet<EntityUid> assigned, List<MapCoordinates> occupied, MilitiaSquadContact[] contacts)
     {
+        if (!CanJoinAssault(uid, actor))
+            return null;
+
         if (actor.SquadOrder is { Task: MilitiaSquadTask.BreachGirder } current &&
             !assigned.Contains(current.Girder) && ValidGirderBreach(uid, actor, current))
             return current;

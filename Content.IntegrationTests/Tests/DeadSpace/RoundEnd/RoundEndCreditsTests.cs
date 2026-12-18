@@ -53,6 +53,7 @@ public sealed class RoundEndCreditsTests
         await server.WaitPost(() =>
         {
             cfg.SetCVar(CCCCVars.RoundEndCreditsEnabled, true);
+            cfg.SetCVar(CCCCVars.RoundEndCreditsPauseMaps, true); // DS14-Soyuz
             cfg.SetCVar(CCCCVars.RoundEndCreditsFadeTime, 0.1f);
             cfg.SetCVar(CCCCVars.RoundEndCreditsVoteTime, 0f);
         });
@@ -87,8 +88,15 @@ public sealed class RoundEndCreditsTests
 
             var maps = server.EntMan.AllEntityQueryEnumerator<MapComponent>();
             var count = 0;
-            while (maps.MoveNext(out _, out var map))
+            while (maps.MoveNext(out var uid, out var map)) // DS14-Soyuz
             {
+                // DS14-Soyuz-start
+                if (server.EntMan.HasComponent<RoundEndCreditsFlightMapComponent>(uid))
+                {
+                    Assert.That(map.MapPaused, Is.False, "The credits flight must keep moving.");
+                    continue;
+                }
+                // DS14-Soyuz-end
                 count++;
                 Assert.That(map.MapPaused, Is.True);
             }
@@ -164,6 +172,7 @@ public sealed class RoundEndCreditsTests
         await server.WaitPost(() =>
         {
             cfg.SetCVar(CCCCVars.RoundEndCreditsEnabled, false);
+            cfg.SetCVar(CCCCVars.RoundEndCreditsPauseMaps, CCCCVars.RoundEndCreditsPauseMaps.DefaultValue); // DS14-Soyuz
             cfg.SetCVar(CCCCVars.RoundEndCreditsFadeTime, CCCCVars.RoundEndCreditsFadeTime.DefaultValue);
             cfg.SetCVar(CCCCVars.RoundEndCreditsVoteTime, CCCCVars.RoundEndCreditsVoteTime.DefaultValue);
             ticker.RestartRound();

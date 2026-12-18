@@ -24,6 +24,9 @@ public sealed partial class SoyuzCyberwareRegenerationComponent : Component
     [DataField]
     public Dictionary<ProtoId<DamageGroupPrototype>, float> Groups = new();
 
+    /// <summary>
+    /// Сколько урона типа лечится за интервал (положительное число).
+    /// </summary>
     [DataField]
     public Dictionary<ProtoId<DamageTypePrototype>, float> Types = new();
 

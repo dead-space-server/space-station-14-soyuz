@@ -6,8 +6,8 @@
   description: Кибернетический имплант. Устанавливается в капсуле протезирования.
   components:
   - type: Sprite
-    sprite: Objects/Specific/Medical/implanter.rsi
-    state: implanter0
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/cyberwareimplants.rsi
+    state: servodrives
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotLegs
 
@@ -17,6 +17,8 @@
   name: сервоприводы ног
   description: Бытовые сервоприводы, ускоряют бег и ходьбу.
   components:
+  - type: Sprite
+    state: servodrives
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotLegs
     class: Civil
@@ -32,6 +34,8 @@
   name: боевые приводы ног
   description: Военные приводы. Сильно ускоряют бег и не дают поскользнуться, но при извлечении ломаются.
   components:
+  - type: Sprite
+    state: legs-military
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotLegs
     class: Military
@@ -53,6 +57,8 @@
   name: регенератор тканей
   description: Быстро затягивает раны и ожоги, пока тело живо.
   components:
+  - type: Sprite
+    state: regenerator
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotIntegumentarySystem
     class: Military
@@ -77,6 +83,8 @@
   name: усилитель живучести
   description: Повышает предел урона до критического состояния и до смерти.
   components:
+  - type: Sprite
+    state: toughness
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotSkeleton
     class: Military
@@ -97,6 +105,8 @@
   name: гемостатический модуль
   description: Заметно ускоряет остановку кровотечения.
   components:
+  - type: Sprite
+    state: hemostat
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotCirculatorySystem
     class: Civil
@@ -113,6 +123,8 @@
   name: расширитель метаболизма
   description: Тело может перерабатывать больше разных химикатов одновременно.
   components:
+  - type: Sprite
+    state: metabolizer-capacity
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotCirculatorySystem
     class: Civil
@@ -129,6 +141,8 @@
   name: ускоритель метаболизма
   description: Реагенты усваиваются на 25 процентов быстрее.
   components:
+  - type: Sprite
+    state: metabolism-25
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotCirculatorySystem
     class: Civil
@@ -143,6 +157,8 @@
   name: форсированный ускоритель метаболизма
   description: Реагенты усваиваются на 50 процентов быстрее.
   components:
+  - type: Sprite
+    state: metabolism-50
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotCirculatorySystem
     class: Military
@@ -157,6 +173,8 @@
   name: нейроускоритель
   description: Ускоряет реакцию нервной системы, ходьбу, бег и метаболизм.
   components:
+  - type: Sprite
+    state: neuroboost
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotNervousSystem
     class: Military
@@ -174,6 +192,8 @@
   name: укрепленный скелет
   description: Титановый каркас. Вживляется навсегда, извлечь его через капсулу нельзя.
   components:
+  - type: Sprite
+    state: skeleton-frame
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotSkeleton
     class: Military
@@ -190,6 +210,8 @@
   name: экспериментальный процессор
   description: Опытный образец. Дорого обходится человечности.
   components:
+  - type: Sprite
+    state: cortex-processor
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotFrontalCortex
     class: Experimental
@@ -206,8 +228,10 @@
   name: глушитель шагов
   description: Гасит звук шагов.
   components:
+  - type: Sprite
+    state: silent-steps
   - type: SoyuzCyberwareImplant
-    slotType: SoyuzCyberwareSlotNervousSystem
+    slotType: SoyuzCyberwareSlotLegs
     class: Civil
     humanityCost: 6
     effects:
@@ -223,6 +247,8 @@
   name: прыжковые приводы
   description: Мощные приводы ног, позволяют совершать длинные прыжки.
   components:
+  - type: Sprite
+    state: jump-drives
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotLegs
     class: Military
@@ -239,6 +265,8 @@
   name: магнитные подошвы
   description: Электромагниты в стопах, удерживают на поверхности.
   components:
+  - type: Sprite
+    state: magnetic-soles
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotLegs
     class: Civil
@@ -256,6 +284,8 @@
   name: несгибаемый каркас
   description: Усиленный каркас, защищающий от оглушения.
   components:
+  - type: Sprite
+    state: unbendable-frame
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotSkeleton
     class: Military
@@ -272,6 +302,8 @@
   name: термоизоляция
   description: Многослойное покрытие кожи, которое защищает от жары и холода.
   components:
+  - type: Sprite
+    state: thermal-insulation
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotIntegumentarySystem
     class: Civil
@@ -294,6 +326,8 @@
   name: синтетическая кровь
   description: Кровезаменитель с насосом, восполняющим потерю крови.
   components:
+  - type: Sprite
+    state: synthetic-blood
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotCirculatorySystem
     class: Civil
@@ -316,6 +350,8 @@
   name: дыхательный резервуар
   description: Запас кислорода в крови, позволяет дольше не дышать.
   components:
+  - type: Sprite
+    state: breathing-reservoir
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotCirculatorySystem
     class: Civil
@@ -330,9 +366,11 @@
 - type: entity
   parent: SoyuzBaseCyberwareImplant
   id: SoyuzCyberwareReflexBooster
-  name: рефлекторный ускоритель
+  name: рефлекторный ускоритель "REDSUN"
   description: Ускоряет реакцию нервной системы, удары наносятся чаще.
   components:
+  - type: Sprite
+    state: reflex-booster
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotNervousSystem
     class: Military
@@ -350,6 +388,8 @@
   name: подавитель боли
   description: Блокирует болевые сигналы, боль не замедляет движения.
   components:
+  - type: Sprite
+    state: pain-suppressor
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotNervousSystem
     class: Civil
@@ -367,6 +407,8 @@
   name: хладнокровие
   description: Модуль самоконтроля, смягчает признаки потери человечности.
   components:
+  - type: Sprite
+    state: cool-blood
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotFrontalCortex
     class: Civil
@@ -384,6 +426,8 @@
   name: встроенная гарнитура
   description: Радиомодуль в черепе, работает как гарнитура.
   components:
+  - type: Sprite
+    state: headset
   - type: SoyuzCyberwareImplant
     slotType: SoyuzCyberwareSlotFace
     class: Civil
@@ -396,3 +440,112 @@
       - type: ActiveRadio
         channels:
         - Common
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareToxinFilter
+  name: фильтр токсинов
+  description: Улучшает систему детоксикации организма, добавляя пассивное выведение ядов.
+  components:
+  - type: Sprite
+    state: toxin-filter
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotCirculatorySystem
+    class: Civil
+    humanityCost: 12
+    effects:
+    - !type:SoyuzCyberwareAddComponentsEffect
+      description: Каждые 3 секунды выводит 1 единицу яда из организма.
+      components:
+      - type: SoyuzCyberwareRegeneration
+        interval: 3
+        allowedStates:
+        - Alive
+        - Critical
+        types:
+          Poison: 1
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareBrainUnload
+  name: мозговая разгрузка
+  description: Особый имплант, позволяющий мозгу обрабатывать больше имплантов.
+  components:
+  - type: Sprite
+    state: brain-unload
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotOperatingSystem
+    class: Civil
+    removalMode: Locked
+    effects:
+    - !type:SoyuzCyberwareParameterEffect
+      name: HumanityMax
+      mode: Add
+      value: 25
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareChromFinger
+  name: ферромагнитные пальцы
+  description: Ваши пальцы словно притягивают предметы в руке, от чего при падении они больше не выпадают.
+  components:
+  - type: Sprite
+    state: ferromagnetic-fingers
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotHands
+    class: Civil
+    humanityCost: 10
+    effects:
+    - !type:SoyuzCyberwareAddComponentsEffect
+      description: Предмет в руке больше не выпадает при падении.
+      components:
+      - type: WeaponRetention
+        whitelist:
+          components:
+          - Hands
+
+- type: entity
+  parent: SoyuzBaseCyberwareImplant
+  id: SoyuzCyberwareNightVision
+  name: имплант "Кошачий глаз"
+  description: Теперь ваши глаза позволяют вам видеть в темноте, словно вы кошка.
+  components:
+  - type: Sprite
+    state: night-vision
+  - type: SoyuzCyberwareImplant
+    slotType: SoyuzCyberwareSlotFace
+    class: Civil
+    humanityCost: 12
+    effects:
+    - !type:SoyuzCyberwareAddComponentsEffect
+      description: Наделяет владельца ночным зрением.
+      components:
+      - type: NightVision
+        isNightVision: true
+        animation: true
+        transitionSpeed: 100
+        color: "#03570011"
+        actionToggleNightVision: ActionToggleNightVision
+
+#- type: entity
+#  parent: SoyuzBaseCyberwareImplant
+#  id: SoyuzCyberwareArmor
+#  name: подкожная броня
+#  description: Ваша кожа крепнет и наделяет вас небольшой защитой.
+#  components:
+#  - type: Sprite
+#    state: armor
+#  - type: SoyuzCyberwareImplant
+#    slotType: SoyuzCyberwareSlotIntegumentarySystem
+#    class: Civil
+#    humanityCost: 12
+#    effects:
+#    - !type:SoyuzCyberwareAddComponentsEffect
+#      description: Дает +10% защиты от ушибов, порезов и уколов.
+#      components:
+#      - type: Armor
+#        modifiers:
+#          coefficients:
+#            Blunt: 0.9
+#            Slash: 0.9
+#            Piercing: 0.9

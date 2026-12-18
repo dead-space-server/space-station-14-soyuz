@@ -13,7 +13,7 @@
 
 - type: soyuzCyberwareSlot
   id: SoyuzCyberwareSlotArms
-  name: Руки (предплечья)
+  name: Руки
   capacity: 1
   order: 3
 

@@ -10,8 +10,8 @@
     containers:
       cyberware_storage: !type:Container
   - type: Sprite
-    sprite: Structures/Furniture/furniture.rsi
-    state: bed-MED
+    sprite: _DeadSpace/_Soyuz/Structures/Machines/cyberwarecapsule.rsi
+    state: capsule
     noRot: true
   - type: Physics
     bodyType: Static

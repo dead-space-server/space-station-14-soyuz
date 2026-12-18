@@ -54,7 +54,7 @@
       capacity: 0
 
 - type: soyuzCyberwareSpecies
-  id: SoyuzCyberwareSpeciesMob
-  species: Mob
+  id: SoyuzCyberwareSpeciesMobSuperSoldier
+  species: SuperSoldier
   humanityEnabled: false
   maxHumanity: 4444

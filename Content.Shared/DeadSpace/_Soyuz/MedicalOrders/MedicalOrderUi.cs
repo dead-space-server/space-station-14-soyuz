@@ -3,6 +3,7 @@
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Content.Shared.DeadSpace.Body.Limbs;
 using Content.Shared.FixedPoint;
 
 namespace Content.Shared.DeadSpace._Soyuz.MedicalOrders;
@@ -54,6 +55,19 @@ public sealed class MedicalOrderLineView
     }
 }
 
+[Flags, Serializable, NetSerializable]
+public enum MedicalLimbInjury : byte
+{
+    None = 0,
+    Wound = 1,
+    Bleeding = 2,
+    Crack = 4,
+    Fracture = 8,
+    Fragment = 16,
+    Atrophy = 32,
+    Missing = 64,
+}
+
 [Serializable, NetSerializable]
 public sealed class MedicalOrderView
 {
@@ -66,9 +80,12 @@ public sealed class MedicalOrderView
     public readonly int ReputationReward;
     public readonly TimeSpan TimeLimit;
     public readonly TimeSpan? Deadline;
+    public readonly LimbZone? InjuredLimb;
+    public readonly MedicalLimbInjury Injuries;
 
     public MedicalOrderView(int runtimeId, string title, MedicalOrderLineView[] lines, int maximumScore,
-        int currentScore, int difficulty, TimeSpan timeLimit, int reputationReward, TimeSpan? deadline = null)
+        int currentScore, int difficulty, TimeSpan timeLimit, int reputationReward, TimeSpan? deadline = null,
+        LimbZone? injuredLimb = null, MedicalLimbInjury injuries = MedicalLimbInjury.None)
     {
         RuntimeId = runtimeId;
         Title = title;
@@ -79,6 +96,8 @@ public sealed class MedicalOrderView
         ReputationReward = reputationReward;
         TimeLimit = timeLimit;
         Deadline = deadline;
+        InjuredLimb = injuredLimb;
+        Injuries = injuries;
     }
 }
 

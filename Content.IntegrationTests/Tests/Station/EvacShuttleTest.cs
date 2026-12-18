@@ -48,7 +48,6 @@ public sealed class EvacShuttleTest
         var oldCentCommEnabled = server.CfgMan.GetCVar(CCCCVars.CentCommEnabled);
         server.CfgMan.SetCVar(CCCCVars.CentCommEnabled, centCommEnabled);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsEnabled, creditsEnabled);
-        server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsShuttleDelay, 4f);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsFadeTime, 0.1f);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsVoteTime, 0f);
         //DS-14 end
@@ -145,7 +144,14 @@ public sealed class EvacShuttleTest
         // Shuttle should have arrived on the station
         Assert.That(shuttleXform.MapUid, Is.EqualTo(salternXform.MapUid));
 
+        // DS14-Soyuz-start
+        // The round timer starts on departure and runs for the actual evacuation transit.
+        var timing = server.ResolveDependency<IGameTiming>();
+        var transit = TimeSpan.FromSeconds(evacSys.TransitTime);
+        var earliestEnd = timing.CurTime + transit;
         await pair.RunSeconds(2);
+        var latestEnd = timing.CurTime + transit;
+        // DS14-Soyuz-end
 
         // Shuttle should be FTLing back to centcomm
         //DS-14 start
@@ -161,7 +167,6 @@ public sealed class EvacShuttleTest
         //DS-14 start
         var screen = default(EntityUid);
         var appearance = entMan.System<SharedAppearanceSystem>();
-        var timing = server.ResolveDependency<IGameTiming>();
         if (creditsEnabled)
         {
             screen = entMan.AllComponentsList<ScreenComponent>()
@@ -173,7 +178,7 @@ public sealed class EvacShuttleTest
                 Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
                 AssertScreen("shuttle-timer-round-end", running: true);
                 Assert.That(appearance.TryGetData<TimeSpan>(screen, TextScreenVisuals.TargetTime, out var end), Is.True);
-                Assert.That(end - timing.CurTime, Is.LessThanOrEqualTo(TimeSpan.FromSeconds(4)));
+                Assert.That(end, Is.InRange(earliestEnd, latestEnd)); // DS14-Soyuz
             });
 
             await pair.WaitCommand("delayroundend");
@@ -182,6 +187,11 @@ public sealed class EvacShuttleTest
             {
                 Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
                 AssertScreen("shuttle-timer-round-paused", running: false);
+                // DS14-Soyuz-start: pausing the round timer does not stop the flight.
+                Assert.That(shuttleXform.MapUid, Is.EqualTo(ftl));
+                Assert.That(shuttleXform.LocalPosition.Y, Is.GreaterThan(departurePosition.Y));
+                Assert.That(mapSys.IsPaused(ftl), Is.False);
+                // DS14-Soyuz-end
             });
 
             await pair.WaitCommand("delayroundend");
@@ -190,22 +200,17 @@ public sealed class EvacShuttleTest
         }
         //DS-14 end
 
-        await pair.RunSeconds(shuttleSys.DefaultTravelTime);
-        //DS-14 start
+        // DS14-Soyuz-start: the evacuation shuttle arrives even when credits are enabled.
+        await pair.RunSeconds(evacSys.TransitTime);
+        Assert.That(shuttleXform.MapUid, Is.EqualTo(centcommMap));
         if (creditsEnabled)
         {
             Assert.That(server.System<RoundEndCreditsSystem>().CreditsStarted, Is.True);
-            Assert.That(shuttleXform.MapUid, Is.EqualTo(ftl));
-            Assert.That(shuttleXform.LocalPosition.Y, Is.GreaterThan(departurePosition.Y));
-            Assert.That(mapSys.IsPaused(ftl), Is.False);
-            Assert.That(mapSys.IsPaused(salternXform.MapUid.Value), Is.True);
+            Assert.That(mapSys.IsPaused(salternXform.MapUid.Value),
+                Is.EqualTo(server.CfgMan.GetCVar(CCCCVars.RoundEndCreditsPauseMaps)));
             await server.WaitAssertion(() => AssertScreen("shuttle-timer-round-restart", running: true));
         }
-        else
-        {
-            Assert.That(shuttleXform.MapUid, Is.EqualTo(centcommMap));
-        }
-        //DS-14 end
+        // DS14-Soyuz-end
 
         // Round should be ending now
         Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.PostRound));
@@ -215,7 +220,6 @@ public sealed class EvacShuttleTest
         pair.Server.CfgMan.SetCVar(CCVars.GameMap, gameMap);
         //DS-14 start
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsEnabled, false);
-        server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsShuttleDelay, CCCCVars.RoundEndCreditsShuttleDelay.DefaultValue);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsFadeTime, CCCCVars.RoundEndCreditsFadeTime.DefaultValue);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsVoteTime, CCCCVars.RoundEndCreditsVoteTime.DefaultValue);
         server.CfgMan.SetCVar(CCCCVars.CentCommEnabled, oldCentCommEnabled);

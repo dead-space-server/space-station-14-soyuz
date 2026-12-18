@@ -83,6 +83,9 @@
   name: ящик ведомственного снабжения
   description: Имущество, выделенное милиции по заявке оперативного подразделения.
 
+- type: Tag
+  id: MilitiaWehResistance
+
 - type: entity
   id: MilitiaOperationRaiderBase
   parent: MobSyndicateFootsoldier
@@ -94,6 +97,9 @@
   - type: DestructionResistance
   - type: WeaponRetention
   - type: MilitiaOperative
+  - type: RandomMetadata
+    nameSegments:
+    - NamesSyndicateNormal
   - type: Loadout
     prototypes: []
   - type: AutoImplant
@@ -218,12 +224,12 @@
   shop: MilitiaOperationSupplyPool
   shopEnabled: true
   contrabandRewards:
-    Firearm: { points: 125, reputation: 90 }
-    Melee: { points: 50, reputation: 45 }
-    Armor: { points: 100, reputation: 45 }
-    Helmet: { points: 25, reputation: 45 }
-    Boots: { points: 25, reputation: 45 }
-    Hypospray: { points: 50, reputation: 45 }
+    Firearm: { points: 300, reputation: 90 }
+    Melee: { points: 250, reputation: 45 }
+    Armor: { points: 250, reputation: 45 }
+    Helmet: { points: 50, reputation: 45 }
+    Boots: { points: 50, reputation: 45 }
+    Hypospray: { points: 75, reputation: 45 }
   mapContraband:
     EnergySword: Melee
     EnergySwordDouble: Melee

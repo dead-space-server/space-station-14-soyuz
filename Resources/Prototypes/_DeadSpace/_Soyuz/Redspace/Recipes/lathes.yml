@@ -1,0 +1,76 @@
+- type: latheRecipePack
+  id: SoyuzRedspaceStabilizers
+  recipes:
+  - SoyuzRedspaceStabilizerBasic
+  - SoyuzRedspaceStabilizerReinforced
+  - SoyuzRedspaceStabilizerResonant
+  - SoyuzRedspaceStabilizerCore
+  - SoyuzRedspaceStabilizerAnchor
+  - SoyuzRedspaceMonitorCartridge
+  - SoyuzRedspaceAbilityRemover
+
+- type: latheRecipe
+  id: SoyuzRedspaceStabilizerBasic
+  result: SoyuzRedspaceStabilizerBasic
+  completeTime: 10
+  materials:
+    Steel: 1500
+    Glass: 500
+    Silver: 200
+
+- type: latheRecipe
+  id: SoyuzRedspaceStabilizerReinforced
+  result: SoyuzRedspaceStabilizerReinforced
+  completeTime: 15
+  materials:
+    Steel: 2500
+    Glass: 800
+    Silver: 400
+    Gold: 200
+
+- type: latheRecipe
+  id: SoyuzRedspaceStabilizerResonant
+  result: SoyuzRedspaceStabilizerResonant
+  completeTime: 20
+  materials:
+    Steel: 3000
+    Glass: 1000
+    Gold: 500
+    Plasma: 500
+
+- type: latheRecipe
+  id: SoyuzRedspaceStabilizerCore
+  result: SoyuzRedspaceStabilizerCore
+  completeTime: 8
+  materials:
+    Glass: 300
+    Plasma: 300
+    Silver: 100
+
+- type: latheRecipe
+  id: SoyuzRedspaceStabilizerAnchor
+  result: SoyuzRedspaceStabilizerAnchor
+  completeTime: 30
+  materials:
+    Steel: 4000
+    Glass: 1500
+    Gold: 800
+    Plasma: 1000
+
+- type: latheRecipe
+  id: SoyuzRedspaceMonitorCartridge
+  result: SoyuzRedspaceMonitorCartridge
+  completeTime: 5
+  materials:
+    Steel: 100
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzRedspaceAbilityRemover
+  result: SoyuzRedspaceAbilityRemover
+  completeTime: 25
+  materials:
+    Steel: 3000
+    Glass: 1200
+    Gold: 600
+    Plasma: 800

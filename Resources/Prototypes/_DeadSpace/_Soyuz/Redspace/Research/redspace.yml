@@ -1,0 +1,75 @@
+- type: technology
+  id: SoyuzRedspaceBasicStabilization
+  name: research-technology-soyuz-redspace-basic
+  icon:
+    sprite: _DeadSpace/_Soyuz/Redspace/Interface/tech.rsi
+    state: basic
+  discipline: Experimental
+  tier: 2
+  cost: 7500
+  recipeUnlocks:
+  - SoyuzRedspaceStabilizerBasic
+  position: 18,2
+
+- type: technology
+  id: SoyuzRedspaceReinforcedStabilization
+  name: research-technology-soyuz-redspace-reinforced
+  icon:
+    sprite: _DeadSpace/_Soyuz/Redspace/Interface/tech.rsi
+    state: reinforced
+  discipline: Experimental
+  tier: 2
+  cost: 10000
+  technologyPrerequisites:
+  - SoyuzRedspaceBasicStabilization
+  recipeUnlocks:
+  - SoyuzRedspaceStabilizerReinforced
+  position: 19,2
+
+- type: technology
+  id: SoyuzRedspaceResonantSuppressor
+  name: research-technology-soyuz-redspace-resonant
+  icon:
+    sprite: _DeadSpace/_Soyuz/Redspace/Interface/tech.rsi
+    state: resonant
+  discipline: Experimental
+  tier: 2
+  cost: 12500
+  technologyPrerequisites:
+  - SoyuzRedspaceReinforcedStabilization
+  recipeUnlocks:
+  - SoyuzRedspaceStabilizerResonant
+  - SoyuzRedspaceStabilizerCore
+  position: 20,2
+
+- type: technology
+  id: SoyuzRedspaceSensors
+  name: research-technology-soyuz-redspace-sensors
+  icon:
+    sprite: _DeadSpace/_Soyuz/Redspace/Interface/tech.rsi
+    state: sensors
+  discipline: Experimental
+  tier: 2
+  cost: 7500
+  technologyPrerequisites:
+  - SoyuzRedspaceBasicStabilization
+  recipeUnlocks:
+  - SoyuzRedspaceMonitorCartridge
+  position: 19,3
+
+- type: technology
+  id: SoyuzRedspaceRealityAnchor
+  name: research-technology-soyuz-redspace-anchor
+  icon:
+    sprite: _DeadSpace/_Soyuz/Redspace/Interface/tech.rsi
+    state: anchor
+  discipline: Experimental
+  tier: 2
+  cost: 15000
+  technologyPrerequisites:
+  - SoyuzRedspaceResonantSuppressor
+  - SoyuzRedspaceSensors
+  recipeUnlocks:
+  - SoyuzRedspaceStabilizerAnchor
+  - SoyuzRedspaceAbilityRemover
+  position: 21,2

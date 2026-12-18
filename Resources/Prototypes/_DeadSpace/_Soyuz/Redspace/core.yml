@@ -1,0 +1,51 @@
+- type: entity
+  id: SoyuzRedspaceCoreLock
+  name: замок ядра Редспейса
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: AccessReader
+    access: [["Captain"]]
+
+- type: entity
+  parent: BaseStructure
+  id: SoyuzRedspaceCore
+  name: ядро Редспейса
+  description: Главное ядро станции. Показывает состояние Редспейса и позволяет экстренно сбросить часть нестабильности.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Redspace/Machines/redspace_core.rsi
+    layers:
+    - state: base
+    - state: glow_stable
+      shader: unshaded
+      map: [ "enum.RedspaceCoreVisualLayers.Glow" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.RedspaceCoreVisuals.State:
+        enum.RedspaceCoreVisualLayers.Glow:
+          Stable: { state: glow_stable }
+          Unstable: { state: glow_unstable }
+          Critical: { state: glow_critical }
+          Breach: { state: glow_breach }
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+        density: 190
+  - type: Clickable
+  - type: InteractionOutline
+  - type: ActivatableUI
+    key: enum.RedspaceCoreUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.RedspaceCoreUiKey.Key:
+        type: RedspaceCoreBoundUserInterface
+  - type: RedspaceCore

@@ -1,0 +1,27 @@
+- type: entity
+  parent: BaseGameRule
+  id: SoyuzRedspaceGameRuleFlicker
+  name: Мерцание света (Редспейс)
+  description: Часть светильников станции начинает мерцать.
+  components:
+  - type: RedspaceFlickerEvent
+    lightFraction: 0.3
+    maxLights: 40
+    duration: 20
+
+- type: entity
+  parent: BaseGameRule
+  id: SoyuzRedspaceGameRuleWhisper
+  name: Шёпот Редспейса
+  description: Несколько живых членов экипажа слышат шёпот в чате.
+  components:
+  - type: RedspaceWhisperEvent
+    minTargets: 1
+    maxTargets: 3
+    messages:
+    - redspace-whisper-0
+    - redspace-whisper-1
+    - redspace-whisper-2
+    - redspace-whisper-3
+    - redspace-whisper-4
+    - redspace-whisper-5

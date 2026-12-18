@@ -1,0 +1,130 @@
+- type: entity
+  parent: BaseMachinePowered
+  id: SoyuzRedspaceStabilizerBase
+  name: стабилизатор Редспейса
+  description: Установка, подавляющая нестабильность Редспейса. Требует питания и должна быть закреплена.
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Redspace/Machines/stabilizer_basic.rsi
+    layers:
+    - state: base
+      map: [ "enum.RedspaceStabilizerVisualLayers.Base" ]
+    - state: glow
+      shader: unshaded
+      visible: false
+      map: [ "enum.RedspaceStabilizerVisualLayers.Glow" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        enum.RedspaceStabilizerVisualLayers.Glow:
+          True: { visible: true }
+          False: { visible: false }
+      enum.RedspaceStabilizerVisuals.Broken:
+        enum.RedspaceStabilizerVisualLayers.Base:
+          True: { state: broken }
+          False: { state: base }
+        enum.RedspaceStabilizerVisualLayers.Glow:
+          True: { state: none }
+          False: { state: glow }
+  - type: RedspaceStabilizer
+
+- type: entity
+  parent: SoyuzRedspaceStabilizerBase
+  id: SoyuzRedspaceStabilizerBasic
+  name: базовый стабилизатор Редспейса
+  description: Простая установка для гашения слабых колебаний Редспейса. Плохо переносит высокий уровень нестабильности.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Redspace/Machines/stabilizer_basic.rsi
+  - type: RedspaceStabilizer
+    stabilizationRatePerMinute: 1.0
+    powerDraw: 2000
+    maxInputLevel: 40
+    overloadThreshold: 60
+    overloadRelease: 3
+    overloadExplosionType: Default
+    explosionTotalIntensity: 40
+    breakdownChancePerMinute: 0.02
+
+- type: entity
+  parent: SoyuzRedspaceStabilizerBase
+  id: SoyuzRedspaceStabilizerReinforced
+  name: усиленный стабилизатор Редспейса
+  description: Усиленная версия стабилизатора с более мощным контуром подавления и запасом прочности.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Redspace/Machines/stabilizer_reinforced.rsi
+  - type: RedspaceStabilizer
+    stabilizationRatePerMinute: 2.5
+    powerDraw: 4000
+    maxInputLevel: 60
+    overloadThreshold: 80
+    overloadRelease: 5
+    overloadExplosionType: Default
+    explosionTotalIntensity: 60
+    breakdownChancePerMinute: 0.015
+
+- type: entity
+  parent: SoyuzRedspaceStabilizerBase
+  id: SoyuzRedspaceStabilizerResonant
+  name: резонансный подавитель Редспейса
+  description: Подавляет Редспейс резонансом. Для работы требуется резонансное ядро, которое постепенно вырабатывается.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Redspace/Machines/stabilizer_resonant.rsi
+  - type: RedspaceStabilizer
+    stabilizationRatePerMinute: 5.0
+    powerDraw: 8000
+    maxInputLevel: 80
+    overloadThreshold: 95
+    overloadRelease: 8
+    requiresConsumable: true
+    consumptionPerMinute: 0.02
+    breakdownChancePerMinute: 0.01
+  - type: ItemSlots
+    slots:
+      redspace_consumable:
+        name: redspace-stabilizer-slot-consumable
+        whitelist:
+          components:
+          - RedspaceStabilizerConsumable
+
+- type: entity
+  parent: SoyuzRedspaceStabilizerBase
+  id: SoyuzRedspaceStabilizerAnchor
+  name: якорь реальности
+  description: Вершина технологий подавления Редспейса. Удерживает реальность даже при самом высоком уровне нестабильности. Требует резонансное ядро.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Redspace/Machines/stabilizer_anchor.rsi
+  - type: RedspaceStabilizer
+    stabilizationRatePerMinute: 8.0
+    powerDraw: 15000
+    maxInputLevel: 100
+    overloadThreshold: 101
+    overloadRelease: 10
+    requiresConsumable: true
+    consumptionPerMinute: 0.03
+    breakdownChancePerMinute: 0.005
+  - type: ItemSlots
+    slots:
+      redspace_consumable:
+        name: redspace-stabilizer-slot-consumable
+        whitelist:
+          components:
+          - RedspaceStabilizerConsumable
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzRedspaceStabilizerCore
+  name: резонансное ядро
+  description: Расходный элемент для резонансных стабилизаторов. Постепенно вырабатывается во время работы.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Redspace/Items/stabilizer_core.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: RedspaceStabilizerConsumable

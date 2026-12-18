@@ -1,0 +1,45 @@
+<!-- Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT -->
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc 'redspace-admin-title'}"
+               MinSize="500 560">
+    <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
+        <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+            <Label Name="NoScaleLabel" Text="{Loc 'redspace-admin-no-scale'}" Visible="False" />
+            <BoxContainer Name="MainBox" Orientation="Vertical" SeparationOverride="6">
+                <Label Name="StatusLabel" />
+                <Label Name="TrendLabel" />
+
+                <Label Text="{Loc 'redspace-admin-level-section'}" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                    <LineEdit Name="LevelInput" PlaceHolder="0-100" MinWidth="90" />
+                    <Button Name="SetLevelButton" Text="{Loc 'redspace-admin-set-level'}" />
+                    <Button Name="CurrentButton" Text="{Loc 'redspace-admin-current'}" />
+                </BoxContainer>
+                <BoxContainer Name="PresetBox" Orientation="Horizontal" SeparationOverride="4" />
+                <CheckBox Name="DriftCheck" Text="{Loc 'redspace-admin-pause-drift'}" />
+
+                <Label Text="{Loc 'redspace-admin-events-section'}" />
+                <OptionButton Name="EventOption" />
+                <Label Name="EventInfoLabel" />
+                <Button Name="StartEventButton" Text="{Loc 'redspace-admin-start-event'}" />
+
+                <Button Name="ResetHistoryButton" Text="{Loc 'redspace-admin-reset-history'}" />
+
+                <Label Text="{Loc 'redspace-admin-abilities-section'}" />
+                <OptionButton Name="PlayerOption" />
+                <Label Name="PlayerAbilitiesLabel" />
+                <OptionButton Name="AbilityOption" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                    <CheckBox Name="PermanentCheck" Text="{Loc 'redspace-admin-permanent'}" />
+                    <Label Text="{Loc 'redspace-admin-duration'}" />
+                    <LineEdit Name="DurationInput" Text="5" MinWidth="60" />
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                    <Button Name="GrantButton" Text="{Loc 'redspace-admin-grant'}" />
+                    <Button Name="RevokeButton" Text="{Loc 'redspace-admin-revoke'}" />
+                    <Button Name="RevokeAllButton" Text="{Loc 'redspace-admin-revoke-all'}" />
+                </BoxContainer>
+            </BoxContainer>
+        </BoxContainer>
+    </ScrollContainer>
+</DefaultWindow>

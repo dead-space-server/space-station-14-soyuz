@@ -1,0 +1,27 @@
+- type: entity
+  parent: BaseMachinePowered
+  id: SoyuzRedspaceAbilityRemover
+  name: подавитель даров Редспейса
+  description: Установка, которая лишает человека способностей, дарованных Редспейсом. Нужно закрепить, подключить питание и активировать.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Redspace/Machines/ability_remover.rsi
+    layers:
+    - state: base
+    - state: glow
+      shader: unshaded
+      visible: false
+      map: [ "enum.PowerDeviceVisualLayers.Powered" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+  - type: ApcPowerReceiver
+    powerLoad: 5000
+  - type: RedspaceAbilityRemover
+    removeTime: 15
+    removeAll: true
+    useCooldown: 60

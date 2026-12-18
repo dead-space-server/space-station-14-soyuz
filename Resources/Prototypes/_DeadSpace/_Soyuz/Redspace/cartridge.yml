@@ -1,0 +1,24 @@
+- type: entity
+  parent: BaseItem
+  id: SoyuzRedspaceMonitorCartridge
+  name: картридж «Монитор Редспейса»
+  description: Программа для КПК, отображающая уровень нестабильности Редспейса, историю за последние 15 минут и прогноз тренда. Требуется допуск научного отдела.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Redspace/Items/monitor_cartridge.rsi
+    state: icon
+  - type: Item
+    size: Tiny
+  - type: Cartridge
+    programName: redspace-monitor-program-name
+    icon:
+      sprite: _DeadSpace/_Soyuz/Redspace/Items/monitor_cartridge.rsi
+      state: icon
+  - type: RedspaceMonitorCartridge
+    chartWindow: 900
+    pushInterval: 3
+  - type: RedspaceMonitorAccess
+  - type: AccessReader
+    access: [["Research"]]
+  - type: UIFragment
+    ui: !type:RedspaceMonitorUi

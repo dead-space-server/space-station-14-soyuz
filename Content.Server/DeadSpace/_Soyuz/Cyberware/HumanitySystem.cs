@@ -10,25 +10,38 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Cyberware;
 
-public sealed class SoyuzHumanitySystem : EntitySystem
+public sealed partial class SoyuzHumanitySystem : EntitySystem
 {
     private static readonly TimeSpan EffectInterval = TimeSpan.FromSeconds(2);
 
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movement = default!;
-    [Dependency] private readonly SharedJitteringSystem _jitter = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly SoyuzCyberpsychosisSystem _psychosis = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private SharedJitteringSystem _jitter = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private SoyuzCyberpsychosisSystem _psychosis = default!;
+    [Dependency] private SoyuzCyberwareProfileSystem _profile = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<SoyuzHumanityComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
+        SubscribeLocalEvent<SoyuzHumanityComponent, ComponentStartup>(SoyuzOnStartup);
+    }
+
+    private void SoyuzOnStartup(Entity<SoyuzHumanityComponent> ent, ref ComponentStartup args)
+    {
+        Recalculate(ent.Owner, ent.Comp);
+    }
+
+    /// <summary>Максимум человечности тела с учётом профиля сущности или расы и бонуса имплантов.</summary>
+    public float SoyuzGetMax(EntityUid uid, SoyuzHumanityComponent comp)
+    {
+        return Math.Max((_profile.SoyuzGetMaxHumanity(uid) ?? comp.Max) + comp.MaxBonus, 0f);
     }
 
     private void OnRefreshSpeed(EntityUid uid, SoyuzHumanityComponent comp, RefreshMovementSpeedModifiersEvent args)
     {
-        if (comp.Current <= 0f || comp.StageIndex < 0 || comp.StageIndex >= comp.Stages.Count)
+        if (!comp.Enabled || comp.Current <= 0f || comp.StageIndex < 0 || comp.StageIndex >= comp.Stages.Count)
             return;
 
         var stage = comp.Stages[comp.StageIndex];
@@ -43,11 +56,12 @@ public sealed class SoyuzHumanitySystem : EntitySystem
             return;
 
         var total = TryComp<SoyuzCyberwareImplantedComponent>(uid, out var implanted) ? implanted.TotalCost : 0f;
-        var max = comp.Max + comp.MaxBonus;
-        comp.Current = Math.Clamp(max - total - comp.PermanentLoss, 0f, max);
+        var max = SoyuzGetMax(uid, comp);
+        comp.Enabled = _profile.SoyuzIsHumanityEnabled(uid);
+        comp.Current = comp.Enabled ? Math.Clamp(max - total - comp.PermanentLoss, 0f, max) : max;
 
         var oldBelow = GetBelow(comp, comp.StageIndex);
-        comp.StageIndex = GetStageIndex(comp);
+        comp.StageIndex = comp.Enabled ? GetStageIndex(comp) : -1;
         Dirty(uid, comp);
 
         _movement.RefreshMovementSpeedModifiers(uid);
@@ -105,7 +119,7 @@ public sealed class SoyuzHumanitySystem : EntitySystem
 
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (comp.StageIndex < 0 || comp.StageIndex >= comp.Stages.Count || now < comp.NextEffectTime)
+            if (!comp.Enabled || comp.StageIndex < 0 || comp.StageIndex >= comp.Stages.Count || now < comp.NextEffectTime)
                 continue;
 
             comp.NextEffectTime = now + EffectInterval;

@@ -17,6 +17,9 @@ public sealed class SoyuzCapsuleBackdrop : Control
     private static readonly Color Edge = new(0.94f, 0.4f, 0.25f, 0.85f);
     private static readonly Color Light = new(1f, 0.7f, 0.3f, 0.9f);
 
+    /// <summary>Масштаб окна: ограничивает размер капсулы, чтобы она не заезжала на слоты.</summary>
+    public float ShellScale = 1f;
+
     protected override void Draw(DrawingHandleScreen handle)
     {
         base.Draw(handle);
@@ -33,8 +36,8 @@ public sealed class SoyuzCapsuleBackdrop : Control
             handle.DrawLine(new Vector2(0f, y), new Vector2(width, y), Scan);
         }
 
-        var bh = MathF.Min(height * 0.94f, 640f);
-        var bw = MathF.Min(bh * 0.4f, width * 0.96f);
+        var bh = MathF.Min(height * 0.94f, 640f * ShellScale);
+        var bw = MathF.Min(MathF.Min(bh * 0.4f, 236f * ShellScale), width * 0.96f);
         var left = cx - bw / 2f;
         var top = cy - bh / 2f;
 

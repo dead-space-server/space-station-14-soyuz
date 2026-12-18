@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Content.Client.Humanoid;
 using Content.Client.Message;
 using Content.Client.UserInterface.Controls;
@@ -17,6 +18,7 @@ using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Client.DeadSpace._Soyuz.Cyberware;
@@ -31,9 +33,18 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
     private static readonly Color Military = Color.FromHex("#f0a030");
     private static readonly Color Experimental = Color.FromHex("#b06cf0");
 
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly ILocalizationManager _loc = default!;
-    [Dependency] private readonly IEntityManager _entMan = default!;
+    private const float BaseWidth = 1260f;
+    private const float BaseHeight = 780f;
+    private const float MinScale = 0.62f;
+    private const float MaxScale = 1.6f;
+    private const float StartMaxScale = 1.3f;
+    private const float CenterGap = 246f;
+    private const int CellsPerLine = 3;
+
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private ILocalizationManager _loc = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
 
     public event Action<NetEntity>? InstallPressed;
     public event Action<NetEntity>? RemovePressed;
@@ -45,6 +56,8 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
     private string _hint = string.Empty;
     private EntityUid? _dummy;
     private NetEntity? _dummyFor;
+    private float _scale = 1f;
+    private Vector2 _lastSize;
 
     public SoyuzCyberwareCapsuleWindow()
     {
@@ -59,6 +72,12 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
         StorageTitle.FontColorOverride = Red;
         HumanityValue.FontColorOverride = Yellow;
         OnClose += ClearDummy;
+
+        var screen = _ui.WindowRoot.Size;
+        var width = Math.Clamp(screen.X * 0.92f, MinWidth, BaseWidth * StartMaxScale);
+        var height = Math.Clamp(screen.Y * 0.92f, MinHeight, BaseHeight * StartMaxScale);
+        SetSize = new Vector2(width, height);
+        SoyuzApplyScale(SoyuzComputeScale(width, height));
 
         InstallButton.Pressed += () =>
         {
@@ -77,6 +96,65 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
             if (_selected is { } implant && !_selectedInstalled)
                 EjectPressed?.Invoke(implant);
         };
+    }
+
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+
+        if (Size == _lastSize)
+            return;
+
+        _lastSize = Size;
+        var scale = SoyuzComputeScale(Size.X, Size.Y);
+
+        if (MathF.Abs(scale - _scale) < 0.001f)
+            return;
+
+        SoyuzApplyScale(scale);
+        Refresh();
+    }
+
+    private static float SoyuzComputeScale(float width, float height)
+    {
+        var scale = MathF.Min(width / BaseWidth, height / BaseHeight);
+        return Math.Clamp(MathF.Round(scale * 20f) / 20f, MinScale, MaxScale);
+    }
+
+    private void SoyuzApplyScale(float scale)
+    {
+        _scale = scale;
+
+        MainBox.Margin = new Thickness(12f * scale);
+        MainBox.SeparationOverride = (int) MathF.Round(12f * scale);
+        GaugePanel.MinWidth = 112f * scale;
+        GaugePanel.MaxWidth = 112f * scale;
+        GaugeBox.Margin = new Thickness(8f * scale);
+        GaugeBox.SeparationOverride = (int) MathF.Round(8f * scale);
+        Gauge.SoyuzSetScale(scale);
+
+        SidePanel.MinWidth = 272f * scale;
+        SidePanel.MaxWidth = 272f * scale;
+        SidePanel.SeparationOverride = (int) MathF.Round(10f * scale);
+        StorageBox.Margin = new Thickness(10f * scale);
+        DetailsScroll.Margin = new Thickness(10f * scale);
+        InstallButton.SoyuzSetScale(scale);
+        RemoveButton.SoyuzSetScale(scale);
+        EjectButton.SoyuzSetScale(scale);
+
+        Backdrop.ShellScale = scale;
+        PatientSprite.Scale = new Vector2(7f * scale, 7f * scale);
+        PatientSprite.SetSize = new Vector2(320f * scale, 320f * scale);
+
+        if (SoyuzCyberwareText.SoyuzFont(SoyuzCyberwareText.SoyuzFontSize(12f, scale)) is { } font)
+        {
+            HumanityTitle.FontOverride = font;
+            HumanityValue.FontOverride = font;
+            StorageTitle.FontOverride = font;
+        }
+
+        if (SoyuzCyberwareText.SoyuzFont(SoyuzCyberwareText.SoyuzFontSize(11f, scale)) is { } stageFont)
+            StageLabel.FontOverride = stageFont;
     }
 
     public void UpdateState(SoyuzCyberwareCapsuleBuiState state)
@@ -119,8 +197,11 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
         if (_state is not { } state)
             return;
 
+        Gauge.Disabled = !state.HumanityEnabled;
         Gauge.SetValue(state.Humanity, state.MaxHumanity, state.Thresholds);
-        HumanityValue.Text = $"{state.Humanity:0} / {state.MaxHumanity:0}";
+        HumanityValue.Text = state.HumanityEnabled
+            ? $"{state.Humanity:0} / {state.MaxHumanity:0}"
+            : Loc.GetString("cyberware-humanity-off");
 
         string stage;
         var stageColor = Yellow;
@@ -139,7 +220,11 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
             stage = ResolveText(state.StageText);
         }
 
-        StageLabel.SetMarkupPermissive($"[color={Hex(stageColor)}]{FormattedMessage.EscapeText(stage)}[/color]");
+        StageLabel.Visible = state.HumanityEnabled;
+        var stageSize = SoyuzCyberwareText.SoyuzFontSize(11f, _scale);
+        var perLine = Math.Max(8, (int) (96f * _scale / (stageSize * 0.62f)));
+        StageLabel.Text = SoyuzCyberwareText.SoyuzWrap(stage, perLine, 8);
+        StageLabel.FontColorOverride = stageColor;
 
         UpdatePatient(state);
         RebuildSlots(state);
@@ -185,8 +270,10 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
 
     private void RebuildSlots(SoyuzCyberwareCapsuleBuiState state)
     {
-        LeftColumn.RemoveAllChildren();
-        RightColumn.RemoveAllChildren();
+        SlotRows.RemoveAllChildren();
+
+        var left = new List<SoyuzCyberwareSlotPrototype>();
+        var right = new List<SoyuzCyberwareSlotPrototype>();
 
         var slots = _proto.EnumeratePrototypes<SoyuzCyberwareSlotPrototype>()
             .OrderBy(slot => slot.Order)
@@ -194,50 +281,110 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
 
         foreach (var slot in slots)
         {
-            var left = slot.Side == SoyuzCyberwareSlotSide.Left;
-            var column = left ? LeftColumn : RightColumn;
+            if (slot.Side == SoyuzCyberwareSlotSide.Left)
+                left.Add(slot);
+            else
+                right.Add(slot);
+        }
 
-            if (column.ChildCount > 0)
-                column.AddChild(new Control { VerticalExpand = true, MinHeight = 8 });
+        var selectedStored = _selected is { } selected && !_selectedInstalled ? FindInfo(selected) : null;
+        var rows = Math.Max(left.Count, right.Count);
 
-            var group = new BoxContainer
+        for (var i = 0; i < rows; i++)
+        {
+            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, VerticalExpand = true };
+            row.AddChild(SoyuzMakeHolder(i < left.Count ? SoyuzMakeGroup(state, left[i], true, selectedStored) : null, true));
+            row.AddChild(new Control { MinWidth = CenterGap * _scale });
+            row.AddChild(SoyuzMakeHolder(i < right.Count ? SoyuzMakeGroup(state, right[i], false, selectedStored) : null, false));
+            SlotRows.AddChild(row);
+        }
+    }
+
+    private static Control SoyuzMakeHolder(Control? group, bool left)
+    {
+        var holder = new Control { HorizontalExpand = true, VerticalExpand = true };
+
+        if (group == null)
+            return holder;
+
+        group.HorizontalAlignment = left ? HAlignment.Right : HAlignment.Left;
+        group.VerticalAlignment = VAlignment.Center;
+        holder.AddChild(group);
+        return holder;
+    }
+
+    private BoxContainer SoyuzMakeGroup(
+        SoyuzCyberwareCapsuleBuiState state,
+        SoyuzCyberwareSlotPrototype slot,
+        bool left,
+        SoyuzCyberwareImplantInfo? selectedStored)
+    {
+        var align = left ? HAlignment.Right : HAlignment.Left;
+        var group = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            SeparationOverride = (int) MathF.Round(3f * _scale)
+        };
+
+        var title = new Label
+        {
+            Text = ResolveText(slot.Name).ToUpper(),
+            FontColorOverride = Red,
+            HorizontalAlignment = align,
+            Align = left ? Label.AlignMode.Right : Label.AlignMode.Left
+        };
+
+        if (SoyuzCyberwareText.SoyuzFont(SoyuzCyberwareText.SoyuzFontSize(12f, _scale)) is { } titleFont)
+            title.FontOverride = titleFont;
+
+        group.AddChild(title);
+
+        var capacity = slot.Capacity;
+        var locked = slot.LockedSlots;
+
+        foreach (var entry in state.Slots)
+        {
+            if (entry.Id != slot.ID)
+                continue;
+
+            capacity = entry.Capacity;
+            locked = entry.LockedSlots;
+            break;
+        }
+
+        var installedHere = state.Installed.Where(info => info.SlotType == slot.ID).ToList();
+        var cells = Math.Max(capacity, installedHere.Count);
+        var usable = capacity - locked;
+        var highlight = state.HasPatient && selectedStored != null && selectedStored.SlotType == slot.ID;
+
+        BoxContainer? line = null;
+
+        for (var i = 0; i < cells; i++)
+        {
+            if (i % CellsPerLine == 0)
             {
-                Orientation = BoxContainer.LayoutOrientation.Vertical,
-                SeparationOverride = 4,
-                HorizontalAlignment = left ? HAlignment.Right : HAlignment.Left
-            };
-
-            group.AddChild(new Label
-            {
-                Text = ResolveText(slot.Name).ToUpper(),
-                FontColorOverride = Red,
-                Align = left ? Label.AlignMode.Right : Label.AlignMode.Left
-            });
-
-            var row = new BoxContainer
-            {
-                Orientation = BoxContainer.LayoutOrientation.Horizontal,
-                SeparationOverride = 4,
-                HorizontalAlignment = left ? HAlignment.Right : HAlignment.Left
-            };
-
-            var installedHere = state.Installed.Where(info => info.SlotType == slot.ID).ToList();
-
-            for (var i = 0; i < slot.Capacity; i++)
-            {
-                var locked = i >= slot.Capacity - slot.LockedSlots;
-                var info = !locked && i < installedHere.Count ? installedHere[i] : null;
-                row.AddChild(MakeCell(slot, info, locked));
+                line = new BoxContainer
+                {
+                    Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                    SeparationOverride = (int) MathF.Round(4f * _scale),
+                    HorizontalAlignment = align
+                };
+                group.AddChild(line);
             }
 
-            group.AddChild(row);
-            column.AddChild(group);
+            var info = i < installedHere.Count ? installedHere[i] : null;
+            var isLocked = info == null && i >= usable;
+            var cell = MakeCell(slot, info, isLocked);
+            cell.Highlight = info == null && !isLocked && highlight;
+            line!.AddChild(cell);
         }
+
+        return group;
     }
 
     private SoyuzCyberwareSlotCell MakeCell(SoyuzCyberwareSlotPrototype slot, SoyuzCyberwareImplantInfo? info, bool locked)
     {
-        var cell = new SoyuzCyberwareSlotCell();
+        var cell = new SoyuzCyberwareSlotCell(_scale);
 
         if (locked)
         {
@@ -254,7 +401,7 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
 
         var selected = _selected == info.Entity;
         var state = selected ? SoyuzCyberwareCellState.Selected : SoyuzCyberwareCellState.Filled;
-        cell.Set(state, info.Name.Replace(' ', '\n'), ClassColor(info.Class));
+        cell.Set(state, info.Name, ClassColor(info.Class));
         cell.Pressed += () => Select(info.Entity, true);
         return cell;
     }
@@ -285,11 +432,13 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
             var entity = info.Entity;
             var button = new SoyuzCyberwareActionButton
             {
-                Text = $"{info.Name}\n{slotName}",
-                MinHeight = 48,
+                Text = SoyuzCyberwareText.SoyuzWrap(info.Name, 30, 2),
+                SubText = SoyuzCyberwareText.SoyuzWrap(slotName, 38, 1),
                 Accent = ClassColor(info.Class),
                 Selected = _selected == entity && !_selectedInstalled
             };
+
+            button.SoyuzSetScale(_scale, 48f);
 
             button.Pressed += () => Select(entity, false);
             StorageList.AddChild(button);
@@ -355,7 +504,7 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
 
         var warning = string.Empty;
 
-        if (!_selectedInstalled && state.Humanity - info.HumanityCost <= 0f)
+        if (!_selectedInstalled && state.HumanityEnabled && state.Humanity - info.HumanityCost <= 0f)
             warning = Loc.GetString("cyberware-warning-psychosis");
         else if (_selectedInstalled && info.RemovalMode == SoyuzCyberwareRemovalMode.Fragile)
             warning = Loc.GetString("cyberware-warning-fragile");

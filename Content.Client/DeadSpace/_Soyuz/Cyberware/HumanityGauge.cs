@@ -23,10 +23,25 @@ public sealed class SoyuzHumanityGauge : Control
     private readonly List<float> _thresholds = new();
     private float _ratio = 1f;
     private float _max = 100f;
+    private bool _disabled;
+    private float _k = 1f;
 
     public SoyuzHumanityGauge()
     {
         MinSize = new Vector2(80, 340);
+    }
+
+    public void SoyuzSetScale(float scale)
+    {
+        _k = scale;
+        MinSize = new Vector2(80f * scale, 340f * scale);
+    }
+
+    /// <summary>Человечность отключена: шкала рисуется пустой, без порогов и маркера.</summary>
+    public bool Disabled
+    {
+        get => _disabled;
+        set => _disabled = value;
     }
 
     public void SetValue(float value, float max, List<float> thresholds)
@@ -52,20 +67,24 @@ public sealed class SoyuzHumanityGauge : Control
             var bottom = height - Pad - i * rowHeight;
             var top = bottom - rowHeight + 2f;
             var color = Color.InterpolateBetween(Low, High, (float) i / Rows);
-            var length = i % 2 == 0 ? width - 26f : width - 44f;
-            var box = new UIBox2(new Vector2(10f, top), new Vector2(10f + length, bottom - 0.5f));
-            handle.DrawRect(box, i < filled ? color : Empty);
+            var length = MathF.Max(4f, i % 2 == 0 ? width - 26f * _k : width - 44f * _k);
+            var box = new UIBox2(new Vector2(10f * _k, top), new Vector2(10f * _k + length, bottom - 0.5f));
+            handle.DrawRect(box, !_disabled && i < filled ? color : Empty);
         }
+
+        if (_disabled)
+            return;
 
         foreach (var threshold in _thresholds)
         {
             var y = height - Pad - Math.Clamp(threshold / _max, 0f, 1f) * usable;
-            handle.DrawRect(new UIBox2(new Vector2(0f, y - 1f), new Vector2(8f, y + 1f)), Threshold);
+            handle.DrawRect(new UIBox2(new Vector2(0f, y - 1f), new Vector2(8f * _k, y + 1f)), Threshold);
         }
 
         var level = height - Pad - _ratio * usable;
-        handle.DrawRect(new UIBox2(new Vector2(width - 14f, level - 1.5f), new Vector2(width, level + 1.5f)), Marker);
-        handle.DrawRect(new UIBox2(new Vector2(width - 10f, level - 4.5f), new Vector2(width, level - 1.5f)), Marker);
-        handle.DrawRect(new UIBox2(new Vector2(width - 10f, level + 1.5f), new Vector2(width, level + 4.5f)), Marker);
+        var m = _k;
+        handle.DrawRect(new UIBox2(new Vector2(width - 14f * m, level - 1.5f * m), new Vector2(width, level + 1.5f * m)), Marker);
+        handle.DrawRect(new UIBox2(new Vector2(width - 10f * m, level - 4.5f * m), new Vector2(width, level - 1.5f * m)), Marker);
+        handle.DrawRect(new UIBox2(new Vector2(width - 10f * m, level + 1.5f * m), new Vector2(width, level + 4.5f * m)), Marker);
     }
 }

@@ -45,10 +45,19 @@ public sealed class SoyuzCyberwareImplantInfo(
 }
 
 [Serializable, NetSerializable]
+public sealed class SoyuzCyberwareSlotState(string id, int capacity, int lockedSlots)
+{
+    public string Id = id;
+    public int Capacity = capacity;
+    public int LockedSlots = lockedSlots;
+}
+
+[Serializable, NetSerializable]
 public sealed class SoyuzCyberwareCapsuleBuiState(
     bool hasPatient, NetEntity? patient, float humanity, float maxHumanity, List<float> thresholds,
     string stageText, bool psychosis,
-    List<SoyuzCyberwareImplantInfo> installed, List<SoyuzCyberwareImplantInfo> stored) : BoundUserInterfaceState
+    List<SoyuzCyberwareImplantInfo> installed, List<SoyuzCyberwareImplantInfo> stored,
+    bool humanityEnabled, List<SoyuzCyberwareSlotState> slots) : BoundUserInterfaceState
 {
     public NetEntity? Patient = patient;
     public List<float> Thresholds = thresholds;
@@ -59,4 +68,6 @@ public sealed class SoyuzCyberwareCapsuleBuiState(
     public bool Psychosis = psychosis;
     public List<SoyuzCyberwareImplantInfo> Installed = installed;
     public List<SoyuzCyberwareImplantInfo> Stored = stored;
+    public bool HumanityEnabled = humanityEnabled;
+    public List<SoyuzCyberwareSlotState> Slots = slots;
 }

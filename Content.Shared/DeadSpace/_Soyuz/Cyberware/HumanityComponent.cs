@@ -24,6 +24,10 @@ public sealed partial class SoyuzHumanityComponent : Component
     [DataField, AutoNetworkedField]
     public float PermanentLoss;
 
+    /// <summary>Выключена ли человечность у этого тела (задаётся профилем сущности или расы).</summary>
+    [ViewVariables, AutoNetworkedField]
+    public bool Enabled = true;
+
     /// <summary>Индекс активной стадии из <see cref="Stages"/>, -1 если человечность в норме.</summary>
     [ViewVariables, AutoNetworkedField]
     public int StageIndex = -1;

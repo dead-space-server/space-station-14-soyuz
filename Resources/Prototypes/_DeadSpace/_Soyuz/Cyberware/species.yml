@@ -1,0 +1,11 @@
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesHuman
+  species: Human
+  humanityEnabled: true
+  maxHumanity: 120
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesMobSuperSoldier
+  species: SuperSoldier
+  humanityEnabled: false
+  maxHumanity: 4444

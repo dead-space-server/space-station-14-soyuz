@@ -61,16 +61,15 @@
     - !type:SoyuzCyberwareAddComponentsEffect
       description: Быстро лечит ушибы, порезы, ожоги и отравления.
       components:
-      - type: PassiveDamage
+      - type: SoyuzCyberwareRegeneration
+        interval: 1
         allowedStates:
         - Alive
         - Critical
-        damage:
-          groups:
-            Brute: -1.5
-            Burn: -1.5
-          types:
-            Poison: -0.5
+        groups:
+          Brute: 2
+          Burn: 2
+          Toxin: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareImplant

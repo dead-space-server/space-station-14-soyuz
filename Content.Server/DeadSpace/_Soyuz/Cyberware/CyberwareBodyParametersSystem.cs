@@ -51,10 +51,10 @@ public sealed partial class SoyuzCyberwareMetabolizerBaseComponent : Component
 }
 
 /// <summary>Применяет параметры имплантов к порогам урона, кровотечению и метаболизаторам.</summary>
-public sealed class SoyuzCyberwareBodyParametersSystem : EntitySystem
+public sealed partial class SoyuzCyberwareBodyParametersSystem : EntitySystem
 {
-    [Dependency] private readonly MobThresholdSystem _thresholds = default!;
-    [Dependency] private readonly SharedBodySystem _body = default!;
+    [Dependency] private MobThresholdSystem _thresholds = default!;
+    [Dependency] private SharedBodySystem _body = default!;
 
     private const string SoyuzSilentStepPath = "/Audio/Effects/Footsteps/asteroid1.ogg";
 

@@ -20,20 +20,20 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace._Soyuz.Cyberware;
 
-public sealed class SoyuzCyberpsychosisSystem : EntitySystem
+public sealed partial class SoyuzCyberpsychosisSystem : EntitySystem
 {
     private const string RootTask = "SoyuzCyberpsychoCompound";
     private static readonly TimeSpan RetargetInterval = TimeSpan.FromSeconds(0.5);
 
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly NPCSystem _npc = default!;
-    [Dependency] private readonly GhostSystem _ghost = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movement = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly TransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private NPCSystem _npc = default!;
+    [Dependency] private GhostSystem _ghost = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private TransformSystem _transform = default!;
 
     public override void Initialize()
     {
@@ -65,7 +65,7 @@ public sealed class SoyuzCyberpsychosisSystem : EntitySystem
         if (!TryComp<SoyuzHumanityComponent>(uid, out var humanity))
             return;
 
-        if (humanity.Current <= 0f && _mobState.IsAlive(uid))
+        if (humanity.Enabled && humanity.Current <= 0f && _mobState.IsAlive(uid))
             Start(uid);
         else
             Stop(uid);

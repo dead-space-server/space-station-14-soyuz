@@ -15,9 +15,9 @@ namespace Content.Server.DeadSpace._Soyuz.Cyberware;
 
 /// <summary>Показывает, что система протезирования сейчас применила к управляемому персонажу.</summary>
 [AdminCommand(AdminFlags.Debug)]
-public sealed class SoyuzCyberwareDebugCommand : IConsoleCommand
+public sealed partial class SoyuzCyberwareDebugCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntityManager _entMan = default!;
+    [Dependency] private IEntityManager _entMan = default!;
 
     public string Command => "cyberware_debug";
     public string Description => "Показывает импланты, суммарные параметры и применённые значения тела.";
@@ -40,6 +40,12 @@ public sealed class SoyuzCyberwareDebugCommand : IConsoleCommand
         }
 
         shell.WriteLine($"Суммарная цена: {implanted.TotalCost}");
+
+        if (_entMan.TryGetComponent(uid, out SoyuzHumanityComponent? humanity))
+        {
+            var current = humanity.Enabled ? humanity.Current.ToString() : "отключена";
+            shell.WriteLine($"Человечность: {current}, максимум базовый {humanity.Max}, бонус {humanity.MaxBonus}");
+        }
 
         if (containers.TryGetContainer(uid, SoyuzCyberwareImplantedComponent.ContainerId, out var body))
         {
@@ -68,10 +74,10 @@ public sealed class SoyuzCyberwareDebugCommand : IConsoleCommand
         if (thresholds.TryGetThresholdForState(uid, MobState.Dead, out var dead))
             shell.WriteLine($"Порог смерти: {dead}");
 
-        if (_entMan.TryGetComponent(uid, out PassiveDamageComponent? passive))
-            shell.WriteLine($"PassiveDamage есть, лечит за тик: {passive.Damage.GetTotal()}");
+        if (_entMan.TryGetComponent(uid, out SoyuzCyberwareRegenerationComponent? regeneration))
+            shell.WriteLine($"Регенерация есть: интервал {regeneration.Interval} с, групп {regeneration.Groups.Count}, типов {regeneration.Types.Count}");
         else
-            shell.WriteLine("PassiveDamage нет.");
+            shell.WriteLine("Регенерации нет.");
 
         foreach (var organ in _entMan.System<SharedBodySystem>().GetBodyOrganEntityComps<MetabolizerComponent>(uid))
         {

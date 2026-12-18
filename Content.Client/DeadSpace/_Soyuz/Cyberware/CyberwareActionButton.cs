@@ -8,7 +8,7 @@ using Robust.Shared.Maths;
 
 namespace Content.Client.DeadSpace._Soyuz.Cyberware;
 
-/// <summary>Кнопка в стиле окна протезирования: фиксированная высота, рамка, состояния наведения, выбора и отключения.</summary>
+/// <summary>Кнопка в стиле окна протезирования: рамка, состояния наведения, выбора и отключения, необязательная вторая строка мелким шрифтом.</summary>
 public sealed class SoyuzCyberwareActionButton : PanelContainer
 {
     private readonly Label _label = new()
@@ -18,6 +18,14 @@ public sealed class SoyuzCyberwareActionButton : PanelContainer
         MouseFilter = MouseFilterMode.Ignore
     };
 
+    private readonly Label _sub = new()
+    {
+        Align = Label.AlignMode.Center,
+        MouseFilter = MouseFilterMode.Ignore,
+        Visible = false
+    };
+
+    private readonly BoxContainer _box;
     private bool _hover;
     private bool _disabled;
     private bool _selected;
@@ -29,6 +37,17 @@ public sealed class SoyuzCyberwareActionButton : PanelContainer
     {
         get => _label.Text;
         set => _label.Text = value;
+    }
+
+    /// <summary>Вторая строка под основным текстом; пустая строка скрывает её.</summary>
+    public string? SubText
+    {
+        get => _sub.Text;
+        set
+        {
+            _sub.Text = value;
+            _sub.Visible = !string.IsNullOrEmpty(value);
+        }
     }
 
     public bool Disabled
@@ -66,7 +85,18 @@ public sealed class SoyuzCyberwareActionButton : PanelContainer
         MinHeight = 38;
         HorizontalExpand = true;
         MouseFilter = MouseFilterMode.Stop;
-        AddChild(_label);
+
+        _box = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            VerticalAlignment = VAlignment.Center,
+            Margin = new Thickness(6, 4),
+            MouseFilter = MouseFilterMode.Ignore
+        };
+
+        _box.AddChild(_label);
+        _box.AddChild(_sub);
+        AddChild(_box);
         Apply();
 
         OnKeyBindDown += args =>
@@ -91,6 +121,19 @@ public sealed class SoyuzCyberwareActionButton : PanelContainer
         };
     }
 
+    /// <summary>Подгоняет высоту, поля и шрифты под масштаб окна.</summary>
+    public void SoyuzSetScale(float scale, float minHeight = 38f)
+    {
+        MinHeight = minHeight * scale;
+        _box.Margin = new Thickness(6f * scale, 4f * scale);
+
+        if (SoyuzCyberwareText.SoyuzFont(SoyuzCyberwareText.SoyuzFontSize(12f, scale)) is { } main)
+            _label.FontOverride = main;
+
+        if (SoyuzCyberwareText.SoyuzFont(SoyuzCyberwareText.SoyuzFontSize(10f, scale)) is { } sub)
+            _sub.FontOverride = sub;
+    }
+
     private void Apply()
     {
         var background = _disabled ? Color.FromHex("#14100e")
@@ -108,5 +151,6 @@ public sealed class SoyuzCyberwareActionButton : PanelContainer
         };
 
         _label.FontColorOverride = _disabled ? Color.FromHex("#6a5f55") : Color.FromHex("#ffe29a");
+        _sub.FontColorOverride = _disabled ? Color.FromHex("#5a5048") : Color.FromHex("#b9a98a");
     }
 }

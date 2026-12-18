@@ -21,20 +21,21 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Cyberware;
 
-public sealed class SoyuzCyberwareSystem : EntitySystem
+public sealed partial class SoyuzCyberwareSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movement = default!;
-    [Dependency] private readonly SharedMetabolizerSystem _metabolizer = default!;
-    [Dependency] private readonly SoyuzHumanitySystem _humanity = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private MovementSpeedModifierSystem _movement = default!;
+    [Dependency] private SharedMetabolizerSystem _metabolizer = default!;
+    [Dependency] private SoyuzHumanitySystem _humanity = default!;
+    [Dependency] private SoyuzCyberwareProfileSystem _profile = default!;
 
     public override void Initialize()
     {
@@ -47,9 +48,77 @@ public sealed class SoyuzCyberwareSystem : EntitySystem
         SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, SoyuzCyberwareRemoveMessage>(OnRemoveMessage);
         SubscribeLocalEvent<SoyuzCyberwareCapsuleComponent, SoyuzCyberwareEjectMessage>(OnEjectMessage);
 
+        SubscribeLocalEvent<SoyuzCyberwareProfileComponent, MapInitEvent>(SoyuzOnProfileMapInit);
         SubscribeLocalEvent<SoyuzCyberwareImplantedComponent, ComponentInit>(OnImplantedInit);
         SubscribeLocalEvent<SoyuzCyberwareImplantedComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
         SubscribeLocalEvent<SoyuzCyberwareImplantedComponent, GetMetabolicMultiplierEvent>(OnGetMetabolic);
+    }
+
+    private void SoyuzOnProfileMapInit(Entity<SoyuzCyberwareProfileComponent> ent, ref MapInitEvent args)
+    {
+        ent.Comp.Pending = ent.Comp.Implants.Count > 0;
+    }
+
+    public override void Update(float frameTime)
+    {
+        List<EntityUid>? pending = null;
+        var query = EntityQueryEnumerator<SoyuzCyberwareProfileComponent>();
+
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (!comp.Pending)
+                continue;
+
+            comp.Pending = false;
+            pending ??= new List<EntityUid>();
+            pending.Add(uid);
+        }
+
+        if (pending == null)
+            return;
+
+        foreach (var uid in pending)
+        {
+            if (!TerminatingOrDeleted(uid) && TryComp<SoyuzCyberwareProfileComponent>(uid, out var comp))
+                SoyuzInstallDefaults((uid, comp));
+        }
+    }
+
+    /// <summary>Ставит импланты из профиля сущности без капсулы. Выполняется на тик позже появления, когда у тела уже есть органы.</summary>
+    private void SoyuzInstallDefaults(Entity<SoyuzCyberwareProfileComponent> ent)
+    {
+        EnsureComp<SoyuzCyberwareImplantedComponent>(ent);
+        EnsureComp<SoyuzHumanityComponent>(ent);
+        var body = _container.EnsureContainer<Container>(ent, SoyuzCyberwareImplantedComponent.ContainerId);
+        var coordinates = Transform(ent).Coordinates;
+
+        foreach (var id in ent.Comp.Implants)
+        {
+            var implant = Spawn(id, coordinates);
+
+            if (!TryComp<SoyuzCyberwareImplantComponent>(implant, out var imp) || !_proto.TryIndex(imp.SlotType, out var slot))
+            {
+                Log.Error($"Cyberware profile: {id} is not a cyberware implant (entity {ToPrettyString(ent)})");
+                Del(implant);
+                continue;
+            }
+
+            var (capacity, locked) = _profile.SoyuzGetSlot(ent, slot);
+
+            if (CountInSlot(body, imp.SlotType) >= capacity - locked || !_container.Insert(implant, body))
+            {
+                Log.Warning($"Cyberware profile: no free slot {imp.SlotType} for {id} on {ToPrettyString(ent)}");
+                Del(implant);
+                continue;
+            }
+
+            foreach (var effect in imp.Effects)
+            {
+                effect.Apply(ent, EntityManager);
+            }
+        }
+
+        Refresh(ent);
     }
 
     private void OnCapsuleInit(Entity<SoyuzCyberwareCapsuleComponent> ent, ref ComponentInit args)
@@ -215,7 +284,9 @@ public sealed class SoyuzCyberwareSystem : EntitySystem
         EnsureComp<SoyuzHumanityComponent>(patient);
         var body = _container.EnsureContainer<Container>(patient, SoyuzCyberwareImplantedComponent.ContainerId);
 
-        if (CountInSlot(body, imp.SlotType) >= slot.Capacity - slot.LockedSlots)
+        var (capacity, locked) = _profile.SoyuzGetSlot(patient, slot);
+
+        if (CountInSlot(body, imp.SlotType) >= capacity - locked)
         {
             _popup.PopupEntity(Loc.GetString("cyberware-slot-full"), capsule, actor);
             return false;
@@ -365,13 +436,16 @@ public sealed class SoyuzCyberwareSystem : EntitySystem
         var stageText = string.Empty;
         var psychosis = false;
         var thresholds = new List<float>();
+        var humanityEnabled = true;
 
         if (patient is { } p)
         {
+            humanityEnabled = _profile.SoyuzIsHumanityEnabled(p);
+
             if (TryComp<SoyuzHumanityComponent>(p, out var comp))
             {
                 humanity = comp.Current;
-                maxHumanity = comp.Max + comp.MaxBonus;
+                maxHumanity = _humanity.SoyuzGetMax(p, comp);
 
                 if (comp.StageIndex >= 0 && comp.StageIndex < comp.Stages.Count)
                     stageText = comp.Stages[comp.StageIndex].Message;
@@ -400,8 +474,26 @@ public sealed class SoyuzCyberwareSystem : EntitySystem
             stageText,
             psychosis,
             installed,
-            stored);
+            stored,
+            humanityEnabled,
+            SoyuzBuildSlotStates(patient));
         _ui.SetUiState(capsule, SoyuzCyberwareCapsuleUiKey.Key, state);
+    }
+
+    private List<SoyuzCyberwareSlotState> SoyuzBuildSlotStates(EntityUid? patient)
+    {
+        var list = new List<SoyuzCyberwareSlotState>();
+
+        foreach (var slot in _proto.EnumeratePrototypes<SoyuzCyberwareSlotPrototype>())
+        {
+            var (capacity, locked) = patient is { } body
+                ? _profile.SoyuzGetSlot(body, slot)
+                : (slot.Capacity, slot.LockedSlots);
+
+            list.Add(new SoyuzCyberwareSlotState(slot.ID, capacity, locked));
+        }
+
+        return list;
     }
 
     private void AddInfos(BaseContainer container, List<SoyuzCyberwareImplantInfo> list)

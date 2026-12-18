@@ -1,0 +1,199 @@
+- type: entity
+  parent: BaseItem
+  id: SoyuzArtistKit
+  name: artist's kit
+  description: Carry this kit to draw. Saving a draft does not require the kit.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/TEMP_FOR_EVENT/Elfiry/artist_kit.rsi
+    state: kit
+  - type: Item
+    size: Small
+  - type: ArtistKit
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzArtistCanvas
+  name: artist's canvas
+  description: A portable canvas. Open it to view or edit the painting.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Misc/handmade_poster.rsi
+    noRot: true
+    layers:
+    - state: blank
+    - map: ["enum.ElfiryPaintingVisualLayers.Drawing"]
+      visible: false
+  - type: Item
+    size: Normal
+  - type: Construction
+    graph: SoyuzArtistCanvas
+    node: canvas
+  - type: ElfiryPainting
+    artistCanvas: true
+  - type: ActivatableUI
+    key: enum.ElfiryPaintingUiKey.Drawing
+    requiresComplex: false
+  - type: UserInterface
+    interfaces:
+      enum.ElfiryPaintingUiKey.Drawing:
+        type: ElfiryPaintingDrawingBoundUserInterface
+
+- type: entity
+  parent: BaseStructure
+  id: SoyuzArtistEasel
+  name: wooden easel
+  description: Place a canvas on the ledge. Open the drawing on the canvas to paint.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/TEMP_FOR_EVENT/Elfiry/artist_easel.rsi
+    state: easel
+    drawdepth: HighFloorObjects
+    noRot: true
+  - type: InteractionOutline
+  - type: Construction
+    graph: SoyuzArtistEasel
+    node: easel
+  - type: PlaceableSurface
+    placeCentered: true
+    positionOffset: 0, 0.125
+  - type: ItemPlacer
+    maxEntities: 1
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.42,-0.25,0.42,0.15"
+        density: 30
+        mask:
+        - MachineMask
+        layer:
+        - LowImpassable
+      itemcollide:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.1,0.025,0.1,0.225"
+        layer:
+        - HighImpassable
+        hard: false
+
+- type: entity
+  id: SoyuzArtistPanel
+  categories: [ HideSpawnMenu ]
+  name: mural section
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _DeadSpace/TEMP_FOR_EVENT/Elfiry/mural.rsi
+    drawdepth: HighFloorObjects
+    layers:
+    - state: paper
+      scale: 0.8, 0.8
+    - visible: false
+      map: ["enum.ElfiryPaintingVisualLayers.Drawing"]
+  - type: ElfiryPainting
+    artistCanvas: true
+    mural: true
+  - type: ActivatableUI
+    key: enum.ElfiryPaintingUiKey.Drawing
+    requiresComplex: false
+  - type: UserInterface
+    interfaces:
+      enum.ElfiryPaintingUiKey.Drawing:
+        type: ElfiryPaintingDrawingBoundUserInterface
+
+- type: entity
+  id: SoyuzArtistMural
+  parent: SoyuzArtistPanel
+  name: collective canvas
+  description: A 5 by 5 canvas. Leave a clear area of 5 by 7 tiles.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Icon
+    sprite: _DeadSpace/TEMP_FOR_EVENT/Elfiry/mural_placement.rsi
+    state: preview
+  - type: ArtistMuralSpawner
+  - type: Construction
+    graph: SoyuzArtistMural
+    node: canvas
+
+- type: construction
+  id: SoyuzArtistEasel
+  name: ent-SoyuzArtistEasel
+  graph: SoyuzArtistEasel
+  startNode: start
+  targetNode: easel
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+    - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SoyuzArtistEasel
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: easel
+      steps:
+      - material: WoodPlank
+        amount: 10
+        doAfter: 3
+  - node: easel
+    entity: SoyuzArtistEasel
+
+- type: construction
+  id: SoyuzArtistCanvas
+  name: ent-SoyuzArtistCanvas
+  graph: SoyuzArtistCanvas
+  startNode: start
+  targetNode: canvas
+  category: construction-category-misc
+  objectType: Item
+
+- type: constructionGraph
+  id: SoyuzArtistCanvas
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: canvas
+      steps:
+      - material: Paper
+        amount: 10
+        doAfter: 2
+  - node: canvas
+    entity: SoyuzArtistCanvas
+
+- type: construction
+  id: SoyuzArtistMural
+  name: ent-SoyuzArtistMural
+  graph: SoyuzArtistMural
+  startNode: start
+  targetNode: canvas
+  category: construction-category-misc
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+
+- type: constructionGraph
+  id: SoyuzArtistMural
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: canvas
+      steps:
+      - material: Paper
+        amount: 30
+        doAfter: 4
+  - node: canvas
+    entity: SoyuzArtistMural

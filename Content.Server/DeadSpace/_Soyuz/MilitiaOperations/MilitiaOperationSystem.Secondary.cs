@@ -1,6 +1,7 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Numerics;
+using Content.Shared.Weapons.Melee.EnergySword;
 using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Reflect;
 using Content.Shared.Item.ItemToggle.Components;
@@ -34,10 +35,18 @@ public sealed partial class MilitiaOperationSystem
         actor.NextSecondaryCheck = _timing.CurTime + TimeSpan.FromSeconds(0.5);
 
         var usingLaser = UsingSecondary(actor);
-        if (!usingLaser && (!throughBarrier || _timing.CurTime < actor.NextRangedWeaponSwitch))
+        var target = actor.DirectTarget;
+        var primaryExhausted = target.IsValid() && OwnsItem(uid, actor.PrimaryWeapon) &&
+            _guns.GetAmmoCount(actor.PrimaryWeapon) == 0 && !FindMagazine(uid, actor, actor.PrimaryWeapon).IsValid();
+        if (actor.PrimaryAmmoExhausted != primaryExhausted)
+        {
+            actor.PrimaryAmmoExhausted = primaryExhausted;
+            _urgentSquadOrders.Add(uid);
+        }
+        var wantsSword = primaryExhausted && OwnsItem(uid, actor.Backup) && HasComp<EnergySwordComponent>(actor.Backup);
+        if (!usingLaser && ((!throughBarrier && !wantsSword) || _timing.CurTime < actor.NextRangedWeaponSwitch))
             return;
         var origin = _transform.GetMapCoordinates(uid);
-        var target = actor.DirectTarget;
         var targetPosition = target.IsValid() ? _transform.GetMapCoordinates(target) : default;
         var inRange = target.IsValid() && SecondaryInRange(actor, origin, targetPosition);
         var ammo = new GetAmmoCountEvent();
@@ -54,26 +63,32 @@ public sealed partial class MilitiaOperationSystem
         if (_timing.CurTime < actor.NextRangedWeaponSwitch && throughBarrier && laserReady && inRange &&
             !actor.SecondaryDepleted && !primaryCanFire)
             return;
-        var wantLaser = throughBarrier && inRange && laserReady && !actor.SecondaryDepleted && !primaryCanFire &&
+        var wantLaser = laserReady && !actor.SecondaryDepleted &&
             // After full depletion, wait for five shots; a partially used sidearm needs no full recharge.
             (usingLaser || ammo.Count >= 2) &&
-            !ShotPathBlocked(uid, target, origin, targetPosition, GetShotCollision(in ammo));
+            (wantsSword || throughBarrier && inRange && !primaryCanFire &&
+                !ShotPathBlocked(uid, target, origin, targetPosition, GetShotCollision(in ammo)));
 
-        if (usingLaser == wantLaser)
+        if (usingLaser == wantLaser && (!wantLaser || !wantsSword || HasSwordAndLaserInHands(uid, actor)))
             return;
-        var next = wantLaser ? actor.LaserWeapon : actor.PrimaryWeapon;
+        var next = wantLaser ? actor.LaserWeapon : wantsSword ? actor.Backup : actor.PrimaryWeapon;
         if (!OwnsItem(uid, next))
             return;
 
         EndGuard(uid);
         // Reserve storage for the primary during equipment generation; use the existing rollback on a failed swap.
-        if (EquipOwnedItem(uid, actor, next, wield: true, freeHands: true))
+        if (EquipOwnedItem(uid, actor, next, wield: true, freeHands: true,
+                offhandSword: wantLaser && wantsSword ? actor.Backup : null))
         {
-            actor.Weapon = next;
+            actor.Weapon = wantLaser ? actor.LaserWeapon : actor.PrimaryWeapon;
             _urgentSquadOrders.Add(uid);
         }
         actor.NextRangedWeaponSwitch = _timing.CurTime + TimeSpan.FromSeconds(2);
     }
+
+    private bool HasSwordAndLaserInHands(EntityUid uid, MilitiaOperationActorComponent actor)
+        => _hands.GetActiveItem(uid) == actor.LaserWeapon && _hands.IsHolding(uid, actor.Backup, out _) &&
+           IsActiveEnergySword(actor.Backup);
 
     private bool CanHoldFiringPosition(EntityUid uid, MilitiaOperationActorComponent actor)
         // A sidearm permits covering fire during withdrawal; it must not cancel the escape itself.

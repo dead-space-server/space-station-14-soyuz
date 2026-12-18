@@ -248,7 +248,7 @@ public sealed partial class SoyuzCyberwareCapsuleWindow : FancyWindow
             return;
         }
 
-        var dummy = _entMan.SpawnEntity(species.DollPrototype, MapCoordinates.Nullspace);
+        var dummy = _entMan.Spawn(species.DollPrototype, MapCoordinates.Nullspace);
         _entMan.System<SharedHumanoidAppearanceSystem>().CloneAppearance(source.Value, dummy);
         _entMan.System<HumanoidAppearanceSystem>().RefreshAppearance(dummy);
 

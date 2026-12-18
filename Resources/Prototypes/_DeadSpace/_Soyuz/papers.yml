@@ -1,7 +1,7 @@
 - type: entity
   name: распечатанный документ
   parent: Paper
-  id: PaperPrintedUSSPGeneralStaff
+  id: PaperPrintedUSSPCentcomm
   description: Лист бумаги с заголовком генерального штаба. Страшно даже смотреть на него.
   suffix: СССП, Генштаб
   components:

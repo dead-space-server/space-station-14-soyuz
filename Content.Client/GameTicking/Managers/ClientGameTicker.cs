@@ -46,6 +46,7 @@ namespace Content.Client.GameTicking.Managers
 
         public event Action? InfoBlobUpdated;
         public event Action? LobbyStatusUpdated;
+        public IReadOnlyDictionary<NetEntity, ProtoId<JobPrototype>> RecommendedJobs { get; private set; } = new Dictionary<NetEntity, ProtoId<JobPrototype>>(); // DS14-Soyuz
         public event Action? LobbyLateJoinStatusUpdated;
         public event Action<IReadOnlyDictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>>>? LobbyJobsAvailableUpdated;
 
@@ -116,6 +117,7 @@ namespace Content.Client.GameTicking.Managers
                 _jobWeightsByStation[station] = jobWeights;
             }
 
+            RecommendedJobs = message.RecommendedJobs; // DS14-Soyuz
             LobbyJobsAvailableUpdated?.Invoke(JobsAvailable);
         }
 

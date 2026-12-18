@@ -35,6 +35,7 @@ public sealed partial class StationJobsSystem : EntitySystem
     /// <inheritdoc/>
     public override void Initialize()
     {
+        InitializePriorityConsoles(); // DS14-Soyuz
         SubscribeLocalEvent<StationInitializedEvent>(OnStationInitialized);
         SubscribeLocalEvent<StationJobsComponent, ComponentInit>(OnInit);
         SubscribeLocalEvent<StationJobsComponent, StationRenamedEvent>(OnStationRenamed);
@@ -61,6 +62,7 @@ public sealed partial class StationJobsSystem : EntitySystem
         if (_availableJobsDirty)
         {
             _cachedAvailableJobs = GenerateJobsAvailableEvent();
+            RefreshPriorityConsoles(); // DS14-Soyuz
             RaiseNetworkEvent(_cachedAvailableJobs, Filter.Empty().AddPlayers(_player.Sessions));
             _availableJobsDirty = false;
         }
@@ -507,6 +509,7 @@ public sealed partial class StationJobsSystem : EntitySystem
         var jobs = new Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>>();
         var stationNames = new Dictionary<NetEntity, string>();
         var jobWeights = new Dictionary<NetEntity, ProtoId<JobWeightPrototype>?>();
+        var result = new TickerJobsAvailableEvent(stationNames, jobs, jobWeights); // DS14-Soyuz
 
         var query = EntityQueryEnumerator<StationJobsComponent>();
 
@@ -521,12 +524,21 @@ public sealed partial class StationJobsSystem : EntitySystem
             var netStation = GetNetEntity(station);
             var list = comp.JobList.ToDictionary(x => x.Key, x => x.Value);
             jobs.Add(netStation, list);
+            // DS14-Soyuz-start
+            if (comp.RecommendedJob is { } job)
+            {
+                if (list.TryGetValue(job, out var remaining) && remaining != 0)
+                    result.RecommendedJobs.Add(netStation, job);
+                else
+                    comp.RecommendedJob = null;
+            }
+            // DS14-Soyuz-end
             stationNames.Add(netStation, Name(station));
             jobWeights.Add(netStation, TryComp<StationDataComponent>(station, out var stationData)
                 ? stationData.JobWeights
                 : null);
         }
-        return new TickerJobsAvailableEvent(stationNames, jobs, jobWeights);
+        return result; // DS14-Soyuz
     }
 
     /// <summary>

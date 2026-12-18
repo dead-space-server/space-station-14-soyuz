@@ -1,0 +1,15 @@
+ent-SoyuzPriorityConsole = консоль кадровых приоритетов
+    .desc = Терминал отдела кадров со списком открытых вакансий станции.
+ent-SoyuzPriorityConsoleCircuitboard = плата консоли кадровых приоритетов
+    .desc = Печатная плата с двумя золотистыми шевронами на маркировке.
+priority-console-title = Кадровые приоритеты
+priority-console-current = Приоритет смены
+priority-console-none = Роль не выбрана
+priority-console-clear = Снять
+priority-console-search = Поиск по роли или отделу
+priority-console-empty = Нет открытых вакансий
+priority-console-no-results = Ничего не найдено
+priority-console-vacancies = Открытые вакансии
+priority-console-slots = Свободно мест
+priority-console-recommend = Рекомендуемая роль — { $job }
+priority-console-badge = Востребованная роль

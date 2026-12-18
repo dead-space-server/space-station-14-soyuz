@@ -161,6 +161,9 @@ namespace Content.Shared.GameTicking
         public Dictionary<NetEntity, string> StationNames { get; } = stationNames;
 
         public Dictionary<NetEntity, ProtoId<JobWeightPrototype>?> JobWeightsByStation { get; } = jobWeightsByStation;
+
+        // DS14-Soyuz
+        public Dictionary<NetEntity, ProtoId<JobPrototype>> RecommendedJobs { get; } = new();
     }
 
     [Serializable, NetSerializable, DataDefinition]

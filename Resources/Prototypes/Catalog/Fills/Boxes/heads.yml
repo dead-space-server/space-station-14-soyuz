@@ -55,6 +55,7 @@
         - id: IDComputerCircuitboard
         - id: FundingAllocationComputerCircuitboard
         - id: CargoRequestServiceComputerCircuitboard # DS14-Soyuz
+        - id: SoyuzPriorityConsoleCircuitboard # DS14-Soyuz
 
 - type: entity
   parent: BoxStamps

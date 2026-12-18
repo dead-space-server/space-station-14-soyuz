@@ -1,0 +1,15 @@
+ent-SoyuzPriorityConsole = staffing priority console
+    .desc = A personnel terminal listing the station's open positions.
+ent-SoyuzPriorityConsoleCircuitboard = staffing priority console board
+    .desc = A command circuit board marked with two gold chevrons.
+priority-console-title = Staffing priorities
+priority-console-current = Shift priority
+priority-console-none = No role selected
+priority-console-clear = Clear
+priority-console-search = Search by role or department
+priority-console-empty = No open positions
+priority-console-no-results = No results found
+priority-console-vacancies = Open positions
+priority-console-slots = Open slots
+priority-console-recommend = Recommended role — { $job }
+priority-console-badge = In-demand role

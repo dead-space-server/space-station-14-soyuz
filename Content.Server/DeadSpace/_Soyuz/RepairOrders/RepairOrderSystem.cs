@@ -38,6 +38,7 @@ public sealed partial class RepairOrderSystem : EntitySystem
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private PopupSystem _popup = default!;
     [Dependency] private RepairOrderSpawnSystem _spawn = default!;
+    [Dependency] private RepairShuttleSaleSystem _shuttleSales = default!;
     [Dependency] private RepairOrderValidationSystem _validation = default!;
     [Dependency] private DockingSystem _docking = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -479,7 +480,7 @@ public sealed partial class RepairOrderSystem : EntitySystem
             !ReferenceEquals(state.Active, expectedActive) ||
             completed.RuntimeId != expectedActive.RuntimeId ||
             completed.Prototype != expectedActive.Prototype ||
-            state.RepairPoints < retentionCost ||
+            (retentionCost > 0 && state.RepairPoints < retentionCost) ||
             completed.RewardBudget < 0 ||
             completed.EarnedReputation < 0 ||
             state.RepairPoints > long.MaxValue - completed.RewardBudget ||
@@ -867,7 +868,8 @@ public sealed partial class RepairOrderSystem : EntitySystem
             shopLevel,
             nextShopLevelThreshold,
             station.Comp.ShopPurchaseInProgress,
-            contrabandUnlocked || _emag.CheckFlag(console, EmagType.Interaction)));
+            contrabandUnlocked || _emag.CheckFlag(console, EmagType.Interaction),
+            _shuttleSales.GetView(console, station.Owner)));
     }
 
     private void FailRequest(EntityUid console, EntityUid actor, string locKey, string logReason)

@@ -196,6 +196,7 @@ public sealed class RepairOrderBoundUserInterfaceState : BoundUserInterfaceState
     public readonly int? NextShopLevelThreshold;
     public readonly bool ShopPurchaseInProgress;
     public readonly bool ShopEmagged;
+    public readonly RepairShuttleSaleView? ShuttleSale;
 
     public RepairOrderBoundUserInterfaceState(
         List<RepairOrderBuiEntry> available,
@@ -212,7 +213,8 @@ public sealed class RepairOrderBoundUserInterfaceState : BoundUserInterfaceState
         int shopLevel,
         int? nextShopLevelThreshold,
         bool shopPurchaseInProgress,
-        bool shopEmagged)
+        bool shopEmagged,
+        RepairShuttleSaleView? shuttleSale = null)
     {
         Available = available;
         Active = active;
@@ -229,6 +231,7 @@ public sealed class RepairOrderBoundUserInterfaceState : BoundUserInterfaceState
         NextShopLevelThreshold = nextShopLevelThreshold;
         ShopPurchaseInProgress = shopPurchaseInProgress;
         ShopEmagged = shopEmagged;
+        ShuttleSale = shuttleSale;
     }
 }
 

@@ -39,7 +39,7 @@
   - type: Item
     heldPrefix: ointment
     storedSprite:
-      state: ointment-storage
+      state: ointment # DS14-Soyuz # До респрайта
       sprite: Objects/Specific/Medical/medical.rsi
   - type: Healing
     damageContainers:

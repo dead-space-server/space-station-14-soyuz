@@ -2,8 +2,10 @@
 using System;
 using System.Collections.Generic;
 using Content.Shared.Roles;
+using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.Manager.Attributes;
+using Robust.Shared.Utility;
 
 namespace Content.Shared.DeadSpace._Soyuz.Credits;
 
@@ -13,6 +15,10 @@ public enum CreditProductType : byte
     Badge,
     Hat,
     DiscordTitle,
+    GhostSkin,
+    Emote,
+    Sound,
+    Signature,
 }
 
 [Prototype]
@@ -22,10 +28,10 @@ public sealed partial class CreditProductPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     [DataField(required: true)]
-    public string Name = string.Empty;
+    public LocId Name;
 
     [DataField]
-    public string? Description;
+    public LocId? Description;
 
     [DataField(required: true)]
     public CreditProductType ProductType;
@@ -102,4 +108,16 @@ public sealed partial class CreditProductPrototype : IPrototype
     /// <summary>Покупка доступна только игрокам с привязанным Discord (команда credits_discord).</summary>
     [DataField]
     public bool RequiresDiscord;
+
+    [DataField]
+    public string? GhostRsi;
+
+    [DataField]
+    public string? GhostState;
+
+    [DataField]
+    public LocId? EmoteText;
+
+    [DataField]
+    public SoundSpecifier? Sound;
 }

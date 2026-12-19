@@ -20,6 +20,7 @@ public sealed partial class SoyuzCreditsWindow : DefaultWindow
 {
     public event Action<string>? OnBuy;
     public event Action<string, bool>? OnEquip;
+    public event Action<string, bool>? OnAutoRenew;
     public event Action<int>? OnPage;
     public event Action<string>? OnApplyReferral;
     public event Action<string>? OnRedeemPromo;
@@ -34,9 +35,11 @@ public sealed partial class SoyuzCreditsWindow : DefaultWindow
     private int _sortId = SortPriceAsc;
 
     private const int AllCategories = 0;
-    private const int Uncategorized = 1000;
+    private const int Uncategorized = 1000; // id пункта «Без категории» в фильтре
+
+    // id пункта фильтра -> id категории. Остальное состояние окна хранится здесь, чтобы поиск и фильтр работали без запросов к серверу.
     private readonly Dictionary<int, string> _categoryById = new();
-    private string? _selectedCategory;
+    private string? _selectedCategory; // null = все, "" = без категории, иначе id категории
     private CreditsEuiState? _state;
 
     private int _page;
@@ -194,6 +197,7 @@ public sealed partial class SoyuzCreditsWindow : DefaultWindow
             var card = new SoyuzCreditProductCard(p, _state.Balance);
             card.BuyPressed += () => OnBuy?.Invoke(id);
             card.EquipPressed += equip => OnEquip?.Invoke(id, equip);
+            card.AutoRenewPressed += enable => OnAutoRenew?.Invoke(id, enable);
             ShopList.AddChild(card);
             shown++;
         }

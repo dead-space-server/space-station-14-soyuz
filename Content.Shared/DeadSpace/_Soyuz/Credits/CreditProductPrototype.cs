@@ -28,7 +28,7 @@ public sealed partial class CreditProductPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     [DataField(required: true)]
-    public string? Name;
+    public string Name = string.Empty;
 
     [DataField]
     public string? Description;
@@ -116,7 +116,7 @@ public sealed partial class CreditProductPrototype : IPrototype
     public string? GhostState;
 
     [DataField]
-    public LocId? EmoteText;
+    public string? EmoteText;
 
     [DataField]
     public SoundSpecifier? Sound;

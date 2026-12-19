@@ -36,64 +36,44 @@
   description: Ваша подпись в итогах раунда.
   priority: 100
 
-- type: creditProduct
-  id: SoyuzCreditGhostSkinTemp
-  name: Скин призрака (30 дней)
-  description: Особый внешний вид вашего призрака. Действует 30 дней.
-  productType: GhostSkin
-  category: SoyuzCreditCategoryGhostSkins
-  price: 40
-  durationDays: 30
-  exclusiveGroup: ghost-skin
+#- type: creditProduct
+#  id: SoyuzCreditGhostSkinTemp
+#  name: Скин призрака (30 дней)
+#  description: Особый внешний вид вашего призрака. Действует 30 дней.
+#  productType: GhostSkin
+#  category: SoyuzCreditCategoryGhostSkins
+#  price: 40
+#  durationDays: 30
+#  exclusiveGroup: ghost-skin
 
-- type: creditProduct
-  id: SoyuzCreditGhostSkinPermanent
-  name: Скин призрака (навсегда)
-  description: Особый внешний вид вашего призрака. Навсегда.
-  productType: GhostSkin
-  category: SoyuzCreditCategoryGhostSkins
-  price: 120
-  exclusiveGroup: ghost-skin
+#- type: creditProduct
+#  id: SoyuzCreditGhostSkinPermanent
+#  name: Скин призрака (навсегда)
+#  description: Особый внешний вид вашего призрака. Навсегда.
+#  productType: GhostSkin
+#  category: SoyuzCreditCategoryGhostSkins
+#  price: 120
+#  exclusiveGroup: ghost-skin
 
-- type: creditProduct
-  id: SoyuzCreditEmoteSalute
-  name: "Эмоция: отдать честь"
-  description: Команда credits_emote SoyuzCreditEmoteSalute. Действует 30 дней.
-  productType: Emote
-  category: SoyuzCreditCategoryEmotes
-  price: 10
-  durationDays: 30
-  emoteText: credits-emote-salute
+#- type: creditProduct
+#  id: SoyuzCreditEmoteClap
+#  name: "Эмоция: аплодисменты"
+#  description: Команда credits_emote SoyuzCreditEmoteClap. Навсегда.
+#  productType: Emote
+#  category: SoyuzCreditCategoryEmotes
+#  price: 30
+#  emoteText: неторопливо хлопает в ладоши.
+#  sound:
+#    path: /Audio/Machines/chime.ogg
 
-- type: creditProduct
-  id: SoyuzCreditEmoteClap
-  name: "Эмоция: аплодисменты"
-  description: Команда credits_emote SoyuzCreditEmoteClap. Навсегда.
-  productType: Emote
-  category: SoyuzCreditCategoryEmotes
-  price: 30
-  emoteText: credits-emote-clap
-  sound:
-    path: /Audio/Machines/chime.ogg
-
-- type: creditProduct
-  id: SoyuzCreditEmoteBow
-  name: "Эмоция: поклон"
-  description: Команда credits_emote SoyuzCreditEmoteBow. Навсегда.
-  productType: Emote
-  category: SoyuzCreditCategoryEmotes
-  price: 30
-  emoteText: credits-emote-bow
-
-- type: creditProduct
-  id: SoyuzCreditEmoteToast
-  name: "Эмоция: тост за общее дело"
-  description: Команда credits_emote SoyuzCreditEmoteToast. Действует 30 дней.
-  productType: Emote
-  category: SoyuzCreditCategoryEmotes
-  price: 10
-  durationDays: 30
-  emoteText: credits-emote-toast
+#- type: creditProduct
+#  id: SoyuzCreditEmoteBow
+#  name: "Эмоция: поклон"
+#  description: Команда credits_emote SoyuzCreditEmoteBow. Навсегда.
+#  productType: Emote
+#  category: SoyuzCreditCategoryEmotes
+#  price: 30
+  emoteText: с достоинством кланяется.
 
 - type: creditProduct
   id: SoyuzCreditSoundHorn

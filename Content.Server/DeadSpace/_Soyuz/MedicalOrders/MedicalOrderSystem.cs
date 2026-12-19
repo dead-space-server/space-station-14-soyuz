@@ -13,6 +13,7 @@ using Content.Shared.Access.Systems;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DeadSpace._Soyuz.MedicalOrders;
+using Content.Shared.DeadSpace.Body.Limbs;
 using Content.Shared.Emag.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
@@ -419,7 +420,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
     private void UpdateMachineUi(Entity<MedicalOrderMachineComponent> machine)
     {
         // Container events can be raised before the new machine has finished initializing.
-        if (!machine.Comp.Running || Terminating(machine.Owner) ||
+        if (!machine.Comp.Running || Terminating(machine.Owner) || !_ui.IsUiOpen(machine.Owner, MedicalOrderUiKey.Key) ||
             _stations.GetOwningStation(machine.Owner) is not { } station ||
             !TryComp<MedicalOrderStationComponent>(station, out var state) ||
             state.Busy || state.ConfigId != machine.Comp.Config.Id ||
@@ -795,7 +796,8 @@ public sealed partial class MedicalOrderSystem : EntitySystem
                 continue;
             }
 
-            UpdateUi(uid, machine, state, config);
+            if (_ui.IsUiOpen(uid, MedicalOrderUiKey.Key))
+                UpdateUi(uid, machine, state, config);
         }
     }
 
@@ -874,7 +876,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             state.NextMarketNews));
     }
 
-    private static MedicalOrderView View(MedicalOrderOffer offer, MedicalOrderActive? active, int score,
+    private MedicalOrderView View(MedicalOrderOffer offer, MedicalOrderActive? active, int score,
         MedicalOrderConfigPrototype config)
     {
         offer = active?.Offer ?? offer;
@@ -885,7 +887,8 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         var currentPoints = RoundPatientPoints(score * config.PatientPointMultiplier);
         return new MedicalOrderView(offer.RuntimeId, offer.Title, lines, maximumPoints, currentPoints,
             offer.Difficulty, offer.TimeLimit, config.Difficulties[offer.Difficulty].BaseReputation,
-            active?.Deadline);
+            active?.Deadline, LimbTuning.Enabled ? active?.InjuredLimb : null,
+            active == null ? MedicalLimbInjury.None : PatientInjuries(active));
     }
 
     private static int GetShopLevel(long reputation, MedicalOrderConfigPrototype config)

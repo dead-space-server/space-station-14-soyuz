@@ -13,10 +13,10 @@ using Robust.Shared.Prototypes;
 namespace Content.Server.DeadSpace._Soyuz.Credits.Commands;
 
 [AnyCommand]
-public sealed class CreditsAchievementsCommand : IConsoleCommand
+public sealed partial class CreditsAchievementsCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     public string Command => "credits_achievements";
     public string Description => "Ваши достижения и значки Советских кредитов.";
@@ -58,10 +58,10 @@ public sealed class CreditsAchievementsCommand : IConsoleCommand
 }
 
 [AnyCommand]
-public sealed class CreditsStreakCommand : IConsoleCommand
+public sealed partial class CreditsStreakCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     public string Command => "credits_streak";
     public string Description => "Ваша серия заходов подряд.";
@@ -94,13 +94,13 @@ public sealed class CreditsStreakCommand : IConsoleCommand
 }
 
 [AnyCommand]
-public sealed class CreditsWishCommand : IConsoleCommand
+public sealed partial class CreditsWishCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
 
     public string Command => "credits_wish";
     public string Description => "Список желаемого: сообщим, когда товар подешевеет, вернётся в продажу или вы накопите нужную сумму.";
@@ -192,9 +192,9 @@ public sealed class CreditsWishCommand : IConsoleCommand
 }
 
 [AnyCommand]
-public sealed class CreditsDossierCommand : IConsoleCommand
+public sealed partial class CreditsDossierCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
 
     public string Command => "credits_dossier";
     public string Description => "Личное дело вашего персонажа: смены, должности, с кем служили (без аргумента — список персонажей).";

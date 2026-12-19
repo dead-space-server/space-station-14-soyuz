@@ -9,13 +9,13 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits;
 
-public sealed class CreditWishSystem : EntitySystem
+public sealed partial class CreditWishSystem : EntitySystem
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly CreditCommunityStore _store = default!;
-    [Dependency] private readonly CreditEventSystem _events = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly ICreditNotifier _notifier = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private CreditCommunityStore _store = default!;
+    [Dependency] private CreditEventSystem _events = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private ICreditNotifier _notifier = default!;
 
     private const float IntervalSeconds = 600f;
     private float _accum = IntervalSeconds - 200f;

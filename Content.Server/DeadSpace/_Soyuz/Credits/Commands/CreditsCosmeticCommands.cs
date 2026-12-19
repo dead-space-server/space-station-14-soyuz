@@ -13,9 +13,9 @@ using Content.Server.Administration;
 namespace Content.Server.DeadSpace._Soyuz.Credits.Commands;
 
 [AnyCommand]
-public sealed class CreditsEmoteCommand : IConsoleCommand
+public sealed partial class CreditsEmoteCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
 
     public string Command => "credits_emote";
     public string Description => "Использовать купленную эмоцию Советских кредитов (без аргумента — список ваших эмоций).";
@@ -26,9 +26,9 @@ public sealed class CreditsEmoteCommand : IConsoleCommand
 }
 
 [AnyCommand]
-public sealed class CreditsSoundCommand : IConsoleCommand
+public sealed partial class CreditsSoundCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
 
     public string Command => "credits_sound";
     public string Description => "Проиграть купленный звук Советских кредитов (без аргумента — список ваших звуков).";
@@ -38,7 +38,7 @@ public sealed class CreditsSoundCommand : IConsoleCommand
         => CreditsCosmeticHelper.Use(shell, args, CreditProductType.Sound, _systems.GetEntitySystem<CreditCosmeticsSystem>(), Help);
 }
 
-internal static class CreditsCosmeticHelper
+internal static partial class CreditsCosmeticHelper
 {
     public static void Use(IConsoleShell shell, string[] args, CreditProductType type, CreditCosmeticsSystem system, string help)
     {
@@ -82,11 +82,11 @@ internal static class CreditsCosmeticHelper
 }
 
 [AnyCommand]
-public sealed class CreditsSignatureCommand : IConsoleCommand
+public sealed partial class CreditsSignatureCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     public string Command => "credits_signature";
     public string Description => "Задать подпись, которая появится в итогах раунда (нужна купленная «Подпись в конце раунда»). Без текста — убрать подпись.";
@@ -133,10 +133,10 @@ public sealed class CreditsSignatureCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsSignatureClearCommand : IConsoleCommand
+public sealed partial class CreditsSignatureClearCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
-    [Dependency] private readonly Content.Server.Administration.IPlayerLocator _locator = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
+    [Dependency] private Content.Server.Administration.IPlayerLocator _locator = default!;
 
     public string Command => "credits_signature_clear";
     public string Description => "Убрать подпись игрока в итогах раунда (модерация).";
@@ -170,10 +170,10 @@ public sealed class CreditsSignatureClearCommand : IConsoleCommand
 }
 
 [AnyCommand]
-public sealed class CreditsAutoRenewCommand : IConsoleCommand
+public sealed partial class CreditsAutoRenewCommand : IConsoleCommand
 {
-    [Dependency] private readonly IShopService _shop = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
+    [Dependency] private IShopService _shop = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
 
     public string Command => "credits_autorenew";
     public string Description => "Включить или выключить автопродление купленного временного товара.";
@@ -222,10 +222,10 @@ public sealed class CreditsAutoRenewCommand : IConsoleCommand
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed class CreditsFreezeCommand : IConsoleCommand
+public sealed partial class CreditsFreezeCommand : IConsoleCommand
 {
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IAdminManager _admin = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IAdminManager _admin = default!;
 
     public string Command => "credits_freeze";
     public string Description => "Аварийная заморозка Советских кредитов: блокирует покупки, выдачи и API.";

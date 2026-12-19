@@ -19,7 +19,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits;
 
-public static class CreditRecords
+public static partial class CreditRecords
 {
     public const string LongestRound = "longest_round";
     public const string PeakOnline = "peak_online";
@@ -53,17 +53,17 @@ public static class CreditRecords
     }
 }
 
-public sealed class CreditRoundTrackerSystem : EntitySystem
+public sealed partial class CreditRoundTrackerSystem : EntitySystem
 {
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly GameTicker _ticker = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IPlayerLocator _locator = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly CreditCommunityStore _store = default!;
-    [Dependency] private readonly CreditEventSystem _events = default!;
-    [Dependency] private readonly CreditAchievementSystem _achievements = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IPlayerLocator _locator = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private CreditCommunityStore _store = default!;
+    [Dependency] private CreditEventSystem _events = default!;
+    [Dependency] private CreditAchievementSystem _achievements = default!;
 
     private sealed class Participant
     {

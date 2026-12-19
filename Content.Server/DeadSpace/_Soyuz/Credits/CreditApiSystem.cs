@@ -1,4 +1,4 @@
-﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,19 +27,19 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// </summary>
 public sealed partial class CreditApiSystem : EntitySystem
 {
-    [Dependency] private readonly IStatusHost _status = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly ITaskManager _tasks = default!;
-    [Dependency] private readonly IPlayerLocator _locator = default!;
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly ICreditDiscordLinks _links = default!;
-    [Dependency] private readonly IPromoService _promos = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
-    [Dependency] private readonly ICreditService _credits = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IShopService _shop = default!;
-    [Dependency] private readonly CreditEventSystem _events = default!;
-    [Dependency] private readonly CreditCommunityStore _store = default!;
+    [Dependency] private IStatusHost _status = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ITaskManager _tasks = default!;
+    [Dependency] private IPlayerLocator _locator = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private ICreditDiscordLinks _links = default!;
+    [Dependency] private IPromoService _promos = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
+    [Dependency] private ICreditService _credits = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IShopService _shop = default!;
+    [Dependency] private CreditEventSystem _events = default!;
+    [Dependency] private CreditCommunityStore _store = default!;
 
     private readonly Dictionary<string, (DateTime At, object Data)> _publicCache = new();
 

@@ -46,9 +46,9 @@ public sealed record DossierShift(int RoundId, DateTime? At, string? Job, bool S
 public sealed record CharacterDossier(string Name, int Shifts, int Survived, DateTime? FirstSeen, DateTime? LastSeen,
     IReadOnlyList<DossierJob> Jobs, IReadOnlyList<DossierColleague> Colleagues, IReadOnlyList<DossierShift> Recent);
 
-public sealed class CreditCommunityStore : EntitySystem
+public sealed partial class CreditCommunityStore : EntitySystem
 {
-    [Dependency] private readonly ICreditsDbFactory _factory = default!;
+    [Dependency] private ICreditsDbFactory _factory = default!;
 
     private static DateTime Utc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);
 

@@ -25,16 +25,16 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 
 public enum CosmeticUseResult { Ok, UnknownProduct, NotOwned, NoBody, Cooldown, Frozen }
 
-public sealed class CreditCosmeticsSystem : EntitySystem
+public sealed partial class CreditCosmeticsSystem : EntitySystem
 {
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly ICreditPerkCache _perks = default!;
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private ICreditPerkCache _perks = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private ChatSystem _chat = default!;
 
     private const int MaxRoundEndSignatures = 20;
 

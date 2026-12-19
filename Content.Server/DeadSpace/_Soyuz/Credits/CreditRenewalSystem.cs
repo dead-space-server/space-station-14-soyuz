@@ -11,15 +11,15 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits;
 
-public sealed class CreditRenewalSystem : EntitySystem
+public sealed partial class CreditRenewalSystem : EntitySystem
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IShopService _shop = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly ICreditNotifier _notifier = default!;
-    [Dependency] private readonly ICreditWebhook _webhook = default!;
-    [Dependency] private readonly CreditEventSystem _events = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IShopService _shop = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private ICreditNotifier _notifier = default!;
+    [Dependency] private ICreditWebhook _webhook = default!;
+    [Dependency] private CreditEventSystem _events = default!;
 
     private const float IntervalSeconds = 300f;
 

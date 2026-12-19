@@ -14,16 +14,16 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits;
 
-public sealed class CreditAchievementSystem : EntitySystem
+public sealed partial class CreditAchievementSystem : EntitySystem
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly CreditCommunityStore _store = default!;
-    [Dependency] private readonly CreditEventSystem _events = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly ICreditNotifier _notifier = default!;
-    [Dependency] private readonly ICreditWebhook _webhook = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private CreditCommunityStore _store = default!;
+    [Dependency] private CreditEventSystem _events = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ICreditNotifier _notifier = default!;
+    [Dependency] private ICreditWebhook _webhook = default!;
 
     private const float IntervalSeconds = 600f;
     private float _accum = IntervalSeconds - 150f;

@@ -6,7 +6,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.DeadSpace._Soyuz.Credits;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class CreditGhostSkinComponent : Component
 {
     [DataField, AutoNetworkedField]

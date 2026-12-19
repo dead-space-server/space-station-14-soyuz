@@ -156,7 +156,9 @@ public sealed partial class ReferralService : IReferralService
             if (first == null || second == null)
                 return false;
 
-            if (first.LastSeenAddress.Equals(second.LastSeenAddress) && !IPAddress.IsLoopback(first.LastSeenAddress))
+            var addrA = first.LastSeenAddress;
+            var addrB = second.LastSeenAddress;
+            if (addrA != null && addrB != null && addrA.Equals(addrB) && !IPAddress.IsLoopback(addrA))
                 return true;
 
             return first.HWId != null && second.HWId != null && first.HWId.Hwid.SequenceEqual(second.HWId.Hwid);

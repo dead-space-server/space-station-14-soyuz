@@ -103,6 +103,7 @@ public sealed partial class CreditRepository : ICreditRepository
     {
         await using var db = _factory.Create();
         var sid = db.CurrentServerId;
+        var week = SoyuzCurrentWeek();
 
         foreach (var user in users)
         {
@@ -110,17 +111,34 @@ public sealed partial class CreditRepository : ICreditRepository
                 .Where(p => p.ServerId == sid && p.UserId == user)
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.Seconds, p => p.Seconds + seconds));
 
-            if (rows != 0)
-                continue;
-
-            db.Playtimes.Add(new CreditPlaytimeRow { ServerId = sid, UserId = user, Seconds = seconds });
-            try
+            if (rows == 0)
             {
-                await db.SaveChangesAsync();
+                db.Playtimes.Add(new CreditPlaytimeRow { ServerId = sid, UserId = user, Seconds = seconds });
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (DbUpdateException)
+                {
+                    db.ChangeTracker.Clear();
+                }
             }
-            catch (DbUpdateException)
+
+            var weekly = await db.WeeklyPlaytimes
+                .Where(p => p.ServerId == sid && p.Week == week && p.UserId == user)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Seconds, p => p.Seconds + seconds));
+
+            if (weekly == 0)
             {
-                db.ChangeTracker.Clear();
+                db.WeeklyPlaytimes.Add(new CreditWeeklyPlaytimeRow { ServerId = sid, Week = week, UserId = user, Seconds = seconds });
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (DbUpdateException)
+                {
+                    db.ChangeTracker.Clear();
+                }
             }
         }
     }
@@ -388,18 +406,19 @@ public sealed partial class CreditRepository : ICreditRepository
 
         var rows = await db.Owned
             .Where(o => o.ServerId == sid && o.UserId == userId && (o.ExpiresAt == null || o.ExpiresAt > now))
-            .Select(o => new { o.ProductId, o.ExpiresAt, o.Equipped })
+            .Select(o => new { o.ProductId, o.ExpiresAt, o.Equipped, o.AutoRenew })
             .ToListAsync();
 
         return rows.ToDictionary(
             r => r.ProductId,
             r => new OwnedProduct(
                 r.ExpiresAt == null ? null : DateTime.SpecifyKind(r.ExpiresAt.Value, DateTimeKind.Utc),
-                r.Equipped));
+                r.Equipped,
+                r.AutoRenew));
     }
 
     public async Task<PurchaseDbResult> TryPurchaseAsync(Guid userId, string productId, long price, int? durationDays,
-        IReadOnlyCollection<string> exclusiveSiblings, CategoryLimit? limit = null)
+        IReadOnlyCollection<string> exclusiveSiblings, CategoryLimit? limit = null, bool auto = false)
     {
         await using var db = _factory.Create();
         var now = DateTime.UtcNow;
@@ -410,7 +429,7 @@ public sealed partial class CreditRepository : ICreditRepository
             await using var tx = await db.Database.BeginTransactionAsync();
 
             if (!await ApplyInternalAsync(db, userId, -price, CreditTransactionType.Purchase,
-                    $"Покупка: {productId}", userId, productId))
+                    auto ? $"Автопродление: {productId}" : $"Покупка: {productId}", userId, productId))
             {
                 await tx.RollbackAsync();
                 return PurchaseDbResult.Insufficient;

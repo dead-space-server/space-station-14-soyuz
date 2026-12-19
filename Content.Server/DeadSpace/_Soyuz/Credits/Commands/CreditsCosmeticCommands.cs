@@ -8,6 +8,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Console;
 using Robust.Shared.GameObjects;
 using Robust.Shared.IoC;
+using Content.Server.Administration;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits.Commands;
 

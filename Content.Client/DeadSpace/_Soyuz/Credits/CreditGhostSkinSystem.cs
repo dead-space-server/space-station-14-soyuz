@@ -2,13 +2,14 @@
 using Content.Shared.DeadSpace._Soyuz.Credits;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.GameStates;
 using Robust.Shared.IoC;
 
 namespace Content.Client.DeadSpace._Soyuz.Credits;
 
-public sealed class CreditGhostSkinSystem : EntitySystem
+public sealed partial class CreditGhostSkinSystem : EntitySystem
 {
-    [Dependency] private readonly SpriteSystem _sprite = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
 
     public override void Initialize()
     {

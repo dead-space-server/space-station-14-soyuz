@@ -47,7 +47,7 @@ public sealed class CreditCosmeticsSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<GhostComponent, PlayerAttachedEvent>(OnGhostAttached);
+        SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<RoundEndTextAppendEvent>(OnRoundEndText);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => OnRoundRestart());
 
@@ -60,9 +60,12 @@ public sealed class CreditCosmeticsSystem : EntitySystem
         _players.PlayerStatusChanged -= OnPlayerStatus;
     }
 
-    private void OnGhostAttached(Entity<GhostComponent> ent, ref PlayerAttachedEvent args)
+    private void OnPlayerAttached(PlayerAttachedEvent ev)
     {
-        var user = args.Player.UserId.UserId;
+        if (!HasComp<GhostComponent>(ev.Entity))
+            return;
+
+        var user = ev.Player.UserId.UserId;
 
         foreach (var id in _perks.GetActiveEquippedProducts(user))
         {
@@ -74,10 +77,10 @@ public sealed class CreditCosmeticsSystem : EntitySystem
                 continue;
             }
 
-            var skin = EnsureComp<CreditGhostSkinComponent>(ent);
+            var skin = EnsureComp<CreditGhostSkinComponent>(ev.Entity);
             skin.Rsi = new ResPath(product.GhostRsi);
             skin.State = product.GhostState;
-            Dirty(ent, skin);
+            Dirty(ev.Entity, skin);
             return;
         }
     }

@@ -28,10 +28,10 @@ public sealed partial class CreditProductPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     [DataField(required: true)]
-    public LocId Name;
+    public string? Name;
 
     [DataField]
-    public LocId? Description;
+    public string? Description;
 
     [DataField(required: true)]
     public CreditProductType ProductType;

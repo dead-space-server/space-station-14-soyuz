@@ -74,6 +74,17 @@
   id: AtmosTools
   recipes:
   - HolofanProjector
+  # DS14-Soyuz-start
+  - SoyuzFusionCoilSuperconducting
+  - SoyuzFusionCoilReinforced
+  - SoyuzFusionCoilHighTemperature
+  - SoyuzFusionLiningTungsten
+  - SoyuzFusionLiningBeryllium
+  - SoyuzFusionLiningComposite
+  - SoyuzFusionInsertEfficient
+  - SoyuzFusionInsertThermal
+  - SoyuzFusionInsertReinforced
+  # DS14-Soyuz-end
 
 - type: latheRecipePack
   id: EngineeringWeapons
@@ -84,6 +95,10 @@
   id: EngineeringBoards
   recipes:
   # DS14-Soyuz-start
+  - SoyuzFusionChamberMachineCircuitboard
+  - SoyuzNeutronConverterMachineCircuitboard
+  - SoyuzIsotopeSeparatorMachineCircuitboard
+  - SoyuzFusionConsoleMachineCircuitboard
   - PlasmaGasMinerMachineCircuitboard
   - OxygenGasMinerMachineCircuitboard
   - NitrogenGasMinerMachineCircuitboard

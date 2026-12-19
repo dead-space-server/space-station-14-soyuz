@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original fusion control icons for MK Soyuz, created with Aseprite.",
+  "size": {
+    "x": 24,
+    "y": 24
+  },
+  "states": [
+    {
+      "name": "steam"
+    },
+    {
+      "name": "deuterium"
+    },
+    {
+      "name": "hydrogen"
+    },
+    {
+      "name": "feed"
+    },
+    {
+      "name": "field"
+    },
+    {
+      "name": "heater"
+    },
+    {
+      "name": "exhaust"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "plasma"
+    },
+    {
+      "name": "hull"
+    },
+    {
+      "name": "danger"
+    },
+    {
+      "name": "coolant"
+    },
+    {
+      "name": "balance"
+    }
+  ]
+}

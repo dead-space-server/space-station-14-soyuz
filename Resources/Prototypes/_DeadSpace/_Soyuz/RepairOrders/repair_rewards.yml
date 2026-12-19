@@ -2,14 +2,14 @@
 - type: repairReward
   id: RepairOrderCreditsReward
   entity: SpaceCash1000
-  cost: 1
+  cost: 10
   maxCount: 100
   minimumShopLevel: 1
 
 - type: repairReward
   id: RepairOrderRodsReward
   entity: PartRodMetal
-  cost: 1
+  cost: 2
   maxCount: 15
   minimumShopLevel: 1
 
@@ -107,7 +107,7 @@
 - type: repairReward
   id: RepairOrderTungstenReward
   entity: SheetTungsten
-  cost: 9
+  cost: 15
   maxCount: 15
   minimumShopLevel: 1
 
@@ -375,14 +375,14 @@
 - type: repairReward
   id: RepairOrderTitaniumReward
   entity: SheetTitanium
-  cost: 20
+  cost: 30
   maxCount: 15
   minimumShopLevel: 4
 
 - type: repairReward
   id: RepairOrderPlastitaniumReward
   entity: SheetPlastitanium
-  cost: 25
+  cost: 40
   maxCount: 15
   minimumShopLevel: 4
 

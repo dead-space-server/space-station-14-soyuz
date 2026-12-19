@@ -2596,3 +2596,28 @@ Entries:
     message: QoL для админов по рем. заказам
   - type: Fix
     message: Баланс магазина
+- id: 241
+  author: PERed5
+  time: '2026-12-19T22:30:58.192042+00:00'
+  pr: 577
+  changes:
+  - type: Add
+    message: '[Experimental] Личное дело персонажей'
+  - type: Add
+    message: '[WIP] Достижения'
+  - type: Add
+    message: '[WIP] Рекорды'
+  - type: Add
+    message: Новая аналитика онлайна
+  - type: Add
+    message: Список желаемого
+  - type: Add
+    message: '[WIP] Фидбек между раундами'
+  - type: Add
+    message: '[WIP] Награда за серию заходов в игру'
+  - type: Add
+    message: '[WIP] Скины призраков'
+  - type: Tweak
+    message: Оптимизировано добавление указов
+  - type: Tweak
+    message: Бонус за приглашения

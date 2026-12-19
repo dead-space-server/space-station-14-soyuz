@@ -2542,3 +2542,10 @@ Entries:
   changes:
   - type: Add
     message: Опциональная хирургия в мед. заказы
+- id: 237
+  author: Ezio50
+  time: '2026-12-19T17:03:16.128332+00:00'
+  pr: 593
+  changes:
+  - type: Fix
+    message: Отрывание проводки

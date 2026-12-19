@@ -66,8 +66,18 @@ public sealed partial class FusionChamberComponent : Component
     public readonly EntityUid?[] Slots = new EntityUid?[4];
     // Half the nominal heat capacity belongs to the background plasma, half to injected fuel.
     public float Plasma => Energy / (PlasmaCapacity * (0.5f + 0.5f * Density));
-    // 8 T holds a full reference charge at 100 MK. Cold fuel also needs confinement.
-    public float RequiredField => MinField + (ReferenceField - MinField) * Density * (0.65f + 0.35f * Plasma / Optimum);
+
+    // Keep the cold start curve. Above 100 MK the field must track the full rise in plasma pressure.
+    public float RequiredField
+    {
+        get
+        {
+            var temperature = Plasma / Optimum;
+            var pressure = Density * MathF.Max(0.65f + 0.35f * temperature, temperature);
+            return MinField + (ReferenceField - MinField) * pressure;
+        }
+    }
+
     public float Coupling
     {
         get

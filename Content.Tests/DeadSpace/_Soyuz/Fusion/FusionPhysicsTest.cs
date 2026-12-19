@@ -521,6 +521,43 @@ public sealed class FusionPhysicsTest
     }
 
     [Test]
+    public void SustainedOverdriveNeedsMoreFieldAndCooling()
+    {
+        const float dt = 1f / 30;
+        var c = Hot();
+        c.Burn = 1;
+        var previousHeat = 0f;
+        var previousField = 0f;
+        for (var feed = 1f; feed <= 6; feed += 0.5f)
+        {
+            c.Field = 9.5f + 3 * (feed - 1);
+            c.Exhaust = feed + 0.1f;
+            for (var tick = 0; tick < 60 * 30; tick++)
+            {
+                // Isolate the plasma balance with sufficient fuel, power and wall cooling.
+                c.Hull = 4500;
+                c.Deuterium += feed * dt;
+                c.Tritium += feed * dt;
+                Exhaust(c, float.MaxValue, dt);
+                Advance(c, c.Demand, dt);
+            }
+
+            Assert.That(c.Burn, Is.EqualTo(feed).Within(0.01f));
+            Assert.That(c.RequiredField, Is.GreaterThan(previousField));
+            Assert.That(c.Heat, Is.GreaterThan(previousHeat));
+            previousField = c.RequiredField;
+            previousHeat = c.Heat;
+            if (feed == 1)
+                Assert.That(c.Plasma, Is.EqualTo(100f).Within(1f));
+            if (feed == 4)
+                Assert.That(c.Plasma, Is.InRange(150f, 160f));
+        }
+
+        Assert.That(c.Plasma, Is.InRange(170f, 185f));
+        Assert.That(c.RequiredField, Is.GreaterThan(22f));
+    }
+
+    [Test]
     public void SupplyStepOvershootsThenSettles()
     {
         const float dt = 1f / 30;

@@ -10,6 +10,7 @@ public static class FusionPhysics
 {
     public const float Mega = 1_000_000;
     private const float ActiveGasHeatingMultiplier = 16f;
+    private const float ExcessDensityLossFraction = 0.15f;
 
     // Grid-local N, E, S, W. A module at zero rotation faces south.
     public static readonly Vector2[] Directions = [Vector2.UnitY, Vector2.UnitX, -Vector2.UnitY, -Vector2.UnitX];
@@ -138,7 +139,13 @@ public static class FusionPhysics
 
         // Dense hot plasma radiates more. Wall damage represents contamination by impurities.
         var loss = (c.LinearLoss + c.ImpurityLoss * (1 - c.Integrity)) * temperature;
-        var hotLoss = c.CubicLoss * density * density * temperature * temperature * temperature;
+        // At higher densities a purely quadratic density factor cancels the increase in
+        // fusion heating. Keep cubic temperature losses for the reference charge and
+        // let the extra fuel contribute losses proportional to temperature instead.
+        var densitySquared = density * density;
+        var referenceLoss = MathF.Min(densitySquared, 1f) * temperature * temperature * temperature;
+        var excessLoss = MathF.Max(densitySquared - 1f, 0f) * ExcessDensityLossFraction * temperature;
+        var hotLoss = c.CubicLoss * (referenceLoss + excessLoss);
         if (c.Coil == FusionCoil.HighTemperature)
             hotLoss *= 0.90f;
         loss += hotLoss;

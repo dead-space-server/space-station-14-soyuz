@@ -2585,3 +2585,14 @@ Entries:
     message: Термоядерный реактор. Вся информация во внутриигровом руководстве.
   - type: Remove
     message: Спокойный сон.
+- id: 240
+  author: Ezio50
+  time: '2026-12-19T22:23:14.027970+00:00'
+  pr: 575
+  changes:
+  - type: Add
+    message: Продажа шаттлов
+  - type: Add
+    message: QoL для админов по рем. заказам
+  - type: Fix
+    message: Баланс магазина

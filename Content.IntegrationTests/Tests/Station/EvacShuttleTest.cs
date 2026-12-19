@@ -33,7 +33,14 @@ public sealed class EvacShuttleTest
     [TestCase(true, false)] //DS-14
     public async Task EmergencyEvacTest(bool creditsEnabled, bool centCommEnabled) //DS-14
     {
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { DummyTicker = true, Dirty = true });
+        // DS14-Soyuz-start: the initial station counts require a world untouched by earlier tests.
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings
+        {
+            DummyTicker = true,
+            Fresh = true,
+            Dirty = true,
+        });
+        // DS14-Soyuz-end
         var server = pair.Server;
         var entMan = server.EntMan;
         var ticker = server.System<GameTicker>();

@@ -19,8 +19,4 @@ public enum CreditTransactionType : byte
     Refund = 10,
     /// <summary>Награда или выдача товара по промокоду.</summary>
     PromoCode = 11,
-    WeeklyPrize = 12,
-    StreakBonus = 13,
-    ReferralMilestone = 14,
-    Achievement = 15,
 }

@@ -2634,3 +2634,12 @@ Entries:
     message: Аспид.
   - type: Fix
     message: Стандарты на Oasis, ishimura (Так-же добавлен ТоксВенд), Omega
+- id: 243
+  author: Ezio50
+  time: '2026-12-20T18:42:25.919818+00:00'
+  pr: 599
+  changes:
+  - type: Tweak
+    message: Расширен чертёжник, больше объектов.
+  - type: Fix
+    message: В краскопульт вернулись декали.

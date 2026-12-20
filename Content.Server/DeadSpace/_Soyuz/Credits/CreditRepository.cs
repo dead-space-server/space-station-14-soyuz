@@ -103,7 +103,6 @@ public sealed partial class CreditRepository : ICreditRepository
     {
         await using var db = _factory.Create();
         var sid = db.CurrentServerId;
-        var week = SoyuzCurrentWeek();
 
         foreach (var user in users)
         {
@@ -111,34 +110,17 @@ public sealed partial class CreditRepository : ICreditRepository
                 .Where(p => p.ServerId == sid && p.UserId == user)
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.Seconds, p => p.Seconds + seconds));
 
-            if (rows == 0)
+            if (rows != 0)
+                continue;
+
+            db.Playtimes.Add(new CreditPlaytimeRow { ServerId = sid, UserId = user, Seconds = seconds });
+            try
             {
-                db.Playtimes.Add(new CreditPlaytimeRow { ServerId = sid, UserId = user, Seconds = seconds });
-                try
-                {
-                    await db.SaveChangesAsync();
-                }
-                catch (DbUpdateException)
-                {
-                    db.ChangeTracker.Clear();
-                }
+                await db.SaveChangesAsync();
             }
-
-            var weekly = await db.WeeklyPlaytimes
-                .Where(p => p.ServerId == sid && p.Week == week && p.UserId == user)
-                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Seconds, p => p.Seconds + seconds));
-
-            if (weekly == 0)
+            catch (DbUpdateException)
             {
-                db.WeeklyPlaytimes.Add(new CreditWeeklyPlaytimeRow { ServerId = sid, Week = week, UserId = user, Seconds = seconds });
-                try
-                {
-                    await db.SaveChangesAsync();
-                }
-                catch (DbUpdateException)
-                {
-                    db.ChangeTracker.Clear();
-                }
+                db.ChangeTracker.Clear();
             }
         }
     }
@@ -242,9 +224,6 @@ public sealed partial class CreditRepository : ICreditRepository
         if (await db.Referrals.AnyAsync(r => r.ServerId == sid && r.InviteeId == invitee))
             return ReferralApplyResult.AlreadyApplied;
 
-        if (await SoyuzCreatesReferralCycleAsync(db, sid, invitee, inviter.Value))
-            return ReferralApplyResult.AlreadyApplied;
-
         db.Referrals.Add(new CreditReferralRow
         {
             ServerId = sid,
@@ -264,32 +243,6 @@ public sealed partial class CreditRepository : ICreditRepository
         }
 
         return ReferralApplyResult.Ok;
-    }
-
-    /// <summary>
-    /// Взаимный обмен кодами: цепочка пригласивших от владельца кода доходит до вводящего (A и B, или A, B, C по кругу).
-    /// Учитываются рефералы в любом статусе, в том числе уже выплаченные и отклонённые
-    /// </summary>
-    private static async Task<bool> SoyuzCreatesReferralCycleAsync(SoyuzCreditsDbContext db, string sid, Guid invitee, Guid inviter)
-    {
-        var current = inviter;
-        for (var depth = 0; depth < 32; depth++)
-        {
-            var parent = await db.Referrals
-                .Where(r => r.ServerId == sid && r.InviteeId == current)
-                .Select(r => (Guid?) r.InviterId)
-                .FirstOrDefaultAsync();
-
-            if (parent == null)
-                return false;
-
-            if (parent.Value == invitee)
-                return true;
-
-            current = parent.Value;
-        }
-
-        return false;
     }
 
     public async Task<ReferralStatus> GetReferralStatusAsync(Guid invitee)
@@ -406,19 +359,18 @@ public sealed partial class CreditRepository : ICreditRepository
 
         var rows = await db.Owned
             .Where(o => o.ServerId == sid && o.UserId == userId && (o.ExpiresAt == null || o.ExpiresAt > now))
-            .Select(o => new { o.ProductId, o.ExpiresAt, o.Equipped, o.AutoRenew })
+            .Select(o => new { o.ProductId, o.ExpiresAt, o.Equipped })
             .ToListAsync();
 
         return rows.ToDictionary(
             r => r.ProductId,
             r => new OwnedProduct(
                 r.ExpiresAt == null ? null : DateTime.SpecifyKind(r.ExpiresAt.Value, DateTimeKind.Utc),
-                r.Equipped,
-                r.AutoRenew));
+                r.Equipped));
     }
 
     public async Task<PurchaseDbResult> TryPurchaseAsync(Guid userId, string productId, long price, int? durationDays,
-        IReadOnlyCollection<string> exclusiveSiblings, CategoryLimit? limit = null, bool auto = false)
+        IReadOnlyCollection<string> exclusiveSiblings, CategoryLimit? limit = null)
     {
         await using var db = _factory.Create();
         var now = DateTime.UtcNow;
@@ -429,7 +381,7 @@ public sealed partial class CreditRepository : ICreditRepository
             await using var tx = await db.Database.BeginTransactionAsync();
 
             if (!await ApplyInternalAsync(db, userId, -price, CreditTransactionType.Purchase,
-                    auto ? $"Автопродление: {productId}" : $"Покупка: {productId}", userId, productId))
+                    $"Покупка: {productId}", userId, productId))
             {
                 await tx.RollbackAsync();
                 return PurchaseDbResult.Insufficient;
@@ -723,7 +675,6 @@ public sealed partial class CreditRepository : ICreditRepository
             return new PromoRedeemDbResult(PromoRedeemStatus.AlreadyUsed);
         }
     }
-
     public async Task<Dictionary<string, int>> GetSoldCountsAsync()
     {
         await using var db = _factory.Create();
@@ -815,7 +766,6 @@ public sealed partial class CreditRepository : ICreditRepository
 
         return rows.ToDictionary(r => r.UserId, r => r.DiscordId);
     }
-
     public async Task<IReadOnlyList<BalanceEntry>> GetTopBalancesAsync(int take)
     {
         await using var db = _factory.Create();
@@ -929,7 +879,6 @@ public sealed partial class CreditRepository : ICreditRepository
 
         return new CleanupResult(owned, referrals, promos);
     }
-
     private static async Task<bool> ApplyInternalAsync(SoyuzCreditsDbContext db, Guid userId, long delta,
         CreditTransactionType type, string reason, Guid? actor, string? refId)
     {

@@ -118,6 +118,11 @@ public sealed partial class LimbBodyComponent : Component
     [DataField]
     public TimeSpan? Died;
 
+    // DS14-Soyuz-start: after artificial cooling the time-of-death estimate is no longer reliable.
+    [DataField]
+    public bool CryoSinceDeath;
+    // DS14-Soyuz-end
+
     [DataField]
     public float Decay;
 

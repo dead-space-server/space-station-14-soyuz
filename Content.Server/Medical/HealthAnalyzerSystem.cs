@@ -297,7 +297,7 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
             && timed.Died is { } died
             && TryComp<MobStateComponent>(entity, out var mob)
             && mob.CurrentState == MobState.Dead
-            && !HasComp<InsideCryoPodComponent>(entity)) // DS14-Soyuz
+            && !timed.CryoSinceDeath && !HasComp<InsideCryoPodComponent>(entity)) // DS14-Soyuz
             bodyTemperature = LimbWoundRules.CorpseKelvin((float) (_timing.CurTime - died).TotalMinutes);
         // DS14-end
 

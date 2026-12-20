@@ -1,4 +1,5 @@
-﻿using Content.Shared.Standing;
+﻿using Content.Shared.DeadSpace.Body.Limbs; // DS14-Soyuz
+using Content.Shared.Standing;
 using Robust.Shared.Containers;
 
 namespace Content.Shared.Medical.Cryogenics;
@@ -23,6 +24,11 @@ public abstract partial class SharedCryoPodSystem
         {
             return;
         }
+
+        // DS14-Soyuz-start
+        if (TryComp<LimbBodyComponent>(uid, out var limbs) && limbs.Died != null)
+            limbs.CryoSinceDeath = true;
+        // DS14-Soyuz-end
 
         RemComp<InsideCryoPodComponent>(uid);
     }

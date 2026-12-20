@@ -1454,6 +1454,7 @@ public sealed partial class LimbWoundSystem : EntitySystem
             if (ent.Comp.Died == null)
             {
                 ent.Comp.Died = _timing.CurTime;
+                ent.Comp.CryoSinceDeath = false; // DS14-Soyuz
                 ent.Comp.Decay = 0f;
             }
             if (!_net.IsClient)

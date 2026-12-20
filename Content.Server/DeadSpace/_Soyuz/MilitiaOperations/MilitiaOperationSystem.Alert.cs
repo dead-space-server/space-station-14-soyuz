@@ -26,15 +26,8 @@ public sealed partial class MilitiaOperationSystem
            Transform(other).MapID == Transform(uid).MapID && !_transform.ContainsEntity(uid, (other, Transform(other)))
             ? _transform.GetMapCoordinates(other) : null;
 
-    // The limb-specific hit event is skipped when limb damage is disabled.
-    // Read the projectile after ricochets have been resolved, once per hit.
-    private void OnSuppressingHit(Entity<ProjectileComponent> projectile, ref ProjectileHitEvent args)
+    private void RecordSuppressingHit(MilitiaOperationActorComponent actor)
     {
-        if (!TryComp<MilitiaOperationActorComponent>(args.Target, out var actor) ||
-            !args.Damage.DamageDict.TryGetValue("Piercing", out var piercing) || piercing <= 0 ||
-            args.Shooter == args.Target || HasPlayerMind(args.Target) || _mobs.IsIncapacitated(args.Target))
-            return;
-
         const int maxHits = 5;
         var now = _timing.CurTime;
         var hits = actor.RecentBulletHits ??= new Queue<TimeSpan>(maxHits);
@@ -63,6 +56,10 @@ public sealed partial class MilitiaOperationSystem
     {
         if (!args.Damage.AnyPositive())
             return;
+
+        if (args.Shooter != actor.Owner && args.Damage.DamageDict.TryGetValue("Piercing", out var piercing) &&
+            piercing > 0 && !HasPlayerMind(actor.Owner) && !_mobs.IsIncapacitated(actor.Owner))
+            RecordSuppressingHit(actor.Comp);
 
         var threat = DamageSourcePosition(actor.Owner, args.Shooter) ?? DamageSourcePosition(actor.Owner, args.Weapon);
         if (threat == null && TryComp<ProjectileComponent>(args.Projectile, out var proj))

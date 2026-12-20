@@ -25,6 +25,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Item.ItemToggle.Components;
+using Content.Shared.Medical.Cryogenics; // DS14-Soyuz
 using Content.Shared.MedicalScanner;
 using Content.Shared.Mobs; // DS14
 using Content.Shared.Mobs.Components;
@@ -295,7 +296,8 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         if (TryComp<LimbBodyComponent>(entity, out var timed)
             && timed.Died is { } died
             && TryComp<MobStateComponent>(entity, out var mob)
-            && mob.CurrentState == MobState.Dead)
+            && mob.CurrentState == MobState.Dead
+            && !HasComp<InsideCryoPodComponent>(entity)) // DS14-Soyuz
             bodyTemperature = LimbWoundRules.CorpseKelvin((float) (_timing.CurTime - died).TotalMinutes);
         // DS14-end
 

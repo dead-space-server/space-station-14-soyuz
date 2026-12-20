@@ -118,6 +118,9 @@
           components: [FusionLining]
   - type: FusionStructure
     kind: Chamber
+  - type: Clickable
+    bounds:
+      all: "-2.46,-2.46,2.46,2.46"
   - type: Construction
     graph: SoyuzFusionChamberFrame
     node: machine
@@ -234,6 +237,12 @@
           components: [FusionInsert]
   - type: FusionStructure
     kind: Converter
+  - type: Clickable
+    bounds:
+      north: "-1.46,-0.46,1.46,0.46"
+      south: "-1.46,-0.46,1.46,0.46"
+      east: "-0.46,-1.46,0.46,1.46"
+      west: "-0.46,-1.46,0.46,1.46"
   - type: Construction
     graph: SoyuzNeutronConverterFrame
     node: machine
@@ -327,6 +336,12 @@
   - type: IsotopeSeparator
   - type: FusionStructure
     kind: Separator
+  - type: Clickable
+    bounds:
+      north: "-1.46,-0.46,1.46,0.46"
+      south: "-1.46,-0.46,1.46,0.46"
+      east: "-0.46,-1.46,0.46,1.46"
+      west: "-0.46,-1.46,0.46,1.46"
   - type: Construction
     graph: SoyuzIsotopeSeparatorFrame
     node: machine

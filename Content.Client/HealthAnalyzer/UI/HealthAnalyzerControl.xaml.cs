@@ -773,6 +773,24 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
                     : Color.White;
     }
 
+    // DS14-Soyuz-start disabled
+    // private void ShowRot(EntityUid body)
+    // {
+    //     var rot = 0f;
+    //     if (_entityManager.TryGetComponent<PerishableComponent>(body, out var perish) && perish.RotAfter > TimeSpan.Zero)
+    //         rot = (float) (perish.RotAccumulator.TotalSeconds / perish.RotAfter.TotalSeconds * 100d);
+    //
+    //     if (_entityManager.HasComponent<RottingComponent>(body))
+    //         rot = Math.Max(rot, 100f);
+    //
+    //     if (_entityManager.TryGetComponent<SurgeryInfectionComponent>(body, out var infection) && infection.Rotting.Count > 0)
+    //         rot = Math.Max(rot, infection.Rotting.Count / (float) LimbWoundRules.BodyZoneCount * 100f);
+    //
+    //     RotPanel.Visible = rot > 0.5f;
+    //     RotLabel.Text = $"{Math.Clamp(rot, 0f, 100f):0}%";
+    // }
+    // DS14-Soyuz-end disabled
+
     private float Pool(LimbZone? zone)
     {
         LimbBodyComponent? limbs = null;

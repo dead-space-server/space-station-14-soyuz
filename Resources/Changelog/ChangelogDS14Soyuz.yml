@@ -2621,3 +2621,16 @@ Entries:
     message: Оптимизировано добавление указов
   - type: Tweak
     message: Бонус за приглашения
+- id: 242
+  author: tigigik667
+  time: '2026-12-20T12:57:40.551307+00:00'
+  pr: 594
+  changes:
+  - type: Add
+    message: Новый аванпост одиночного оперативника легиона
+  - type: Remove
+    message: Половина старого аспида
+  - type: Tweak
+    message: Аспид.
+  - type: Fix
+    message: Стандарты на Oasis, ishimura (Так-же добавлен ТоксВенд), Omega

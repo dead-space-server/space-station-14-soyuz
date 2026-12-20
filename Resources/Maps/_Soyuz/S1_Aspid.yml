@@ -25348,8 +25348,7 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 164
-      configurators:
-      - invalid
+      configurators: []
   - uid: 615
     components:
     - type: Transform
@@ -25358,8 +25357,7 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 164
-      configurators:
-      - invalid
+      configurators: []
   - uid: 616
     components:
     - type: Transform
@@ -91506,8 +91504,7 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 164
-      configurators:
-      - invalid
+      configurators: []
   - uid: 11077
     components:
     - type: Transform
@@ -91516,8 +91513,7 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 164
-      configurators:
-      - invalid
+      configurators: []
   - uid: 11078
     components:
     - type: Transform
@@ -91526,8 +91522,7 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 164
-      configurators:
-      - invalid
+      configurators: []
   - uid: 11079
     components:
     - type: Transform
@@ -91536,8 +91531,7 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 164
-      configurators:
-      - invalid
+      configurators: []
   - uid: 11080
     components:
     - type: Transform
@@ -132046,7 +132040,7 @@ entities:
       rot: -0.7541521191596985 rad
       pos: -19.866444,68.576706
     - type: Physics
-      bodyStatus: InAir
+      bodyStatus: OnGround
     - type: Fixtures
       fixtures:
         fix1:
@@ -132065,28 +132059,6 @@ entities:
           - Impassable
           - HighImpassable
           layer: []
-        throw-fixture:
-          shape: !type:PolygonShape
-            vertices:
-            - -0.25,-0.25
-            - 0.25,-0.25
-            - 0.25,0.25
-            - -0.25,0.25
-            radius: 0.01
-          restitution: 0
-          hard: False
-          friction: 0.4
-          density: 1
-          mask:
-          - Impassable
-          - HighImpassable
-          - BulletImpassable
-          layer: []
-    - type: ThrownItem
-      thrownTime: 4529.2288041
-      thrower: invalid
-      playLandSound: True
-      landTime: 4529.2569669
 - proto: OrganHumanEyes
   entities:
   - uid: 16152
@@ -132112,7 +132084,7 @@ entities:
       rot: 1.3177896738052368 rad
       pos: -19.293472,68.20932
     - type: Physics
-      bodyStatus: InAir
+      bodyStatus: OnGround
     - type: Fixtures
       fixtures:
         fix1:
@@ -132131,28 +132103,6 @@ entities:
           - Impassable
           - HighImpassable
           layer: []
-        throw-fixture:
-          shape: !type:PolygonShape
-            vertices:
-            - -0.25,-0.25
-            - 0.25,-0.25
-            - 0.25,0.25
-            - -0.25,0.25
-            radius: 0.01
-          restitution: 0
-          hard: False
-          friction: 0.4
-          density: 1
-          mask:
-          - Impassable
-          - HighImpassable
-          - BulletImpassable
-          layer: []
-    - type: ThrownItem
-      thrownTime: 4558.5954414
-      thrower: invalid
-      playLandSound: True
-      landTime: 4558.6300771
 - proto: OxygenCanister
   entities:
   - uid: 16155
@@ -133190,7 +133140,7 @@ entities:
 
         Код 6	Нахожусь на перерыве
     - type: Physics
-      bodyStatus: InAir
+      bodyStatus: OnGround
     - type: Fixtures
       fixtures:
         fix1:
@@ -133209,28 +133159,6 @@ entities:
           - Impassable
           - HighImpassable
           layer: []
-        throw-fixture:
-          shape: !type:PolygonShape
-            vertices:
-            - -0.25,-0.25
-            - 0.25,-0.25
-            - 0.25,0.25
-            - -0.25,0.25
-            radius: 0.01
-          restitution: 0
-          hard: False
-          friction: 0.4
-          density: 1
-          mask:
-          - Impassable
-          - HighImpassable
-          - BulletImpassable
-          layer: []
-    - type: ThrownItem
-      thrownTime: 3748.8629178
-      thrower: invalid
-      playLandSound: True
-      landTime: 3748.8893916
     - type: ViewSubscriber
   - uid: 24038
     components:
@@ -146031,8 +145959,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -19.5,77.5
     - type: DeviceNetwork
-      configurators:
-      - invalid
+      configurators: []
   - uid: 17863
     components:
     - type: Transform
@@ -146040,8 +145967,7 @@ entities:
       rot: -1.5707963267948966 rad
       pos: -19.5,76.5
     - type: DeviceNetwork
-      configurators:
-      - invalid
+      configurators: []
     - type: ViewSubscriber
   - uid: 17864
     components:
@@ -146050,8 +145976,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -23.5,76.5
     - type: DeviceNetwork
-      configurators:
-      - invalid
+      configurators: []
   - uid: 17865
     components:
     - type: Transform
@@ -146059,8 +145984,7 @@ entities:
       rot: 1.5707963267948966 rad
       pos: -23.5,77.5
     - type: DeviceNetwork
-      configurators:
-      - invalid
+      configurators: []
   - uid: 17866
     components:
     - type: Transform
@@ -146341,8 +146265,7 @@ entities:
       rot: 3.141592653589793 rad
       pos: -20.5,75.5
     - type: DeviceNetwork
-      configurators:
-      - invalid
+      configurators: []
     - type: DeviceLinkSource
       linkedPorts:
         17863:

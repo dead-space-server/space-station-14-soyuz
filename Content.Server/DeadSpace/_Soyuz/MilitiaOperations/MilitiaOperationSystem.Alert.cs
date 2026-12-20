@@ -26,6 +26,39 @@ public sealed partial class MilitiaOperationSystem
            Transform(other).MapID == Transform(uid).MapID && !_transform.ContainsEntity(uid, (other, Transform(other)))
             ? _transform.GetMapCoordinates(other) : null;
 
+    // The limb-specific hit event is skipped when limb damage is disabled.
+    // Read the projectile after ricochets have been resolved, once per hit.
+    private void OnSuppressingHit(Entity<ProjectileComponent> projectile, ref ProjectileHitEvent args)
+    {
+        if (!TryComp<MilitiaOperationActorComponent>(args.Target, out var actor) ||
+            !args.Damage.DamageDict.TryGetValue("Piercing", out var piercing) || piercing <= 0 ||
+            args.Shooter == args.Target || HasPlayerMind(args.Target) || _mobs.IsIncapacitated(args.Target))
+            return;
+
+        const int maxHits = 5;
+        var now = _timing.CurTime;
+        var hits = actor.RecentBulletHits ??= new Queue<TimeSpan>(maxHits);
+        var cutoff = now - TimeSpan.FromSeconds(1);
+        while (hits.TryPeek(out var oldest) && oldest < cutoff)
+            hits.Dequeue();
+        if (hits.Count == maxHits)
+            hits.Dequeue();
+        hits.Enqueue(now);
+
+        // Keep the strongest burst until the fighter has been out of fire for two seconds.
+        var current = actor.SuppressedUntil > now ? actor.SuppressedSpread : SquadAimSpreadDegrees;
+        var burst = hits.Count switch
+        {
+            2 => 5.75f,
+            3 => 6.5f,
+            4 => 7.25f,
+            5 => 8f,
+            _ => SquadAimSpreadDegrees,
+        };
+        actor.SuppressedSpread = MathF.Max(current, burst);
+        actor.SuppressedUntil = now + TimeSpan.FromSeconds(2);
+    }
+
     private void OnActorProjectileHit(Entity<MilitiaOperationActorComponent> actor, ref MilitiaOperationProjectileHitEvent args)
     {
         if (!args.Damage.AnyPositive())

@@ -2549,3 +2549,97 @@ Entries:
   changes:
   - type: Fix
     message: Отрывание проводки
+- id: 238
+  author: Genes1us
+  time: '2026-12-19T19:21:57.872646+00:00'
+  pr: 590
+  changes:
+  - type: Add
+    message: Система голосования за хирургию в раунде
+  - type: Tweak
+    message: Все умные холодильники заменены на умные холодильники с интерфейсом
+  - type: Tweak
+    message: Вернул возможность другим игрокам видеть прогресс бары других игроков.
+      В темноте игрок видит лишь свой прогресс бар, а остальные лишь при свете
+  - type: Fix
+    message: Печать ГШ. Теперь точно не сломается
+  - type: Fix
+    message: Шапки документов, опять. Теперь точно не сломаются
+  - type: Fix
+    message: Отображение печатей на документах
+  - type: Fix
+    message: Блоббернаут теперь числится как командный антагонист
+  - type: Fix
+    message: Отображение спрайта мази в сумке
+  - type: Fix
+    message: Починив спавн игроков.. я поломал спавн ИИ. Короче теперь спавны починил
+      окончательно
+  - type: Fix
+    message: Некоторая локализация
+- id: 239
+  author: Ezio50
+  time: '2026-12-19T20:02:12.466715+00:00'
+  pr: 582
+  changes:
+  - type: Add
+    message: Термоядерный реактор. Вся информация во внутриигровом руководстве.
+  - type: Remove
+    message: Спокойный сон.
+- id: 240
+  author: Ezio50
+  time: '2026-12-19T22:23:14.027970+00:00'
+  pr: 575
+  changes:
+  - type: Add
+    message: Продажа шаттлов
+  - type: Add
+    message: QoL для админов по рем. заказам
+  - type: Fix
+    message: Баланс магазина
+- id: 241
+  author: PERed5
+  time: '2026-12-19T22:30:58.192042+00:00'
+  pr: 577
+  changes:
+  - type: Add
+    message: '[Experimental] Личное дело персонажей'
+  - type: Add
+    message: '[WIP] Достижения'
+  - type: Add
+    message: '[WIP] Рекорды'
+  - type: Add
+    message: Новая аналитика онлайна
+  - type: Add
+    message: Список желаемого
+  - type: Add
+    message: '[WIP] Фидбек между раундами'
+  - type: Add
+    message: '[WIP] Награда за серию заходов в игру'
+  - type: Add
+    message: '[WIP] Скины призраков'
+  - type: Tweak
+    message: Оптимизировано добавление указов
+  - type: Tweak
+    message: Бонус за приглашения
+- id: 242
+  author: tigigik667
+  time: '2026-12-20T12:57:40.551307+00:00'
+  pr: 594
+  changes:
+  - type: Add
+    message: Новый аванпост одиночного оперативника легиона
+  - type: Remove
+    message: Половина старого аспида
+  - type: Tweak
+    message: Аспид.
+  - type: Fix
+    message: Стандарты на Oasis, ishimura (Так-же добавлен ТоксВенд), Omega
+- id: 243
+  author: Ezio50
+  time: '2026-12-20T18:42:25.919818+00:00'
+  pr: 599
+  changes:
+  - type: Tweak
+    message: Расширен чертёжник, больше объектов.
+  - type: Fix
+    message: В краскопульт вернулись декали.

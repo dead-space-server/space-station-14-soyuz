@@ -22,7 +22,6 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
 {
     [Dependency] private UserInterfaceSystem _ui = default!;
 
-    public List<SprayPainterDecalEntry> Decals = [];
     public Dictionary<string, List<string>> PaintableGroupsByCategory = new();
     public Dictionary<string, Dictionary<string, EntProtoId>> PaintableStylesByGroup = new();
 
@@ -50,7 +49,7 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
     {
-        if (!args.WasModified<PaintableGroupCategoryPrototype>() || !args.WasModified<PaintableGroupPrototype>() || !args.WasModified<DecalPrototype>())
+        if (!args.WasModified<PaintableGroupCategoryPrototype>() && !args.WasModified<PaintableGroupPrototype>()) // DS14-Soyuz
             return;
 
         CachePrototypes();
@@ -75,11 +74,9 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
             if (groupList.Count > 0)
                 PaintableGroupsByCategory[category.ID] = groupList;
         }
-
-        // DS14-Soyuz: The UI must not cache one decal list for every painter.
     }
 
-            // DS14-start
+    // DS14-start
     // DS14-Soyuz-start
     public List<SprayPainterDecalEntry> GetFilteredDecals(SprayPainterComponent component)
     {
@@ -144,7 +141,7 @@ public sealed partial class SprayPainterSystem : SharedSprayPainterSystem
 
         return filteredStyles;
     }
-            // DS14-end
+    // DS14-end
 
     private sealed partial class StatusControl : Control
     {

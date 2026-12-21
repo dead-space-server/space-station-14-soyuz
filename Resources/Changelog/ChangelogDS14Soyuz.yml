@@ -2657,3 +2657,10 @@ Entries:
   changes:
   - type: Fix
     message: Баги на аспиде
+- id: 246
+  author: Genes1us
+  time: '2026-12-21T21:09:41.455677+00:00'
+  pr: 604
+  changes:
+  - type: Add
+    message: 'Новый напиток: Егермейстер. Чуть слабее антивируса, но вещь убойная'

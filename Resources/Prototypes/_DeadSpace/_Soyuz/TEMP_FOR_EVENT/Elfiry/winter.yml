@@ -1,0 +1,312 @@
+- type: entity
+  id: SoyuzWinterSnowblower
+  parent: BaseItem
+  name: portable snowmaker
+  suffix: Event
+  description: Sprays decorative snow. Use in hand to switch between a narrow jet and a wide spray.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/winter.rsi
+    state: blower
+  - type: Item
+    size: Normal
+  - type: WinterSnowblower
+
+- type: entity
+  id: SoyuzWinterSnow
+  name: artificial snow
+  description: Scoop up a layer by hand or collect the whole drift with a shovel.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: WinterSnow
+  - type: Physics
+    bodyType: Static
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      snow:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.29,-0.29,0.29,0.29"
+        hard: false
+        layer:
+        - LowImpassable
+  - type: StepTrigger
+    requiredTriggeredSpeed: 0.1
+    stepOn: true
+  - type: Appearance
+  - type: Sprite
+    drawdepth: FloorTiles
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/winter.rsi
+    layers:
+    - state: snow1
+      map: [ "snow" ]
+    - visible: false
+      offset: 0, 0.5
+      map: [ "drift" ]
+    - state: tracks
+      visible: false
+      map: [ "tracks" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.WinterSnowVisuals.Depth:
+        snow:
+          "1": { state: snow1 }
+          "2": { state: snow2 }
+          "3": { state: snow3 }
+          "4": { state: snow4 }
+          "5": { state: snow5 }
+          "6": { state: snow6 }
+          "7": { state: snow7 }
+          "8": { state: snow8 }
+      enum.WinterSnowVisuals.Tracks:
+        tracks:
+          True: { visible: true }
+          False: { visible: false }
+
+- type: entity
+  abstract: true
+  id: SoyuzWinterSculptureBase
+  name: snow sculpture
+  description: Use to sculpt with colored snow. Rotate the finished sculpture through the context menu.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/winter.rsi
+    drawdepth: HighFloorObjects
+    noRot: true
+    layers:
+    - state: blank
+      map: ["enum.WinterSculptureLayers.Blank"]
+    - visible: false
+      map: ["enum.WinterSculptureLayers.Model"]
+  - type: ActivatableUI
+    key: enum.WinterSculptureUi.Edit
+    singleUser: false
+  - type: UserInterface
+    interfaces:
+      enum.WinterSculptureUi.Edit:
+        type: WinterSculptureBoundUserInterface
+
+- type: entity
+  parent: SoyuzWinterSculptureBase
+  id: SoyuzWinterSculpture1
+  suffix: Event, 1x1
+  components:
+  - type: WinterSculpture
+    size: 1
+  - type: Sprite
+    scale: 1, 1
+  - type: Construction
+    graph: SoyuzWinterSculpture1
+    node: sculpture
+
+- type: construction
+  id: SoyuzWinterSculpture1
+  name: ent-SoyuzWinterSculpture1
+  graph: SoyuzWinterSculpture1
+  startNode: start
+  targetNode: sculpture
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SoyuzWinterSculpture1
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: sculpture
+      steps:
+      - material: Snow
+        amount: 4
+        doAfter: 2
+  - node: sculpture
+    entity: SoyuzWinterSculpture1
+
+- type: entity
+  parent: SoyuzWinterSculptureBase
+  id: SoyuzWinterSculpture2
+  suffix: Event, 2x2
+  components:
+  - type: WinterSculpture
+    size: 2
+  - type: Sprite
+    scale: 2, 2
+  - type: Construction
+    graph: SoyuzWinterSculpture2
+    node: sculpture
+
+- type: construction
+  id: SoyuzWinterSculpture2
+  name: ent-SoyuzWinterSculpture2
+  graph: SoyuzWinterSculpture2
+  startNode: start
+  targetNode: sculpture
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SoyuzWinterSculpture2
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: sculpture
+      steps:
+      - material: Snow
+        amount: 8
+        doAfter: 3
+  - node: sculpture
+    entity: SoyuzWinterSculpture2
+
+- type: entity
+  parent: SoyuzWinterSculptureBase
+  id: SoyuzWinterSculpture3
+  suffix: Event, 3x3
+  components:
+  - type: WinterSculpture
+    size: 3
+  - type: Sprite
+    scale: 3, 3
+  - type: Construction
+    graph: SoyuzWinterSculpture3
+    node: sculpture
+
+- type: construction
+  id: SoyuzWinterSculpture3
+  name: ent-SoyuzWinterSculpture3
+  graph: SoyuzWinterSculpture3
+  startNode: start
+  targetNode: sculpture
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SoyuzWinterSculpture3
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: sculpture
+      steps:
+      - material: Snow
+        amount: 15
+        doAfter: 4
+  - node: sculpture
+    entity: SoyuzWinterSculpture3
+
+- type: entity
+  parent: SoyuzWinterSculptureBase
+  id: SoyuzWinterSculpture5
+  suffix: Event, 5x5
+  components:
+  - type: WinterSculpture
+    size: 5
+  - type: Sprite
+    scale: 5, 5
+  - type: Construction
+    graph: SoyuzWinterSculpture5
+    node: sculpture
+
+- type: construction
+  id: SoyuzWinterSculpture5
+  name: ent-SoyuzWinterSculpture5
+  graph: SoyuzWinterSculpture5
+  startNode: start
+  targetNode: sculpture
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canRotate: false
+  canBuildInImpassable: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: SoyuzWinterSculpture5
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: sculpture
+      steps:
+      - material: Snow
+        amount: 30
+        doAfter: 6
+  - node: sculpture
+    entity: SoyuzWinterSculpture5
+
+- type: entity
+  parent: SoyuzWinterSculptureBase
+  id: SoyuzWinterSnowman
+  name: snow sculpture - snowman
+  suffix: Event, example
+  components:
+  - type: WinterSculpture
+    size: 3
+    example: Snowman
+    facing: 0
+  - type: Sprite
+    scale: 3, 3
+
+- type: entity
+  parent: SoyuzWinterSculptureBase
+  id: SoyuzWinterFox
+  name: snow sculpture - fox
+  suffix: Event, example
+  components:
+  - type: WinterSculpture
+    size: 3
+    example: Fox
+    facing: 1
+  - type: Sprite
+    scale: 3, 3
+
+- type: entity
+  parent: SoyuzWinterSculptureBase
+  id: SoyuzWinterUnathi
+  name: snow sculpture - Unathi
+  suffix: Event, example
+  components:
+  - type: WinterSculpture
+    size: 5
+    example: Unathi
+    facing: 1
+  - type: Sprite
+    scale: 5, 5
+
+- type: entity
+  parent: SoyuzWinterSculptureBase
+  id: SoyuzWinterElf
+  name: snow sculpture - elf
+  suffix: Event, example
+  components:
+  - type: WinterSculpture
+    size: 5
+    example: Elf
+    facing: 1
+  - type: Sprite
+    scale: 5, 5

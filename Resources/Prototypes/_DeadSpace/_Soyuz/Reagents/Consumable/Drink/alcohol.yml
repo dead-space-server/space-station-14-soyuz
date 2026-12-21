@@ -28,6 +28,9 @@
   metabolisms:
   Drink:
     effects:
+    - !type:Satiate
+      satiationType: Thirst
+      factor: 2
     - !type:AdjustReagent
       reagent: Ethanol
       amount: 0.5

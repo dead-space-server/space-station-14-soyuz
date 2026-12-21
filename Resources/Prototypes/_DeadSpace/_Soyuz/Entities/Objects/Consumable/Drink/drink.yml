@@ -29,5 +29,5 @@
         - ReagentId: Jagermeister
           Quantity: 30
   - type: Sprite
-    sprite: /Textures/_DeadSpace/_Soyuz/Objects/Consumable/Drinks/jager.rsi
-    state: icon
+    sprite: _DeadSpace/_Soyuz/Objects/Consumable/Drinks/jager.rsi
+    state: bottle

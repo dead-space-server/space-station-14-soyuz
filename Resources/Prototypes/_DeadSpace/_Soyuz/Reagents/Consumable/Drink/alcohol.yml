@@ -20,11 +20,14 @@
   parent: BaseAlcohol
   desc: reagent-desc-jager
   physicalDesc: reagent-physical-desc-jager
-  flavor: morby
-  color: "#9C180C"
-  # metamorphicSprite: # Пока нету
-  #   sprite: _DeadSpace/_Soyuz/Objects/Consumable/Drinks/morby.rsi
-  #   state: icon_empty
+  flavor: jagermeister
+  color: "#2B170A"
+  metamorphicSprite:
+    sprite: _DeadSpace/_Soyuz/Objects/Consumable/Drinks/jager.rsi
+    state: icon_empty
+  metamorphicMaxFillLevels: 4
+  metamorphicFillBaseName: fill-
+  metamorphicChangeColor: false
   metabolisms:
   Drink:
     effects:

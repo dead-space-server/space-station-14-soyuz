@@ -20,10 +20,10 @@ public sealed partial class TRayScannerCartridgeComponent : Component;
 
 public sealed partial class EngineeringCartridgeSystem : EntitySystem
 {
-    [Dependency] private readonly CartridgeLoaderSystem _loader = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly TrayScannerSystem _scanner = default!;
+    [Dependency] private CartridgeLoaderSystem _loader = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private TrayScannerSystem _scanner = default!;
 
     public override void Initialize()
     {

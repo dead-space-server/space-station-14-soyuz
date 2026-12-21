@@ -12,3 +12,22 @@
   metamorphicMaxFillLevels: 5
   metamorphicFillBaseName: fill-
   metamorphicChangeColor: false
+
+# Ягермейстер
+- type: reagent
+  id: Jagermeister
+  name: reagent-name-jager
+  parent: BaseAlcohol
+  desc: reagent-desc-jager
+  physicalDesc: reagent-physical-desc-jager
+  flavor: morby
+  color: "#9C180C"
+  # metamorphicSprite: # Пока нету
+  #   sprite: _DeadSpace/_Soyuz/Objects/Consumable/Drinks/morby.rsi
+  #   state: icon_empty
+  metabolisms:
+  Drink:
+    effects:
+    - !type:AdjustReagent
+      reagent: Ethanol
+      amount: 0.5

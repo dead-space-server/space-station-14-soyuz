@@ -15,7 +15,7 @@ grids:
 orphans: []
 nullspace: []
 tilemap:
-  41: Spaceп
+  41: Space
   43: FloorAsteroidSand
   75: FloorAsteroidSandDug
   74: FloorAsteroidSandUnvariantized

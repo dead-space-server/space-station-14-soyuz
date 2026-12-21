@@ -34,3 +34,23 @@
   completetime: 0
   materials:
     RawUranium: 100
+
+# The industrial processor uses 75% of each amount. 400 costs one ore (300 units).
+- type: latheRecipe
+  id: SheetBeryllium1
+  result: SheetBeryllium1
+  completetime: 0
+  materials:
+    RawQuartz: 400
+    RawSilver: 400
+    RawGold: 400
+
+- type: latheRecipe
+  id: SheetComposite1
+  result: SheetComposite1
+  completetime: 0
+  materials:
+    RawIron: 400
+    RawPlasma: 400
+    Coal: 400
+    RawTungsten: 400

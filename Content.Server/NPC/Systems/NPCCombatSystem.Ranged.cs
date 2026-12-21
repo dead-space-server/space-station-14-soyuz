@@ -16,8 +16,8 @@ namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCCombatSystem
 {
-    [Dependency] private readonly SharedCombatModeSystem _combat = default!;
-    [Dependency] private readonly RotateToFaceSystem _rotate = default!;
+    [Dependency] private SharedCombatModeSystem _combat = default!;
+    [Dependency] private RotateToFaceSystem _rotate = default!;
 
     private EntityQuery<CombatModeComponent> _combatQuery;
     private EntityQuery<NPCSteeringComponent> _steeringQuery;
@@ -175,6 +175,20 @@ public sealed partial class NPCCombatSystem
 
             comp.ShootAccumulator += frameTime;
 
+            // DS14-Soyuz-start: remember partial aim only for the current militia target and weapon.
+            if (TryComp<MilitiaOperationActorComponent>(uid, out var actor) &&
+                actor.RecentRangedAim.Target == comp.Target && actor.RecentRangedAim.Weapon == gun.Owner)
+            {
+                var now = _timing.CurTime;
+                ref var memory = ref actor.RecentRangedAim;
+                if (!oldInLos && memory.Until > now)
+                    comp.ShootAccumulator += memory.Elapsed;
+
+                memory.Elapsed = MathF.Min(comp.ShootAccumulator, MilitiaOperationSystem.MaximumRememberedAim);
+                memory.Until = now + MilitiaOperationSystem.RecentContactDuration;
+            }
+            // DS14-Soyuz-end
+
             if (comp.ShootAccumulator < comp.ShootDelay)
             {
                 continue;
@@ -182,7 +196,7 @@ public sealed partial class NPCCombatSystem
 
             // DS14-Soyuz-start
             var targetSpot = GetRangedTargetSpot(gun, targetPos, targetBody.LinearVelocity, distance);
-            if (targetSpot != targetPos && TryComp<MilitiaOperationActorComponent>(uid, out var actor) &&
+            if (targetSpot != targetPos && actor != null &&
                 AimDirectlyAtErraticTarget(actor, comp.Target, targetXform.Coordinates))
                 targetSpot = targetPos;
             // DS14-Soyuz-end
@@ -209,7 +223,7 @@ public sealed partial class NPCCombatSystem
 
             EntityCoordinates targetCordinates;
 
-            if (_mapManager.TryFindGridAt(xform.MapID, targetSpot, out var gridUid, out var mapGrid))
+            if (_map.TryFindGridAt(xform.MapID, targetSpot, out var gridUid, out var mapGrid))
             {
                 targetCordinates = new EntityCoordinates(gridUid, _map.WorldToLocal(gridUid, mapGrid, targetSpot));
             }

@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Created by pered6664 (discord) by Space Station 14 Союз-1",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "armor"
+    },
+    {
+      "name": "brain-unload"
+    },
+    {
+      "name": "breathing-reservoir"
+    },
+    {
+      "name": "cool-blood"
+    },
+    {
+      "name": "cortex-processor"
+    },
+    {
+      "name": "ferromagnetic-fingers"
+    },
+    {
+      "name": "headset"
+    },
+    {
+      "name": "hemostat"
+    },
+    {
+      "name": "jump-drives"
+    },
+    {
+      "name": "legs-military"
+    },
+    {
+      "name": "magnetic-soles"
+    },
+    {
+      "name": "metabolism-25"
+    },
+    {
+      "name": "metabolism-50"
+    },
+    {
+      "name": "metabolizer-capacity"
+    },
+    {
+      "name": "neuroboost"
+    },
+    {
+      "name": "night-vision"
+    },
+    {
+      "name": "pain-suppressor"
+    },
+    {
+      "name": "reflex-booster"
+    },
+    {
+      "name": "regenerator"
+    },
+    {
+      "name": "servodrives"
+    },
+    {
+      "name": "silent-steps"
+    },
+    {
+      "name": "skeleton-frame"
+    },
+    {
+      "name": "spare-armor"
+    },
+    {
+      "name": "spare-biohazard"
+    },
+    {
+      "name": "spare-chip"
+    },
+    {
+      "name": "spare-goggles"
+    },
+    {
+      "name": "spare-iv"
+    },
+    {
+      "name": "spare-leg"
+    },
+    {
+      "name": "spare-module"
+    },
+    {
+      "name": "spare-organ"
+    },
+    {
+      "name": "spare-screen"
+    },
+    {
+      "name": "spare-syringe"
+    },
+    {
+      "name": "synthetic-blood"
+    },
+    {
+      "name": "thermal-insulation"
+    },
+    {
+      "name": "toughness"
+    },
+    {
+      "name": "toxin-filter"
+    },
+    {
+      "name": "unbendable-frame"
+    }
+  ]
+}

@@ -14,11 +14,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.DeadSpace._Soyuz.PublicMarket;
 
-public sealed class PublicMarketMenu : FancyWindow
+public sealed partial class PublicMarketMenu : FancyWindow
 {
-    [Dependency] private readonly IPrototypeManager _prototype = null!;
-    [Dependency] private readonly IEntitySystemManager _sysMan = null!;
-    [Dependency] private readonly IPlayerManager _player = null!;
+    [Dependency] private IPrototypeManager _prototype = null!;
+    [Dependency] private IEntitySystemManager _sysMan = null!;
+    [Dependency] private IPlayerManager _player = null!;
 
     private readonly SpriteSystem _spriteSystem;
     private readonly Button _marketTab;

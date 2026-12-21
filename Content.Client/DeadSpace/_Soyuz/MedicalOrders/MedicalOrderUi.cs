@@ -7,6 +7,7 @@ using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.DeadSpace._Soyuz.MedicalOrders;
+using Content.Shared.DeadSpace.Body.Limbs;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
@@ -58,8 +59,8 @@ public sealed class MedicalOrderBoundUserInterface : BoundUserInterface
 
 public sealed partial class MedicalOrderWindow : FancyWindow
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private readonly Label _header;
     private readonly Label _heading;
@@ -554,6 +555,7 @@ public sealed partial class MedicalOrderWindow : FancyWindow
 
     private static bool SameOrder(MedicalOrderView? a, MedicalOrderView? b)
         => ReferenceEquals(a, b) || a != null && b != null &&
+            a.InjuredLimb == b.InjuredLimb && a.Injuries == b.Injuries &&
             (a.RuntimeId, a.Title, a.MaximumScore, a.CurrentScore, a.Difficulty, a.ReputationReward, a.TimeLimit, a.Deadline) ==
             (b.RuntimeId, b.Title, b.MaximumScore, b.CurrentScore, b.Difficulty, b.ReputationReward, b.TimeLimit, b.Deadline) &&
             SameLines(a.Lines, b.Lines);
@@ -597,6 +599,30 @@ public sealed partial class MedicalOrderWindow : FancyWindow
         return label;
     }
 
+    private void AddLimbReport(BoxContainer content, MedicalOrderView order)
+    {
+        if (order.InjuredLimb is not { } zone || !LimbDollLayout.TryPart(zone, out var part))
+            return;
+
+        var injuries = new List<string>();
+        void Add(MedicalLimbInjury injury, string key)
+        {
+            if ((order.Injuries & injury) != 0)
+                injuries.Add(Loc.GetString(key));
+        }
+
+        Add(MedicalLimbInjury.Missing, "medical-orders-limb-missing");
+        Add(MedicalLimbInjury.Atrophy, "medical-orders-limb-atrophy");
+        Add(MedicalLimbInjury.Bleeding, "medical-orders-limb-bleeding");
+        Add(MedicalLimbInjury.Fracture, "medical-orders-limb-fracture");
+        Add(MedicalLimbInjury.Crack, "medical-orders-limb-crack");
+        Add(MedicalLimbInjury.Fragment, "medical-orders-limb-fragment");
+        Add(MedicalLimbInjury.Wound, "medical-orders-limb-wound");
+        var status = injuries.Count == 0 ? Loc.GetString("medical-orders-limb-treated") : string.Join(", ", injuries);
+        content.AddChild(WrappedText(Loc.GetString("medical-orders-limb-report",
+            ("limb", Loc.GetString(part.Short)), ("status", status))));
+    }
+
     private BoxContainer OrderCard(BoxContainer parent, MedicalOrderView order, MedicalOrderMachineKind kind)
     {
         var panel = new PanelContainer
@@ -619,6 +645,7 @@ public sealed partial class MedicalOrderWindow : FancyWindow
         heading.AddChild(title);
         content.AddChild(heading);
         content.AddChild(Info(OrderTitle(order)));
+        AddLimbReport(content, order);
         foreach (var line in order.Lines)
         {
             content.AddChild(WrappedText(LineText(line, kind)));

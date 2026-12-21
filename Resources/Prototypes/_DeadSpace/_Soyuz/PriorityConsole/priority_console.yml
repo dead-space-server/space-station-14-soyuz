@@ -1,0 +1,48 @@
+- type: entity
+  parent: BaseComputerAiAccess
+  id: SoyuzPriorityConsole
+  name: staffing priority console
+  description: A personnel terminal with a gold double chevron on the casing.
+  components:
+  - type: PriorityConsole
+  - type: ActivatableUI
+    key: enum.PriorityConsoleUiKey.Key
+  - type: ActivatableUIRequiresAccess
+  - type: AccessReader
+    access: [["HeadOfPersonnel"]]
+  - type: UserInterface
+    interfaces:
+      enum.PriorityConsoleUiKey.Key:
+        type: PriorityConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: SoyuzPriorityConsoleCircuitboard
+  - type: Sprite
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: id
+    - map: ["computerLayerKeys"]
+      state: id_key
+    - map: ["enum.WiresVisualLayers.MaintenancePanel"]
+      visible: false
+      state: generic_panel_open
+  - type: PointLight
+    radius: 1.5
+    energy: 4
+    color: "#3c5eb5"
+
+- type: entity
+  parent: [BaseComputerCircuitboard, BaseCommandContraband]
+  id: SoyuzPriorityConsoleCircuitboard
+  name: staffing priority console board
+  description: A command circuit board marked with two gold chevrons.
+  components:
+  - type: Sprite
+    state: cpu_command
+  - type: ComputerBoard
+    prototype: SoyuzPriorityConsole

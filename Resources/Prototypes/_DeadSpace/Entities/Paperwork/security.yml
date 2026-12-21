@@ -3,42 +3,42 @@
   category: NTSecurity
   name: paperwork-form-title-security-0
   text: "/Paperwork/default.xml"
-  paperPrototype: PaperPrintedUSSPSecurity
+  paperPrototype: PaperPrintedUSSPSecurity # DS14-Soyuz
 
 - type: paperworkForm
   id: Security1
   category: NTSecurity
   name: paperwork-form-title-security-1
   text: "/Paperwork/Security/1.xml"
-  paperPrototype: PaperPrintedUSSPSecurity
+  paperPrototype: PaperPrintedUSSPSecurity # DS14-Soyuz
 
 - type: paperworkForm
   id: Security2
   category: NTSecurity
   name: paperwork-form-title-security-2
   text: "/Paperwork/Security/2.xml"
-  paperPrototype: PaperPrintedUSSPSecurity
+  paperPrototype: PaperPrintedUSSPSecurity # DS14-Soyuz
 
 - type: paperworkForm
   id: Security4
   category: NTSecurity
   name: paperwork-form-title-security-4
   text: "/Paperwork/Security/4.xml"
-  paperPrototype: PaperPrintedUSSPSecurity
+  paperPrototype: PaperPrintedUSSPSecurity # DS14-Soyuz
 
 - type: paperworkForm
   id: Security5
   category: NTSecurity
   name: paperwork-form-title-security-5
   text: "/Paperwork/Security/5.xml"
-  paperPrototype: PaperPrintedUSSPSecurity
+  paperPrototype: PaperPrintedUSSPSecurity # DS14-Soyuz
 
 - type: paperworkForm
   id: Security6
   category: NTSecurity
   name: paperwork-form-title-security-6
   text: "/Paperwork/Security/6.xml"
-  paperPrototype: PaperPrintedUSSPSecurity
+  paperPrototype: PaperPrintedUSSPSecurity # DS14-Soyuz
 
 - type: paperworkForm
   id: Security7

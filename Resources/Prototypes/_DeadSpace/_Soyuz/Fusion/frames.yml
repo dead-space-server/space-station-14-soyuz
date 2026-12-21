@@ -1,0 +1,588 @@
+- type: construction
+  id: SoyuzFusionChamberFrame
+  graph: SoyuzFusionChamberFrame
+  startNode: start
+  targetNode: machine
+  category: construction-category-machines
+  placementMode: SnapgridCenter
+  canRotate: true
+  conditions:
+  - !type:FusionPlacement
+    kind: Chamber
+
+- type: entity
+  parent: UnfinishedMachineFrame
+  id: SoyuzFusionChamberFrameEmpty
+  name: reactor frame
+  description: A wide tungsten frame with diagonal braces and a square mounting plate in the centre.
+  suffix: Unwired
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+  - type: FusionStructure
+    kind: Chamber
+    frame: true
+  - type: Clickable
+    bounds:
+      all: "-2.46,-2.46,2.46,2.46"
+  - type: Anchorable
+    flags: Anchorable
+  - type: Construction
+    graph: SoyuzFusionChamberFrame
+    node: missingWires
+    defaultTarget: machine
+    containers: [machine_board, machine_parts]
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/core.rsi
+    state: frame
+    noRot: false
+    snapCardinals: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-2.46,-2.46,2.46,2.46"
+        hard: true
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+
+- type: entity
+  parent: SoyuzFusionChamberFrameEmpty
+  id: SoyuzFusionChamberFrame
+  name: reactor frame
+  description: Wiring harnesses run along the tungsten frame to its central mounting plate.
+  suffix: Wired
+  components:
+  - type: MachineFrame
+  - type: Construction
+    graph: SoyuzFusionChamberFrame
+    node: machineFrame
+    defaultTarget: machine
+    containers: [machine_board, machine_parts]
+  - type: Sprite
+    state: wired
+
+- type: constructionGraph
+  id: SoyuzFusionChamberFrame
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity
+    edges:
+    - to: missingWires
+      steps:
+      - material: SheetTungsten
+        amount: 15
+        doAfter: 2.5
+  - node: missingWires
+    entity: SoyuzFusionChamberFrameEmpty
+    edges:
+    - to: machineFrame
+      conditions:
+      - !type:EntityAnchored
+      steps:
+      - material: Cable
+        amount: 1
+    - to: start
+      steps:
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetTungsten1
+        amount: 15
+  - node: machineFrame
+    entity: SoyuzFusionChamberFrame
+    actions:
+    - !type:MachineFrameRegenerateProgress
+    edges:
+    - to: machine
+      conditions:
+      - !type:EntityAnchored
+      - !type:MachineFrameComplete
+        boardHint: fusion-frame-board-chamber
+        guideIconBoard:
+          sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+          state: core
+        guideIconParts:
+          sprite: Objects/Misc/stock_parts.rsi
+          state: scan_module
+      - !type:FusionFrameReady
+      steps:
+      - tool: Screwing
+        doAfter: 0.5
+    - to: machineFrame
+      conditions:
+      - !type:ContainerNotEmpty
+        container: machine_board
+      steps:
+      - tool: Prying
+        doAfter: 2
+        completed:
+        - !type:EmptyAllContainers
+        - !type:MachineFrameRegenerateProgress
+    - to: missingWires
+      conditions:
+      - !type:ContainerEmpty
+        container: machine_board
+        examineText: construction-condition-machine-container-empty
+      steps:
+      - tool: Cutting
+      completed:
+      - !type:SpawnPrototype
+        prototype: CableApcStack1
+  - node: machine
+    entity: !type:BoardNodeEntity { container: machine_board }
+    edges:
+    - to: machineFrame
+      conditions:
+      - !type:EntityAnchored
+      - !type:WirePanel
+      steps:
+      - tool: Prying
+        doAfter: 2
+      completed:
+      - !type:RaiseEvent
+        event: !type:MachineDeconstructedEvent
+        broadcast: false
+
+- type: construction
+  id: SoyuzNeutronConverterFrame
+  graph: SoyuzNeutronConverterFrame
+  startNode: start
+  targetNode: machine
+  category: construction-category-machines
+  placementMode: SnapgridCenter
+  canRotate: true
+  conditions:
+  - !type:FusionPlacement
+    kind: Converter
+
+- type: entity
+  parent: UnfinishedMachineFrame
+  id: SoyuzNeutronConverterFrameEmpty
+  name: neutron converter frame
+  description: Copper contacts line one side of the tungsten frame.
+  suffix: Unwired
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+  - type: FusionStructure
+    kind: Converter
+    frame: true
+  - type: Clickable
+    bounds:
+      north: "-1.46,-0.46,1.46,0.46"
+      south: "-1.46,-0.46,1.46,0.46"
+      east: "-0.46,-1.46,0.46,1.46"
+      west: "-0.46,-1.46,0.46,1.46"
+  - type: Anchorable
+    flags: Anchorable
+  - type: Construction
+    graph: SoyuzNeutronConverterFrame
+    node: missingWires
+    defaultTarget: machine
+    containers: [machine_board, machine_parts]
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/converter.rsi
+    state: frame
+    noRot: false
+    snapCardinals: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.46,-0.46,1.46,0.46"
+        hard: true
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+
+- type: entity
+  parent: SoyuzNeutronConverterFrameEmpty
+  id: SoyuzNeutronConverterFrame
+  name: neutron converter frame
+  description: Red and blue wires run neatly above a row of copper contacts.
+  suffix: Wired
+  components:
+  - type: MachineFrame
+  - type: Construction
+    graph: SoyuzNeutronConverterFrame
+    node: machineFrame
+    defaultTarget: machine
+    containers: [machine_board, machine_parts]
+  - type: Sprite
+    state: wired
+
+- type: constructionGraph
+  id: SoyuzNeutronConverterFrame
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity
+    edges:
+    - to: missingWires
+      steps:
+      - material: SheetTungsten
+        amount: 5
+        doAfter: 2.5
+  - node: missingWires
+    entity: SoyuzNeutronConverterFrameEmpty
+    edges:
+    - to: machineFrame
+      conditions:
+      - !type:EntityAnchored
+      steps:
+      - material: Cable
+        amount: 1
+    - to: start
+      steps:
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetTungsten1
+        amount: 5
+  - node: machineFrame
+    entity: SoyuzNeutronConverterFrame
+    actions:
+    - !type:MachineFrameRegenerateProgress
+    edges:
+    - to: machine
+      conditions:
+      - !type:EntityAnchored
+      - !type:MachineFrameComplete
+        boardHint: fusion-frame-board-converter
+        guideIconBoard:
+          sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+          state: converter
+        guideIconParts:
+          sprite: Objects/Misc/stock_parts.rsi
+          state: scan_module
+      - !type:FusionFrameReady
+      steps:
+      - tool: Screwing
+        doAfter: 0.5
+    - to: machineFrame
+      conditions:
+      - !type:ContainerNotEmpty
+        container: machine_board
+      steps:
+      - tool: Prying
+        doAfter: 2
+        completed:
+        - !type:EmptyAllContainers
+        - !type:MachineFrameRegenerateProgress
+    - to: missingWires
+      conditions:
+      - !type:ContainerEmpty
+        container: machine_board
+        examineText: construction-condition-machine-container-empty
+      steps:
+      - tool: Cutting
+      completed:
+      - !type:SpawnPrototype
+        prototype: CableApcStack1
+  - node: machine
+    entity: !type:BoardNodeEntity { container: machine_board }
+    edges:
+    - to: machineFrame
+      conditions:
+      - !type:EntityAnchored
+      - !type:WirePanel
+      steps:
+      - tool: Prying
+        doAfter: 2
+      completed:
+      - !type:RaiseEvent
+        event: !type:MachineDeconstructedEvent
+        broadcast: false
+
+- type: construction
+  id: SoyuzIsotopeSeparatorFrame
+  graph: SoyuzIsotopeSeparatorFrame
+  startNode: start
+  targetNode: machine
+  category: construction-category-machines
+  placementMode: SnapgridCenter
+  canRotate: true
+  conditions:
+  - !type:FusionPlacement
+    kind: Separator
+
+- type: entity
+  parent: UnfinishedMachineFrame
+  id: SoyuzIsotopeSeparatorFrameEmpty
+  name: isotope separator frame
+  description: An elongated frame with paired braces on either side of the central bay.
+  suffix: Unwired
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+  - type: FusionStructure
+    kind: Separator
+    frame: true
+  - type: Clickable
+    bounds:
+      north: "-1.46,-0.46,1.46,0.46"
+      south: "-1.46,-0.46,1.46,0.46"
+      east: "-0.46,-1.46,0.46,1.46"
+      west: "-0.46,-1.46,0.46,1.46"
+  - type: Anchorable
+    flags: Anchorable
+  - type: Construction
+    graph: SoyuzIsotopeSeparatorFrame
+    node: missingWires
+    defaultTarget: machine
+    containers: [machine_board, machine_parts]
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/separator.rsi
+    state: frame
+    noRot: false
+    snapCardinals: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.46,-0.46,1.46,0.46"
+        hard: true
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+
+- type: entity
+  parent: SoyuzIsotopeSeparatorFrameEmpty
+  id: SoyuzIsotopeSeparatorFrame
+  name: isotope separator frame
+  description: Wires follow the crossbars to a slatted cover in the middle of the frame.
+  suffix: Wired
+  components:
+  - type: MachineFrame
+  - type: Construction
+    graph: SoyuzIsotopeSeparatorFrame
+    node: machineFrame
+    defaultTarget: machine
+    containers: [machine_board, machine_parts]
+  - type: Sprite
+    state: wired
+
+- type: constructionGraph
+  id: SoyuzIsotopeSeparatorFrame
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity
+    edges:
+    - to: missingWires
+      steps:
+      - material: SheetTungsten
+        amount: 5
+        doAfter: 2.5
+  - node: missingWires
+    entity: SoyuzIsotopeSeparatorFrameEmpty
+    edges:
+    - to: machineFrame
+      conditions:
+      - !type:EntityAnchored
+      steps:
+      - material: Cable
+        amount: 1
+    - to: start
+      steps:
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetTungsten1
+        amount: 5
+  - node: machineFrame
+    entity: SoyuzIsotopeSeparatorFrame
+    actions:
+    - !type:MachineFrameRegenerateProgress
+    edges:
+    - to: machine
+      conditions:
+      - !type:EntityAnchored
+      - !type:MachineFrameComplete
+        boardHint: fusion-frame-board-separator
+        guideIconBoard:
+          sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+          state: separator
+        guideIconParts:
+          sprite: Objects/Misc/stock_parts.rsi
+          state: scan_module
+      - !type:FusionFrameReady
+      steps:
+      - tool: Screwing
+        doAfter: 0.5
+    - to: machineFrame
+      conditions:
+      - !type:ContainerNotEmpty
+        container: machine_board
+      steps:
+      - tool: Prying
+        doAfter: 2
+        completed:
+        - !type:EmptyAllContainers
+        - !type:MachineFrameRegenerateProgress
+    - to: missingWires
+      conditions:
+      - !type:ContainerEmpty
+        container: machine_board
+        examineText: construction-condition-machine-container-empty
+      steps:
+      - tool: Cutting
+      completed:
+      - !type:SpawnPrototype
+        prototype: CableApcStack1
+  - node: machine
+    entity: !type:BoardNodeEntity { container: machine_board }
+    edges:
+    - to: machineFrame
+      conditions:
+      - !type:EntityAnchored
+      - !type:WirePanel
+      steps:
+      - tool: Prying
+        doAfter: 2
+      completed:
+      - !type:RaiseEvent
+        event: !type:MachineDeconstructedEvent
+        broadcast: false
+
+- type: construction
+  id: SoyuzFusionConsoleFrame
+  graph: SoyuzFusionConsoleFrame
+  startNode: start
+  targetNode: machine
+  category: construction-category-machines
+  placementMode: SnapgridCenter
+  canRotate: true
+  conditions:
+  - !type:FusionPlacement
+    kind: Console
+
+- type: entity
+  parent: UnfinishedMachineFrame
+  id: SoyuzFusionConsoleFrameEmpty
+  name: fusion console frame
+  description: A small tungsten stand with an empty bay beneath the front panel.
+  suffix: Unwired
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+  - type: FusionStructure
+    kind: Console
+    frame: true
+  - type: Construction
+    graph: SoyuzFusionConsoleFrame
+    node: missingWires
+    defaultTarget: machine
+    containers: [machine_board, machine_parts]
+
+- type: entity
+  parent: MachineFrame
+  id: SoyuzFusionConsoleFrame
+  name: fusion console frame
+  description: A bundle of coloured wires peeks out from beneath the front panel.
+  suffix: Wired
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+  - type: FusionStructure
+    kind: Console
+    frame: true
+  - type: Construction
+    graph: SoyuzFusionConsoleFrame
+    node: machineFrame
+    defaultTarget: machine
+    containers: [machine_board, machine_parts]
+
+- type: constructionGraph
+  id: SoyuzFusionConsoleFrame
+  start: start
+  graph:
+  - node: start
+    actions:
+    - !type:DeleteEntity
+    edges:
+    - to: missingWires
+      steps:
+      - material: SheetTungsten
+        amount: 5
+        doAfter: 2.5
+  - node: missingWires
+    entity: SoyuzFusionConsoleFrameEmpty
+    edges:
+    - to: machineFrame
+      conditions:
+      - !type:EntityAnchored
+      steps:
+      - material: Cable
+        amount: 1
+    - to: start
+      steps:
+      - tool: Screwing
+        doAfter: 2
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetTungsten1
+        amount: 5
+  - node: machineFrame
+    entity: SoyuzFusionConsoleFrame
+    actions:
+    - !type:MachineFrameRegenerateProgress
+    edges:
+    - to: machine
+      conditions:
+      - !type:EntityAnchored
+      - !type:MachineFrameComplete
+        boardHint: fusion-frame-board-console
+        guideIconBoard:
+          sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+          state: console
+        guideIconParts:
+          sprite: Objects/Misc/stock_parts.rsi
+          state: scan_module
+      - !type:FusionFrameReady
+      steps:
+      - tool: Screwing
+        doAfter: 0.5
+    - to: machineFrame
+      conditions:
+      - !type:ContainerNotEmpty
+        container: machine_board
+      steps:
+      - tool: Prying
+        doAfter: 2
+        completed:
+        - !type:EmptyAllContainers
+        - !type:MachineFrameRegenerateProgress
+    - to: missingWires
+      conditions:
+      - !type:ContainerEmpty
+        container: machine_board
+        examineText: construction-condition-machine-container-empty
+      steps:
+      - tool: Cutting
+      completed:
+      - !type:SpawnPrototype
+        prototype: CableApcStack1
+  - node: machine
+    entity: !type:BoardNodeEntity { container: machine_board }
+    edges:
+    - to: machineFrame
+      conditions:
+      - !type:EntityAnchored
+      - !type:WirePanel
+      steps:
+      - tool: Prying
+        doAfter: 2
+      completed:
+      - !type:RaiseEvent
+        event: !type:MachineDeconstructedEvent
+        broadcast: false

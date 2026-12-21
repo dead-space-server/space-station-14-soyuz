@@ -96,8 +96,10 @@ ent-LockerClown = шкаф клоуна
     .desc = { ent-LockerBaseSecure.desc }
 ent-LockerMime = шкаф мима
     .desc = { ent-LockerBaseSecure.desc }
-ent-LockerRepresentative = шкаф представителя NanoTrasen
+# DS14-Soyuz-start
+ent-LockerRepresentative = шкаф представителя ГенШтаба
     .desc = { ent-LockerBaseSecure.desc }
+# DS14-Soyuz-end
 ent-LockerBlueShield = шкаф оперативника КГБ
     .desc = { ent-LockerBaseSecure.desc }
 ent-LockerCoroner = шкаф патологоанатома

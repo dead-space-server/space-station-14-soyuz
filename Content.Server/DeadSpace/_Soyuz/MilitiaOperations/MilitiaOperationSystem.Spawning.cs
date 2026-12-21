@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using System.Numerics;
@@ -22,13 +22,13 @@ public sealed partial class MilitiaOperationSystem
     private const float MinimumSpawnDistance = 150f;
     private const float MaximumSpawnDistance = 300f;
 
-    [Dependency] private readonly MapLoaderSystem _loader = default!;
-    [Dependency] private readonly SharedMapSystem _maps = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly HTNSystem _htn = default!;
+    [Dependency] private MapLoaderSystem _loader = default!;
+    [Dependency] private SharedMapSystem _maps = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private HTNSystem _htn = default!;
     private readonly HashSet<MapId> _preparationMaps = new();
+    private List<Entity<MapGridComponent>> _intersectingGrids = new();
 
     private bool TryPrepareOperation(Entity<MilitiaOperationStateComponent> controller, EntityUid console, MilitiaOperationConfigPrototype config,
         MilitiaOperationPrototype prototype, MilitiaPendingOperation offer, out MilitiaActiveOperation active)
@@ -69,7 +69,10 @@ public sealed partial class MilitiaOperationSystem
                 return false;
 
             var free = new List<Vector2i>();
-            var interior = FindInteriorTiles(gridUid, grid.Comp);
+            var interior = FindInteriorTiles(gridUid, grid.Comp, out var interiorDoorways);
+            var operationGrid = Comp<MilitiaOperationGridComponent>(gridUid);
+            operationGrid.InteriorTiles = interior;
+            operationGrid.InteriorDoorways = interiorDoorways;
             var tiles = _maps.GetAllTilesEnumerator(gridUid, grid.Comp);
             while (tiles.MoveNext(out var tileRef))
             {
@@ -120,6 +123,8 @@ public sealed partial class MilitiaOperationSystem
                 Points = offer.Points, Reputation = offer.Reputation, Cooldown = config.Cooldown,
             };
             prepared.Grids.Add(gridUid);
+            // Match the high-difficulty tier shown on the operation console.
+            var assaultRoster = new MilitiaAssaultRoster(prototype.MaximumCrew > 10 ? 4 : 2);
             var assigned = new Dictionary<string, int>();
             for (var i = 0; i < crewCount; i++)
             {
@@ -138,6 +143,8 @@ public sealed partial class MilitiaOperationSystem
                 if (!Comp<MilitiaOperationActorComponent>(enemy).EquipmentReady)
                     throw new InvalidOperationException($"Militia actor {enemy} was not equipped during initialization.");
                 var actor = Comp<MilitiaOperationActorComponent>(enemy);
+                _squadSpeech.Register(enemy, idOperation, i, actor);
+                actor.AssaultRoster = assaultRoster;
                 actor.DefensivePosition = TileCoordinates(gridUid, grid.Comp, free[i]);
                 actor.DefensiveRange = grid.Comp.LocalAABB.Size.Length() + 1f;
                 htn.Blackboard.SetValue("VisionRadius", MathF.Min(actor.DefensiveRange, 72f));
@@ -154,6 +161,9 @@ public sealed partial class MilitiaOperationSystem
             {
                 if (!Exists(enemy) || Terminating(enemy) || _mobs.IsDead(enemy))
                     return false;
+                if (random.NextDouble() < DeathLootCaseChance)
+                    Comp<MilitiaOperationActorComponent>(enemy).PendingDeathLootCase =
+                        random.NextDouble() < PremiumDeathLootCaseChance ? PremiumDeathLootCase : DeathLootCase;
             }
 
             var xform = Transform(gridUid);
@@ -207,9 +217,9 @@ public sealed partial class MilitiaOperationSystem
     {
         try
         {
-            if (_mapManager.MapExists(map))
+            if (_maps.MapExists(map))
             {
-                if (_repair.TryFindPlayerInRepairEntity(_mapManager.GetMapEntityId(map), out _))
+                if (_repair.TryFindPlayerInRepairEntity(_maps.GetMapOrInvalid(map), out _))
                     return;
                 _maps.DeleteMap(map);
             }
@@ -221,9 +231,10 @@ public sealed partial class MilitiaOperationSystem
     private bool HasFloor(EntityUid uid, MapGridComponent grid, Vector2i indices)
         => _maps.TryGetTileRef(uid, grid, indices, out var tile) && !tile.Tile.IsEmpty && !_turf.IsSpace(tile.Tile);
 
-    private HashSet<Vector2i> FindInteriorTiles(EntityUid gridUid, MapGridComponent grid)
+    private HashSet<Vector2i> FindInteriorTiles(EntityUid gridUid, MapGridComponent grid, out HashSet<Vector2i> interiorDoorways)
     {
         var floors = new HashSet<Vector2i>();
+        var doorways = new HashSet<Vector2i>();
         var barriers = new Dictionary<Vector2i, AtmosDirection>();
         var tiles = _maps.GetAllTilesEnumerator(gridUid, grid);
         while (tiles.MoveNext(out var tileRef))
@@ -237,7 +248,10 @@ public sealed partial class MilitiaOperationSystem
             while (entities.MoveNext(out var entity))
             {
                 if (HasComp<DoorComponent>(entity))
+                {
                     blocked |= AtmosDirection.All;
+                    doorways.Add(tile.GridIndices);
+                }
                 else if (TryComp<AirtightComponent>(entity, out var airtight) && airtight.AirBlocked)
                     blocked |= airtight.AirBlockedDirection;
             }
@@ -276,6 +290,14 @@ public sealed partial class MilitiaOperationSystem
             }
             if (enclosed)
                 interior.UnionWith(room);
+        }
+        interiorDoorways = new HashSet<Vector2i>();
+        foreach (var door in doorways)
+        {
+            if (floors.Contains(door) &&
+                (interior.Contains(door + new Vector2i(1, 0)) && interior.Contains(door - new Vector2i(1, 0)) ||
+                 interior.Contains(door + new Vector2i(0, 1)) && interior.Contains(door - new Vector2i(0, 1))))
+                interiorDoorways.Add(door);
         }
         return interior;
     }
@@ -325,7 +347,9 @@ public sealed partial class MilitiaOperationSystem
             if (nearest is < MinimumSpawnDistance or > MaximumSpawnDistance)
                 continue;
             var footprint = new Box2Rotated(localBounds.Enlarged(8f).Translated(candidate), candidateRotation, candidate);
-            if (_mapManager.FindGridsIntersecting(map, footprint).Any())
+            _intersectingGrids.Clear();
+            _maps.FindGridsIntersecting(map, footprint, ref _intersectingGrids);
+            if (_intersectingGrids.Count > 0)
                 continue;
             position = candidate;
             rotation = candidateRotation;

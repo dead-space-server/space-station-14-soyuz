@@ -4,6 +4,7 @@ using System.Linq;
 using Content.Shared.Damage.Components;
 using Content.Shared.DeadSpace._Soyuz.MedicalOrders;
 using Content.Shared.FixedPoint;
+using Content.Shared.Storage.Components;
 
 namespace Content.Server.DeadSpace._Soyuz.MedicalOrders;
 
@@ -175,10 +176,22 @@ public sealed partial class MedicalOrderSystem
         var active = GetActiveSpecial(sender, actor, state, config, runtimeId);
         if (active == null)
             return;
-        var error = "medical-orders-error-no-patient";
-        var patient = active.Patients.FirstOrDefault(p => !p.Submitted && p.Active is { } issued &&
-            CanSubmitPatient(station, sender, issued, config, out error, runtimeId));
+        if (!TryComp<EntityStorageComponent>(sender, out var storage) || storage.Open ||
+            storage.Contents is not { ContainedEntities.Count: 1 } contents)
+        {
+            Reject(sender, actor, "medical-orders-error-no-patient");
+            return;
+        }
+
+        // Validate only the occupant. A different patient's error must not overwrite this diagnosis.
+        var occupant = contents.ContainedEntities[0];
+        var patient = active.Patients.FirstOrDefault(p => !p.Submitted && p.Active?.Patient == occupant);
         if (patient?.Active is not { } body)
+        {
+            Reject(sender, actor, "medical-orders-error-wrong-patient");
+            return;
+        }
+        if (!CanSubmitPatient(station, sender, body, config, out var error, runtimeId))
         {
             Reject(sender, actor, error);
             return;

@@ -14,6 +14,11 @@ namespace Content.Server.Construction.Conditions
     [DataDefinition]
     public sealed partial class MachineFrameComplete : IGraphCondition
     {
+        // DS14-Soyuz-start
+        [DataField]
+        public string? BoardHint { get; private set; }
+        // DS14-Soyuz-end
+
         [DataField("guideIconBoard")]
         public SpriteSpecifier? GuideIconBoard { get; private set; }
 
@@ -42,7 +47,7 @@ namespace Content.Server.Construction.Conditions
 
             if (!machineFrame.HasBoard)
             {
-                args.PushMarkup(Loc.GetString("construction-condition-machine-frame-insert-circuit-board-message"));
+                args.PushMarkup(Loc.GetString(BoardHint ?? "construction-condition-machine-frame-insert-circuit-board-message")); // DS14-Soyuz
                 return true;
             }
 
@@ -99,7 +104,7 @@ namespace Content.Server.Construction.Conditions
         {
             yield return new ConstructionGuideEntry()
             {
-                Localization = "construction-step-condition-machine-frame-board",
+                Localization = BoardHint ?? "construction-step-condition-machine-frame-board", // DS14-Soyuz
                 Icon = GuideIconBoard,
                 EntryNumber = 0, // Set this to anything so the guide generation takes this as a numbered step.
             };

@@ -2650,3 +2650,10 @@ Entries:
   changes:
   - type: Fix
     message: Отображение процента гниения и температуры в криокапсуле.
+- id: 245
+  author: tigigik667
+  time: '2026-12-21T17:13:01.890148+00:00'
+  pr: 601
+  changes:
+  - type: Fix
+    message: Баги на аспиде

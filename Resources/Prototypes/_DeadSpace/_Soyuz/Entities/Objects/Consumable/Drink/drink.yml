@@ -28,6 +28,6 @@
         reagents:
         - ReagentId: Jagermeister
           Quantity: 30
-  - type: Icon
+  - type: Sprite
     sprite: /Textures/_DeadSpace/_Soyuz/Objects/Consumable/Drinks/jager.rsi
     state: icon

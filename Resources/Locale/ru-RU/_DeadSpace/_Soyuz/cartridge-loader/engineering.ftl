@@ -1,0 +1,11 @@
+ent-GasAnalyzerCartridge = картридж газоанализатора
+    .desc = Позволяет анализировать атмосферу и газовые смеси в оборудовании с помощью КПК.
+ent-TRayScannerCartridge = картридж Т-сканера
+    .desc = Позволяет обнаруживать трубы и кабели под полом с помощью КПК.
+gas-analyzer-cartridge-name = Газоанализатор
+gas-analyzer-cartridge-scan = Проверить атмосферу
+gas-analyzer-cartridge-hint = Чтобы проверить оборудование, оставьте программу открытой, возьмите КПК в руку и нажмите на объект.
+tray-scanner-cartridge-name = Т-сканер
+tray-scanner-cartridge-enable = Включить Т-сканер
+tray-scanner-cartridge-disable = Выключить Т-сканер
+tray-scanner-cartridge-hint = Носите КПК в руке или в слоте экипировки. Сканер работает и при закрытой программе.

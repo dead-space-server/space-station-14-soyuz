@@ -4,6 +4,8 @@ using Content.Server.NodeContainer.Nodes;
 using Content.Server.Popups;
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
+using Content.Server.DeadSpace._Soyuz.CartridgeLoader; // DS14-Soyuz
+using Content.Shared.CartridgeLoader; // DS14-Soyuz
 using Content.Shared.Interaction;
 using Content.Shared.NodeContainer;
 using JetBrains.Annotations;
@@ -62,6 +64,12 @@ public sealed partial class GasAnalyzerSystem : EntitySystem
     /// </summary>
     private void OnAfterInteract(Entity<GasAnalyzerComponent> entity, ref AfterInteractEvent args)
     {
+        // DS14-Soyuz-start
+        if (TryComp<CartridgeLoaderComponent>(entity.Owner, out var loader) &&
+            (args.Handled || !HasComp<GasAnalyzerCartridgeComponent>(loader.ActiveProgram)))
+            return;
+        // DS14-Soyuz-end
+
         var target = args.Target;
         if (target != null && !_interactionSystem.InRangeUnobstructed((args.User, null), (target.Value, null)))
         {

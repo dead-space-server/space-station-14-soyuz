@@ -51,6 +51,7 @@ public sealed partial class MilitiaEquipmentPrototype : IPrototype, IInheritingP
     [DataField, AlwaysPushInheritance] public Dictionary<string, List<EntProtoId>> Equipment = new();
     [DataField] public List<MilitiaProtectionSet> Protection = new();
     [DataField] public List<MilitiaWeaponSet> Weapons = new();
+    [DataField] public List<EntProtoId> BurstWeapons = new();
     [DataField] public EntProtoId? SecondaryWeapon;
     [DataField] public EntProtoId? SecondaryAmmo;
     [DataField, AlwaysPushInheritance] public Dictionary<EntProtoId, List<EntProtoId>> MagazineVariants = new();

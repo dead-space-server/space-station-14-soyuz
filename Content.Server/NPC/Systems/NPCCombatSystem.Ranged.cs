@@ -221,6 +221,13 @@ public sealed partial class NPCCombatSystem
             if (!Enabled || !_gun.CanShoot(gun))
                 continue;
 
+            // DS14-Soyuz-start
+            var burstActor = comp.HoldAutomaticTrigger && actor is { UsesFireBursts: true } && gun.Owner == actor.PrimaryWeapon
+                ? actor : null;
+            if (burstActor != null && !burstActor.FireBurst.CanFire(distance, _timing.CurTime))
+                continue;
+            // DS14-Soyuz-end
+
             EntityCoordinates targetCordinates;
 
             if (_map.TryFindGridAt(xform.MapID, targetSpot, out var gridUid, out var mapGrid))
@@ -234,7 +241,13 @@ public sealed partial class NPCCombatSystem
 
             comp.Status = CombatStatus.Normal;
 
-            _gun.AttemptShoot(uid, gun, targetCordinates, comp.Target, holdTrigger: comp.HoldAutomaticTrigger); // DS14-Soyuz
+            // DS14-Soyuz-start
+            var previousShots = gun.Comp.ShotCounter;
+            if (_gun.AttemptShoot(uid, gun, targetCordinates, comp.Target, holdTrigger: comp.HoldAutomaticTrigger) &&
+                burstActor != null &&
+                burstActor.FireBurst.RecordShots(distance, gun.Comp.ShotCounter - previousShots, _timing.CurTime, _random))
+                _gun.StopExecutionShooting(gun);
+            // DS14-Soyuz-end
         }
     }
 

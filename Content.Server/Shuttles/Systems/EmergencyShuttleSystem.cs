@@ -40,6 +40,7 @@ using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Robust.Shared.Audio;
+using SoyuzCCCCVars = Content.Shared.DeadSpace._Soyuz.CCCCVars.CCCCVars; // DS14-Soyuz
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -446,7 +447,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
     {
         // This is handled on map-init, so that centcomm has finished initializing by the time the StationPostInitEvent
         // gets raised
-        if (!_emergencyShuttleEnabled)
+        if (!_emergencyShuttleEnabled || !ConfigManager.GetCVar(SoyuzCCCCVars.SoyuzRoundstartGridsEnabled)) // DS14-Soyuz
             return;
 
         // Post mapinit? fancy
@@ -461,6 +462,11 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
 
     private void OnStationStartup(Entity<StationEmergencyShuttleComponent> ent, ref StationPostInitEvent args)
     {
+        // DS14-Soyuz-start
+        if (!ConfigManager.GetCVar(SoyuzCCCCVars.SoyuzRoundstartGridsEnabled))
+            return;
+        // DS14-Soyuz-end
+
         AddEmergencyShuttle((ent, ent));
     }
 
@@ -475,7 +481,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         if (EmergencyShuttleArrived)
             return;
 
-        if (!_emergencyShuttleEnabled)
+        if (!_emergencyShuttleEnabled || !ConfigManager.GetCVar(SoyuzCCCCVars.SoyuzRoundstartGridsEnabled) && GetShuttle() == null) // DS14-Soyuz
         {
             _roundEnd.EndRound();
             return;

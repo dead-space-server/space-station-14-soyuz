@@ -37,6 +37,7 @@ using Robust.Shared.Random;
 using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using SoyuzCCCCVars = Content.Shared.DeadSpace._Soyuz.CCCCVars.CCCCVars; // DS14-Soyuz
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -582,7 +583,7 @@ public sealed partial class ArrivalsSystem : EntitySystem
 
     private void OnRoundStarting(RoundStartingEvent ev)
     {
-        if (!Enabled)
+        if (!Enabled || !_cfgManager.GetCVar(SoyuzCCCCVars.SoyuzRoundstartGridsEnabled)) // DS14-Soyuz
             return;
 
         SetupArrivalsStation();
@@ -626,7 +627,7 @@ public sealed partial class ArrivalsSystem : EntitySystem
 
     private void OnStationPostInit(EntityUid uid, StationArrivalsComponent component, ref StationPostInitEvent args)
     {
-        if (!Enabled)
+        if (!Enabled || !_cfgManager.GetCVar(SoyuzCCCCVars.SoyuzRoundstartGridsEnabled)) // DS14-Soyuz
             return;
 
         // If it's a latespawn station then this will fail but that's okey.

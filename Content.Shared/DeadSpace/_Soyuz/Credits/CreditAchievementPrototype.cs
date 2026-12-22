@@ -16,7 +16,7 @@ public enum CreditAchievementStat : byte
     Records,
 }
 
-[Prototype]
+[Prototype("creditAchievement")]
 public sealed partial class CreditAchievementPrototype : IPrototype
 {
     [IdDataField]

@@ -33,8 +33,17 @@ public sealed partial class CreditProductPrototype : IPrototype
     [DataField]
     public string? Description;
 
-    [DataField(required: true)]
-    public CreditProductType ProductType;
+    /// <summary>
+    /// Тип товара. Принимает строку из YAML (Sound, Signature, OocColor и т.д.)
+    /// и парсит в enum без падения при несовпадении регистра.
+    /// </summary>
+    [DataField("type", required: true)]
+    public string ProductTypeRaw = "Badge";
+
+    public CreditProductType ProductType =>
+        Enum.TryParse<CreditProductType>(ProductTypeRaw, ignoreCase: true, out var result)
+            ? result
+            : CreditProductType.Badge;
 
     [DataField(required: true)]
     public int Price;

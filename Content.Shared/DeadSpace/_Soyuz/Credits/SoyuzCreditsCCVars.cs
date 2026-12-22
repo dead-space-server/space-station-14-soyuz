@@ -11,13 +11,6 @@ public sealed class SoyuzCreditsCCVars
     public static readonly CVarDef<string> ServerId =
         CVarDef.Create("soyuz.credits.server_id", "soyuz-1", CVar.SERVERONLY);
 
-    // ---------- Аварийная заморозка ----------
-
-    /// <summary>
-    /// Аварийная заморозка: пока true, блокируются покупки, любые выдачи и списания (команды, промокоды, награды,
-    /// автопродление, призы недели) и весь HTTP API (включая публичный). Включается одной командой: cvar soyuz.credits.frozen true.
-    /// Время игры при заморозке продолжает копиться, а отложенные награды выдаются после снятия заморозки.
-    /// </summary>
     public static readonly CVarDef<bool> Frozen =
         CVarDef.Create("soyuz.credits.frozen", false, CVar.SERVERONLY);
 
@@ -112,7 +105,7 @@ public sealed class SoyuzCreditsCCVars
     /// Задавайте длинный случайный токен и держите порт статуса за HTTPS-прокси или во внутренней сети.
     /// </summary>
     public static readonly CVarDef<string> ApiToken =
-        CVarDef.Create("soyuz.credits.soyuz_api_token", string.Empty, CVar.SERVERONLY | CVar.CONFIDENTIAL);
+        CVarDef.Create("soyuz.credits.api_token", string.Empty, CVar.SERVERONLY | CVar.CONFIDENTIAL);
 
     /// <summary>
     /// Сколько кредитов за сутки можно выдать через API бота (выдача, промокоды по сумме использований). 0 = выдача через API выключена.
@@ -121,7 +114,77 @@ public sealed class SoyuzCreditsCCVars
     public static readonly CVarDef<int> ApiGrantDailyLimit =
         CVarDef.Create("soyuz.credits.api_grant_daily_limit", 2000, CVar.SERVERONLY);
 
-    // ---------- Очистка устаревшего ----------
+    public static readonly CVarDef<bool> PublicApi =
+        CVarDef.Create("soyuz.credits.public_api", false, CVar.SERVERONLY);
+
+    public static readonly CVarDef<string> PublicApiOrigin =
+        CVarDef.Create("soyuz.credits.public_api_origin", "*", CVar.SERVERONLY);
+
+    public static readonly CVarDef<bool> AutoRenewEnabled =
+        CVarDef.Create("soyuz.credits.autorenew_enabled", true, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> AutoRenewAheadHours =
+        CVarDef.Create("soyuz.credits.autorenew_ahead_hours", 24, CVar.SERVERONLY);
+
+    public static readonly CVarDef<bool> WeeklyPrizeEnabled =
+        CVarDef.Create("soyuz.credits.weekly_prize_enabled", true, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> WeeklyPrize1 =
+        CVarDef.Create("soyuz.credits.weekly_prize_1", 100, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> WeeklyPrize2 =
+        CVarDef.Create("soyuz.credits.weekly_prize_2", 50, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> WeeklyPrize3 =
+        CVarDef.Create("soyuz.credits.weekly_prize_3", 25, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> WeeklyMinHours =
+        CVarDef.Create("soyuz.credits.weekly_min_hours", 1, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> SignatureMaxLength =
+        CVarDef.Create("soyuz.credits.signature_max_length", 80, CVar.SERVERONLY);
+
+    public static readonly CVarDef<string> SignatureBannedWords =
+        CVarDef.Create("soyuz.credits.signature_banned_words", string.Empty, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> CosmeticCooldown =
+        CVarDef.Create("soyuz.credits.cosmetic_cooldown", 10, CVar.SERVERONLY);
+
+    public static readonly CVarDef<bool> StreakEnabled =
+        CVarDef.Create("soyuz.credits.streak_enabled", true, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> StreakMinMinutes =
+        CVarDef.Create("soyuz.credits.streak_min_minutes", 15, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> StreakUtcOffsetHours =
+        CVarDef.Create("soyuz.credits.streak_utc_offset_hours", 3, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> StreakBonusMax =
+        CVarDef.Create("soyuz.credits.streak_bonus_max", 7, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> ReferralMilestone1Hours =
+        CVarDef.Create("soyuz.credits.referral_milestone1_hours", 5, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> ReferralMilestone1Invitee =
+        CVarDef.Create("soyuz.credits.referral_milestone1_invitee", 5, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> ReferralMilestone1Inviter =
+        CVarDef.Create("soyuz.credits.referral_milestone1_inviter", 10, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> ReferralMilestone2Hours =
+        CVarDef.Create("soyuz.credits.referral_milestone2_hours", 20, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> ReferralMilestone2Invitee =
+        CVarDef.Create("soyuz.credits.referral_milestone2_invitee", 10, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> ReferralMilestone2Inviter =
+        CVarDef.Create("soyuz.credits.referral_milestone2_inviter", 25, CVar.SERVERONLY);
+
+    public static readonly CVarDef<int> WishlistMax =
+        CVarDef.Create("soyuz.credits.wishlist_max", 10, CVar.SERVERONLY);
+
+    public static readonly CVarDef<bool> FeedbackEnabled =
+        CVarDef.Create("soyuz.credits.feedback_enabled", true, CVar.SERVERONLY);
 
     public static readonly CVarDef<bool> CleanupEnabled =
         CVarDef.Create("soyuz.credits.cleanup_enabled", true, CVar.SERVERONLY);

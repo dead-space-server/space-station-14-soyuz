@@ -23,6 +23,7 @@ public sealed class CreditsEui : BaseEui
         _window.OnClose += () => SendMessage(new CloseEuiMessage());
         _window.OnBuy += id => SendMessage(new CreditsBuyMessage { ProductId = id });
         _window.OnEquip += (id, equip) => SendMessage(new CreditsEquipMessage { ProductId = id, Equip = equip });
+        _window.OnAutoRenew += (id, enable) => SendMessage(new CreditsAutoRenewMessage { ProductId = id, Enable = enable });
         _window.OnPage += page => SendMessage(new CreditsPageMessage { Page = page });
         _window.OnApplyReferral += code => SendMessage(new CreditsReferralApplyMessage { Code = code });
         _window.OnRedeemPromo += code => SendMessage(new CreditsPromoRedeemMessage { Code = code });

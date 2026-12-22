@@ -1,4 +1,5 @@
 using Content.Server.Medical.Components;
+using Content.Shared.Atmos.Rotting; // DS14-Soyuz
 using Content.Shared.Body.Components;
 // DS14-start
 using Content.Shared.Chemistry.Components;
@@ -25,6 +26,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Item.ItemToggle.Components;
+using Content.Shared.Medical.Cryogenics; // DS14-Soyuz
 using Content.Shared.MedicalScanner;
 using Content.Shared.Mobs; // DS14
 using Content.Shared.Mobs.Components;
@@ -295,7 +297,8 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         if (TryComp<LimbBodyComponent>(entity, out var timed)
             && timed.Died is { } died
             && TryComp<MobStateComponent>(entity, out var mob)
-            && mob.CurrentState == MobState.Dead)
+            && mob.CurrentState == MobState.Dead
+            && !timed.CryoSinceDeath && !HasComp<InsideCryoPodComponent>(entity)) // DS14-Soyuz
             bodyTemperature = LimbWoundRules.CorpseKelvin((float) (_timing.CurTime - died).TotalMinutes);
         // DS14-end
 
@@ -365,6 +368,20 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         }
         // DS14-end
 
+        // DS14-Soyuz-start
+        var rottingZones = CompOrNull<SurgeryInfectionComponent>(entity)?.Rotting.Count ?? 0;
+        var rotPercent = rottingZones * 100f / LimbWoundRules.BodyZoneCount;
+        var rotting = CompOrNull<RottingComponent>(entity);
+        if (TryComp<PerishableComponent>(entity, out var perish) && perish.RotAfter > TimeSpan.Zero)
+        {
+            // TotalRotTime is server-only and continues to change after the first 100%.
+            var seconds = perish.RotAccumulator.TotalSeconds + (rotting?.TotalRotTime.TotalSeconds ?? 0d);
+            rotPercent = Math.Max(rotPercent, (float) (seconds * 100d / perish.RotAfter.TotalSeconds));
+        }
+        if (rotting != null)
+            rotPercent = Math.Max(rotPercent, 100f);
+        // DS14-Soyuz-end
+
         return new HealthAnalyzerUiState(
                     GetNetEntity(entity),
                     bodyTemperature,
@@ -384,7 +401,8 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
                     // DS14-end
                 )
         {
-            Infected = TryComp<Content.Shared.DeadSpace.Surgery.SurgeryInfectionComponent>(entity, out var infection) && infection.Rotting.Count > 0, // DS14
+            Infected = rottingZones > 0, // DS14-Soyuz
+            RotPercent = rotPercent, // DS14-Soyuz
         };
     }
 

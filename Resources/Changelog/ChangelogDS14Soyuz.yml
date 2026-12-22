@@ -2621,3 +2621,53 @@ Entries:
     message: Оптимизировано добавление указов
   - type: Tweak
     message: Бонус за приглашения
+- id: 242
+  author: tigigik667
+  time: '2026-12-20T12:57:40.551307+00:00'
+  pr: 594
+  changes:
+  - type: Add
+    message: Новый аванпост одиночного оперативника легиона
+  - type: Remove
+    message: Половина старого аспида
+  - type: Tweak
+    message: Аспид.
+  - type: Fix
+    message: Стандарты на Oasis, ishimura (Так-же добавлен ТоксВенд), Omega
+- id: 243
+  author: Ezio50
+  time: '2026-12-20T18:42:25.919818+00:00'
+  pr: 599
+  changes:
+  - type: Tweak
+    message: Расширен чертёжник, больше объектов.
+  - type: Fix
+    message: В краскопульт вернулись декали.
+- id: 244
+  author: Ezio50
+  time: '2026-12-21T04:41:16.672699+00:00'
+  pr: 597
+  changes:
+  - type: Fix
+    message: Отображение процента гниения и температуры в криокапсуле.
+- id: 245
+  author: tigigik667
+  time: '2026-12-21T17:13:01.890148+00:00'
+  pr: 601
+  changes:
+  - type: Fix
+    message: Баги на аспиде
+- id: 246
+  author: Genes1us
+  time: '2026-12-21T21:09:41.455677+00:00'
+  pr: 604
+  changes:
+  - type: Add
+    message: 'Новый напиток: Егермейстер. Чуть слабее антивируса, но вещь убойная'
+- id: 247
+  author: Ezio50
+  time: '2026-12-22T07:21:28.978805+00:00'
+  pr: 602
+  changes:
+  - type: Fix
+    message: Микроволновка более не дублирует предметы

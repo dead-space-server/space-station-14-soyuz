@@ -20,8 +20,6 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
           PR_MERGED_AT: ${{ github.event.pull_request.merged_at }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
-          AUTHOR_AVATAR: ${{ github.event.pull_request.user.avatar_url }}
-          AUTHOR_URL: ${{ github.event.pull_request.user.html_url }}
         run: |
           python <<'EOF'
           import html
@@ -30,23 +28,23 @@ jobs:
           import os
           import re
           import urllib.request
+          from datetime import datetime
 
           MEDIA_DIR = "/tmp/media"
           MAX_FILES = 10
           MAX_TOTAL = 9 * 1024 * 1024  # лимит вебхука ~10 МБ
-          MAX_DESC = 4000
+          MAX_DESC = 1990
           ALLOWED_HOSTS = re.compile(
               r"^https://(github\.com/user-attachments/(assets|files)/"
               r"|(private-user-images|user-images)\.githubusercontent\.com/)"
           )
-          # Название: (эмодзи, цвет полоски)
+          # Название раздела: эмодзи
           SECTIONS = {
-              "Добавлено": ("🆕", 0x57F287),
-              "Изменено": ("⚒️", 0xFEE75C),
-              "Исправлено": ("🐛", 0x3498DB),
-              "Удалено": ("❌", 0xED4245),
+              "Добавлено": "🆕",
+              "Изменено": "⚒️",
+              "Исправлено": "🐛",
+              "Удалено": "❌",
           }
-          MIXED_COLOR = 0xCC0000
 
           def set_output(name, value):
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
@@ -102,39 +100,22 @@ jobs:
 
           blocks = []
           for name in used:
-              blocks.append(f"### {SECTIONS[name][0]} {name}")
+              blocks.append(f"### {SECTIONS[name]} {name}")
               for item in changes[name]:
                   # [WIP] и другие метки в начале пункта выделяются плашкой
                   item = re.sub(r"^\[([^\]`]+)\](?!\()", r"`\1`", item)
-                  blocks.append(f"• {item}")
-
-          description = "\n".join(blocks)
-          if len(description) > MAX_DESC:
-              description = description[:MAX_DESC].rsplit("\n", 1)[0] + "\n…"
+                  blocks.append(f"- {item}")
 
           pr_number = os.environ.get("PR_NUMBER", "")
           pr_url = os.environ.get("PR_URL", "")
+          author = cl.group(1).strip() or os.environ.get("AUTHOR", "unknown")
 
-          custom_author = cl.group(1).strip()
-          if custom_author:
-              author = {"name": custom_author[:256]}
-          else:
-              author = {
-                  "name": os.environ.get("AUTHOR", "unknown"),
-                  "url": os.environ.get("AUTHOR_URL", ""),
-                  "icon_url": os.environ.get("AUTHOR_AVATAR", ""),
-              }
-
-          embed = {
-              "author": author,
-              "title": os.environ.get("PR_TITLE", "Обновление")[:256],
-              "url": pr_url,
-              "description": description,
-              "color": SECTIONS[used[0]][1] if len(used) == 1 else MIXED_COLOR,
-              "footer": {"text": f"Союз-1 ☭ • PR #{pr_number}"},
-          }
-          if os.environ.get("PR_MERGED_AT"):
-              embed["timestamp"] = os.environ["PR_MERGED_AT"]
+          # Строка с -# выводится в Discord мелким серым текстом
+          footer = f"-# 👤 {author} • [PR #{pr_number}](<{pr_url}>)"
+          merged_at = os.environ.get("PR_MERGED_AT")
+          if merged_at:
+              merged = datetime.fromisoformat(merged_at.replace("Z", "+00:00"))
+              footer += f" • <t:{int(merged.timestamp())}:D>"
 
           media_pattern = (
               r"!\[[^\]]*\]\((https?://[^)\s]+)\)"
@@ -151,7 +132,6 @@ jobs:
 
           os.makedirs(MEDIA_DIR, exist_ok=True)
           total = 0
-          images = []
           saved = 0
           link_fallback = []
 
@@ -186,29 +166,25 @@ jobs:
               with open(os.path.join(MEDIA_DIR, filename), "wb") as f:
                   f.write(data)
 
-              if ext in (".png", ".jpg", ".jpeg", ".gif", ".webp"):
-                  images.append(filename)
-
               saved += 1
               total += len(data)
 
-          # Эмбеды с одинаковым url Discord склеивает в галерею (до 4 картинок)
-          embeds = [embed]
-          for i, filename in enumerate(images[:4]):
-              image = {"url": f"attachment://{filename}"}
-              if i == 0:
-                  embed["image"] = image
-              else:
-                  embeds.append({"url": pr_url, "image": image})
+          title = os.environ.get("PR_TITLE", "Обновление")[:200]
+          body = "\n".join([f"## {title}", *blocks])
+          tail = "\n" + footer
+          if link_fallback:
+              tail += "\n" + "\n".join(["📎 Медиа:", *link_fallback])
+
+          limit = max(MAX_DESC - len(tail), 0)
+          if len(body) > limit:
+              body = body[:limit].rsplit("\n", 1)[0] + "\n…"
 
           payload = {
+              "content": (body + tail)[:2000],
               "username": "Изменения Союз-1 ☭",
               "avatar_url": "https://github.com/PERed5/soyuz/blob/main/soyuz.png?raw=true",
-              "embeds": embeds,
               "allowed_mentions": {"parse": []},
           }
-          if link_fallback:
-              payload["content"] = "\n".join(["📎 Медиа:", *link_fallback])[:2000]
 
           payload_file = "/tmp/discord_payload.json"
           with open(payload_file, "w", encoding="utf-8") as f:

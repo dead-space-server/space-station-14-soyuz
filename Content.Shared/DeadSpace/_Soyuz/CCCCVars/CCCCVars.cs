@@ -13,8 +13,8 @@ public sealed partial class CCCCVars
         CVarDef.Create("soyuz.round_end_credits_client.enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
-    ///     Spawn additional grids on round start. The station map itself is always loaded.
+    ///     Spawn additional grids on round start. Station map and CentComm are always loaded.
     /// </summary>
     public static readonly CVarDef<bool> SoyuzRoundstartGridsEnabled =
-        CVarDef.Create("soyuz.roundstart_grids.enabled", true, CVar.SERVERONLY);
+        CVarDef.Create("soyuz.roundstart_grids", true, CVar.SERVERONLY);
 }

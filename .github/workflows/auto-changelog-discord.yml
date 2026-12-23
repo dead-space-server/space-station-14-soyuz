@@ -10,108 +10,149 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Extract PR details
-        id: extract
-        env:
-          PR_BODY: ${{ github.event.pull_request.body }}
-        run: |
-          BODY=$(printf '%s' "$PR_BODY" | base64 -w0)
-          echo "DESCRIPTION_B64=$BODY" >> $GITHUB_OUTPUT
-          echo "PR_NUMBER=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
-          echo "AUTHOR=${{ github.event.pull_request.user.login }}" >> $GITHUB_OUTPUT
-          echo "REPO=${{ github.repository }}" >> $GITHUB_OUTPUT
-          echo "PR_HTML_URL=${{ github.event.pull_request.html_url }}" >> $GITHUB_OUTPUT
-
+      # DS14-Soyuz-start
       - name: Parse PR and build JSON
         id: parse
         env:
-          DESCRIPTION_B64: ${{ steps.extract.outputs.DESCRIPTION_B64 }}
-          PR_NUMBER: ${{ steps.extract.outputs.PR_NUMBER }}
-          AUTHOR: ${{ steps.extract.outputs.AUTHOR }}
-          REPO: ${{ steps.extract.outputs.REPO }}
-          PR_HTML_URL: ${{ steps.extract.outputs.PR_HTML_URL }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_MERGED_AT: ${{ github.event.pull_request.merged_at }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          AUTHOR_AVATAR: ${{ github.event.pull_request.user.avatar_url }}
+          AUTHOR_URL: ${{ github.event.pull_request.user.html_url }}
         run: |
           python <<'EOF'
-          import base64
-          import html  # DS14-Soyuz
+          import html
           import json
-          import mimetypes  # DS14-Soyuz
+          import mimetypes
           import os
           import re
-          import urllib.request  # DS14-Soyuz
+          import urllib.request
 
-          # DS14-Soyuz-start
           MEDIA_DIR = "/tmp/media"
           MAX_FILES = 10
-          MAX_TOTAL = 9 * 1024 * 1024  # лимит вебхука ~10 МБ, оставляем запас
+          MAX_TOTAL = 9 * 1024 * 1024  # лимит вебхука ~10 МБ
+          MAX_DESC = 4000
           ALLOWED_HOSTS = re.compile(
               r"^https://(github\.com/user-attachments/(assets|files)/"
               r"|(private-user-images|user-images)\.githubusercontent\.com/)"
           )
-
-          os.makedirs(MEDIA_DIR, exist_ok=True)
-          # DS14-Soyuz-end
+          # Название: (эмодзи, цвет полоски)
+          SECTIONS = {
+              "Добавлено": ("🆕", 0x57F287),
+              "Изменено": ("⚒️", 0xFEE75C),
+              "Исправлено": ("🐛", 0x3498DB),
+              "Удалено": ("❌", 0xED4245),
+          }
+          MIXED_COLOR = 0xCC0000
 
           def set_output(name, value):
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
                   f.write(f"{name}={value}\n")
 
-          desc_b64 = os.environ.get("DESCRIPTION_B64", "")
-          desc = base64.b64decode(desc_b64).decode("utf-8", errors="replace")
+          def skip(reason):
+              print(f"Skip ({reason})")
+              set_output("should_send", "false")
+              raise SystemExit(0)
+
+          desc = os.environ.get("PR_BODY", "").replace("\r\n", "\n")
           desc = re.sub(r"<!--.*?-->", "", desc, flags=re.DOTALL)
 
-          if ":cl:" not in desc:
-              print("Skip (:cl: not found)")
-              set_output("should_send", "false")
-              exit(0)
+          cl = re.search(r":cl:[ \t]*([^\n]*)", desc)
+          if not cl:
+              skip(":cl: not found")
 
-          sections = {
-              "Добавлено": "🆕",
-              "Удалено": "❌",
-              "Изменено": "⚒️",
-              "Исправлено": "🐛",
-          }
+          header = re.compile(
+              rf"^\s*(?:[-*]\s*)?({'|'.join(SECTIONS)})\s*:\s*(.*)$"
+          )
+          media_line = re.compile(r"^(!\[|<img|<video|https?://)")
+
+          changes = {name: [] for name in SECTIONS}
+          current = None
+          after_blank = False
+
+          for line in desc[cl.end():].split("\n"):
+              text = line.strip()
+              if not text:
+                  after_blank = True
+                  continue
+
+              match = header.match(line)
+              if match:
+                  current = match.group(1)
+                  text = match.group(2).strip()
+              else:
+                  bullet = re.match(r"^[-*•]\s+", text)
+                  if text.startswith("#") or re.match(r"^[-*]\s*\[[ xX]\]", text):
+                      current = None
+                  elif after_blank and not bullet and not line[0].isspace():
+                      current = None
+                  elif bullet:
+                      text = text[bullet.end():]
+
+              after_blank = False
+              if current and text and not media_line.match(text):
+                  changes[current].append(text)
+
+          used = [name for name in SECTIONS if changes[name]]
+          if not used:
+              skip("no changelog changes")
+
+          blocks = []
+          for name in used:
+              blocks.append(f"### {SECTIONS[name][0]} {name}")
+              for item in changes[name]:
+                  # [WIP] и другие метки в начале пункта выделяются плашкой
+                  item = re.sub(r"^\[([^\]`]+)\](?!\()", r"`\1`", item)
+                  blocks.append(f"• {item}")
+
+          description = "\n".join(blocks)
+          if len(description) > MAX_DESC:
+              description = description[:MAX_DESC].rsplit("\n", 1)[0] + "\n…"
 
           pr_number = os.environ.get("PR_NUMBER", "")
-          author = os.environ.get("AUTHOR", "unknown")
-          pr_html_url = os.environ.get("PR_HTML_URL", "")
+          pr_url = os.environ.get("PR_URL", "")
 
-          content_lines = [f"👤 Автор: **{author}**", ""]
+          custom_author = cl.group(1).strip()
+          if custom_author:
+              author = {"name": custom_author[:256]}
+          else:
+              author = {
+                  "name": os.environ.get("AUTHOR", "unknown"),
+                  "url": os.environ.get("AUTHOR_URL", ""),
+                  "icon_url": os.environ.get("AUTHOR_AVATAR", ""),
+              }
 
-          for title, emoji in sections.items():
-              pattern = rf"- {re.escape(title)}:\s*(.*?)(?=\n- [^:]|$)"
+          embed = {
+              "author": author,
+              "title": os.environ.get("PR_TITLE", "Обновление")[:256],
+              "url": pr_url,
+              "description": description,
+              "color": SECTIONS[used[0]][1] if len(used) == 1 else MIXED_COLOR,
+              "footer": {"text": f"Союз-1 ☭ • PR #{pr_number}"},
+          }
+          if os.environ.get("PR_MERGED_AT"):
+              embed["timestamp"] = os.environ["PR_MERGED_AT"]
 
-              for block in re.findall(pattern, desc, flags=re.DOTALL):
-                  lines = [
-                      line.strip("- ").strip()
-                      for line in block.splitlines()
-                      if line.strip()
-                  ]
-                  message = re.sub(r"\s+", " ", " ".join(lines)).strip()
-                  if message:
-                      content_lines.append(f"{emoji} {title} - {message} ([PR #{pr_number}]({pr_html_url}))")
-
-          if len(content_lines) == 2:
-              print("No changelog changes found. Skipping Discord notification.")
-              set_output("should_send", "false")
-              exit(0)
-
-          # DS14-Soyuz-start
           media_pattern = (
-              r"!\[[^\]]*\]\((https?://[^)\s]+)\)"            # ![alt](url)
-              r"|<img[^>]+src=[\"']([^\"']+)[\"']"             # <img src="url">
-              r"|(https://github\.com/user-attachments/\S+)"   # голая ссылка (видео)
+              r"!\[[^\]]*\]\((https?://[^)\s]+)\)"
+              r"|<img[^>]+src=[\"']([^\"']+)[\"']"
+              r"|(https://github\.com/user-attachments/[^\s\"'<>)]+)"
           )
 
           urls = []
           for m in re.finditer(media_pattern, desc):
               url = next(g for g in m.groups() if g)
-              url = html.unescape(url).rstrip(")>.,;\"'")
+              url = html.unescape(url).rstrip(".,;")
               if url not in urls:
                   urls.append(url)
 
-          saved = 0
+          os.makedirs(MEDIA_DIR, exist_ok=True)
           total = 0
+          images = []
+          saved = 0
           link_fallback = []
 
           for url in urls:
@@ -127,7 +168,7 @@ jobs:
                   req = urllib.request.Request(url, headers={"User-Agent": "changelog-bot"})
                   with urllib.request.urlopen(req, timeout=60) as r:
                       ctype = r.headers.get_content_type()
-                      if not (ctype.startswith("image/") or ctype.startswith("video/")):
+                      if not ctype.startswith(("image/", "video/")):
                           print(f"Пропуск (не медиа, {ctype}): {url}")
                           continue
                       data = r.read(MAX_TOTAL + 1)
@@ -136,37 +177,38 @@ jobs:
                   link_fallback.append(url)
                   continue
 
-              if len(data) > MAX_TOTAL or total + len(data) > MAX_TOTAL:
+              if total + len(data) > MAX_TOTAL:
                   link_fallback.append(url)
                   continue
 
               ext = mimetypes.guess_extension(ctype) or ""
-              if ext == ".jpe":
-                  ext = ".jpg"
-
-              path = os.path.join(MEDIA_DIR, f"{saved}{ext}")
-              with open(path, "wb") as f:
+              filename = f"{saved}{ext}"
+              with open(os.path.join(MEDIA_DIR, filename), "wb") as f:
                   f.write(data)
+
+              if ext in (".png", ".jpg", ".jpeg", ".gif", ".webp"):
+                  images.append(filename)
 
               saved += 1
               total += len(data)
 
-          if link_fallback:
-              content_lines.append("")
-              content_lines.append("📎 Медиа:")
-              content_lines.extend(link_fallback)
-          # DS14-Soyuz-end
-
-          message_content = "\n".join(content_lines)
-
-          if len(message_content) > 2000:
-              message_content = message_content[:1997] + "..."
+          # Эмбеды с одинаковым url Discord склеивает в галерею (до 4 картинок)
+          embeds = [embed]
+          for i, filename in enumerate(images[:4]):
+              image = {"url": f"attachment://{filename}"}
+              if i == 0:
+                  embed["image"] = image
+              else:
+                  embeds.append({"url": pr_url, "image": image})
 
           payload = {
-              "content": message_content,
               "username": "Изменения Союз-1 ☭",
-              "avatar_url": "https://github.com/PERed5/soyuz/blob/main/soyuz.png?raw=true"
+              "avatar_url": "https://github.com/PERed5/soyuz/blob/main/soyuz.png?raw=true",
+              "embeds": embeds,
+              "allowed_mentions": {"parse": []},
           }
+          if link_fallback:
+              payload["content"] = "\n".join(["📎 Медиа:", *link_fallback])[:2000]
 
           payload_file = "/tmp/discord_payload.json"
           with open(payload_file, "w", encoding="utf-8") as f:
@@ -176,18 +218,13 @@ jobs:
           set_output("should_send", "true")
           EOF
 
-      - name: Send to Discord (Main)
+      - name: Send to Discord
         if: steps.parse.outputs.should_send == 'true'
         env:
           PAYLOAD_FILE: ${{ steps.parse.outputs.payload_file }}
-          WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
+          WEBHOOK_MAIN: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
+          WEBHOOK_DEADSPACE: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK_DEADSPACE }}
         run: |
-          if [ -z "$WEBHOOK_URL" ]; then
-            echo "CHANGELOG_DISCORD_WEBHOOK secret is not set"
-            exit 1
-          fi
-
-          # DS14-Soyuz-start
           FILE_ARGS=()
           i=0
           for f in /tmp/media/*; do
@@ -196,40 +233,19 @@ jobs:
             i=$((i+1))
           done
 
-          curl -X POST \
-            -F "payload_json=<$PAYLOAD_FILE;type=application/json" \
-            "${FILE_ARGS[@]}" \
-            "$WEBHOOK_URL" \
-            --fail \
-            --silent \
-            --show-error
-          # DS14-Soyuz-end
-
-      - name: Send to Discord (Deadspace)
-        if: steps.parse.outputs.should_send == 'true'
-        env:
-          PAYLOAD_FILE: ${{ steps.parse.outputs.payload_file }}
-          WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK_DEADSPACE }}
-        run: |
-          if [ -z "$WEBHOOK_URL" ]; then
-            echo "CHANGELOG_DISCORD_WEBHOOK_DEADSPACE secret is not set"
-            exit 1
-          fi
-
-          # DS14-Soyuz-start
-          FILE_ARGS=()
-          i=0
-          for f in /tmp/media/*; do
-            [ -f "$f" ] || continue
-            FILE_ARGS+=(-F "files[$i]=@$f")
-            i=$((i+1))
+          status=0
+          for name in WEBHOOK_MAIN WEBHOOK_DEADSPACE; do
+            url="${!name}"
+            if [ -z "$url" ]; then
+              echo "$name secret is not set"
+              status=1
+              continue
+            fi
+            curl -X POST \
+              -F "payload_json=<$PAYLOAD_FILE;type=application/json" \
+              "${FILE_ARGS[@]}" \
+              "$url" \
+              --fail --silent --show-error || status=1
           done
-
-          curl -X POST \
-            -F "payload_json=<$PAYLOAD_FILE;type=application/json" \
-            "${FILE_ARGS[@]}" \
-            "$WEBHOOK_URL" \
-            --fail \
-            --silent \
-            --show-error
-          # DS14-Soyuz-end
+          exit $status
+      # DS14-Soyuz-end

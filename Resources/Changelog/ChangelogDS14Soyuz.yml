@@ -2678,3 +2678,16 @@ Entries:
   changes:
   - type: Tweak
     message: Боты ослаблены
+- id: 249
+  author: Genes1us
+  time: '2026-12-23T14:22:56.659328+00:00'
+  pr: 609
+  changes:
+  - type: Add
+    message: Ремапп новой карты силли под новогодний стиль. Ремапом занималась кайнзе
+  - type: Fix
+    message: Система голосования за хирургию в раунде
+  - type: Fix
+    message: Некоторые косяки на риче и силли
+  - type: Fix
+    message: Силли вернулся в голосовалку за карты

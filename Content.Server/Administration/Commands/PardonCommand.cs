@@ -53,6 +53,7 @@ namespace Content.Server.Administration.Commands
             }
 
             await _dbManager.AddUnbanAsync(new UnbanDef(banId, player?.UserId, DateTimeOffset.Now));
+            Console.WriteLine($"[UNBAN] Server ban {banId} pardoned by {player?.UserId}"); // DS14-Soyuz (where is Log.info?)
             _entities.EntitySysManager.GetEntitySystem<PrisonSystem>().RefreshPrisonBanState();
 
             shell.WriteLine(Loc.GetString($"cmd-pardon-success", ("id", banId)));

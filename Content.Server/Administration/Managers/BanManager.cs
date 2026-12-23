@@ -173,6 +173,7 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
             ("reason", banInfo.Reason));
 
         _sawmill.Info(logMessage);
+        Console.WriteLine($"[BAN] New ban registered {logMessage}"); // DS14-Soyuz (where is Log.info?)
         _chat.SendAdminAlert(logMessage);
 
         // DS14-bans-weebhook-start

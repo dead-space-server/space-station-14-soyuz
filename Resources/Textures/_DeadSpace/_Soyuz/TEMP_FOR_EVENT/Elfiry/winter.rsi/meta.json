@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original winter event sprites created for Soyuz in Aseprite.",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "blower"
+    },
+    {
+      "name": "blank"
+    },
+    {
+      "name": "snow1"
+    },
+    {
+      "name": "snow2"
+    },
+    {
+      "name": "snow3"
+    },
+    {
+      "name": "snow4"
+    },
+    {
+      "name": "snow5"
+    },
+    {
+      "name": "snow6"
+    },
+    {
+      "name": "snow7"
+    },
+    {
+      "name": "snow8"
+    },
+    {
+      "name": "tracks"
+    }
+  ]
+}

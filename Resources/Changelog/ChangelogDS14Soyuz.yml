@@ -2691,3 +2691,10 @@ Entries:
     message: Некоторые косяки на риче и силли
   - type: Fix
     message: Силли вернулся в голосовалку за карты
+- id: 250
+  author: PERed5
+  time: '2026-12-23T21:48:14.494672+00:00'
+  pr: 611
+  changes:
+  - type: Add
+    message: '[Experimental] Новый чейнджлог'

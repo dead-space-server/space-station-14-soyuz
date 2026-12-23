@@ -73,7 +73,7 @@
 #  productType: Emote
 #  category: SoyuzCreditCategoryEmotes
 #  price: 30
-  emoteText: с достоинством кланяется.
+#  emoteText: с достоинством кланяется.
 
 - type: creditProduct
   id: SoyuzCreditSoundHorn

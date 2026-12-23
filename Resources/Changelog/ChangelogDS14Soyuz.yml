@@ -2698,3 +2698,12 @@ Entries:
   changes:
   - type: Add
     message: '[Experimental] Новый чейнджлог'
+- id: 251
+  author: PERed5
+  time: '2026-12-23T21:58:02.266232+00:00'
+  pr: 612
+  changes:
+  - type: Add
+    message: Чейнджлог поновее
+  - type: Remove
+    message: Новый чейнджлог

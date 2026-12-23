@@ -22,6 +22,29 @@ namespace Content.Server.Database.Migrations.Postgres
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditAchievementRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("AchievementId")
+                        .HasColumnType("text")
+                        .HasColumnName("achievement_id");
+
+                    b.Property<DateTime>("UnlockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("unlocked_at");
+
+                    b.HasKey("ServerId", "UserId", "AchievementId");
+
+                    b.ToTable("soyuz_credit_achievement", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditBalanceRow", b =>
                 {
                     b.Property<string>("ServerId")
@@ -46,6 +69,46 @@ namespace Content.Server.Database.Migrations.Postgres
                         {
                             t.HasCheckConstraint("ck_soyuz_credit_balance_nonneg", "balance >= 0");
                         });
+                });
+
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditChronicleRow", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("ServerId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServerId", "At");
+
+                    b.ToTable("soyuz_credit_chronicle", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditDiscordLinkRow", b =>
@@ -73,6 +136,37 @@ namespace Content.Server.Database.Migrations.Postgres
                         .IsUnique();
 
                     b.ToTable("soyuz_credit_discord_link", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditFeedbackRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("integer")
+                        .HasColumnName("round_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer")
+                        .HasColumnName("rating");
+
+                    b.HasKey("ServerId", "RoundId", "UserId");
+
+                    b.ToTable("soyuz_credit_feedback", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditLogRow", b =>
@@ -125,6 +219,29 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("soyuz_credit_log", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditOnlineRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<long>("Bucket")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bucket");
+
+                    b.Property<int>("Players")
+                        .HasColumnType("integer")
+                        .HasColumnName("players");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("integer")
+                        .HasColumnName("round_id");
+
+                    b.HasKey("ServerId", "Bucket");
+
+                    b.ToTable("soyuz_credit_online", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditOwnedRow", b =>
                 {
                     b.Property<string>("ServerId")
@@ -139,6 +256,10 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("text")
                         .HasColumnName("product_id");
 
+                    b.Property<bool>("AutoRenew")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_renew");
+
                     b.Property<bool>("Equipped")
                         .HasColumnType("boolean")
                         .HasColumnName("equipped");
@@ -147,9 +268,47 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
 
+                    b.Property<string>("Payload")
+                        .HasColumnType("text")
+                        .HasColumnName("payload");
+
                     b.HasKey("ServerId", "UserId", "ProductId");
 
                     b.ToTable("soyuz_credit_owned", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditParticipantRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("integer")
+                        .HasColumnName("round_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Character")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("character");
+
+                    b.Property<string>("Job")
+                        .HasColumnType("text")
+                        .HasColumnName("job");
+
+                    b.Property<bool>("Survived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("survived");
+
+                    b.HasKey("ServerId", "RoundId", "UserId");
+
+                    b.HasIndex("ServerId", "UserId");
+
+                    b.ToTable("soyuz_credit_participant", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditPlaytimeRow", b =>
@@ -287,6 +446,41 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.ToTable("soyuz_credit_purchase", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditRecordRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<string>("Key")
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<Guid>("HolderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("holder_id");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("integer")
+                        .HasColumnName("round_id");
+
+                    b.Property<DateTime>("SetAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("set_at");
+
+                    b.Property<long>("Value")
+                        .HasColumnType("bigint")
+                        .HasColumnName("value");
+
+                    b.HasKey("ServerId", "Key");
+
+                    b.ToTable("soyuz_credit_record", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditReferralCodeRow", b =>
                 {
                     b.Property<string>("ServerId")
@@ -308,6 +502,29 @@ namespace Content.Server.Database.Migrations.Postgres
                         .IsUnique();
 
                     b.ToTable("soyuz_credit_referral_code", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditReferralMilestoneRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<Guid>("InviteeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invitee_id");
+
+                    b.Property<int>("Milestone")
+                        .HasColumnType("integer")
+                        .HasColumnName("milestone");
+
+                    b.Property<DateTime>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.HasKey("ServerId", "InviteeId", "Milestone");
+
+                    b.ToTable("soyuz_credit_referral_milestone", (string)null);
                 });
 
             modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditReferralRow", b =>
@@ -346,6 +563,177 @@ namespace Content.Server.Database.Migrations.Postgres
                     b.HasIndex("ServerId", "InviterId");
 
                     b.ToTable("soyuz_credit_referral", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditRoundRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<int>("RoundId")
+                        .HasColumnType("integer")
+                        .HasColumnName("round_id");
+
+                    b.Property<int>("DurationSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_seconds");
+
+                    b.Property<DateTime>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<int>("PeakOnline")
+                        .HasColumnType("integer")
+                        .HasColumnName("peak_online");
+
+                    b.Property<int>("Players")
+                        .HasColumnType("integer")
+                        .HasColumnName("players");
+
+                    b.Property<string>("Preset")
+                        .HasColumnType("text")
+                        .HasColumnName("preset");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.HasKey("ServerId", "RoundId");
+
+                    b.ToTable("soyuz_credit_round", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditStreakRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Best")
+                        .HasColumnType("integer")
+                        .HasColumnName("best");
+
+                    b.Property<int>("Current")
+                        .HasColumnType("integer")
+                        .HasColumnName("current");
+
+                    b.Property<int>("LastDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("last_day");
+
+                    b.Property<int>("TodayDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("today_day");
+
+                    b.Property<int>("TodaySeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("today_seconds");
+
+                    b.HasKey("ServerId", "UserId");
+
+                    b.HasIndex("ServerId", "Best");
+
+                    b.ToTable("soyuz_credit_streak", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditWeeklyPlaytimeRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<int>("Week")
+                        .HasColumnType("integer")
+                        .HasColumnName("week");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<long>("Seconds")
+                        .HasColumnType("bigint")
+                        .HasColumnName("seconds");
+
+                    b.HasKey("ServerId", "Week", "UserId");
+
+                    b.HasIndex("ServerId", "Week", "Seconds");
+
+                    b.ToTable("soyuz_credit_weekly_playtime", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditWeeklyPrizeRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<int>("Week")
+                        .HasColumnType("integer")
+                        .HasColumnName("week");
+
+                    b.Property<int>("Place")
+                        .HasColumnType("integer")
+                        .HasColumnName("place");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTime>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.Property<long>("Seconds")
+                        .HasColumnType("bigint")
+                        .HasColumnName("seconds");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("ServerId", "Week", "Place");
+
+                    b.ToTable("soyuz_credit_weekly_prize", (string)null);
+                });
+
+            modelBuilder.Entity("Content.Server.Database.DeadSpace._Soyuz.Credits.CreditWishRow", b =>
+                {
+                    b.Property<string>("ServerId")
+                        .HasColumnType("text")
+                        .HasColumnName("server_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("ProductId")
+                        .HasColumnType("text")
+                        .HasColumnName("product_id");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<bool>("Affordable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("affordable");
+
+                    b.Property<bool>("Available")
+                        .HasColumnType("boolean")
+                        .HasColumnName("available");
+
+                    b.Property<int>("LastPrice")
+                        .HasColumnType("integer")
+                        .HasColumnName("last_price");
+
+                    b.HasKey("ServerId", "UserId", "ProductId");
+
+                    b.ToTable("soyuz_credit_wish", (string)null);
                 });
 #pragma warning restore 612, 618
         }

@@ -2,7 +2,6 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.Stylesheets;
 using Content.Shared.Atmos;
-using Content.Shared.Atmos.Rotting; // DS14
 using Content.Shared.EntityEffects.Effects.Damage; // DS14
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage.Components;
@@ -199,7 +198,10 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
         _limbMachine = _entityManager.TryGetComponent<HumanoidAppearanceComponent>(target.Value, out var machineLook)
             && SurgerySpeciesPrototype.IsMachine(_prototypes, machineLook.Species.Id);
         DrawLimbs(state.TargetEntity, state.HasLimbs && scanning, state.LimbShades, state.LimbIssues);
-        ShowRot(target.Value);
+        // DS14-Soyuz-start
+        RotPanel.Visible = state.RotPercent > 0.5f;
+        RotLabel.Text = $"{state.RotPercent:0.##}%";
+        // DS14-Soyuz-end
         ShowDamage();
         DrawInjectedReagents(state.Reagents);
     }
@@ -771,21 +773,23 @@ public sealed partial class HealthAnalyzerControl : BoxContainer
                     : Color.White;
     }
 
-    private void ShowRot(EntityUid body)
-    {
-        var rot = 0f;
-        if (_entityManager.TryGetComponent<PerishableComponent>(body, out var perish) && perish.RotAfter > TimeSpan.Zero)
-            rot = (float) (perish.RotAccumulator.TotalSeconds / perish.RotAfter.TotalSeconds * 100d);
-
-        if (_entityManager.HasComponent<RottingComponent>(body))
-            rot = Math.Max(rot, 100f);
-
-        if (_entityManager.TryGetComponent<SurgeryInfectionComponent>(body, out var infection) && infection.Rotting.Count > 0)
-            rot = Math.Max(rot, infection.Rotting.Count / (float) LimbWoundRules.BodyZoneCount * 100f);
-
-        RotPanel.Visible = rot > 0.5f;
-        RotLabel.Text = $"{Math.Clamp(rot, 0f, 100f):0}%";
-    }
+    // DS14-Soyuz-start disabled
+    // private void ShowRot(EntityUid body)
+    // {
+    //     var rot = 0f;
+    //     if (_entityManager.TryGetComponent<PerishableComponent>(body, out var perish) && perish.RotAfter > TimeSpan.Zero)
+    //         rot = (float) (perish.RotAccumulator.TotalSeconds / perish.RotAfter.TotalSeconds * 100d);
+    //
+    //     if (_entityManager.HasComponent<RottingComponent>(body))
+    //         rot = Math.Max(rot, 100f);
+    //
+    //     if (_entityManager.TryGetComponent<SurgeryInfectionComponent>(body, out var infection) && infection.Rotting.Count > 0)
+    //         rot = Math.Max(rot, infection.Rotting.Count / (float) LimbWoundRules.BodyZoneCount * 100f);
+    //
+    //     RotPanel.Visible = rot > 0.5f;
+    //     RotLabel.Text = $"{Math.Clamp(rot, 0f, 100f):0}%";
+    // }
+    // DS14-Soyuz-end disabled
 
     private float Pool(LimbZone? zone)
     {

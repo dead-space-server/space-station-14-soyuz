@@ -400,3 +400,635 @@
   sprite:
     sprite: Structures/Doors/Shutters/blastdoor.rsi
     state: closed
+
+- type: decal
+  id: BlueprintAtmosFan
+  sprayPainterName: вентилятор
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/Atmospherics/tinyfan.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintAtmosFreezer
+  sprayPainterName: охладитель газа
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/Atmospherics/thermomachine.rsi
+    state: freezerOff
+
+- type: decal
+  id: BlueprintAtmosHeater
+  sprayPainterName: нагреватель газа
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/Atmospherics/thermomachine.rsi
+    state: heaterOff
+
+- type: decal
+  id: BlueprintAtmosPort
+  sprayPainterName: соединительный порт
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/Atmospherics/gascanisterport.rsi
+    state: gasCanisterPort
+
+- type: decal
+  id: BlueprintAtmosPressurePump
+  sprayPainterName: газовый насос
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/Atmospherics/pump.rsi
+    state: pumpPressure
+
+- type: decal
+  id: BlueprintAtmosScrubber
+  sprayPainterName: скруббер
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/Atmospherics/scrubber.rsi
+    state: scrub_off
+
+- type: decal
+  id: BlueprintAtmosValve
+  sprayPainterName: ручной клапан
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/Atmospherics/pump.rsi
+    state: pumpManualValve
+
+- type: decal
+  id: BlueprintAtmosVent
+  sprayPainterName: вентиляция
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/Atmospherics/vent.rsi
+    state: vent_off
+
+- type: decal
+  id: BlueprintAtmosVolumePump
+  sprayPainterName: объёмный насос
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/Atmospherics/pump.rsi
+    state: pumpVolume
+
+- type: decal
+  id: BlueprintConveyor
+  sprayPainterName: конвейерная лента
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/conveyor.rsi
+    state: conveyor_stopped_cw
+
+- type: decal
+  id: BlueprintDisposalMail
+  sprayPainterName: почтовый блок
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/disposal.rsi
+    state: mailing
+
+- type: decal
+  id: BlueprintDisposalUnit
+  sprayPainterName: утилизационный блок
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Piping/disposal.rsi
+    state: disposal
+
+- type: decal
+  id: BlueprintDrain
+  sprayPainterName: дренаж
+  tags: [blueprint]
+  sprite:
+    sprite: Objects/Specific/Janitorial/drain.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintFurnitureBed
+  sprayPainterName: кровать
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/furniture.rsi
+    state: bed
+
+- type: decal
+  id: BlueprintFurnitureBookshelf
+  sprayPainterName: книжный шкаф
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/bookshelf.rsi
+    state: base
+
+- type: decal
+  id: BlueprintFurnitureChair
+  sprayPainterName: стул
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/chairs.rsi
+    state: chair
+
+- type: decal
+  id: BlueprintFurnitureOfficeChair
+  sprayPainterName: офисное кресло
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/chairs.rsi
+    state: office-dark
+
+- type: decal
+  id: BlueprintFurnitureRack
+  sprayPainterName: стойка
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/furniture.rsi
+    state: rack
+
+- type: decal
+  id: BlueprintFurnitureShuttleChair
+  sprayPainterName: кресло шаттла
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/chairs.rsi
+    state: shuttle
+
+- type: decal
+  id: BlueprintFurnitureSink
+  sprayPainterName: раковина
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/sink.rsi
+    state: sink
+
+- type: decal
+  id: BlueprintFurnitureStool
+  sprayPainterName: табурет
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/chairs.rsi
+    state: stool
+
+- type: decal
+  id: BlueprintFurnitureTable
+  sprayPainterName: стальной стол
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/Tables/generic.rsi
+    state: full
+
+- type: decal
+  id: BlueprintFurnitureTableGlass
+  sprayPainterName: стеклянный стол
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/Tables/glass.rsi
+    state: full
+
+- type: decal
+  id: BlueprintFurnitureTableReinforced
+  sprayPainterName: укреплённый стол
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/Tables/reinforced.rsi
+    state: full
+
+- type: decal
+  id: BlueprintGirder
+  sprayPainterName: каркас стены
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Walls/solid.rsi
+    state: wall_girder
+
+- type: decal
+  id: BlueprintHydroSeedExtractor
+  sprayPainterName: экстрактор семян
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/seed_extractor.rsi
+    state: seedextractor
+
+- type: decal
+  id: BlueprintHydroTray
+  sprayPainterName: гидропонный лоток
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Hydroponics/containers.rsi
+    state: hydrotray
+
+- type: decal
+  id: BlueprintLightEmergency
+  sprayPainterName: аварийный светильник
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Wallmounts/Lighting/emergency_light.rsi
+    state: base
+
+- type: decal
+  id: BlueprintLightSmall
+  sprayPainterName: малый светильник
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Wallmounts/Lighting/light_small.rsi
+    state: base
+
+- type: decal
+  id: BlueprintLightTube
+  sprayPainterName: настенный светильник
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Wallmounts/Lighting/light_tube.rsi
+    state: base
+
+- type: decal
+  id: BlueprintMachineArtifactAnalyzer
+  sprayPainterName: анализатор артефактов
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/artifact_analyzer.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintMachineAutolathe
+  sprayPainterName: автолат
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/autolathe.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintMachineBiofabricator
+  sprayPainterName: биофабрикатор
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/biofabricator.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintMachineCircuitImprinter
+  sprayPainterName: принтер схем
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/circuit_imprinter.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintMachineExosuitFabricator
+  sprayPainterName: фабрикатор экзокостюмов
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/exosuit_fabricator.rsi
+    state: fab-idle
+
+- type: decal
+  id: BlueprintMachineFax
+  sprayPainterName: факс
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/fax_machine.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintMachineGrinder
+  sprayPainterName: измельчитель
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/grinder.rsi
+    state: grinder_empty
+
+- type: decal
+  id: BlueprintMachineMicrowave
+  sprayPainterName: микроволновая печь
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/microwave.rsi
+    state: mw
+
+- type: decal
+  id: BlueprintMachineOreProcessor
+  sprayPainterName: переработчик руды
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/ore_processor.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintMachineProtolathe
+  sprayPainterName: протолат
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/protolathe.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintMachineRecycler
+  sprayPainterName: переработчик мусора
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/recycler.rsi
+    state: recycler-o0
+
+- type: decal
+  id: BlueprintMachineServer
+  sprayPainterName: сервер
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/server.rsi
+    state: server
+
+- type: decal
+  id: BlueprintMachineSilo
+  sprayPainterName: хранилище материалов
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/silo.rsi
+    state: silo
+
+- type: decal
+  id: BlueprintMachineSmartFridge
+  sprayPainterName: умный холодильник
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/smartfridge.rsi
+    state: smartfridge
+
+- type: decal
+  id: BlueprintMachineStationMap
+  sprayPainterName: карта станции
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/station_map.rsi
+    state: station_map0
+
+- type: decal
+  id: BlueprintMachineTelecom
+  sprayPainterName: телекоммуникационный сервер
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/telecomms.rsi
+    state: telecom-nopower
+
+- type: decal
+  id: BlueprintMedicalBed
+  sprayPainterName: медицинская кровать
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/furniture.rsi
+    state: bed-MED
+
+- type: decal
+  id: BlueprintMedicalChemMaster
+  sprayPainterName: ХимМастер 4000
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/mixer.rsi
+    state: mixer_empty
+
+- type: decal
+  id: BlueprintMedicalCloning
+  sprayPainterName: капсула клонирования
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/cloning.rsi
+    state: pod_0
+
+- type: decal
+  id: BlueprintMedicalDispenser
+  sprayPainterName: раздатчик химикатов
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/dispensers.rsi
+    state: industrial
+
+- type: decal
+  id: BlueprintMedicalMorgue
+  sprayPainterName: морозильная камера морга
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Storage/morgue.rsi
+    state: morgue_closed
+
+- type: decal
+  id: BlueprintMedicalOperatingTable
+  sprayPainterName: операционный стол
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Furniture/Tables/optable.rsi
+    state: operating_table
+
+- type: decal
+  id: BlueprintMedicalStasisBed
+  sprayPainterName: стазисная кровать
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/stasis_bed.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintPowerApc
+  sprayPainterName: ЛКП
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Power/apc.rsi
+    state: base
+
+- type: decal
+  id: BlueprintPowerBorgCharger
+  sprayPainterName: зарядная станция киборгов
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Power/borg_charger.rsi
+    state: borgcharger-u1
+
+- type: decal
+  id: BlueprintPowerGenerator
+  sprayPainterName: переносной генератор
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Power/Generation/portable_generator.rsi
+    state: portgen0
+
+- type: decal
+  id: BlueprintPowerRecharger
+  sprayPainterName: зарядное устройство
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Power/recharger.rsi
+    state: empty
+
+- type: decal
+  id: BlueprintPowerSmes
+  sprayPainterName: СМЭС
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Power/smes.rsi
+    state: smes
+
+- type: decal
+  id: BlueprintPowerSolarPanel
+  sprayPainterName: солнечная панель
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Power/Generation/solar_panel.rsi
+    state: solar_panel_glass
+
+- type: decal
+  id: BlueprintPowerSolarTracker
+  sprayPainterName: солнечный трекер
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Power/Generation/solar_panel.rsi
+    state: solar_tracker
+
+- type: decal
+  id: BlueprintPowerSubstation
+  sprayPainterName: подстанция
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Power/substation.rsi
+    state: substation
+
+- type: decal
+  id: BlueprintPowerTerminal
+  sprayPainterName: кабельный терминал
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Power/cable_terminal.rsi
+    state: term
+
+- type: decal
+  id: BlueprintRailing
+  sprayPainterName: перила
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Walls/railing.rsi
+    state: side
+
+- type: decal
+  id: BlueprintRailingCorner
+  sprayPainterName: угловые перила
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Walls/railing.rsi
+    state: corner
+
+- type: decal
+  id: BlueprintShutter
+  sprayPainterName: ставни
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Doors/Shutters/shutters.rsi
+    state: closed
+
+- type: decal
+  id: BlueprintShutterRadiation
+  sprayPainterName: радиационные ставни
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Doors/Shutters/shutters_radiation.rsi
+    state: closed
+
+- type: decal
+  id: BlueprintShutterWindow
+  sprayPainterName: оконные ставни
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Doors/Shutters/shutters_window.rsi
+    state: closed
+
+- type: decal
+  id: BlueprintShuttleConsole
+  sprayPainterName: консоль управления
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/computers.rsi
+    state: computer
+
+- type: decal
+  id: BlueprintShuttleGravity
+  sprayPainterName: малый генератор гравитации
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Machines/gravity_generator_mini.rsi
+    state: "off"
+
+- type: decal
+  id: BlueprintShuttleGyroscope
+  sprayPainterName: гироскоп
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Shuttles/gyroscope.rsi
+    state: base
+
+- type: decal
+  id: BlueprintShuttleThruster
+  sprayPainterName: ракетный двигатель
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Shuttles/thruster.rsi
+    state: base
+
+- type: decal
+  id: BlueprintStorageCloset
+  sprayPainterName: шкаф
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Storage/closet.rsi
+    state: generic
+
+- type: decal
+  id: BlueprintStorageCrate
+  sprayPainterName: стальной ящик
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Storage/Crates/generic.rsi
+    state: icon
+
+- type: decal
+  id: BlueprintStorageShelf
+  sprayPainterName: металлический стеллаж
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Storage/Shelfs/metal.rsi
+    state: base
+
+- type: decal
+  id: BlueprintStorageSuit
+  sprayPainterName: хранилище скафандра
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Storage/suit_storage.rsi
+    state: base
+
+- type: decal
+  id: BlueprintWallAirAlarm
+  sprayPainterName: воздушная сигнализация
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Wallmounts/air_monitors.rsi
+    state: alarm0
+
+- type: decal
+  id: BlueprintWallCamera
+  sprayPainterName: камера наблюдения
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Wallmounts/camera.rsi
+    state: camera
+
+- type: decal
+  id: BlueprintWallFireAlarm
+  sprayPainterName: пожарная сигнализация
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Wallmounts/air_monitors.rsi
+    state: fire0
+
+- type: decal
+  id: BlueprintWallIntercom
+  sprayPainterName: интерком
+  tags: [blueprint]
+  sprite:
+    sprite: Structures/Wallmounts/intercom.rsi
+    state: base

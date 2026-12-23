@@ -6,7 +6,10 @@
             <Label Text="{Loc 'spray-painter-selected-decals'}" />
             <Label Name="SelectedDecalName" StyleClasses="Italic" Margin="4 0" />
         </BoxContainer>
-        <ScrollContainer VerticalExpand="True">
+        <!-- DS14-Soyuz-start -->
+        <LineEdit Name="DecalSearch" PlaceHolder="{Loc 'window-search-bar-placeholder'}" Margin="0 4" />
+        <ScrollContainer Name="DecalScroll" VerticalExpand="True">
+            <!-- DS14-Soyuz-end -->
             <GridContainer Columns="7" Name="DecalsGrid">
                 <!-- populated by code -->
             </GridContainer>

@@ -47,7 +47,7 @@
             #science
              ResearchDirector: [ 1, 1 ]
              SeniorResearcher: [ 1, 1 ]
-             Scientist: [ 4, 4 ]
+             Scientist: [ 6, 6 ]
              ResearchAssistant: [ 4, 4 ]
              #security
              HeadOfSecurity: [ 1, 1 ]

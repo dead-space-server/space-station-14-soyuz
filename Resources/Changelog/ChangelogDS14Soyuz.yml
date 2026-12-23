@@ -2621,3 +2621,73 @@ Entries:
     message: Оптимизировано добавление указов
   - type: Tweak
     message: Бонус за приглашения
+- id: 242
+  author: tigigik667
+  time: '2026-12-20T12:57:40.551307+00:00'
+  pr: 594
+  changes:
+  - type: Add
+    message: Новый аванпост одиночного оперативника легиона
+  - type: Remove
+    message: Половина старого аспида
+  - type: Tweak
+    message: Аспид.
+  - type: Fix
+    message: Стандарты на Oasis, ishimura (Так-же добавлен ТоксВенд), Omega
+- id: 243
+  author: Ezio50
+  time: '2026-12-20T18:42:25.919818+00:00'
+  pr: 599
+  changes:
+  - type: Tweak
+    message: Расширен чертёжник, больше объектов.
+  - type: Fix
+    message: В краскопульт вернулись декали.
+- id: 244
+  author: Ezio50
+  time: '2026-12-21T04:41:16.672699+00:00'
+  pr: 597
+  changes:
+  - type: Fix
+    message: Отображение процента гниения и температуры в криокапсуле.
+- id: 245
+  author: tigigik667
+  time: '2026-12-21T17:13:01.890148+00:00'
+  pr: 601
+  changes:
+  - type: Fix
+    message: Баги на аспиде
+- id: 246
+  author: Genes1us
+  time: '2026-12-21T21:09:41.455677+00:00'
+  pr: 604
+  changes:
+  - type: Add
+    message: 'Новый напиток: Егермейстер. Чуть слабее антивируса, но вещь убойная'
+- id: 247
+  author: Ezio50
+  time: '2026-12-22T07:21:28.978805+00:00'
+  pr: 602
+  changes:
+  - type: Fix
+    message: Микроволновка более не дублирует предметы
+- id: 248
+  author: Ezio50
+  time: '2026-12-22T20:06:20.047844+00:00'
+  pr: 596
+  changes:
+  - type: Tweak
+    message: Боты ослаблены
+- id: 249
+  author: Genes1us
+  time: '2026-12-23T14:23:15.446802+00:00'
+  pr: 609
+  changes:
+  - type: Add
+    message: Ремапп новой карты силли под новогодний стиль. Ремапом занималась кайнзе
+  - type: Fix
+    message: Система голосования за хирургию в раунде
+  - type: Fix
+    message: Некоторые косяки на риче и силли
+  - type: Fix
+    message: Силли вернулся в голосовалку за карты

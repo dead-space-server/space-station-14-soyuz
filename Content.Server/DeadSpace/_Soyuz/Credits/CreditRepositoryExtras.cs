@@ -15,7 +15,7 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 public sealed partial class CreditRepository
 {
     /// <summary>Номер недели для недельного рейтинга: недели от 1970-01-01. Должен совпадать с тем, что считает система недельных призов</summary>
-    private static int SoyuzCurrentWeek() => (int) ((DateTime.UtcNow.Date - DateTime.UnixEpoch.Date).TotalDays / 7);
+    private static int SoyuzCurrentWeek() => CreditWeeks.WeekOf(DateTime.UtcNow);
 
     public async Task<EquipDbResult> SetAutoRenewAsync(Guid userId, string productId, bool enabled)
     {

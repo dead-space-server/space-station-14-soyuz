@@ -2691,3 +2691,26 @@ Entries:
     message: Некоторые косяки на риче и силли
   - type: Fix
     message: Силли вернулся в голосовалку за карты
+- id: 250
+  author: PERed5
+  time: '2026-12-23T21:48:14.494672+00:00'
+  pr: 611
+  changes:
+  - type: Add
+    message: '[Experimental] Новый чейнджлог'
+- id: 251
+  author: PERed5
+  time: '2026-12-23T21:58:02.266232+00:00'
+  pr: 612
+  changes:
+  - type: Add
+    message: Чейнджлог поновее
+  - type: Remove
+    message: Новый чейнджлог
+- id: 252
+  author: Genes1us
+  time: '2026-12-24T17:47:00.854899+00:00'
+  pr: 614
+  changes:
+  - type: Tweak
+    message: Движок игры обновлён до версии 297.0.5

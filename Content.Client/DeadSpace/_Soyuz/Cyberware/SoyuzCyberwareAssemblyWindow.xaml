@@ -1,0 +1,24 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc 'soyuz-assembly-title'}"
+               SetSize="680 460"
+               MinSize="520 380">
+    <BoxContainer Orientation="Vertical" SeparationOverride="4">
+        <Label Name="ImplantLabel" ClipText="True" />
+        <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="6">
+            <ScrollContainer MinWidth="200" VerticalExpand="True" HScrollEnabled="False">
+                <BoxContainer Name="Tray" Orientation="Vertical" HorizontalExpand="True" />
+            </ScrollContainer>
+            <BoxContainer Name="BoardHolder" HorizontalExpand="True" VerticalExpand="True" />
+        </BoxContainer>
+        <Label Name="StatusLabel" ClipText="True" />
+        <Label Text="{Loc 'soyuz-assembly-help'}" ClipText="True" />
+        <GridContainer Columns="3">
+            <Button Name="SolderButton" Text="{Loc 'soyuz-assembly-solder'}" HorizontalExpand="True" />
+            <Button Name="RepeatButton" Text="{Loc 'soyuz-assembly-repeat'}" HorizontalExpand="True" />
+            <Button Name="RotateButton" Text="{Loc 'soyuz-assembly-rotate'}" HorizontalExpand="True" />
+            <Button Name="ClearButton" Text="{Loc 'soyuz-assembly-clear'}" HorizontalExpand="True" />
+            <Button Name="BlueprintButton" Text="{Loc 'soyuz-assembly-eject-blueprint'}" HorizontalExpand="True" />
+            <Button Name="PartsButton" Text="{Loc 'soyuz-assembly-eject-parts'}" HorizontalExpand="True" />
+        </GridContainer>
+    </BoxContainer>
+</DefaultWindow>

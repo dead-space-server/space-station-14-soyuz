@@ -1,0 +1,277 @@
+- type: latheRecipe
+  id: SoyuzCyberwareChipCore
+  result: SoyuzCyberwareChipCore
+  completetime: 3
+  materials:
+    Steel: 200
+    Glass: 200
+    Gold: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipTraceLine
+  result: SoyuzCyberwareChipTraceLine
+  completetime: 3
+  materials:
+    Steel: 100
+    Glass: 50
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipTraceCorner
+  result: SoyuzCyberwareChipTraceCorner
+  completetime: 3
+  materials:
+    Steel: 100
+    Glass: 50
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipTraceDot
+  result: SoyuzCyberwareChipTraceDot
+  completetime: 3
+  materials:
+    Steel: 50
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipAmplifier
+  result: SoyuzCyberwareChipAmplifier
+  completetime: 3
+  materials:
+    Glass: 100
+    Silver: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipAmplifierReference
+  result: SoyuzCyberwareChipAmplifierReference
+  completetime: 3
+  materials:
+    Gold: 500
+    Silver: 300
+    Uranium: 300
+    Diamond: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipRadiator
+  result: SoyuzCyberwareChipRadiator
+  completetime: 3
+  materials:
+    Steel: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlank
+  result: SoyuzCyberwareBlank
+  completetime: 3
+  materials:
+    Steel: 300
+    Plastic: 200
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintLegsServo
+  result: SoyuzCyberwareBlueprintLegsServo
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintLegsMilitary
+  result: SoyuzCyberwareBlueprintLegsMilitary
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintRegenerator
+  result: SoyuzCyberwareBlueprintRegenerator
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintToughness
+  result: SoyuzCyberwareBlueprintToughness
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintHemostat
+  result: SoyuzCyberwareBlueprintHemostat
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintMetabolizerCapacity
+  result: SoyuzCyberwareBlueprintMetabolizerCapacity
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintMetabolismBoost25
+  result: SoyuzCyberwareBlueprintMetabolismBoost25
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintMetabolismBoost50
+  result: SoyuzCyberwareBlueprintMetabolismBoost50
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintNeuroBoost
+  result: SoyuzCyberwareBlueprintNeuroBoost
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintSkeletonFrame
+  result: SoyuzCyberwareBlueprintSkeletonFrame
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintCortexProcessor
+  result: SoyuzCyberwareBlueprintCortexProcessor
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintSilentSteps
+  result: SoyuzCyberwareBlueprintSilentSteps
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintJumpDrives
+  result: SoyuzCyberwareBlueprintJumpDrives
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintMagneticSoles
+  result: SoyuzCyberwareBlueprintMagneticSoles
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintUnbendableFrame
+  result: SoyuzCyberwareBlueprintUnbendableFrame
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintThermalInsulation
+  result: SoyuzCyberwareBlueprintThermalInsulation
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintSyntheticBlood
+  result: SoyuzCyberwareBlueprintSyntheticBlood
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintBreathingReservoir
+  result: SoyuzCyberwareBlueprintBreathingReservoir
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintReflexBooster
+  result: SoyuzCyberwareBlueprintReflexBooster
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintPainSuppressor
+  result: SoyuzCyberwareBlueprintPainSuppressor
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintCoolBlood
+  result: SoyuzCyberwareBlueprintCoolBlood
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintHeadset
+  result: SoyuzCyberwareBlueprintHeadset
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintToxinFilter
+  result: SoyuzCyberwareBlueprintToxinFilter
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintBrainUnload
+  result: SoyuzCyberwareBlueprintBrainUnload
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintChromFinger
+  result: SoyuzCyberwareBlueprintChromFinger
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareBlueprintNightVision
+  result: SoyuzCyberwareBlueprintNightVision
+  completetime: 3
+  materials:
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  parent: BaseCircuitboardRecipe
+  id: SoyuzCyberwareAssemblyTableMachineCircuitboard
+  result: SoyuzCyberwareAssemblyTableMachineCircuitboard

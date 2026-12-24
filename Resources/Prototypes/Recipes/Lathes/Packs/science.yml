@@ -15,6 +15,40 @@
 - type: latheRecipePack
   id: ScienceEquipment
   recipes:
+  - SoyuzCyberwareChipCore # DS14-Soyuz
+  - SoyuzCyberwareChipTraceLine # DS14-Soyuz
+  - SoyuzCyberwareChipTraceCorner # DS14-Soyuz
+  - SoyuzCyberwareChipTraceDot # DS14-Soyuz
+  - SoyuzCyberwareChipAmplifier # DS14-Soyuz
+  - SoyuzCyberwareChipAmplifierReference # DS14-Soyuz
+  - SoyuzCyberwareChipRadiator # DS14-Soyuz
+  - SoyuzCyberwareBlank # DS14-Soyuz
+  - SoyuzCyberwareBlueprintLegsServo # DS14-Soyuz
+  - SoyuzCyberwareBlueprintLegsMilitary # DS14-Soyuz
+  - SoyuzCyberwareBlueprintRegenerator # DS14-Soyuz
+  - SoyuzCyberwareBlueprintToughness # DS14-Soyuz
+  - SoyuzCyberwareBlueprintHemostat # DS14-Soyuz
+  - SoyuzCyberwareBlueprintMetabolizerCapacity # DS14-Soyuz
+  - SoyuzCyberwareBlueprintMetabolismBoost25 # DS14-Soyuz
+  - SoyuzCyberwareBlueprintMetabolismBoost50 # DS14-Soyuz
+  - SoyuzCyberwareBlueprintNeuroBoost # DS14-Soyuz
+  - SoyuzCyberwareBlueprintSkeletonFrame # DS14-Soyuz
+  - SoyuzCyberwareBlueprintCortexProcessor # DS14-Soyuz
+  - SoyuzCyberwareBlueprintSilentSteps # DS14-Soyuz
+  - SoyuzCyberwareBlueprintJumpDrives # DS14-Soyuz
+  - SoyuzCyberwareBlueprintMagneticSoles # DS14-Soyuz
+  - SoyuzCyberwareBlueprintUnbendableFrame # DS14-Soyuz
+  - SoyuzCyberwareBlueprintThermalInsulation # DS14-Soyuz
+  - SoyuzCyberwareBlueprintSyntheticBlood # DS14-Soyuz
+  - SoyuzCyberwareBlueprintBreathingReservoir # DS14-Soyuz
+  - SoyuzCyberwareBlueprintReflexBooster # DS14-Soyuz
+  - SoyuzCyberwareBlueprintPainSuppressor # DS14-Soyuz
+  - SoyuzCyberwareBlueprintCoolBlood # DS14-Soyuz
+  - SoyuzCyberwareBlueprintHeadset # DS14-Soyuz
+  - SoyuzCyberwareBlueprintToxinFilter # DS14-Soyuz
+  - SoyuzCyberwareBlueprintBrainUnload # DS14-Soyuz
+  - SoyuzCyberwareBlueprintChromFinger # DS14-Soyuz
+  - SoyuzCyberwareBlueprintNightVision # DS14-Soyuz
   - AnomalyScanner
   - NodeScanner
   - AnomalyLocator
@@ -82,6 +116,7 @@
 - type: latheRecipePack
   id: ScienceBoards
   recipes:
+  - SoyuzCyberwareAssemblyTableMachineCircuitboard # DS14-Soyuz
   - TurboItemRechargerCircuitboard
   - AutolatheHyperConvectionMachineCircuitboard
   - ProtolatheHyperConvectionMachineCircuitboard

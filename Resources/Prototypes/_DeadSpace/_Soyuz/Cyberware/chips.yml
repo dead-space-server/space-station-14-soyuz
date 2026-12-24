@@ -1,0 +1,143 @@
+- type: entity
+  parent: BaseItem
+  id: SoyuzCyberwareChipCore
+  name: ядро импланта
+  description: Главная микросхема. Без запитанного ядра имплант не собрать.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/cyberwareimplants.rsi
+    state: spare-chip
+  - type: Item
+    size: Tiny
+  - type: SoyuzCyberwareChip
+    kind: Core
+    color: "#2f80ed"
+    cells:
+    - 0,0
+    - 1,0
+    - 0,1
+    - 1,1
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzCyberwareChipTraceLine
+  name: прямой проводник
+  description: Передаёт питание дальше по плате.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/cyberwareimplants.rsi
+    state: spare-module
+  - type: Item
+    size: Tiny
+  - type: SoyuzCyberwareChip
+    kind: Conductor
+    color: "#b87333"
+    cells:
+    - 0,0
+    - 1,0
+    - 2,0
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzCyberwareChipTraceCorner
+  name: угловой проводник
+  description: Передаёт питание и поворачивает дорожку.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/cyberwareimplants.rsi
+    state: spare-module
+  - type: Item
+    size: Tiny
+  - type: SoyuzCyberwareChip
+    kind: Conductor
+    color: "#b87333"
+    cells:
+    - 0,0
+    - 1,0
+    - 1,1
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzCyberwareChipTraceDot
+  name: точечный проводник
+  description: Маленький отрезок дорожки.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/cyberwareimplants.rsi
+    state: spare-module
+  - type: Item
+    size: Tiny
+  - type: SoyuzCyberwareChip
+    kind: Conductor
+    color: "#b87333"
+    cells:
+    - 0,0
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzCyberwareChipAmplifier
+  name: усилитель сигнала
+  description: Повышает качество, если запитан и стоит рядом с радиатором.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/cyberwareimplants.rsi
+    state: spare-screen
+  - type: Item
+    size: Tiny
+  - type: SoyuzCyberwareChip
+    kind: Amplifier
+    color: "#9b51e0"
+    cells:
+    - 0,0
+    - 1,0
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzCyberwareChipAmplifierReference
+  name: эталонный усилитель
+  description: Редкий усилитель, нужен для «Знака качества».
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/cyberwareimplants.rsi
+    state: neuroboost
+  - type: Item
+    size: Tiny
+  - type: SoyuzCyberwareChip
+    kind: Amplifier
+    color: "#f2f2f2"
+    reference: true
+    schemeReplacement: SoyuzCyberwareChipAmplifier
+    cells:
+    - 0,0
+    - 1,0
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzCyberwareChipRadiator
+  name: микрорадиатор
+  description: Охлаждает соседние усилители.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/cyberwareimplants.rsi
+    state: spare-armor
+  - type: Item
+    size: Tiny
+  - type: SoyuzCyberwareChip
+    kind: Radiator
+    color: "#828282"
+    cells:
+    - 0,0
+
+- type: entity
+  parent: BaseItem
+  id: SoyuzCyberwareBlank
+  name: заготовка импланта
+  description: Пустой корпус. Расходуется по одной на каждый имплант.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/cyberwareimplants.rsi
+    state: spare-organ
+  - type: Item
+    size: Tiny
+  - type: SoyuzCyberwareBlank
+

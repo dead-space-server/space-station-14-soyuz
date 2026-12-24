@@ -399,6 +399,7 @@ public sealed partial class SoyuzCyberwareSystem : EntitySystem
                     continue;
 
                 cost += imp.HumanityCost;
+                implanted.Aggregate.Strength = imp.Quality;
 
                 foreach (var effect in imp.Effects)
                 {
@@ -407,6 +408,7 @@ public sealed partial class SoyuzCyberwareSystem : EntitySystem
             }
         }
 
+        implanted.Aggregate.Strength = 1f;
         implanted.TotalCost = cost;
 
         if (TryComp<SoyuzHumanityComponent>(patient, out var humanity))
@@ -509,6 +511,9 @@ public sealed partial class SoyuzCyberwareSystem : EntitySystem
             {
                 effect.AppendDescription(effects);
             }
+
+            if (imp.Quality != 1f)
+                effects.Add(Loc.GetString("soyuz-assembly-effect-strength", ("percent", (int) MathF.Round(imp.Quality * 100f))));
 
             list.Add(new SoyuzCyberwareImplantInfo(
                 GetNetEntity(item),

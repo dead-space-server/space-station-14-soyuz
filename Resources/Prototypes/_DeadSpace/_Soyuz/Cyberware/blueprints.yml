@@ -1,0 +1,325 @@
+- type: entity
+  parent: BaseItem
+  id: SoyuzBaseCyberwareBlueprint
+  abstract: true
+  name: чертёж импланта
+  description: Вставляется в монтажный стол. Выгоревшие клетки платы и удачная схема хранятся на самом чертеже.
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/blueprint.rsi
+    state: icon
+  - type: Item
+    size: Small
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintLegsServo
+  name: 'чертёж: сервоприводы ног'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareLegsServo
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintLegsMilitary
+  name: 'чертёж: боевые приводы ног'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareLegsMilitary
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintRegenerator
+  name: 'чертёж: регенератор тканей'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareRegenerator
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintToughness
+  name: 'чертёж: усилитель живучести'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareToughness
+    width: 7
+    height: 5
+    burntCount: 4
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintHemostat
+  name: 'чертёж: гемостатический модуль'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareHemostat
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintMetabolizerCapacity
+  name: 'чертёж: расширитель метаболизма'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareMetabolizerCapacity
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintMetabolismBoost25
+  name: 'чертёж: ускоритель метаболизма'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareMetabolismBoost25
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintMetabolismBoost50
+  name: 'чертёж: форсированный ускоритель метаболизма'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareMetabolismBoost50
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintNeuroBoost
+  name: 'чертёж: нейроускоритель'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareNeuroBoost
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintSkeletonFrame
+  name: 'чертёж: укрепленный скелет'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareSkeletonFrame
+    width: 7
+    height: 5
+    burntCount: 4
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintCortexProcessor
+  name: 'чертёж: экспериментальный процессор'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareCortexProcessor
+    width: 7
+    height: 5
+    burntCount: 4
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintSilentSteps
+  name: 'чертёж: глушитель шагов'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareSilentSteps
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintJumpDrives
+  name: 'чертёж: прыжковые приводы'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareJumpDrives
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintMagneticSoles
+  name: 'чертёж: магнитные подошвы'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareMagneticSoles
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintUnbendableFrame
+  name: 'чертёж: несгибаемый каркас'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareUnbendableFrame
+    width: 7
+    height: 5
+    burntCount: 4
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintThermalInsulation
+  name: 'чертёж: термоизоляция'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareThermalInsulation
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintSyntheticBlood
+  name: 'чертёж: синтетическая кровь'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareSyntheticBlood
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintBreathingReservoir
+  name: 'чертёж: дыхательный резервуар'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareBreathingReservoir
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintReflexBooster
+  name: 'чертёж: рефлекторный ускоритель "REDSUN"'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareReflexBooster
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintPainSuppressor
+  name: 'чертёж: подавитель боли'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwarePainSuppressor
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintCoolBlood
+  name: 'чертёж: хладнокровие'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareCoolBlood
+    width: 7
+    height: 5
+    burntCount: 4
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintHeadset
+  name: 'чертёж: встроенная гарнитура'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareHeadset
+    width: 5
+    height: 4
+    burntCount: 2
+    target: 2
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintToxinFilter
+  name: 'чертёж: фильтр токсинов'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareToxinFilter
+    width: 6
+    height: 5
+    burntCount: 3
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintBrainUnload
+  name: 'чертёж: мозговая разгрузка'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareBrainUnload
+    width: 7
+    height: 5
+    burntCount: 4
+    target: 3
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintChromFinger
+  name: 'чертёж: ферромагнитные пальцы'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareChromFinger
+    width: 5
+    height: 4
+    burntCount: 2
+    target: 2
+
+- type: entity
+  parent: SoyuzBaseCyberwareBlueprint
+  id: SoyuzCyberwareBlueprintNightVision
+  name: 'чертёж: имплант "Кошачий глаз"'
+  components:
+  - type: SoyuzCyberwareBlueprint
+    implant: SoyuzCyberwareNightVision
+    width: 5
+    height: 4
+    burntCount: 2
+    target: 2
+

@@ -1,0 +1,43 @@
+- type: entity
+  parent: [ BaseMachinePowered, ConstructibleMachine ]
+  id: SoyuzCyberwareAssemblyTable
+  name: монтажный стол
+  description: На нём собирают платы кибернетических имплантов.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/circuit_imprinter.rsi
+    snapCardinals: true
+    layers:
+    - state: icon
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+      visible: false
+  - type: Machine
+    board: SoyuzCyberwareAssemblyTableMachineCircuitboard
+  - type: SoyuzCyberwareAssemblyTable
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      soyuz-cyberware-blueprint: !type:ContainerSlot
+  - type: ActivatableUI
+    key: enum.SoyuzCyberwareAssemblyUiKey.Key
+  - type: ActivatableUIRequiresPower
+  - type: UserInterface
+    interfaces:
+      enum.SoyuzCyberwareAssemblyUiKey.Key:
+        type: SoyuzCyberwareAssemblyBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SoyuzCyberwareAssemblyTableMachineCircuitboard
+  name: машинная плата монтажного стола
+  description: Печатная плата для монтажного стола имплантов.
+  components:
+  - type: MachineBoard
+    prototype: SoyuzCyberwareAssemblyTable
+    stackRequirements:
+      Manipulator: 2
+      Glass: 2

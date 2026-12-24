@@ -35,19 +35,25 @@ public sealed class SoyuzCyberwareAggregate
     public readonly Dictionary<string, float> Added = new();
     public readonly Dictionary<string, float> Multiplied = new();
 
+    /// <summary>Качество импланта, вклад которого сейчас добавляется.</summary>
+    public float Strength = 1f;
+
     public void Clear()
     {
         Added.Clear();
         Multiplied.Clear();
+        Strength = 1f;
     }
 
     public void Add(string name, float value)
     {
+        value *= Strength;
         Added[name] = Added.TryGetValue(name, out var current) ? current + value : value;
     }
 
     public void Multiply(string name, float value)
     {
+        value = 1f + (value - 1f) * Strength;
         Multiplied[name] = Multiplied.TryGetValue(name, out var current) ? current * value : value;
     }
 

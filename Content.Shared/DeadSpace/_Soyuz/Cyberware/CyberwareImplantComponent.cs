@@ -25,6 +25,10 @@ public sealed partial class SoyuzCyberwareImplantComponent : Component
     [DataField]
     public float RefundFraction = 1f;
 
+    /// <summary>Сила числовых эффектов, зависит от качества сборки.</summary>
+    [DataField]
+    public float Quality = 1f;
+
     [DataField]
     public List<SoyuzCyberwareEffect> Effects = new();
 }

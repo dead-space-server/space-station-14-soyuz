@@ -27,6 +27,10 @@ public sealed class CreditsEui : BaseEui
         _window.OnPage += page => SendMessage(new CreditsPageMessage { Page = page });
         _window.OnApplyReferral += code => SendMessage(new CreditsReferralApplyMessage { Code = code });
         _window.OnRedeemPromo += code => SendMessage(new CreditsPromoRedeemMessage { Code = code });
+        _window.SoyuzOnWish += (id, add) => SendMessage(new SoyuzCreditsWishMessage { ProductId = id, Add = add });
+        _window.SoyuzOnUse += id => SendMessage(new SoyuzCreditsUseMessage { ProductId = id });
+        _window.SoyuzOnCharacter += name => SendMessage(new SoyuzCreditsCharacterMessage { Name = name });
+        _window.SoyuzOnSignature += text => SendMessage(new SoyuzCreditsSignatureMessage { Text = text });
     }
 
     public override void Opened()

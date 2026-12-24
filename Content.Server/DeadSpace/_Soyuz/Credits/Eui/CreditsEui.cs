@@ -105,6 +105,10 @@ public sealed partial class CreditsEui : BaseEui
                     var redeemed = await _promos.RedeemAsync(user, promo.Code);
                     _notice = Loc.GetString($"credits-notice-promo-{redeemed.Result.ToString().ToLowerInvariant()}");
                     break;
+
+                default:
+                    await SoyuzHandleExtraAsync(user, msg);
+                    break;
             }
 
             await RefreshAsync();
@@ -117,8 +121,8 @@ public sealed partial class CreditsEui : BaseEui
 
     private static CreditRateKind KindOf(EuiMessageBase msg) => msg switch
     {
-        CreditsBuyMessage or CreditsEquipMessage or CreditsAutoRenewMessage => CreditRateKind.Shop,
-        CreditsReferralApplyMessage or CreditsPromoRedeemMessage => CreditRateKind.Code,
+        CreditsBuyMessage or CreditsEquipMessage or CreditsAutoRenewMessage or SoyuzCreditsWishMessage => CreditRateKind.Shop,
+        CreditsReferralApplyMessage or CreditsPromoRedeemMessage or SoyuzCreditsSignatureMessage => CreditRateKind.Code,
         _ => CreditRateKind.Browse,
     };
 
@@ -231,6 +235,8 @@ public sealed partial class CreditsEui : BaseEui
 
             state.Products.Add(dto);
         }
+
+        await SoyuzFillExtrasAsync(state, user, balance);
 
         _state = state;
         StateDirty();

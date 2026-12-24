@@ -102,7 +102,8 @@ public sealed partial class CreditRoundTrackerSystem : EntitySystem
             _roundStart = DateTime.UtcNow;
             _peak = _players.PlayerCount;
         }
-        else if (ev.New == GameRunLevel.PostRound && ev.Old == GameRunLevel.InRound)
+        // PreRoundLobby сразу после InRound = раунд перезапустили без итогов
+        else if (ev.New is GameRunLevel.PostRound or GameRunLevel.PreRoundLobby && ev.Old == GameRunLevel.InRound)
         {
             EndRound();
         }
@@ -123,6 +124,19 @@ public sealed partial class CreditRoundTrackerSystem : EntitySystem
             Job = job,
             Mob = ev.Mob,
         };
+    }
+
+    public bool SoyuzTryGetCurrentShift(Guid user, out string character, out string? job)
+    {
+        character = string.Empty;
+        job = null;
+
+        if (_ticker.RunLevel != GameRunLevel.InRound || !_participants.TryGetValue(user, out var participant))
+            return false;
+
+        character = participant.Character;
+        job = participant.Job;
+        return true;
     }
 
     private void EndRound()

@@ -70,6 +70,8 @@ public sealed class CreditProductDto
     public bool Renewable;
 
     public bool AutoRenew;
+
+    public bool Wished;
 }
 
 [Serializable, NetSerializable]
@@ -89,6 +91,8 @@ public sealed class CreditCategoryDto
 [Serializable, NetSerializable]
 public sealed class CreditsEuiState : EuiStateBase
 {
+    public SoyuzCreditExtrasDto Extras = new();
+
     public long Balance;
     public int PlaytimeHours;
     public List<CreditProductDto> Products = new();

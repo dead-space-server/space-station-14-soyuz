@@ -13,6 +13,8 @@ jobs:
       # DS14-Soyuz-start
       - name: Parse PR and build JSON
         id: parse
+        continue-on-error: true
+        timeout-minutes: 10
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -218,12 +220,13 @@ jobs:
           set_output("should_send", "true")
           EOF
 
-      - name: Send to Discord
+      - name: Send to Discord (Soyuz Discord)
         if: steps.parse.outputs.should_send == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
         env:
           PAYLOAD_FILE: ${{ steps.parse.outputs.payload_file }}
-          WEBHOOK_MAIN: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
-          WEBHOOK_DEADSPACE: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK_DEADSPACE }}
+          WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
         run: |
           FILE_ARGS=()
           i=0
@@ -233,19 +236,41 @@ jobs:
             i=$((i+1))
           done
 
-          status=0
-          for name in WEBHOOK_MAIN WEBHOOK_DEADSPACE; do
-            url="${!name}"
-            if [ -z "$url" ]; then
-              echo "$name secret is not set"
-              status=1
-              continue
-            fi
-            curl -X POST \
-              -F "payload_json=<$PAYLOAD_FILE;type=application/json" \
-              "${FILE_ARGS[@]}" \
-              "$url" \
-              --fail --silent --show-error || status=1
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "WEBHOOK_URL secret is not set"
+            exit 1
+          fi
+
+          curl -X POST \
+            -F "payload_json=<$PAYLOAD_FILE;type=application/json" \
+            "${FILE_ARGS[@]}" \
+            "$WEBHOOK_URL" \
+            --fail --silent --show-error
+
+      - name: Send to Discord (DeadSpace Discord)
+        if: steps.parse.outputs.should_send == 'true'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          PAYLOAD_FILE: ${{ steps.parse.outputs.payload_file }}
+          WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK_DEADSPACE }}
+        run: |
+          FILE_ARGS=()
+          i=0
+          for f in /tmp/media/*; do
+            [ -f "$f" ] || continue
+            FILE_ARGS+=(-F "files[$i]=@$f")
+            i=$((i+1))
           done
-          exit $status
+
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "WEBHOOK_URL secret is not set"
+            exit 1
+          fi
+
+          curl -X POST \
+            -F "payload_json=<$PAYLOAD_FILE;type=application/json" \
+            "${FILE_ARGS[@]}" \
+            "$WEBHOOK_URL" \
+            --fail --silent --show-error
       # DS14-Soyuz-end

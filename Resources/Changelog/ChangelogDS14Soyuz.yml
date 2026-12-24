@@ -2707,3 +2707,10 @@ Entries:
     message: Чейнджлог поновее
   - type: Remove
     message: Новый чейнджлог
+- id: 252
+  author: Genes1us
+  time: '2026-12-24T17:47:00.854899+00:00'
+  pr: 614
+  changes:
+  - type: Tweak
+    message: Движок игры обновлён до версии 297.0.5

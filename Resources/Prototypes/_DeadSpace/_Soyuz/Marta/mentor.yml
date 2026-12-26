@@ -1,0 +1,28 @@
+- type: entity
+  id: SoyuzActionMartaCall
+  name: soyuz-marta-action-call-name
+  description: soyuz-marta-action-call-desc
+  components:
+  - type: Action
+    icon: _DeadSpace/_Soyuz/Interface/Marta/neutral.png
+    useDelay: 2
+  - type: InstantAction
+    event: !type:SoyuzMartaCallActionEvent
+
+- type: entity
+  id: SoyuzActionMartaDismiss
+  name: soyuz-marta-action-dismiss-name
+  description: soyuz-marta-action-dismiss-desc
+  components:
+  - type: Action
+    icon: _DeadSpace/_Soyuz/Interface/Marta/sad.png
+    useDelay: 2
+  - type: InstantAction
+    event: !type:SoyuzMartaDismissActionEvent
+
+- type: entity
+  id: SoyuzMartaObserver
+  name: soyuz-marta-observer-name
+  components:
+  - type: Eye
+    drawFov: false

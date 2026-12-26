@@ -1,0 +1,43 @@
+- type: entity
+  parent: BasePDACartridge
+  id: GasAnalyzerCartridge
+  name: gas analyzer cartridge
+  description: Lets a PDA analyze the surrounding atmosphere and gas mixtures in equipment.
+  components:
+  - type: Sprite
+    state: cart-a
+  - type: UIFragment
+    ui: !type:GasAnalyzerCartridgeUi
+  - type: Cartridge
+    programName: gas-analyzer-cartridge-name
+    icon:
+      sprite: Objects/Specific/Atmos/gasanalyzer.rsi
+      state: icon
+  - type: GasAnalyzerCartridge
+
+- type: entity
+  parent: BasePDACartridge
+  id: TRayScannerCartridge
+  name: T-ray scanner cartridge
+  description: Lets a PDA reveal pipes and cables underneath floor tiles.
+  components:
+  - type: Sprite
+    state: cart-e
+  - type: UIFragment
+    ui: !type:TRayScannerCartridgeUi
+  - type: Cartridge
+    programName: tray-scanner-cartridge-name
+    icon:
+      sprite: Objects/Tools/t-ray.rsi
+      state: tray-on
+  - type: TRayScannerCartridge
+
+- type: latheRecipe
+  parent: BaseBigToolRecipe
+  id: GasAnalyzerCartridge
+  result: GasAnalyzerCartridge
+
+- type: latheRecipe
+  parent: BaseBigToolRecipe
+  id: TRayScannerCartridge
+  result: TRayScannerCartridge

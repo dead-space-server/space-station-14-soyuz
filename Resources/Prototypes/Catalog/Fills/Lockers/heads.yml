@@ -178,6 +178,8 @@
     - id: ClothingHeadsetAltEngineering
     - id: DoorRemoteEngineering
     - id: BoxCECircuitboards
+    - id: GasAnalyzerCartridge # DS14-Soyuz
+    - id: TRayScannerCartridge # DS14-Soyuz
 #    - id: RCD # DS14
     - id: RCDAmmo
     - id: RCDAmmo #DS14

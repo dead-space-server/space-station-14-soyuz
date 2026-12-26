@@ -66,6 +66,12 @@ public sealed class CreditProductDto
 
     /// <summary>Достигнут лимит категории: новый товар купить нельзя (уже действующий можно продлить).</summary>
     public bool LimitReached;
+
+    public bool Renewable;
+
+    public bool AutoRenew;
+
+    public bool Wished;
 }
 
 [Serializable, NetSerializable]
@@ -82,11 +88,11 @@ public sealed class CreditCategoryDto
     public int OwnedCount;
 }
 
-// ---------- Окно игрока ----------
-
 [Serializable, NetSerializable]
 public sealed class CreditsEuiState : EuiStateBase
 {
+    public SoyuzCreditExtrasDto Extras = new();
+
     public long Balance;
     public int PlaytimeHours;
     public List<CreditProductDto> Products = new();
@@ -120,6 +126,13 @@ public sealed class CreditsEquipMessage : EuiMessageBase
 {
     public string ProductId = "";
     public bool Equip;
+}
+
+[Serializable, NetSerializable]
+public sealed class CreditsAutoRenewMessage : EuiMessageBase
+{
+    public string ProductId = "";
+    public bool Enable;
 }
 
 [Serializable, NetSerializable]

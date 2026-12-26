@@ -16,12 +16,14 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.DeadSpace._Soyuz.Credits.UI;
 
-/// <summary>Карточка товара: название, описание, теги (срок, предмет, профессии), цена и кнопки</summary>
+/// <summary>Карточка товара</summary>
 [GenerateTypedNameReferences]
 public sealed partial class SoyuzCreditProductCard : PanelContainer
 {
     public event Action? BuyPressed;
     public event Action<bool>? EquipPressed;
+    public event Action<bool>? AutoRenewPressed;
+    public event Action<bool>? SoyuzWishPressed;
 
     private static readonly Color Muted = Color.FromHex("#9aa0b4");
     private static readonly Color Gold = Color.FromHex("#ffd34d");
@@ -31,15 +33,15 @@ public sealed partial class SoyuzCreditProductCard : PanelContainer
     {
         RobustXamlLoader.Load(this);
 
-        var border = p.Equipped ? Gold : p.Owned ? Color.FromHex("#3f7a56") : Color.FromHex("#383d52");
-        CardPanel.PanelOverride = new StyleBoxFlat
-        {
-            BackgroundColor = p.Owned ? Color.FromHex("#1b2420") : Color.FromHex("#1c1f2b"),
-            BorderColor = border,
-            BorderThickness = new Thickness(p.Equipped ? 2 : 1),
-        };
+        PanelOverride = SoyuzCreditStyle.SoyuzCard(
+            p.Equipped ? "#f2c14e" : p.Owned ? "#4f9d6b" : "#8e1f24",
+            p.Equipped ? "#2a2318" : p.Owned ? "#1b2420" : "#1f1a1c");
 
         NameLabel.Text = Loc.GetString(p.Name);
+
+        WishButton.Visible = !p.Owned;
+        WishButton.Text = Loc.GetString(p.Wished ? "credits-ui-wish-remove" : "credits-ui-wish-add");
+        WishButton.OnPressed += _ => SoyuzWishPressed?.Invoke(!p.Wished);
 
         if (p.Description != null)
         {
@@ -121,6 +123,17 @@ public sealed partial class SoyuzCreditProductCard : PanelContainer
             EquipButton.Visible = true;
             EquipButton.Text = equipped ? Loc.GetString("credits-shop-unequip") : Loc.GetString("credits-shop-equip");
             EquipButton.OnPressed += _ => EquipPressed?.Invoke(!equipped);
+        }
+
+        if (p.Owned && p.Renewable)
+        {
+            var autoRenew = new CheckBox
+            {
+                Text = Loc.GetString("credits-autorenew"),
+                Pressed = p.AutoRenew,
+            };
+            autoRenew.OnToggled += args => AutoRenewPressed?.Invoke(args.Pressed);
+            Tags.AddChild(autoRenew);
         }
     }
 

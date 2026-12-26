@@ -1,6 +1,7 @@
 <DefaultWindow xmlns="https://spacestation14.io"
-               MinSize="820 600"
-               SetSize="880 660">
+               xmlns:ui="clr-namespace:Content.Client.DeadSpace._Soyuz.Credits.UI"
+               MinSize="640 440"
+               SetSize="820 600">
     <BoxContainer Orientation="Vertical" SeparationOverride="8" Margin="6 4 6 6">
 
         <PanelContainer Name="PlayerPanel">
@@ -8,27 +9,9 @@
                 <Label Text="{Loc 'credits-admin-section-player'}" StyleClasses="LabelHeading" />
                 <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                     <LineEdit Name="TargetInput" PlaceHolder="{Loc 'credits-admin-target'}" HorizontalExpand="True" />
-                    <Button Name="LookupButton" Text="{Loc 'credits-admin-lookup'}" MinWidth="100" />
+                    <ui:SoyuzCreditButton Name="LookupButton" Text="{Loc 'credits-admin-lookup'}" MinWidth="100" />
                 </BoxContainer>
                 <Label Name="BalanceLabel" StyleClasses="LabelBig" />
-            </BoxContainer>
-        </PanelContainer>
-
-        <PanelContainer Name="GivePanel">
-            <BoxContainer Orientation="Vertical" Margin="12 10 12 10" SeparationOverride="6">
-                <Label Text="{Loc 'credits-admin-section-give'}" StyleClasses="LabelHeading" />
-                <BoxContainer Orientation="Horizontal" SeparationOverride="6">
-                    <OptionButton Name="GiveType" MinWidth="200" />
-                    <LineEdit Name="AmountInput" PlaceHolder="{Loc 'credits-admin-amount'}" MinWidth="110" />
-                    <LineEdit Name="ReasonInput" PlaceHolder="{Loc 'credits-admin-reason'}" HorizontalExpand="True" />
-                    <Button Name="GiveButton" Text="{Loc 'credits-admin-give'}" MinWidth="100" />
-                </BoxContainer>
-                <BoxContainer Orientation="Horizontal" SeparationOverride="6">
-                    <Button Name="TakeButton" Text="{Loc 'credits-admin-take'}" MinWidth="100" />
-                    <LineEdit Name="RefundProductInput" PlaceHolder="{Loc 'credits-admin-refund-product'}" HorizontalExpand="True" />
-                    <Button Name="RefundButton" Text="{Loc 'credits-admin-refund'}" MinWidth="100" />
-                    <Button Name="StatsButton" Text="{Loc 'credits-admin-stats-button'}" MinWidth="120" />
-                </BoxContainer>
             </BoxContainer>
         </PanelContainer>
 
@@ -36,10 +19,31 @@
             <Label Name="NoticeLabel" Margin="10 6 10 6" />
         </PanelContainer>
 
-        <PanelContainer Name="StatsPanel" Visible="False">
-            <Label Name="StatsLabel" Margin="10 6 10 6" />
+        <TabContainer Name="AdminTabs" VerticalExpand="True">
+            <ScrollContainer Name="ActionsTab" HScrollEnabled="False">
+                <BoxContainer Orientation="Vertical" Margin="4 4 8 4">
+        <PanelContainer Name="GivePanel">
+            <BoxContainer Orientation="Vertical" Margin="12 10 12 10" SeparationOverride="6">
+                <Label Text="{Loc 'credits-admin-section-give'}" StyleClasses="LabelHeading" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                    <OptionButton Name="GiveType" MinWidth="180" />
+                    <LineEdit Name="AmountInput" PlaceHolder="{Loc 'credits-admin-amount'}" MinWidth="100" />
+                </BoxContainer>
+                <LineEdit Name="ReasonInput" PlaceHolder="{Loc 'credits-admin-reason'}" HorizontalExpand="True" />
+                <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                    <ui:SoyuzCreditButton Name="GiveButton" Text="{Loc 'credits-admin-give'}" HorizontalExpand="True" />
+                    <ui:SoyuzCreditButton Name="TakeButton" Text="{Loc 'credits-admin-take'}" HorizontalExpand="True" />
+                </BoxContainer>
+                <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                    <LineEdit Name="RefundProductInput" PlaceHolder="{Loc 'credits-admin-refund-product'}" HorizontalExpand="True" />
+                    <ui:SoyuzCreditButton Name="RefundButton" Text="{Loc 'credits-admin-refund'}" MinWidth="100" />
+                </BoxContainer>
+            </BoxContainer>
         </PanelContainer>
+                </BoxContainer>
+            </ScrollContainer>
 
+            <BoxContainer Name="LogTab" Orientation="Vertical" Margin="4 4 4 4">
         <PanelContainer Name="LogPanel" VerticalExpand="True">
             <BoxContainer Orientation="Vertical" Margin="12 10 12 10" SeparationOverride="6">
                 <Label Name="LogTitle" StyleClasses="LabelHeading" />
@@ -52,12 +56,22 @@
                     <BoxContainer Name="HistoryList" Orientation="Vertical" SeparationOverride="4" Margin="0 0 8 0" />
                 </ScrollContainer>
                 <BoxContainer Name="NavRow" Orientation="Horizontal" HorizontalAlignment="Center" SeparationOverride="10" Visible="False">
-                    <Button Name="PrevButton" Text="&lt;" MinWidth="40" />
+                    <ui:SoyuzCreditButton Name="PrevButton" Text="&lt;" MinWidth="40" />
                     <Label Name="PageLabel" VerticalAlignment="Center" />
-                    <Button Name="NextButton" Text="&gt;" MinWidth="40" />
+                    <ui:SoyuzCreditButton Name="NextButton" Text="&gt;" MinWidth="40" />
                 </BoxContainer>
             </BoxContainer>
         </PanelContainer>
+            </BoxContainer>
 
+            <ScrollContainer Name="SummaryTab" HScrollEnabled="False">
+                <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="4 4 8 4">
+                    <ui:SoyuzCreditButton Name="StatsButton" Text="{Loc 'credits-admin-stats-button'}" HorizontalAlignment="Left" />
+        <PanelContainer Name="StatsPanel">
+            <Label Name="StatsLabel" Margin="10 6 10 6" />
+        </PanelContainer>
+                </BoxContainer>
+            </ScrollContainer>
+        </TabContainer>
     </BoxContainer>
 </DefaultWindow>

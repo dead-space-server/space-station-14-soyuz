@@ -298,6 +298,33 @@ public abstract partial class SharedGunSystem : EntitySystem
     }
     // DS14-end
 
+    /// <summary>
+    /// Stops every continuation after a deliberately single execution shot.
+    /// </summary>
+    public bool AttemptShoot(EntityUid user, Entity<GunComponent> gun, EntityCoordinates toCoordinates, EntityUid? target = null)
+    {
+        gun.Comp.ShootCoordinates = toCoordinates;
+        gun.Comp.Target = target;
+        var result = AttemptShoot(user, gun);
+        gun.Comp.ShotCounter = 0;
+        DirtyField(gun.AsNullable(), nameof(GunComponent.ShotCounter));
+        return result;
+    }
+    // DS14-end
+
+    // DS14-start
+    /// <summary>
+    /// Aims a projectile shot without a gun at a target, so it hits the target even lying down
+    /// (shots fly over anyone lying who isn't their target).
+    /// </summary>
+    public void SetProjectileTarget(EntityUid projectile, EntityUid target)
+    {
+        var targeted = EnsureComp<TargetedProjectileComponent>(projectile);
+        targeted.Target = target;
+        Dirty(projectile, targeted);
+    }
+    // DS14-end
+
     // DS14-Soyuz-start
     /// <summary>
     /// Attempts to shoot at the target coordinates. Can keep the trigger held in full-auto mode.

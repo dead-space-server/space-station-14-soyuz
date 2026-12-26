@@ -55,6 +55,14 @@
                         </soyuzLobby:LobbyTab>
                     </soyuzLobby:LobbyTabColumn>
                 </PanelContainer>
+
+                <BoxContainer Orientation="Horizontal"
+                              SeparationOverride="4"
+                              Name="VoteContainer"
+                              Access="Public"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Top"
+                              Margin="0 8"/>
             </BoxContainer>
 
             <PanelContainer Name="BottomContainer"
@@ -381,6 +389,142 @@
                                     </BoxContainer>
                                 </soyuzLobby:GlassPanel>
                             </BoxContainer>
+
+                            <RichTextLabel Name="PlaytimeComment"
+                                           Visible="False"
+                                           Access="Public"
+                                           HorizontalAlignment="Left" />
+
+                            <PanelContainer StyleClasses="DeadSpaceAccentDim" />
+
+                            <lobbyUi:ServerListBox Name="ServerListBox"
+                                                   Access="Public"
+                                                   MinSize="0 30"
+                                                   VerticalExpand="True"
+                                                   HorizontalExpand="True"
+                                                   HorizontalAlignment="Stretch"/>
+
+                            <PanelContainer StyleClasses="DeadSpaceAccentDim" />
+
+                            <RichTextLabel Name="LobbySong"
+                                           Access="Public"
+                                           HorizontalAlignment="Left" />
+                        </BoxContainer>
+                    </PanelContainer>
+
+                    <PanelContainer Name="CenterPanel"
+                                    StyleClasses="DeadSpaceSurface DeadSpaceHoloLobbyPanel"
+                                    MinWidth="400"
+                                    HorizontalExpand="True"
+                                    VerticalExpand="True">
+                        <BoxContainer Orientation="Vertical"
+                                      HorizontalExpand="True"
+                                      VerticalExpand="True"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Center"
+                                      SeparationOverride="8">
+                            <PanelContainer Name="StripeBack"
+                                            Access="Public"
+                                            StyleClasses="DeadSpaceRoundStatus DeadSpaceHoloLobbyStatus"
+                                            HorizontalAlignment="Center">
+                                <BoxContainer Orientation="Vertical"
+                                              HorizontalAlignment="Center"
+                                              SeparationOverride="2">
+                                    <Label Name="RoundStartTitle"
+                                           Text="{Loc 'lobby-state-round-start-title'}"
+                                           StyleClasses="DeadSpaceRoundStatusTitle DeadSpaceHoloLobbyStatusTitle"
+                                           HorizontalAlignment="Center"/>
+                                    <Label Name="StartTime"
+                                           Access="Public"
+                                           Align="Center"
+                                           StyleClasses="DeadSpaceRoundStatusTime DeadSpaceHoloLobbyStatusTime"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                                </BoxContainer>
+                            </PanelContainer>
+
+                            <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview"
+                                                                Access="Public"
+                                                                Visible="True"/>
+
+                            <Button Name="ReadyButton"
+                                    Access="Public"
+                                    ToggleMode="True"
+                                    Text="{Loc 'ui-lobby-ready-up-button'}"
+                                    StyleClasses="DeadSpaceAction DeadSpaceReady"
+                                    HorizontalAlignment="Stretch"
+                                    MinSize="250 50"/>
+                            <Button Name="AshWalkerCancelButton"
+                                    Access="Public"
+                                    Visible="False"
+                                    Text="{Loc 'ash-walker-lobby-cancel'}"
+                                    StyleClasses="DeadSpaceAction"
+                                    HorizontalAlignment="Stretch"
+                                    MinSize="250 42"/>
+                            <cc:UICommandButton Command="observe"
+                                                Name="ObserveButton"
+                                                Access="Public"
+                                                Text="{Loc 'ui-lobby-observe-button'}"
+                                                WindowType="{x:Type lobbyUi:ObserveWarningWindow}"
+                                                StyleClasses="DeadSpaceAction"
+                                                HorizontalAlignment="Stretch"
+                                                MinSize="250 50"/>
+                            <Button Name="DonateButton"
+                                    Access="Public"
+                                    Text="MK TERMINAL"
+                                    StyleClasses="DeadSpaceAction"
+                                    HorizontalAlignment="Stretch"
+                                    MinSize="250 50"/>
+                            <Button Name="CharacterSetup"
+                                    Access="Public"
+                                    Text="{Loc 'lobby-character-preview-panel-character-setup-button'}"
+                                    StyleClasses="DeadSpaceAction"
+                                    HorizontalAlignment="Stretch"
+                                    MinSize="250 50"/>
+                            <Button Name="OptionsButton"
+                                    Access="Public"
+                                    Text="{Loc 'ui-lobby-options-button'}"
+                                    StyleClasses="DeadSpaceAction"
+                                    HorizontalAlignment="Stretch"
+                                    MinSize="250 50"/>
+                            <Button Name="LeaveButton"
+                                    Access="Public"
+                                    Text="{Loc 'ui-lobby-leave-button'}"
+                                    StyleClasses="DeadSpaceAction DeadSpaceHoloDanger"
+                                    HorizontalAlignment="Stretch"
+                                    MinSize="250 50" />
+                        </BoxContainer>
+                    </PanelContainer>
+
+                    <PanelContainer StyleClasses="DeadSpaceSurface DeadSpaceHoloLobbyPanel"
+                                    Name="RightPanel"
+                                    MinWidth="400"
+                                    HorizontalExpand="True"
+                                    VerticalExpand="True">
+                        <BoxContainer Orientation="Vertical"
+                                      MinWidth="400"
+                                      VerticalExpand="True"
+                                      HorizontalExpand="True"
+                                      HorizontalAlignment="Stretch"
+                                      SeparationOverride="8">
+                            <PanelContainer StyleClasses="DeadSpaceSectionHeader DeadSpaceHoloLobbyHeader">
+                                <BoxContainer Orientation="Vertical"
+                                              SeparationOverride="2">
+                                    <Label Text="COMMS"
+                                           StyleClasses="DeadSpaceTitle DeadSpaceHoloLobbyTitle"/>
+                                    <Label Text="{Loc 'ui-lobby-online-players-block'}"
+                                           StyleClasses="DeadSpaceSubtitle"/>
+                                </BoxContainer>
+                            </PanelContainer>
+                            <PanelContainer StyleClasses="DeadSpaceInset"
+                                            VerticalExpand="True"
+                                            HorizontalExpand="True">
+                                <widgets:ChatBox Name="Chat"
+                                                 Access="Public"
+                                                 VerticalExpand="True"
+                                                 HorizontalExpand="True"
+                                                 HorizontalAlignment="Stretch"/>
+                            </PanelContainer>
                         </BoxContainer>
                     </PanelContainer>
 

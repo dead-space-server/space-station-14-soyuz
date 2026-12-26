@@ -33,3 +33,4 @@ tiles-diamond = алмазный пол
 tiles-plasma = плазменный пол
 tiles-uranium = урановый пол
 tiles-invisible = невидимый пол
+tiles-invisible = invisible floor

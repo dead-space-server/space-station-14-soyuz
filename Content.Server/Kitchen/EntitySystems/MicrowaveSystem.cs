@@ -277,8 +277,42 @@ namespace Content.Server.Kitchen.EntitySystems
                     if (!_container.Remove(item, component.Storage))
                         return false;
 
-                    Del(item);
-                    continue;
+                        // If an entity has a stack component, use the stacktype instead of prototype id
+                        if (TryComp<StackComponent>(item, out var stackComp))
+                        {
+                            itemID = _prototype.Index(stackComp.StackTypeId).Spawn;
+                        }
+                        else
+                        {
+                            var metaData = MetaData(item);
+                            if (metaData.EntityPrototype == null)
+                            {
+                                continue;
+                            }
+                            itemID = metaData.EntityPrototype.ID;
+                        }
+
+                        if (itemID != recipeSolid.Key)
+                        {
+                            continue;
+                        }
+
+                        if (stackComp is not null)
+                        {
+                            if (stackComp.Count == 1)
+                            {
+                                _container.Remove(item, component.Storage);
+                            }
+                            _stack.ReduceCount((item, stackComp), 1);
+                            break;
+                        }
+                        else
+                        {
+                            _container.Remove(item, component.Storage);
+                            Del(item);
+                            break;
+                        }
+                    }
                 }
 
                 // Empty stacks are deleted at the end of the tick. Exclude them from the next portion now.
@@ -459,7 +493,7 @@ namespace Content.Server.Kitchen.EntitySystems
         private void OnAnchorChanged(EntityUid uid, MicrowaveComponent component, ref AnchorStateChangedEvent args)
         {
             if (!args.Anchored)
-                _container.EmptyContainer(component.Storage);
+                _unanchorEffect.Defer(uid, component, () => _container.EmptyContainer(component.Storage)); // DS14: a grid split only moves it
         }
 
         private void OnSignalReceived(Entity<MicrowaveComponent> ent, ref SignalReceivedEvent args)

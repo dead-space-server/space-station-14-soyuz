@@ -199,6 +199,127 @@ public sealed class StationJobsTest
         await pair.CleanReturnAsync();
     }
 
+    // DS14-start
+    /// <summary>
+    /// A job somebody has on high never stays open or goes to another's lower preference while he gets a worse one.
+    /// </summary>
+    [Test]
+    public async Task HighPriorityIsRespected()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+
+        var barStationProto = server.ResolveDependency<IPrototypeManager>().Index<GameMapPrototype>(SecondStationMapId);
+        var entSysMan = server.ResolveDependency<IEntityManager>().EntitySysManager;
+        var stationJobs = entSysMan.GetEntitySystem<StationJobsSystem>();
+        var stationSystem = entSysMan.GetEntitySystem<StationSystem>();
+
+        var first = new NetUserId(Guid.Parse("10000000-0000-0000-0000-000000000008"));
+        var second = new NetUserId(Guid.Parse("10000000-0000-0000-0000-000000000009"));
+
+        await server.WaitAssertion(() =>
+        {
+            var station = stationSystem.InitializeNewStation(
+                barStationProto.Stations["First"], null, "First", barStationProto);
+
+            // The captain is required and weighs more, but the chaplain would be left open.
+            var required = new Dictionary<NetUserId, HumanoidCharacterProfile>
+            {
+                [first] = new HumanoidCharacterProfile()
+                    .WithJobPriorities(Array.Empty<KeyValuePair<ProtoId<JobPrototype>, JobPriority>>())
+                    .WithJobPriority("TCaptain", JobPriority.Low)
+                    .WithJobPriority("TChaplain", JobPriority.High),
+            };
+            Assert.That(stationJobs.AssignJobs(required, [station])[first].Item1,
+                Is.EqualTo((ProtoId<JobPrototype>?) "TChaplain"));
+
+            // The only assistant slot is not required: whoever is drawn first, it goes to the one with it on high.
+            var optional = new Dictionary<NetUserId, HumanoidCharacterProfile>
+            {
+                [first] = new HumanoidCharacterProfile()
+                    .WithJobPriorities(Array.Empty<KeyValuePair<ProtoId<JobPrototype>, JobPriority>>())
+                    .WithJobPriority("TAssistant", JobPriority.Medium),
+                [second] = new HumanoidCharacterProfile()
+                    .WithJobPriorities(Array.Empty<KeyValuePair<ProtoId<JobPrototype>, JobPriority>>())
+                    .WithJobPriority("TAssistant", JobPriority.High),
+            };
+            for (var i = 0; i < 20; i++)
+            {
+                var assigned = stationJobs.AssignJobs(optional, [station]);
+                Assert.That(assigned.Keys, Is.EquivalentTo(new[] { second }));
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+    // DS14-end
+
+    [Test]
+    public async Task MinimumJobsUseConfiguredFallback()
+    {
+        await using var pair = await PoolManager.GetServerClient(); // DS14 - pooled integration harness
+        var server = pair.Server;
+        var configuration = server.ResolveDependency<IConfigurationManager>();
+        var prototypeManager = server.ResolveDependency<IPrototypeManager>();
+        var barStationProto = prototypeManager.Index<GameMapPrototype>(SecondStationMapId);
+        var entSysMan = server.ResolveDependency<IEntityManager>().EntitySysManager;
+        var stationJobs = entSysMan.GetEntitySystem<StationJobsSystem>();
+        var stationSystem = entSysMan.GetEntitySystem<StationSystem>();
+        var station = EntityUid.Invalid;
+
+        await server.WaitPost(() =>
+        {
+            station = stationSystem.InitializeNewStation(
+                barStationProto.Stations["First"], null, "First", barStationProto);
+        });
+
+        // DS14: these assignments are likewise independent from live player sessions.
+        var sameDepartmentUser = new NetUserId(Guid.Parse("10000000-0000-0000-0000-000000000006"));
+        var noPreferenceUser = new NetUserId(Guid.Parse("10000000-0000-0000-0000-000000000007"));
+        var sameDepartmentProfiles = new Dictionary<NetUserId, HumanoidCharacterProfile>
+        {
+            [sameDepartmentUser] = new HumanoidCharacterProfile()
+                .WithJobPriority("TChaplain", JobPriority.Low),
+        };
+
+        var noPreferenceProfiles = new Dictionary<NetUserId, HumanoidCharacterProfile>
+        {
+            [noPreferenceUser] = new HumanoidCharacterProfile()
+                .WithJobPriorities(Array.Empty<KeyValuePair<ProtoId<JobPrototype>, JobPriority>>()),
+        };
+
+        var anyEligibleProfiles = new Dictionary<NetUserId, HumanoidCharacterProfile>
+        {
+            [sameDepartmentUser] = sameDepartmentProfiles[sameDepartmentUser],
+            [noPreferenceUser] = noPreferenceProfiles[noPreferenceUser],
+        };
+
+        var originalValue = configuration.GetCVar(CCVars.GameMinimumJobFallback);
+        try
+        {
+            await server.WaitAssertion(() =>
+            {
+                configuration.SetCVar(CCVars.GameMinimumJobFallback, MinimumJobFallback.SameDepartment);
+                var sameDepartmentAssignments = stationJobs.AssignJobs(sameDepartmentProfiles, [station]);
+                Assert.That(sameDepartmentAssignments[sameDepartmentUser].Item1, Is.EqualTo((ProtoId<JobPrototype>?) "TCaptain"));
+
+                configuration.SetCVar(CCVars.GameMinimumJobFallback, MinimumJobFallback.AnyEligiblePlayer);
+                var anyEligibleAssignments = stationJobs.AssignJobs(anyEligibleProfiles, [station]);
+                Assert.That(anyEligibleAssignments[sameDepartmentUser].Item1, Is.EqualTo((ProtoId<JobPrototype>?) "TCaptain"));
+                Assert.That(anyEligibleAssignments[noPreferenceUser].Item1, Is.EqualTo((ProtoId<JobPrototype>?) "TChaplain"));
+
+                configuration.SetCVar(CCVars.GameMinimumJobFallback, MinimumJobFallback.None);
+                var noFallbackAssignments = stationJobs.AssignJobs(noPreferenceProfiles, [station]);
+                Assert.That(noFallbackAssignments, Is.Empty);
+            });
+        }
+        finally
+        {
+            await server.WaitPost(() =>
+                configuration.SetCVar(CCVars.GameMinimumJobFallback, originalValue));
+        }
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task MinimumJobsUseConfiguredFallback()
     {

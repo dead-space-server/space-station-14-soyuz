@@ -141,9 +141,11 @@
     state: mattress
   - type: Damageable
     damageModifierSet: Inflatable
-  - type: Construction # DS14-soyuz
+  # DS14-start
+  - type: Construction
     graph: bed
     node: mattress
+  # DS14-end
 
 - type: entity
   parent: Bed

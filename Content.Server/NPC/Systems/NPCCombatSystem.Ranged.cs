@@ -337,4 +337,63 @@ public sealed partial class NPCCombatSystem
         return prototype.TryGetComponent<CartridgeAmmoComponent>(out var cartridge, _componentFactory) &&
                IsHitscanAmmoPrototype(cartridge.Prototype, depth + 1);
     }
+
+    private Vector2 GetRangedTargetSpot(Entity<GunComponent> gun, Vector2 targetPos, Vector2 targetVelocity, float distance)
+    {
+        if (UsesHitscanAmmo(gun))
+            return targetPos;
+
+        var projectileSpeed = gun.Comp.ProjectileSpeedModified > 0f
+            ? gun.Comp.ProjectileSpeedModified
+            : FallbackProjectileLeadSpeed;
+
+        return targetPos + targetVelocity * distance / projectileSpeed;
+    }
+
+    private bool UsesHitscanAmmo(Entity<GunComponent> gun)
+    {
+        if (TryComp<BatteryAmmoProviderComponent>(gun.Owner, out var battery))
+            return IsHitscanAmmoPrototype(battery.Prototype);
+
+        if (TryComp<BasicEntityAmmoProviderComponent>(gun.Owner, out var basic))
+            return IsHitscanAmmoPrototype(basic.Proto);
+
+        if (TryComp<BallisticAmmoProviderComponent>(gun.Owner, out var ballistic))
+            return BallisticProviderUsesHitscanAmmo(ballistic);
+
+        return false;
+    }
+
+    private bool BallisticProviderUsesHitscanAmmo(BallisticAmmoProviderComponent ballistic)
+    {
+        if (ballistic.Entities.Count > 0)
+            return IsHitscanAmmoEntity(ballistic.Entities[^1]);
+
+        return ballistic.UnspawnedCount > 0 && IsHitscanAmmoPrototype(ballistic.Proto);
+    }
+
+    private bool IsHitscanAmmoEntity(EntityUid ammo)
+    {
+        if (HasComp<HitscanAmmoComponent>(ammo))
+            return true;
+
+        return TryComp<CartridgeAmmoComponent>(ammo, out var cartridge) &&
+               IsHitscanAmmoPrototype(cartridge.Prototype);
+    }
+
+    private bool IsHitscanAmmoPrototype(string? protoId, int depth = 0)
+    {
+        if (depth > 8 ||
+            string.IsNullOrEmpty(protoId) ||
+            !_prototype.TryIndex<EntityPrototype>(protoId, out var prototype))
+        {
+            return false;
+        }
+
+        if (prototype.HasComponent<HitscanAmmoComponent>(_componentFactory))
+            return true;
+
+        return prototype.TryGetComponent<CartridgeAmmoComponent>(out var cartridge, _componentFactory) &&
+               IsHitscanAmmoPrototype(cartridge.Prototype, depth + 1);
+    }
 }

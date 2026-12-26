@@ -81,6 +81,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SatiationSystem _satiation = default!;
+    [Dependency] private ActionGrantSystem _actionGrant = default!;
     // DS14-end
     private IServerSponsorsManager? _sponsorsManager; // DS14-sponsors
 
@@ -315,6 +316,8 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         foreach (var def in ent.Comp.Definitions)
         {
             ChooseAntags(ent, pool, def, midround: midround);
+            if (HasComp<EndedGameRuleComponent>(ent)) //DS-14
+                return; //DS-14
         }
 
         ent.Comp.PreSelectionsComplete = true;
@@ -335,6 +338,13 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         var existingAntagCount = ent.Comp.PreSelectedSessions.TryGetValue(def, out var existingAntags) ? existingAntags.Count : 0;
         var count = GetTargetAntagCount(ent, GetTotalPlayerCount(pool), def) - existingAntagCount;
         var playerPool = GetPlayerPool(ent, pool, def, count); // DS14
+        //DS-14 start
+        if (def.RequireFullSelection && playerPool.Count < count)
+        {
+            GameTicker.EndGameRule(ent);
+            return;
+        }
+        //DS-14 end
 
         // if there is both a spawner and players getting picked, let it fall back to a spawner.
         var noSpawner = def.SpawnerPrototype == null;
@@ -429,9 +439,11 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         _adminLogger.Add(LogType.AntagSelection, $"Start trying to make {session} become the antagonist: {ToPrettyString(ent)}");
 
         // DS14-start
-        if (checkPref &&
+        if (checkPref && !def.PickFromAllEligible &&
             !HasPrimaryAntagPreference(session, def) &&
             !HasFallbackAntagPreference(session, def))
+            return false;
+        if (session != null && def.PickFromAllEligible && !MeetsRandomRoleRequirements(session, def))
             return false;
         // DS14-end
 
@@ -561,6 +573,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         CollectAttachedEntities(player, entitiesBeforeAssignment);
         entitiesBeforeAssignment.Add(player);
         var componentsBeforeAssignment = SnapshotComponents(entitiesBeforeAssignment);
+        var actionsBeforeAssignment = SnapshotBodyActions(player);
         // DS14-end
 
         // DS14-start: selector-backed antagonists receive their components after the player chooses a body.
@@ -677,6 +690,12 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
                 added.Add(componentName);
             }
         }
+
+        foreach (var action in SnapshotBodyActions(player))
+        {
+            if (!actionsBeforeAssignment.Contains(action))
+                rollback.GrantedActions.Add(action);
+        }
         // DS14-end
     }
 
@@ -705,6 +724,19 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         }
 
         return snapshot;
+    }
+
+    private HashSet<EntityUid> SnapshotBodyActions(EntityUid owner)
+    {
+        var actions = new HashSet<EntityUid>();
+        var query = EntityQueryEnumerator<ActionComponent>();
+        while (query.MoveNext(out var action, out var actionComp))
+        {
+            if (actionComp.Container == owner)
+                actions.Add(action);
+        }
+
+        return actions;
     }
 
     private void SnapshotObjectives(EntityUid player, AntagRollbackTrackerComponent rollback)
@@ -831,6 +863,58 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         }
     }
 
+    private void RemoveGrantedActions(EntityUid owner, ActionGrantComponent grant)
+    {
+        _actionGrant.RemoveAndDeleteGrantedActions((owner, grant));
+    }
+
+    private void RemoveStorePurchases(EntityUid owner, StoreComponent store)
+    {
+        foreach (var bought in store.BoughtEntities.ToArray())
+        {
+            if (Exists(bought))
+                DeleteGrantedEntity(bought);
+        }
+
+        store.BoughtEntities.Clear();
+
+        var purchaseComponents = new HashSet<string>();
+        foreach (var listing in store.FullListingsCatalog)
+        {
+            if (listing.PurchaseAmount <= 0 ||
+                listing.ProductComponents is not { } productId ||
+                !_prototypeManager.TryIndex(productId, out EntityPrototype? product))
+            {
+                continue;
+            }
+
+            foreach (var componentName in product.Components.Keys)
+                purchaseComponents.Add(componentName);
+        }
+
+        foreach (var componentName in purchaseComponents)
+        {
+            if (Factory.TryGetRegistration(componentName, out var registration))
+                RemoveTrackedComponent(owner, registration.Type);
+        }
+    }
+
+    private void RemoveTrackedComponent(EntityUid target, Type componentType)
+    {
+        if (componentType == typeof(ActionGrantComponent) &&
+            TryComp<ActionGrantComponent>(target, out var grant))
+        {
+            RemoveGrantedActions(target, grant);
+        }
+        else if (componentType == typeof(StoreComponent) &&
+                 TryComp<StoreComponent>(target, out var store))
+        {
+            RemoveStorePurchases(target, store);
+        }
+
+        RemCompDeferred(target, componentType);
+    }
+
     /// <summary>
     /// Removes antagonist roles, objectives, and grants recorded during antagonist assignment.
     /// </summary>
@@ -872,10 +956,28 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
             if (rollback.ObjectiveSnapshotTaken)
                 objectivesBeforeAssignment = rollback.ObjectivesBeforeAssignment;
 
+            foreach (var granted in rollback.GrantedActions)
+            {
+                if (Exists(granted))
+                    DeleteGrantedEntity(granted);
+            }
+
             foreach (var granted in rollback.GrantedEntities)
             {
                 if (Exists(granted))
                     DeleteGrantedEntity(granted);
+            }
+
+            foreach (var (target, components) in rollback.AddedComponents)
+            {
+                if (!Exists(target) ||
+                    !components.Contains(Factory.GetComponentName(typeof(StoreComponent))) ||
+                    !TryComp<StoreComponent>(target, out var store))
+                {
+                    continue;
+                }
+
+                RemoveStorePurchases(target, store);
             }
 
             foreach (var (target, components) in rollback.AddedComponents)
@@ -886,7 +988,7 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
                 foreach (var componentName in components)
                 {
                     if (Factory.TryGetRegistration(componentName, out var registration))
-                        RemCompDeferred(target, registration.Type);
+                        RemoveTrackedComponent(target, registration.Type);
                 }
             }
 
@@ -955,6 +1057,12 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
     }
     // DS14-end
 
+    //DS-14 start
+    private bool MeetsRandomRoleRequirements(ICommonSession session, AntagSelectionDefinition definition) =>
+        !_ban.IsRoleBanned(session, definition.PrefRoles) && _playTime.IsAllowed(session, definition.PrefRoles);
+    //DS-14 end
+
+    // DS14-start
     /// <summary>
     /// Gets an ordered player pool based on player preferences and the antagonist definition.
     /// </summary>
@@ -982,6 +1090,15 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
             if (ent.Comp.PreSelectedSessions.TryGetValue(def, out var preSelected) && preSelected.Contains(session))
                 continue;
 
+            //DS-14 start
+            if (def.PickFromAllEligible)
+            {
+                if (MeetsRandomRoleRequirements(session, def))
+                    preferredList.Add(session);
+                continue;
+            }
+            //DS-14 end
+
             if (HasPrimaryAntagPreference(session, def) && useSponsorsPriority && _sponsorsManager != null && _sponsorsManager.TryCalcAntagPriority(session.UserId)) // DS14
             {
                 priorityList.Add(session);
@@ -997,6 +1114,9 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         }
 
         // DS14-start
+        if (def.PickFromAllEligible && preferredList.Count < selectionCount) //DS-14
+            preferredList.Clear(); //DS-14
+
         if (selectionCount > 0 &&
             (def.SponsorsPriorityRatio != null || def.NonSponsorSlotTotalAntagRatio > 0))
         {

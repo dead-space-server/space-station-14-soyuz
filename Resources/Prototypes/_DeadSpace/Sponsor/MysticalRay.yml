@@ -69,8 +69,6 @@
       - id: RCDMysticalRay
       - id: HolofanProjectorMysticalRay
       - id: MultitoolMysticalRay
-  - type: Item
-    size: Huge
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
@@ -103,7 +101,7 @@
     tags: [] # ignore "WhitelistChameleon" tag
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitDominator
+  parent: ClothingHeadHelmetHardsuitCriticalForceSecurity
   id: ClothingHeadHelmetHardsuitMysticalRay
   categories: [ HideSpawnMenu ]
   name: шлем скафандра CriticalForce
@@ -187,15 +185,6 @@
     scale: 0.5, 0.5
   - type: Clothing
     sprite: _DeadSpace/Sponsor/MysticalRay/unknown.rsi
-  - type: Item
-    size: Tiny
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.95
-        Slash: 0.95
-        Piercing: 0.95
-        Heat: 0.95
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
@@ -318,6 +307,7 @@
   name: бинокль CriticalForce
   parent: Binoculars
   id: BinocularsMysticalRay
+  categories: [ HideSpawnMenu ]
   description: Самое то для разведки обстановки.
   components:
   - type: Sprite

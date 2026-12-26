@@ -49,6 +49,7 @@ loadout-group-bartender-head = Бармен, голова
 loadout-group-bartender-jumpsuit = Бармен, комбинезон
 loadout-group-bartender-outerclothing = Бармен, верхняя одежда
 loadout-group-bartender-underwear = Бармен, нижнее бельё
+
 loadout-group-chef-head = Повар, голова
 loadout-group-chef-mask = Повар, маска
 loadout-group-chef-jumpsuit = Повар, комбинезон
@@ -56,6 +57,7 @@ loadout-group-chef-outerclothing = Повар, верхняя одежда
 loadout-group-chef-hand = Повар, рука
 loadout-group-chef-underwear = Повар, нижнее бельё
 loadout-group-chef-gloves = Повар, перчатки
+
 loadout-group-librarian-jumpsuit = Библиотекарь, комбинезон
 loadout-group-librarian-underwear = Библиотекарь, нижнее бельё
 
@@ -72,6 +74,7 @@ loadout-group-chaplain-outerclothing = Священник, верхняя оде
 loadout-group-chaplain-neck = Священник, шея
 loadout-group-chaplain-underwear = Священник, нижнее бельё
 loadout-group-chaplain-bible = Священная книга
+loadout-group-chaplain-glasses = Священник, очки
 
 loadout-group-janitor-head = Уборщик, голова
 loadout-group-janitor-jumpsuit = Уборщик, комбинезон
@@ -83,9 +86,7 @@ loadout-group-janitor-underwear = Уборщик, нижнее бельё
 loadout-group-botanist-head = Агроном, голова
 loadout-group-botanist-jumpsuit = Агроном, комбинезон
 loadout-group-botanist-backpack = Агроном, рюкзак
-# DS14-Soyuz start
 loadout-group-botanist-equipment = Агроном, инструменты
-# DS14-Soyuz end
 loadout-group-botanist-outerclothing = Агроном, верхняя одежда
 loadout-group-botanist-underwear = Агроном, нижнее бельё
 loadout-group-clown-head = Клоун, голова

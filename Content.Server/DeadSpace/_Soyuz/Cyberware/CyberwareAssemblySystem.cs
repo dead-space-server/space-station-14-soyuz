@@ -39,6 +39,7 @@ public sealed partial class SoyuzCyberwareAssemblySystem : EntitySystem
         SubscribeLocalEvent<SoyuzCyberwareAssemblyTableComponent, InteractUsingEvent>(SoyuzOnInteractUsing);
         SubscribeLocalEvent<SoyuzCyberwareAssemblyTableComponent, BoundUIOpenedEvent>(SoyuzOnUiOpened);
         SubscribeLocalEvent<SoyuzCyberwareAssemblyTableComponent, SoyuzCyberwareSolderMessage>(SoyuzOnSolder);
+        SubscribeLocalEvent<SoyuzCyberwareAssemblyTableComponent, SoyuzCyberwareDraftMessage>(SoyuzOnDraft);
         SubscribeLocalEvent<SoyuzCyberwareAssemblyTableComponent, SoyuzCyberwareRepeatSchemeMessage>(SoyuzOnRepeat);
         SubscribeLocalEvent<SoyuzCyberwareAssemblyTableComponent, SoyuzCyberwareEjectBlueprintMessage>(SoyuzOnEjectBlueprint);
         SubscribeLocalEvent<SoyuzCyberwareAssemblyTableComponent, SoyuzCyberwareEjectPartsMessage>(SoyuzOnEjectParts);
@@ -60,15 +61,22 @@ public sealed partial class SoyuzCyberwareAssemblySystem : EntitySystem
             {
                 var cell = new Vector2i(x, y);
 
-                // Клетки у разъёма всегда целые, иначе плату можно не запитать.
+                // Клетки у разъёма всегда обычные, иначе плату можно не запитать.
                 if (Math.Abs(x - source.X) + Math.Abs(y - source.Y) > 1)
                     free.Add(cell);
             }
         }
 
-        for (var i = 0; i < ent.Comp.BurntCount && free.Count > 0; i++)
+        SoyuzScatter(free, ent.Comp.Burnt, ent.Comp.BurntCount);
+        SoyuzScatter(free, ent.Comp.Gold, ent.Comp.GoldCount);
+        SoyuzScatter(free, ent.Comp.HotCells, ent.Comp.HotCount);
+    }
+
+    private void SoyuzScatter(List<Vector2i> free, List<Vector2i> target, int count)
+    {
+        for (var i = 0; i < count && free.Count > 0; i++)
         {
-            ent.Comp.Burnt.Add(_random.PickAndTake(free));
+            target.Add(_random.PickAndTake(free));
         }
     }
 
@@ -120,6 +128,23 @@ public sealed partial class SoyuzCyberwareAssemblySystem : EntitySystem
         SoyuzAssemble((uid, comp), msg.Actor, msg.Placements, false);
     }
 
+    // Состояние в ответ не отправляется, чтобы запоздавший ответ не откатил свежие клики.
+    private void SoyuzOnDraft(EntityUid uid, SoyuzCyberwareAssemblyTableComponent comp, SoyuzCyberwareDraftMessage msg)
+    {
+        if (SoyuzGetBlueprint(uid) is not { } blueprint
+            || msg.Placements.Count > blueprint.Comp.Width * blueprint.Comp.Height)
+            return;
+
+        foreach (var placement in msg.Placements)
+        {
+            if (!_proto.TryIndex<EntityPrototype>(placement.Chip, out var proto)
+                || !proto.TryGetComponent<SoyuzCyberwareChipComponent>(out _, EntityManager.ComponentFactory))
+                return;
+        }
+
+        blueprint.Comp.Draft = new List<SoyuzCyberwarePlacement>(msg.Placements);
+    }
+
     private void SoyuzOnRepeat(EntityUid uid, SoyuzCyberwareAssemblyTableComponent comp, SoyuzCyberwareRepeatSchemeMessage msg)
     {
         if (SoyuzGetBlueprint(uid) is { } blueprint && blueprint.Comp.Scheme.Count > 0)
@@ -136,7 +161,7 @@ public sealed partial class SoyuzCyberwareAssemblySystem : EntitySystem
         if (placements.Count == 0 || placements.Count > board.Width * board.Height)
             return;
 
-        var placed = new List<(SoyuzCyberwareChipComponent, Vector2i, int)>();
+        var placed = new List<SoyuzCyberwarePlaced>();
         var needed = new Dictionary<EntProtoId, int>();
 
         foreach (var placement in placements)
@@ -145,12 +170,22 @@ public sealed partial class SoyuzCyberwareAssemblySystem : EntitySystem
                 || !proto.TryGetComponent<SoyuzCyberwareChipComponent>(out var chip, EntityManager.ComponentFactory))
                 return;
 
-            placed.Add((chip, placement.Position, placement.Rotation));
+            placed.Add(new SoyuzCyberwarePlaced(chip, placement.Position, placement.Rotation));
             needed[placement.Chip] = needed.GetValueOrDefault(placement.Chip) + 1;
         }
 
-        if (!SoyuzCyberwareBoard.SoyuzEvaluate(board.Width, board.Height, board.Target, board.Burnt, placed, out var quality, out _, out _))
+        var spec = new SoyuzCyberwareBoardSpec(board.Width, board.Height, board.Target, board.Power, board.Burnt, board.Gold, board.HotCells);
+
+        if (!SoyuzCyberwareBoard.SoyuzEvaluate(spec, placed, out var result))
             return;
+
+        if (result.Overloaded)
+        {
+            _popup.PopupEntity(Loc.GetString("soyuz-assembly-overload"), ent, user);
+            return;
+        }
+
+        var quality = result.Quality;
 
         if (quality == SoyuzCyberwareQuality.None)
         {
@@ -187,10 +222,19 @@ public sealed partial class SoyuzCyberwareAssemblySystem : EntitySystem
         }
 
         ent.Comp.Stock[blank]--;
+        board.Draft.Clear();
 
         imp.Quality = SoyuzCyberwareBoard.SoyuzStrength(quality);
         var qualityName = Loc.GetString($"soyuz-assembly-quality-{quality.ToString().ToLowerInvariant()}");
-        _meta.SetEntityName(implant, $"{Name(implant)} [{qualityName}]");
+        SoyuzApplyModules(imp, result.Modules);
+        var labels = new List<string> { qualityName };
+
+        foreach (var module in result.Modules)
+        {
+            labels.Add(Loc.GetString($"soyuz-assembly-module-{module.ToString().ToLowerInvariant()}"));
+        }
+
+        _meta.SetEntityName(implant, $"{Name(implant)} [{string.Join(", ", labels.ToArray())}]");
 
         if (!fromScheme)
             SoyuzSaveScheme(board, placements);
@@ -199,6 +243,21 @@ public sealed partial class SoyuzCyberwareAssemblySystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("soyuz-assembly-done", ("quality", qualityName)), ent, user);
         _hands.PickupOrDrop(user, implant);
         SoyuzUpdateUi(ent);
+    }
+
+    private void SoyuzApplyModules(SoyuzCyberwareImplantComponent imp, HashSet<SoyuzCyberwareModule> modules)
+    {
+        if (modules.Contains(SoyuzCyberwareModule.Gentle))
+            imp.HumanityCost *= 0.75f;
+
+        if (modules.Contains(SoyuzCyberwareModule.Overclock))
+        {
+            imp.Quality += 0.2f;
+            imp.HumanityCost *= 1.3f;
+        }
+
+        if (modules.Contains(SoyuzCyberwareModule.Safety) && imp.RemovalMode == SoyuzCyberwareRemovalMode.Fragile)
+            imp.RemovalMode = SoyuzCyberwareRemovalMode.Safe;
     }
 
     /// <summary>Запоминает последнюю удачную схему, эталонные чипы заменяет обычными.</summary>
@@ -291,7 +350,11 @@ public sealed partial class SoyuzCyberwareAssemblySystem : EntitySystem
             board?.Width ?? 0,
             board?.Height ?? 0,
             board?.Target ?? 0,
+            board?.Power ?? 0,
             board == null ? new() : new(board.Burnt),
-            board == null ? new() : new(board.Scheme)));
+            board == null ? new() : new(board.Gold),
+            board == null ? new() : new(board.HotCells),
+            board == null ? new() : new(board.Scheme),
+            board == null ? new() : new(board.Draft)));
     }
 }

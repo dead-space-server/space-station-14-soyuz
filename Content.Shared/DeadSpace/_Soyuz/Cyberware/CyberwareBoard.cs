@@ -5,6 +5,29 @@ using Robust.Shared.Maths;
 
 namespace Content.Shared.DeadSpace._Soyuz.Cyberware;
 
+public readonly record struct SoyuzCyberwareBoardSpec(
+    int Width,
+    int Height,
+    int Target,
+    int Power,
+    ICollection<Vector2i> Burnt,
+    ICollection<Vector2i> Gold,
+    ICollection<Vector2i> HotCells);
+
+public readonly record struct SoyuzCyberwarePlaced(SoyuzCyberwareChipComponent Chip, Vector2i Position, int Rotation);
+
+public sealed class SoyuzCyberwareBoardResult
+{
+    public SoyuzCyberwareQuality Quality;
+    public int PowerUsed;
+    public int Working;
+    public bool Overloaded;
+    public bool[] Powered = Array.Empty<bool>();
+    public bool[] Hot = Array.Empty<bool>();
+    public bool[] Jammed = Array.Empty<bool>();
+    public HashSet<SoyuzCyberwareModule> Modules = new();
+}
+
 /// <summary>Правила платы, общие для клиента (предпросмотр) и сервера (проверка).</summary>
 public static class SoyuzCyberwareBoard
 {
@@ -21,20 +44,26 @@ public static class SoyuzCyberwareBoard
         _ => 0f
     };
 
-    public static List<Vector2i> SoyuzCells(SoyuzCyberwareChipComponent chip, Vector2i position, int rotation)
+    private static Vector2i SoyuzRotate(Vector2i cell, int rotation)
+    {
+        for (var i = 0; i < (rotation & 3); i++)
+        {
+            cell = new Vector2i(-cell.Y, cell.X);
+        }
+
+        return cell;
+    }
+
+    /// <summary>Клетки и выводы чипа в координатах платы. Пустой список выводов означает контакт с любой стороны.</summary>
+    public static (List<Vector2i> Cells, List<Vector2i> Pins) SoyuzShape(SoyuzCyberwareChipComponent chip, Vector2i position, int rotation)
     {
         var cells = new List<Vector2i>();
+        var pins = new List<Vector2i>();
         var min = new Vector2i(int.MaxValue, int.MaxValue);
 
         foreach (var cell in chip.Cells)
         {
-            var rotated = cell;
-
-            for (var i = 0; i < (rotation & 3); i++)
-            {
-                rotated = new Vector2i(-rotated.Y, rotated.X);
-            }
-
+            var rotated = SoyuzRotate(cell, rotation);
             cells.Add(rotated);
             min = new Vector2i(Math.Min(min.X, rotated.X), Math.Min(min.Y, rotated.Y));
         }
@@ -44,7 +73,17 @@ public static class SoyuzCyberwareBoard
             cells[i] = cells[i] - min + position;
         }
 
-        return cells;
+        foreach (var pin in chip.Pins)
+        {
+            pins.Add(SoyuzRotate(pin, rotation) - min + position);
+        }
+
+        return (cells, pins);
+    }
+
+    private static bool SoyuzAdjacent(Vector2i first, Vector2i second)
+    {
+        return Math.Abs(first.X - second.X) + Math.Abs(first.Y - second.Y) == 1;
     }
 
     private static bool SoyuzTouches(List<Vector2i> first, List<Vector2i> second)
@@ -61,47 +100,72 @@ public static class SoyuzCyberwareBoard
         return false;
     }
 
-    /// <summary>Возвращает false, если чипы выходят за плату, накладываются или ядер больше одного.</summary>
-    public static bool SoyuzEvaluate(
-        int width,
-        int height,
-        int target,
-        ICollection<Vector2i> burnt,
-        IReadOnlyList<(SoyuzCyberwareChipComponent Chip, Vector2i Position, int Rotation)> placed,
-        out SoyuzCyberwareQuality quality,
-        out bool[] powered,
-        out bool[] hot)
+    /// <summary>Выводы обоих чипов должны смотреть друг на друга.</summary>
+    private static bool SoyuzConnected((List<Vector2i> Cells, List<Vector2i> Pins) first, (List<Vector2i> Cells, List<Vector2i> Pins) second)
     {
-        quality = SoyuzCyberwareQuality.None;
-        powered = new bool[placed.Count];
-        hot = new bool[placed.Count];
-        var shapes = new List<Vector2i>[placed.Count];
+        foreach (var a in first.Cells)
+        {
+            foreach (var b in second.Cells)
+            {
+                if (SoyuzAdjacent(a, b)
+                    && (first.Pins.Count == 0 || first.Pins.Contains(b))
+                    && (second.Pins.Count == 0 || second.Pins.Contains(a)))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Возвращает false, если расстановка невозможна: выход за плату, наложение, повтор ядра или модуля.</summary>
+    public static bool SoyuzEvaluate(SoyuzCyberwareBoardSpec board, IReadOnlyList<SoyuzCyberwarePlaced> placed, out SoyuzCyberwareBoardResult result)
+    {
+        var count = placed.Count;
+        result = new SoyuzCyberwareBoardResult
+        {
+            Powered = new bool[count],
+            Hot = new bool[count],
+            Jammed = new bool[count]
+        };
+
+        var shapes = new (List<Vector2i> Cells, List<Vector2i> Pins)[count];
         var used = new HashSet<Vector2i>();
+        var modules = new HashSet<SoyuzCyberwareModule>();
         var cores = 0;
 
-        for (var i = 0; i < placed.Count; i++)
+        for (var i = 0; i < count; i++)
         {
-            shapes[i] = SoyuzCells(placed[i].Chip, placed[i].Position, placed[i].Rotation);
+            var chip = placed[i].Chip;
+            shapes[i] = SoyuzShape(chip, placed[i].Position, placed[i].Rotation);
 
-            foreach (var cell in shapes[i])
+            foreach (var cell in shapes[i].Cells)
             {
-                if (cell.X < 0 || cell.Y < 0 || cell.X >= width || cell.Y >= height || burnt.Contains(cell) || !used.Add(cell))
+                if (cell.X < 0 || cell.Y < 0 || cell.X >= board.Width || cell.Y >= board.Height || board.Burnt.Contains(cell) || !used.Add(cell))
                     return false;
             }
 
-            if (placed[i].Chip.Kind == SoyuzCyberwareChipKind.Core && ++cores > 1)
+            if (chip.Kind == SoyuzCyberwareChipKind.Core && ++cores > 1)
                 return false;
+
+            if (chip.Kind == SoyuzCyberwareChipKind.Module && !modules.Add(chip.Module))
+                return false;
+
+            result.PowerUsed += chip.Power;
         }
 
-        var source = SoyuzSource(height);
+        result.Overloaded = result.PowerUsed > board.Power;
+
+        var source = SoyuzSource(board.Height);
         var queue = new Queue<int>();
 
-        for (var i = 0; i < placed.Count; i++)
+        for (var i = 0; i < count; i++)
         {
-            if (placed[i].Chip.Kind == SoyuzCyberwareChipKind.Radiator || !shapes[i].Contains(source))
+            if (placed[i].Chip.Kind == SoyuzCyberwareChipKind.Radiator
+                || !shapes[i].Cells.Contains(source)
+                || shapes[i].Pins.Count > 0 && !shapes[i].Pins.Contains(source - new Vector2i(1, 0)))
                 continue;
 
-            powered[i] = true;
+            result.Powered[i] = true;
             queue.Enqueue(i);
         }
 
@@ -110,61 +174,78 @@ public static class SoyuzCyberwareBoard
             if (placed[current].Chip.Kind != SoyuzCyberwareChipKind.Conductor)
                 continue;
 
-            for (var i = 0; i < placed.Count; i++)
+            for (var i = 0; i < count; i++)
             {
-                if (powered[i] || placed[i].Chip.Kind == SoyuzCyberwareChipKind.Radiator || !SoyuzTouches(shapes[current], shapes[i]))
+                if (result.Powered[i] || placed[i].Chip.Kind == SoyuzCyberwareChipKind.Radiator || !SoyuzConnected(shapes[current], shapes[i]))
                     continue;
 
-                powered[i] = true;
+                result.Powered[i] = true;
                 queue.Enqueue(i);
             }
         }
 
         var coreOk = false;
-        var working = 0;
-        var overheated = 0;
         var reference = false;
+        var spoiled = false;
 
-        for (var i = 0; i < placed.Count; i++)
+        for (var i = 0; i < count; i++)
         {
-            if (!powered[i])
+            if (!result.Powered[i])
                 continue;
 
-            if (placed[i].Chip.Kind == SoyuzCyberwareChipKind.Core)
+            var chip = placed[i].Chip;
+
+            if (chip.Kind == SoyuzCyberwareChipKind.Core)
                 coreOk = true;
 
-            if (placed[i].Chip.Kind != SoyuzCyberwareChipKind.Amplifier)
+            if (chip.Kind == SoyuzCyberwareChipKind.Module)
+                result.Modules.Add(chip.Module);
+
+            if (chip.Kind != SoyuzCyberwareChipKind.Amplifier)
                 continue;
 
-            var cooled = false;
+            var radiators = 0;
 
-            for (var j = 0; j < placed.Count && !cooled; j++)
+            for (var j = 0; j < count; j++)
             {
-                cooled = placed[j].Chip.Kind == SoyuzCyberwareChipKind.Radiator && SoyuzTouches(shapes[i], shapes[j]);
+                if (j == i || !SoyuzTouches(shapes[i].Cells, shapes[j].Cells))
+                    continue;
+
+                var other = placed[j].Chip.Kind;
+
+                if (other == SoyuzCyberwareChipKind.Radiator)
+                    radiators++;
+                else if (other is SoyuzCyberwareChipKind.Amplifier or SoyuzCyberwareChipKind.Core)
+                    result.Jammed[i] = true;
             }
 
-            if (!cooled)
+            var needed = shapes[i].Cells.Exists(board.HotCells.Contains) ? 2 : 1;
+            result.Hot[i] = radiators < needed;
+
+            if (result.Jammed[i] || result.Hot[i])
             {
-                hot[i] = true;
-                overheated++;
+                spoiled = true;
                 continue;
             }
 
-            working++;
-            reference |= placed[i].Chip.Reference;
+            result.Working += shapes[i].Cells.Exists(board.Gold.Contains) ? 2 : 1;
+            reference |= chip.Reference;
         }
 
         if (!coreOk)
+        {
+            result.Modules.Clear();
             return true;
+        }
 
-        if (working == 0)
-            quality = SoyuzCyberwareQuality.Crude;
-        else if (working < target)
-            quality = SoyuzCyberwareQuality.Factory;
-        else if (reference && overheated == 0)
-            quality = SoyuzCyberwareQuality.Mark;
+        if (result.Working == 0)
+            result.Quality = SoyuzCyberwareQuality.Crude;
+        else if (result.Working < board.Target)
+            result.Quality = SoyuzCyberwareQuality.Factory;
+        else if (reference && !spoiled)
+            result.Quality = SoyuzCyberwareQuality.Mark;
         else
-            quality = SoyuzCyberwareQuality.Gost;
+            result.Quality = SoyuzCyberwareQuality.Gost;
 
         return true;
     }

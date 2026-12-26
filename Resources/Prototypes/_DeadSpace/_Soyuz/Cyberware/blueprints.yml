@@ -20,8 +20,11 @@
     implant: SoyuzCyberwareLegsServo
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -32,8 +35,11 @@
     implant: SoyuzCyberwareLegsMilitary
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -44,8 +50,11 @@
     implant: SoyuzCyberwareRegenerator
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -56,8 +65,11 @@
     implant: SoyuzCyberwareToughness
     width: 7
     height: 5
-    burntCount: 4
+    burntCount: 3
     target: 3
+    power: 15
+    goldCount: 1
+    hotCount: 2
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -68,8 +80,11 @@
     implant: SoyuzCyberwareHemostat
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -80,8 +95,11 @@
     implant: SoyuzCyberwareMetabolizerCapacity
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -92,8 +110,11 @@
     implant: SoyuzCyberwareMetabolismBoost25
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -104,8 +125,11 @@
     implant: SoyuzCyberwareMetabolismBoost50
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -116,8 +140,11 @@
     implant: SoyuzCyberwareNeuroBoost
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -128,8 +155,11 @@
     implant: SoyuzCyberwareSkeletonFrame
     width: 7
     height: 5
-    burntCount: 4
+    burntCount: 3
     target: 3
+    power: 15
+    goldCount: 1
+    hotCount: 2
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -140,8 +170,11 @@
     implant: SoyuzCyberwareCortexProcessor
     width: 7
     height: 5
-    burntCount: 4
+    burntCount: 3
     target: 3
+    power: 15
+    goldCount: 1
+    hotCount: 2
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -152,8 +185,11 @@
     implant: SoyuzCyberwareSilentSteps
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -164,8 +200,11 @@
     implant: SoyuzCyberwareJumpDrives
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -176,8 +215,11 @@
     implant: SoyuzCyberwareMagneticSoles
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -188,8 +230,11 @@
     implant: SoyuzCyberwareUnbendableFrame
     width: 7
     height: 5
-    burntCount: 4
+    burntCount: 3
     target: 3
+    power: 15
+    goldCount: 1
+    hotCount: 2
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -200,8 +245,11 @@
     implant: SoyuzCyberwareThermalInsulation
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -212,8 +260,11 @@
     implant: SoyuzCyberwareSyntheticBlood
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -224,8 +275,11 @@
     implant: SoyuzCyberwareBreathingReservoir
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -236,8 +290,11 @@
     implant: SoyuzCyberwareReflexBooster
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -248,8 +305,11 @@
     implant: SoyuzCyberwarePainSuppressor
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -260,8 +320,11 @@
     implant: SoyuzCyberwareCoolBlood
     width: 7
     height: 5
-    burntCount: 4
+    burntCount: 3
     target: 3
+    power: 15
+    goldCount: 1
+    hotCount: 2
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -272,8 +335,11 @@
     implant: SoyuzCyberwareHeadset
     width: 5
     height: 4
-    burntCount: 2
+    burntCount: 1
     target: 2
+    power: 9
+    goldCount: 1
+    hotCount: 0
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -284,8 +350,11 @@
     implant: SoyuzCyberwareToxinFilter
     width: 6
     height: 5
-    burntCount: 3
+    burntCount: 2
     target: 3
+    power: 14
+    goldCount: 1
+    hotCount: 1
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -296,8 +365,11 @@
     implant: SoyuzCyberwareBrainUnload
     width: 7
     height: 5
-    burntCount: 4
+    burntCount: 3
     target: 3
+    power: 15
+    goldCount: 1
+    hotCount: 2
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -308,8 +380,11 @@
     implant: SoyuzCyberwareChromFinger
     width: 5
     height: 4
-    burntCount: 2
+    burntCount: 1
     target: 2
+    power: 9
+    goldCount: 1
+    hotCount: 0
 
 - type: entity
   parent: SoyuzBaseCyberwareBlueprint
@@ -320,6 +395,9 @@
     implant: SoyuzCyberwareNightVision
     width: 5
     height: 4
-    burntCount: 2
+    burntCount: 1
     target: 2
+    power: 9
+    goldCount: 1
+    hotCount: 0
 

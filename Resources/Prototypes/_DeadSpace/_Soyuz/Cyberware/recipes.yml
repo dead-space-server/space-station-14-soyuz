@@ -8,27 +8,34 @@
     Gold: 100
 
 - type: latheRecipe
-  id: SoyuzCyberwareChipTraceLine
-  result: SoyuzCyberwareChipTraceLine
+  id: SoyuzCyberwareChipTraceStraight
+  result: SoyuzCyberwareChipTraceStraight
   completetime: 3
   materials:
-    Steel: 100
-    Glass: 50
+    Steel: 50
 
 - type: latheRecipe
   id: SoyuzCyberwareChipTraceCorner
   result: SoyuzCyberwareChipTraceCorner
   completetime: 3
   materials:
-    Steel: 100
-    Glass: 50
+    Steel: 50
 
 - type: latheRecipe
-  id: SoyuzCyberwareChipTraceDot
-  result: SoyuzCyberwareChipTraceDot
+  id: SoyuzCyberwareChipTraceTee
+  result: SoyuzCyberwareChipTraceTee
   completetime: 3
   materials:
-    Steel: 50
+    Steel: 75
+    Glass: 25
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipTraceLine
+  result: SoyuzCyberwareChipTraceLine
+  completetime: 3
+  materials:
+    Steel: 100
+    Glass: 50
 
 - type: latheRecipe
   id: SoyuzCyberwareChipAmplifier
@@ -54,6 +61,31 @@
   completetime: 3
   materials:
     Steel: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipModuleGentle
+  result: SoyuzCyberwareChipModuleGentle
+  completetime: 3
+  materials:
+    Glass: 200
+    Silver: 200
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipModuleOverclock
+  result: SoyuzCyberwareChipModuleOverclock
+  completetime: 3
+  materials:
+    Glass: 200
+    Gold: 200
+    Uranium: 100
+
+- type: latheRecipe
+  id: SoyuzCyberwareChipModuleSafety
+  result: SoyuzCyberwareChipModuleSafety
+  completetime: 3
+  materials:
+    Steel: 200
+    Gold: 100
 
 - type: latheRecipe
   id: SoyuzCyberwareBlank

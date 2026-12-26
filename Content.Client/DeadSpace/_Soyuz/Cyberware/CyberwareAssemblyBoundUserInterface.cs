@@ -14,6 +14,7 @@ public sealed class SoyuzCyberwareAssemblyBoundUserInterface(EntityUid owner, En
         base.Open();
         _window = this.CreateWindow<SoyuzCyberwareAssemblyWindow>();
         _window.SolderPressed += placements => SendMessage(new SoyuzCyberwareSolderMessage(placements));
+        _window.DraftChanged += placements => SendMessage(new SoyuzCyberwareDraftMessage(placements));
         _window.RepeatPressed += () => SendMessage(new SoyuzCyberwareRepeatSchemeMessage());
         _window.EjectBlueprintPressed += () => SendMessage(new SoyuzCyberwareEjectBlueprintMessage());
         _window.EjectPartsPressed += () => SendMessage(new SoyuzCyberwareEjectPartsMessage());

@@ -12,10 +12,14 @@
   - SoyuzCyberwareChipCore
   - SoyuzCyberwareChipTraceLine
   - SoyuzCyberwareChipTraceCorner
-  - SoyuzCyberwareChipTraceDot
+  - SoyuzCyberwareChipTraceStraight
+  - SoyuzCyberwareChipTraceTee
   - SoyuzCyberwareChipAmplifier
   - SoyuzCyberwareChipAmplifierReference
   - SoyuzCyberwareChipRadiator
+  - SoyuzCyberwareChipModuleGentle
+  - SoyuzCyberwareChipModuleOverclock
+  - SoyuzCyberwareChipModuleSafety
   - SoyuzCyberwareBlank
   - SoyuzCyberwareBlueprintLegsServo
   - SoyuzCyberwareBlueprintLegsMilitary

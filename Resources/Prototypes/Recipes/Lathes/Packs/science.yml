@@ -18,10 +18,14 @@
   - SoyuzCyberwareChipCore # DS14-Soyuz
   - SoyuzCyberwareChipTraceLine # DS14-Soyuz
   - SoyuzCyberwareChipTraceCorner # DS14-Soyuz
-  - SoyuzCyberwareChipTraceDot # DS14-Soyuz
+  - SoyuzCyberwareChipTraceStraight # DS14-Soyuz
+  - SoyuzCyberwareChipTraceTee # DS14-Soyuz
   - SoyuzCyberwareChipAmplifier # DS14-Soyuz
   - SoyuzCyberwareChipAmplifierReference # DS14-Soyuz
   - SoyuzCyberwareChipRadiator # DS14-Soyuz
+  - SoyuzCyberwareChipModuleGentle # DS14-Soyuz
+  - SoyuzCyberwareChipModuleOverclock # DS14-Soyuz
+  - SoyuzCyberwareChipModuleSafety # DS14-Soyuz
   - SoyuzCyberwareBlank # DS14-Soyuz
   - SoyuzCyberwareBlueprintLegsServo # DS14-Soyuz
   - SoyuzCyberwareBlueprintLegsMilitary # DS14-Soyuz

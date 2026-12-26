@@ -13,7 +13,17 @@ public enum SoyuzCyberwareChipKind : byte
     Core,
     Conductor,
     Amplifier,
-    Radiator
+    Radiator,
+    Module
+}
+
+[Serializable, NetSerializable]
+public enum SoyuzCyberwareModule : byte
+{
+    None,
+    Gentle,
+    Overclock,
+    Safety
 }
 
 [Serializable, NetSerializable]
@@ -61,6 +71,16 @@ public sealed partial class SoyuzCyberwareChipComponent : Component
     [DataField(required: true)]
     public List<Vector2i> Cells = new();
 
+    /// <summary>Соседние с чипом клетки, куда смотрят его выводы. Пусто: контакт с любой стороны.</summary>
+    [DataField]
+    public List<Vector2i> Pins = new();
+
+    [DataField]
+    public int Power;
+
+    [DataField]
+    public SoyuzCyberwareModule Module = SoyuzCyberwareModule.None;
+
     /// <summary>Эталонный усилитель, нужен для «Знака качества».</summary>
     [DataField]
     public bool Reference;
@@ -96,11 +116,31 @@ public sealed partial class SoyuzCyberwareBlueprintComponent : Component
     [DataField]
     public int Target = 3;
 
+    /// <summary>Сколько энергии выдаёт разъём.</summary>
+    [DataField]
+    public int Power = 13;
+
+    [DataField]
+    public int GoldCount = 1;
+
+    [DataField]
+    public int HotCount = 1;
+
     [DataField]
     public List<Vector2i> Burnt = new();
 
     [DataField]
+    public List<Vector2i> Gold = new();
+
+    [DataField]
+    public List<Vector2i> HotCells = new();
+
+    [DataField]
     public List<SoyuzCyberwarePlacement> Scheme = new();
+
+    /// <summary>Незаконченная плата, переживает закрытие окна.</summary>
+    [DataField]
+    public List<SoyuzCyberwarePlacement> Draft = new();
 }
 
 [RegisterComponent]
@@ -119,20 +159,34 @@ public sealed class SoyuzCyberwareAssemblyState(
     int width,
     int height,
     int target,
+    int power,
     List<Vector2i> burnt,
-    List<SoyuzCyberwarePlacement> scheme) : BoundUserInterfaceState
+    List<Vector2i> gold,
+    List<Vector2i> hotCells,
+    List<SoyuzCyberwarePlacement> scheme,
+    List<SoyuzCyberwarePlacement> draft) : BoundUserInterfaceState
 {
     public readonly Dictionary<EntProtoId, int> Stock = stock;
     public readonly EntProtoId? Implant = implant;
     public readonly int Width = width;
     public readonly int Height = height;
     public readonly int Target = target;
+    public readonly int Power = power;
     public readonly List<Vector2i> Burnt = burnt;
+    public readonly List<Vector2i> Gold = gold;
+    public readonly List<Vector2i> HotCells = hotCells;
     public readonly List<SoyuzCyberwarePlacement> Scheme = scheme;
+    public readonly List<SoyuzCyberwarePlacement> Draft = draft;
 }
 
 [Serializable, NetSerializable]
 public sealed class SoyuzCyberwareSolderMessage(List<SoyuzCyberwarePlacement> placements) : BoundUserInterfaceMessage
+{
+    public readonly List<SoyuzCyberwarePlacement> Placements = placements;
+}
+
+[Serializable, NetSerializable]
+public sealed class SoyuzCyberwareDraftMessage(List<SoyuzCyberwarePlacement> placements) : BoundUserInterfaceMessage
 {
     public readonly List<SoyuzCyberwarePlacement> Placements = placements;
 }

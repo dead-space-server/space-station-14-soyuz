@@ -18,12 +18,15 @@ public sealed partial class DnaData : ReagentData
 
     public override bool Equals(ReagentData? other)
     {
-        if (other == null)
+        return new DnaData
         {
-            return false;
-        }
+            DNA = DNA,
+        };
+    }
 
-        return ((DnaData) other).DNA == DNA;
+    public override bool Equals(ReagentData? other)
+    {
+        return other is DnaData dna && dna.DNA == DNA; //DS-14
     }
 
     public override int GetHashCode()

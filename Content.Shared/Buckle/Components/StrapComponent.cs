@@ -98,6 +98,7 @@ public sealed partial class StrapComponent : Component
     [DataField]
     public bool BuckleOnInteractHand = true;
 
+    // DS14-start
     /// <summary>
     /// DS14: Can be used to limit the amount of entities that can be strapped.
     /// </summary>
@@ -110,10 +111,21 @@ public sealed partial class StrapComponent : Component
     /// </summary>
     [DataField]
     public Dictionary<int, Vector2> MultiBuckleOffsets = new();
+
+    /// <summary>
     /// Whether being buckled to this entity should change the buckled ent's drawdepth.
     /// </summary>
     [DataField]
     public bool ModifyBuckleDrawDepth = true;
+
+    /// <summary>
+    /// DS14: Per-slot draw depths for MultiBuckleOffsets slots.
+    /// Used by split-layer furniture like the bunk bed so the upper bunk can render
+    /// below the top occupant but above the bottom one.
+    /// </summary>
+    [DataField]
+    public Dictionary<int, int> MultiBuckleDrawDepths = new();
+    // DS14-end
 }
 
 public enum StrapPosition

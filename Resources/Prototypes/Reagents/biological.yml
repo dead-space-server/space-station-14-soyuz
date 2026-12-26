@@ -197,6 +197,15 @@
   # DS14-Soyuz end
   decorativePuddle: true # DS14
   metabolisms:
+    # DS14-start
+    Medicine:
+      effects:
+      - !type:CauseZombieInfection
+        conditions:
+        - !type:ReagentCondition
+          reagent: ZombieBlood
+          min: 5
+    # DS14-end
     Drink:
       # Disgusting!
       effects:

@@ -4,10 +4,11 @@ ent-ClothingHeadHelmetHardsuitAtmos = шлем скафандра атмос-т�
     .desc = Специальный шлем скафандра, предназначенный для работы в условиях низкого давления и высокой температуры.
 ent-ClothingHeadHelmetHardsuitCap = шлем скафандра капитана
     .desc = Особенный шлем скафандра, изготовленный для капитана станции.
-# DS14-Soyuz
+# DS14-Soyuz-start
 ent-ClothingHeadHelmetHardsuitDeathsquad = шлем бронированного скафандра
     .desc = Робастный шлем скафандра для специальных операций. Оснащён встроенным блюспейс-сканером масс.
-    .suffix = Эскадрон смерти
+    .suffix = Дым
+# DS14-Soyuz-end
 ent-ClothingHeadHelmetHardsuitEngineering = шлем скафандра инженера
     .desc = Шлем инженерного скафандра, предназначенный для работы в условиях низкого давления и высокой радиоактивности.
 ent-ClothingHeadHelmetHardsuitGoliath = шлем скафандра голиафа

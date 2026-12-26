@@ -152,6 +152,13 @@ public sealed partial class BloodstreamComponent : Component
     // DS14-end
 
     /// <summary>
+    /// Whether to suppress passive healing of blood loss damage at a normal blood volume.
+    /// </summary>
+    [AutoNetworkedField]
+    public bool BlockNaturalBloodlossRecovery;
+    // DS14-end
+
+    /// <summary>
     /// Defines which reagents are considered as 'blood' and how much of it is normal.
     /// </summary>
     /// <remarks>

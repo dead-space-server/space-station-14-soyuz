@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using Content.Server.DeadSpace.Lavaland.Components; // DS14
 using Content.Server.NPC.HTN;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
@@ -31,7 +32,39 @@ public sealed partial class MoverController : SharedMoverController
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private ShuttleConsoleSystem _shuttleConsole = default!; //DS-14
 
-    private Dictionary<EntityUid, (ShuttleComponent, List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>)> _shuttlePilots = new();
+    // DS14-start
+    private Dictionary<EntityUid, (ShuttleComponent Shuttle, List<(PilotComponent Pilot, TransformComponent ConsoleXform)> Pilots)> _shuttlePilots = new();
+    private Dictionary<EntityUid, (ShuttleComponent Shuttle, List<(PilotComponent Pilot, TransformComponent ConsoleXform)> Pilots)> _nextShuttlePilots = new();
+    // DS14-end
+
+    private EntityQuery<ActiveInputMoverComponent> _activeQuery;
+    private EntityQuery<ActiveNPCComponent> _activeNpcQuery;
+    private EntityQuery<ActorComponent> _actorQuery;
+    private EntityQuery<ConveyedComponent> _conveyedQuery;
+    private EntityQuery<DroneConsoleComponent> _droneQuery;
+    private EntityQuery<HTNComponent> _htnQuery;
+    private EntityQuery<ShuttleComponent> _shuttleQuery;
+    private EntityQuery<ZombieBlobComponent> _zombieBlobQuery;
+
+    // Not needed for persistence; just used to save an alloc
+    private readonly HashSet<EntityUid> _seenMovers = [];
+    private readonly HashSet<EntityUid> _seenRelayMovers = [];
+    private readonly HashSet<Entity<DockingComponent>> _shuttleDockSet = [];
+    private readonly List<Entity<InputMoverComponent>> _moversToUpdate = [];
+    private GameTick _stallTick; //DS-14
+    private double _stallMobsMs; //DS-14
+    private double _stallShuttleMs; //DS-14
+    private double _stallSlowMs; //DS-14
+    private double _stallIdleMs; //DS-14
+    private double _stallTileMs; //DS-14
+    private double _stallSpaceMs; //DS-14
+    private double _stallGroundMs; //DS-14
+    private int _stallCount; //DS-14
+    private int _stallIdle; //DS-14
+    private int _stallTile; //DS-14
+    private int _stallSpace; //DS-14
+    private int _stallGround; //DS-14
+    private EntityUid _stallSlowest; //DS-14
 
     private EntityQuery<ActiveInputMoverComponent> _activeQuery;
     private EntityQuery<ActiveNPCComponent> _activeNpcQuery;
@@ -649,11 +682,11 @@ public sealed partial class MoverController : SharedMoverController
 
     private void HandleShuttleMovement(float frameTime)
     {
-        var newPilots = new Dictionary<EntityUid, (ShuttleComponent Shuttle, List<(EntityUid PilotUid, PilotComponent Pilot, InputMoverComponent Mover, TransformComponent ConsoleXform)>)>();
+        var newPilots = _nextShuttlePilots; // DS14
 
         // We just mark off their movement and the shuttle itself does its own movement
         var activePilotQuery = EntityQueryEnumerator<PilotComponent, InputMoverComponent>();
-        while (activePilotQuery.MoveNext(out var uid, out var pilot, out var mover))
+        while (activePilotQuery.MoveNext(out _, out var pilot, out _)) // DS14
         {
             var consoleEnt = pilot.Console;
 
@@ -668,16 +701,21 @@ public sealed partial class MoverController : SharedMoverController
             // This tries to see if the grid is a shuttle and if the console should work.
             if (!MapGridQuery.HasComp(gridId) ||
                 !_shuttleQuery.TryGetComponent(gridId, out var shuttleComponent) ||
-                !shuttleComponent.Enabled)
+                !shuttleComponent.Enabled ||
+                HasComp<LavalandShuttleRouteComponent>(gridId)) // DS14: this shuttle only travels by its route
                 continue;
 
             if (!newPilots.TryGetValue(gridId.Value, out var pilots))
             {
-                pilots = (shuttleComponent, new List<(EntityUid, PilotComponent, InputMoverComponent, TransformComponent)>());
+                // DS14-start
+                var list = _shuttlePilots.TryGetValue(gridId.Value, out var previous) ? previous.Pilots : new();
+                list.Clear();
+                pilots = (shuttleComponent, list);
+                // DS14-end
                 newPilots[gridId.Value] = pilots;
             }
 
-            pilots.Item2.Add((uid, pilot, mover, xform));
+            pilots.Pilots.Add((pilot, xform)); // DS14
         }
 
         // DS14-Soyuz-start
@@ -698,7 +736,11 @@ public sealed partial class MoverController : SharedMoverController
             _thruster.SetAngularThrust(shuttle, false); // DS14-Soyuz
         }
 
+        // DS14-start
+        _shuttlePilots.Clear();
+        _nextShuttlePilots = _shuttlePilots;
         _shuttlePilots = newPilots;
+        // DS14-end
 
         // Collate all of the linear / angular velocites for a shuttle
         // then do the movement input once for it.
@@ -717,7 +759,7 @@ public sealed partial class MoverController : SharedMoverController
             var brakeCount = 0;
             var angularCount = 0;
 
-            foreach (var (_, pilot, _, consoleXform) in pilots)
+            foreach (var (pilot, consoleXform) in pilots) // DS14
             {
                 var (strafe, rotation, brakes) = GetPilotVelocityInput(pilot);
 

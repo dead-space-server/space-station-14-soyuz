@@ -1,7 +1,7 @@
 - type: gameMap
   id: CorvaxPearl
-  mapName: 'Пёрл'
-  mapPath: /Maps/_Soyuz/corvax_pearl.yml
+  mapName: 'Pearl Island'
+  mapPath: /Maps/corvax_pearl.yml
   minPlayers: 25
   maxPlayers: 55
   stations:
@@ -46,6 +46,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 2, 2 ]
             ResearchAssistant: [ 2, 2 ]
+            TechEngineer: [ 1, 1 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

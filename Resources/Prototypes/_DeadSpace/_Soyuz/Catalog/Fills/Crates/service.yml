@@ -6,3 +6,17 @@
     contents:
       - id: BoxPolaroidCartridges
         amount: 2
+
+- type: entity
+  id: CrateServiceArtist
+  parent: CrateGenericSteel
+  name: artist's crate
+  description: Three artist's kits, a stack of wood and three stacks of paper for making easels and canvases.
+  components:
+  - type: StorageFill
+    contents:
+    - id: SoyuzArtistKit
+      amount: 3
+    - id: MaterialWoodPlank
+    - id: SheetPaper
+      amount: 3

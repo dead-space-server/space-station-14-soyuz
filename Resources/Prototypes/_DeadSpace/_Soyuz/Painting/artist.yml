@@ -5,7 +5,7 @@
   description: Carry this kit to draw. Saving a draft does not require the kit.
   components:
   - type: Sprite
-    sprite: _DeadSpace/TEMP_FOR_EVENT/Elfiry/artist_kit.rsi
+    sprite: _DeadSpace/_Soyuz/Painting/artist_kit.rsi
     state: kit
   - type: Item
     size: Small
@@ -22,22 +22,21 @@
     noRot: true
     layers:
     - state: blank
-    - map: ["enum.ElfiryPaintingVisualLayers.Drawing"]
+    - map: ["enum.ArtistCanvasVisualLayers.Drawing"]
       visible: false
   - type: Item
     size: Normal
   - type: Construction
     graph: SoyuzArtistCanvas
     node: canvas
-  - type: ElfiryPainting
-    artistCanvas: true
+  - type: ArtistCanvas
   - type: ActivatableUI
-    key: enum.ElfiryPaintingUiKey.Drawing
+    key: enum.ArtistCanvasUiKey.Drawing
     requiresComplex: false
   - type: UserInterface
     interfaces:
-      enum.ElfiryPaintingUiKey.Drawing:
-        type: ElfiryPaintingDrawingBoundUserInterface
+      enum.ArtistCanvasUiKey.Drawing:
+        type: ArtistDrawingBoundUserInterface
 
 - type: entity
   parent: BaseStructure
@@ -46,7 +45,7 @@
   description: Place a canvas on the ledge. Open the drawing on the canvas to paint.
   components:
   - type: Sprite
-    sprite: _DeadSpace/TEMP_FOR_EVENT/Elfiry/artist_easel.rsi
+    sprite: _DeadSpace/_Soyuz/Painting/artist_easel.rsi
     state: easel
     drawdepth: HighFloorObjects
     noRot: true
@@ -86,23 +85,22 @@
   - type: Clickable
   - type: InteractionOutline
   - type: Sprite
-    sprite: _DeadSpace/TEMP_FOR_EVENT/Elfiry/mural.rsi
+    sprite: _DeadSpace/_Soyuz/Painting/mural.rsi
     drawdepth: HighFloorObjects
     layers:
     - state: paper
       scale: 0.8, 0.8
     - visible: false
-      map: ["enum.ElfiryPaintingVisualLayers.Drawing"]
-  - type: ElfiryPainting
-    artistCanvas: true
+      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
+  - type: ArtistCanvas
     mural: true
   - type: ActivatableUI
-    key: enum.ElfiryPaintingUiKey.Drawing
+    key: enum.ArtistCanvasUiKey.Drawing
     requiresComplex: false
   - type: UserInterface
     interfaces:
-      enum.ElfiryPaintingUiKey.Drawing:
-        type: ElfiryPaintingDrawingBoundUserInterface
+      enum.ArtistCanvasUiKey.Drawing:
+        type: ArtistDrawingBoundUserInterface
 
 - type: entity
   id: SoyuzArtistMural
@@ -115,7 +113,7 @@
   - type: Transform
     anchored: true
   - type: Icon
-    sprite: _DeadSpace/TEMP_FOR_EVENT/Elfiry/mural_placement.rsi
+    sprite: _DeadSpace/_Soyuz/Painting/mural_placement.rsi
     state: preview
   - type: ArtistMuralSpawner
   - type: Construction

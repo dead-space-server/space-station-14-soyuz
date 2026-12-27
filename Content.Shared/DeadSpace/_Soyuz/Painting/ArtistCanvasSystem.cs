@@ -2,38 +2,31 @@
 using Content.Shared.ActionBlocker;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
-using Content.Shared.Item;
 using Content.Shared.Popups;
 using Content.Shared.Inventory;
 using Content.Shared.Storage;
-using Content.Shared.Wall;
-using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameStates;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
 
-namespace Content.Shared.DeadSpace.TEMP_FOR_EVENT.Elfiry;
+namespace Content.Shared.DeadSpace._Soyuz.Painting;
 
 [RegisterComponent, NetworkedComponent]
 [AutoGenerateComponentState(raiseAfterAutoHandleState: true)]
-public sealed partial class ElfiryPaintingComponent : Component
+public sealed partial class ArtistCanvasComponent : Component
 {
     [DataField, AutoNetworkedField]
     public uint[] Pixels = Array.Empty<uint>();
 
     [DataField, AutoNetworkedField]
     public int DrawingRevision;
-
-    [DataField]
-    public bool ArtistCanvas;
 
     [DataField]
     public bool Mural;
@@ -60,9 +53,8 @@ public sealed partial class ArtistMuralSpawnerComponent : Component
     public bool Deployed;
 }
 
-public sealed partial class ElfiryPaintingSystem : EntitySystem
+public sealed partial class ArtistCanvasSystem : EntitySystem
 {
-    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -71,23 +63,20 @@ public sealed partial class ElfiryPaintingSystem : EntitySystem
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
-    [Dependency] private TagSystem _tags = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
 
     private static readonly SoundSpecifier DrawingSound = new SoundCollectionSpecifier("PaperScribbles");
-    private static readonly ProtoId<TagPrototype> WriteTag = "Write";
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<ArtistMuralSpawnerComponent, MapInitEvent>(OnMuralInit);
-        SubscribeLocalEvent<ElfiryPaintingComponent, GettingPickedUpAttemptEvent>(OnPickupAttempt);
-        SubscribeLocalEvent<ElfiryPaintingComponent, GetVerbsEvent<Verb>>(OnDrawingVerb);
-        SubscribeLocalEvent<ElfiryPaintingComponent, BoundUserInterfaceMessageAttempt>(OnDrawingAttempt);
+        SubscribeLocalEvent<ArtistCanvasComponent, GetVerbsEvent<Verb>>(OnDrawingVerb);
+        SubscribeLocalEvent<ArtistCanvasComponent, BoundUserInterfaceMessageAttempt>(OnDrawingAttempt);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
-        SubscribeLocalEvent<ElfiryPaintingComponent, BoundUIOpenedEvent>(OnDrawingOpened);
-        SubscribeLocalEvent<ElfiryPaintingComponent, BoundUIClosedEvent>(OnClosed);
-        SubscribeLocalEvent<ElfiryPaintingComponent, ElfiryPaintingDrawingSaveMessage>(OnDrawingSave);
+        SubscribeLocalEvent<ArtistCanvasComponent, BoundUIOpenedEvent>(OnDrawingOpened);
+        SubscribeLocalEvent<ArtistCanvasComponent, BoundUIClosedEvent>(OnClosed);
+        SubscribeLocalEvent<ArtistCanvasComponent, ArtistDrawingSaveMessage>(OnDrawingSave);
     }
 
     private static readonly EntProtoId MuralPanel = "SoyuzArtistPanel";
@@ -107,13 +96,13 @@ public sealed partial class ElfiryPaintingSystem : EntitySystem
 
             var offset = new System.Numerics.Vector2(i % 5 - 2, (2 - i / 5) * 1.3f);
             var panel = SpawnAttachedTo(MuralPanel, new EntityCoordinates(ent.Owner, offset));
-            var painting = Comp<ElfiryPaintingComponent>(panel);
+            var painting = Comp<ArtistCanvasComponent>(panel);
             painting.Cell = i;
             Dirty(panel, painting);
         }
     }
 
-    private void OnDrawingVerb(Entity<ElfiryPaintingComponent> ent, ref GetVerbsEvent<Verb> args)
+    private void OnDrawingVerb(Entity<ArtistCanvasComponent> ent, ref GetVerbsEvent<Verb> args)
     {
         if (!args.CanAccess || !args.CanInteract)
             return;
@@ -123,24 +112,24 @@ public sealed partial class ElfiryPaintingSystem : EntitySystem
         {
             Text = ent.Comp.Mural
                 ? Loc.GetString("soyuz-painter-open-cell", ("cell", ent.Comp.CellName))
-                : Loc.GetString("handmade-poster-drawing-verb"),
+                : Loc.GetString("soyuz-painter-verb"),
             Act = () =>
             {
                 if (_net.IsServer && !IsUnavailable(ent.Owner) && !IsUnavailable(user) &&
                     _blocker.CanInteract(user, ent.Owner) &&
                     _interaction.InRangeAndAccessible(user, ent.Owner))
-                    _ui.OpenUi(ent.Owner, ElfiryPaintingUiKey.Drawing, user);
+                    _ui.OpenUi(ent.Owner, ArtistCanvasUiKey.Drawing, user);
             },
         });
     }
 
-    private void OnDrawingAttempt(Entity<ElfiryPaintingComponent> ent, ref BoundUserInterfaceMessageAttempt args)
+    private void OnDrawingAttempt(Entity<ArtistCanvasComponent> ent, ref BoundUserInterfaceMessageAttempt args)
     {
         // Both normal activation and the drawing verb pass through this check before the UI opens.
-        if (!_net.IsServer || args.Cancelled || !ent.Comp.ArtistCanvas ||
-            args.UiKey is not ElfiryPaintingUiKey.Drawing || args.Message is not OpenBoundInterfaceMessage ||
-            !_ui.IsUiOpen(ent.Owner, ElfiryPaintingUiKey.Drawing) ||
-            _ui.IsUiOpen(ent.Owner, ElfiryPaintingUiKey.Drawing, args.Actor))
+        if (!_net.IsServer || args.Cancelled ||
+            args.UiKey is not ArtistCanvasUiKey.Drawing || args.Message is not OpenBoundInterfaceMessage ||
+            !_ui.IsUiOpen(ent.Owner, ArtistCanvasUiKey.Drawing) ||
+            _ui.IsUiOpen(ent.Owner, ArtistCanvasUiKey.Drawing, args.Actor))
             return;
 
         args.Cancel();
@@ -150,20 +139,20 @@ public sealed partial class ElfiryPaintingSystem : EntitySystem
     private void OnPlayerDetached(PlayerDetachedEvent args)
     {
         if (_net.IsServer && TryComp<UserInterfaceUserComponent>(args.Entity, out var user))
-            _ui.CloseUserUis<ElfiryPaintingUiKey>((args.Entity, user));
+            _ui.CloseUserUis<ArtistCanvasUiKey>((args.Entity, user));
     }
 
-    private void OnDrawingOpened(Entity<ElfiryPaintingComponent> ent, ref BoundUIOpenedEvent args)
+    private void OnDrawingOpened(Entity<ArtistCanvasComponent> ent, ref BoundUIOpenedEvent args)
     {
-        if (_net.IsServer && Equals(args.UiKey, ElfiryPaintingUiKey.Drawing))
+        if (_net.IsServer && Equals(args.UiKey, ArtistCanvasUiKey.Drawing))
             UpdateDrawingUi(ent);
     }
 
-    private void OnClosed(Entity<ElfiryPaintingComponent> ent, ref BoundUIClosedEvent args)
+    private void OnClosed(Entity<ArtistCanvasComponent> ent, ref BoundUIClosedEvent args)
     {
-        if (_net.IsServer && Equals(args.UiKey, ElfiryPaintingUiKey.Drawing) &&
-            !_ui.IsUiOpen(ent.Owner, ElfiryPaintingUiKey.Drawing))
-            _ui.SetUiState(ent.Owner, ElfiryPaintingUiKey.Drawing, null);
+        if (_net.IsServer && Equals(args.UiKey, ArtistCanvasUiKey.Drawing) &&
+            !_ui.IsUiOpen(ent.Owner, ArtistCanvasUiKey.Drawing))
+            _ui.SetUiState(ent.Owner, ArtistCanvasUiKey.Drawing, null);
     }
 
     public bool HasArtistKit(EntityUid user)
@@ -198,23 +187,17 @@ public sealed partial class ElfiryPaintingSystem : EntitySystem
     }
 
     // A draft may be saved after the artist puts the kit away.
-    public bool CanSave(EntityUid poster, EntityUid user)
+    private bool CanSave(EntityUid canvas, EntityUid user)
     {
-        if (IsUnavailable(poster) || IsUnavailable(user) || MetaData(poster).EntityPaused ||
-            !_blocker.CanInteract(user, poster) || !_blocker.CanComplexInteract(user) ||
-            !_interaction.InRangeAndAccessible(user, poster))
-            return false;
-
-        if (!Comp<ElfiryPaintingComponent>(poster).ArtistCanvas)
-            return IsAttached(poster) && _hands.GetActiveItem(user) is { } pen && _tags.HasTag(pen, WriteTag);
-
-        return true;
+        return !IsUnavailable(canvas) && !IsUnavailable(user) && !MetaData(canvas).EntityPaused &&
+               _blocker.CanInteract(user, canvas) && _blocker.CanComplexInteract(user) &&
+               _interaction.InRangeAndAccessible(user, canvas);
     }
 
-    private void OnDrawingSave(Entity<ElfiryPaintingComponent> ent, ref ElfiryPaintingDrawingSaveMessage args)
+    private void OnDrawingSave(Entity<ArtistCanvasComponent> ent, ref ArtistDrawingSaveMessage args)
     {
-        if (!_net.IsServer || !Equals(args.UiKey, ElfiryPaintingUiKey.Drawing) ||
-            !_ui.IsUiOpen(ent.Owner, ElfiryPaintingUiKey.Drawing, args.Actor))
+        if (!_net.IsServer || !Equals(args.UiKey, ArtistCanvasUiKey.Drawing) ||
+            !_ui.IsUiOpen(ent.Owner, ArtistCanvasUiKey.Drawing, args.Actor))
             return;
 
         if (args.RequestId == Guid.Empty)
@@ -223,16 +206,14 @@ public sealed partial class ElfiryPaintingSystem : EntitySystem
         var pixels = args.Pixels;
         string? error = null;
         if (!CanSave(ent.Owner, args.Actor))
-            error = "handmade-poster-drawing-readonly";
+            error = "soyuz-painter-readonly";
         else if (args.Revision != ent.Comp.DrawingRevision)
-            error = "handmade-poster-drawing-conflict";
+            error = "soyuz-painter-conflict";
         else if (_timing.CurTime < ent.Comp.NextDrawingSave)
-            error = "handmade-poster-drawing-wait";
-        else if (ent.Comp.ArtistCanvas
-                     ? !ElfiryPaintingDrawing.TryDecode(args.Pixels, out pixels) || pixels.Length == 0 ||
-                       ent.Comp.Mural && pixels.Length != ElfiryPaintingDrawing.PixelCount * 4
-                     : !ElfiryPaintingDrawing.IsValid(pixels))
-            error = "handmade-poster-drawing-invalid";
+            error = "soyuz-painter-wait";
+        else if (!ArtistDrawing.TryDecode(args.Pixels, out pixels) || pixels.Length == 0 ||
+                 ent.Comp.Mural && pixels.Length != ArtistDrawing.PixelCount * 4)
+            error = "soyuz-painter-invalid";
 
         if (error != null)
         {
@@ -240,59 +221,35 @@ public sealed partial class ElfiryPaintingSystem : EntitySystem
             return;
         }
 
-        var preview = ent.Comp.ArtistCanvas ? ElfiryPaintingDrawing.Preview(pixels) : (uint[]) pixels.Clone();
-        var encoded = ent.Comp.ArtistCanvas ? ElfiryPaintingDrawing.Encode(pixels) : Array.Empty<uint>();
+        var preview = ArtistDrawing.Preview(pixels);
+        var encoded = ArtistDrawing.Encode(pixels);
         ent.Comp.Pixels = Array.Exists(preview, pixel => pixel != 0) ? preview : Array.Empty<uint>();
         ent.Comp.EncodedCanvas = encoded;
         ent.Comp.DrawingRevision++;
-        ent.Comp.NextDrawingSave = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.ArtistCanvas ? 2 : 0.5);
+        ent.Comp.NextDrawingSave = _timing.CurTime + TimeSpan.FromSeconds(2);
         Dirty(ent.Owner, ent.Comp);
         UpdateDrawingUi(ent);
         SendDrawingResult(ent, args.Actor, args.RequestId, null);
         _audio.PlayPvs(DrawingSound, ent.Owner);
     }
 
-    private void UpdateDrawingUi(Entity<ElfiryPaintingComponent> ent)
+    private void UpdateDrawingUi(Entity<ArtistCanvasComponent> ent)
     {
-        _ui.SetUiState(ent.Owner, ElfiryPaintingUiKey.Drawing,
-            new ElfiryPaintingDrawingState(ent.Comp.ArtistCanvas ? ent.Comp.EncodedCanvas : ent.Comp.Pixels, ent.Comp.DrawingRevision));
+        _ui.SetUiState(ent.Owner, ArtistCanvasUiKey.Drawing,
+            new ArtistDrawingState(ent.Comp.EncodedCanvas, ent.Comp.DrawingRevision));
     }
 
-    private void SendDrawingResult(Entity<ElfiryPaintingComponent> ent, EntityUid user, Guid requestId, string? error)
+    private void SendDrawingResult(Entity<ArtistCanvasComponent> ent, EntityUid user, Guid requestId, string? error)
     {
         // An acknowledgement needs only the new revision. The editor retains the submitted draft.
-        var pixels = ent.Comp.Pixels;
-        if (ent.Comp.ArtistCanvas)
-            pixels = requestId == Guid.Empty ? ent.Comp.EncodedCanvas : Array.Empty<uint>();
-
-        _ui.ServerSendUiMessage(ent.Owner, ElfiryPaintingUiKey.Drawing,
-            new ElfiryPaintingDrawingResult(pixels, ent.Comp.DrawingRevision, requestId, error), user);
-    }
-
-    private bool IsAttached(EntityUid uid)
-    {
-        var xform = Transform(uid);
-        if (!xform.Anchored || xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
-            return false;
-
-        foreach (var wall in _map.GetAnchoredEntities(gridUid, grid, xform.Coordinates))
-        {
-            if (!IsUnavailable(wall) && HasComp<WallComponent>(wall))
-                return true;
-        }
-        return false;
-    }
-
-    private void OnPickupAttempt(EntityUid uid, ElfiryPaintingComponent component, GettingPickedUpAttemptEvent args)
-    {
-        if (!component.ArtistCanvas)
-            args.Cancel();
+        _ui.ServerSendUiMessage(ent.Owner, ArtistCanvasUiKey.Drawing,
+            new ArtistDrawingResult(ent.Comp.DrawingRevision, requestId, error), user);
     }
 
     private bool IsUnavailable(EntityUid uid) => TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid);
 }
 
-public static class ElfiryPaintingDrawing
+public static class ArtistDrawing
 {
     public const int Width = 80;
     public const int Height = 104;
@@ -421,20 +378,20 @@ public static class ElfiryPaintingDrawing
 }
 
 [Serializable, NetSerializable]
-public enum ElfiryPaintingUiKey : byte { Drawing }
+public enum ArtistCanvasUiKey : byte { Drawing }
 
 [Serializable, NetSerializable]
-public enum ElfiryPaintingVisualLayers : byte { Drawing }
+public enum ArtistCanvasVisualLayers : byte { Drawing }
 
 [Serializable, NetSerializable]
-public sealed class ElfiryPaintingDrawingState(uint[] pixels, int revision) : BoundUserInterfaceState
+public sealed class ArtistDrawingState(uint[] pixels, int revision) : BoundUserInterfaceState
 {
     public readonly uint[] Pixels = pixels;
     public readonly int Revision = revision;
 }
 
 [Serializable, NetSerializable]
-public sealed class ElfiryPaintingDrawingSaveMessage(uint[] pixels, int revision, Guid requestId) : BoundUserInterfaceMessage
+public sealed class ArtistDrawingSaveMessage(uint[] pixels, int revision, Guid requestId) : BoundUserInterfaceMessage
 {
     public readonly uint[] Pixels = pixels;
     public readonly int Revision = revision;
@@ -442,9 +399,8 @@ public sealed class ElfiryPaintingDrawingSaveMessage(uint[] pixels, int revision
 }
 
 [Serializable, NetSerializable]
-public sealed class ElfiryPaintingDrawingResult(uint[] pixels, int revision, Guid requestId, string? error) : BoundUserInterfaceMessage
+public sealed class ArtistDrawingResult(int revision, Guid requestId, string? error) : BoundUserInterfaceMessage
 {
-    public readonly uint[] Pixels = pixels;
     public readonly int Revision = revision;
     public readonly Guid RequestId = requestId;
     public readonly string? Error = error;

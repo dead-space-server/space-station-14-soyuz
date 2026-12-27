@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using System.Numerics;
@@ -13,8 +13,8 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
 public sealed partial class MilitiaOperationSystem
 {
-    [Dependency] private readonly EntityStorageSystem _lockerStorage = default!;
-    [Dependency] private readonly LockSystem _lockerLocks = default!;
+    [Dependency] private EntityStorageSystem _lockerStorage = default!;
+    [Dependency] private LockSystem _lockerLocks = default!;
 
     private bool TryGetClosedLocker(EntityUid occupant, out EntityUid locker)
     {
@@ -43,6 +43,9 @@ public sealed partial class MilitiaOperationSystem
     private MilitiaSquadOrder? PlanLockerSweep(EntityUid uid, MilitiaOperationActorComponent actor,
         MilitiaSquadContact[] contacts, HashSet<EntityUid> assigned, List<MapCoordinates> occupied)
     {
+        if (!CanJoinAssault(uid, actor))
+            return null;
+
         if (actor.SquadOrder is { Task: MilitiaSquadTask.SweepLocker } running && running.Until > _timing.CurTime &&
             !assigned.Contains(running.Locker) && ValidLockerSweep(uid, running) &&
             running.Positions.Any(position => SquadPositionAvailable(uid, position)))

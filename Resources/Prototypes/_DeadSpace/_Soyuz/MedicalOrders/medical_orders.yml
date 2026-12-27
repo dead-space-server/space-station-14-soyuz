@@ -583,6 +583,13 @@
     reputationPerUnit: 4
     saturationVolume: 250
     recoveryPerMinute: 25
+  - reagent: Calcigen
+    enabled: true
+    difficulty: Medium
+    basePrice: 2.2
+    reputationPerUnit: 4
+    saturationVolume: 250
+    recoveryPerMinute: 25
   - reagent: Celestin
     enabled: true
     difficulty: Hard
@@ -715,6 +722,13 @@
     reputationPerUnit: 2
     saturationVolume: 250
     recoveryPerMinute: 25
+  - reagent: Ferrolysin
+    enabled: true
+    difficulty: Medium
+    basePrice: 2.2
+    reputationPerUnit: 4
+    saturationVolume: 250
+    recoveryPerMinute: 25
   - reagent: Fragmentin
     enabled: true
     difficulty: Hard
@@ -748,6 +762,13 @@
     difficulty: Hard
     basePrice: 4
     reputationPerUnit: 6
+    saturationVolume: 250
+    recoveryPerMinute: 25
+  - reagent: Hemostatin
+    enabled: true
+    difficulty: Medium
+    basePrice: 2.2
+    reputationPerUnit: 4
     saturationVolume: 250
     recoveryPerMinute: 25
   - reagent: Heparin
@@ -863,6 +884,13 @@
     saturationVolume: 250
     recoveryPerMinute: 25
   - reagent: Mycocline
+    enabled: true
+    difficulty: Hard
+    basePrice: 4
+    reputationPerUnit: 6
+    saturationVolume: 250
+    recoveryPerMinute: 25
+  - reagent: Myoregen
     enabled: true
     difficulty: Hard
     basePrice: 4

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,17 +14,17 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.Credits.Eui;
 
-public sealed class CreditsEui : BaseEui
+public sealed partial class CreditsEui : BaseEui
 {
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IReferralService _referrals = default!;
-    [Dependency] private readonly IShopService _shop = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly ILogManager _log = default!;
-    [Dependency] private readonly ICreditRateLimiter _limiter = default!;
-    [Dependency] private readonly IPromoService _promos = default!;
-    [Dependency] private readonly ICreditDiscordLinks _links = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IReferralService _referrals = default!;
+    [Dependency] private IShopService _shop = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ILogManager _log = default!;
+    [Dependency] private ICreditRateLimiter _limiter = default!;
+    [Dependency] private IPromoService _promos = default!;
+    [Dependency] private ICreditDiscordLinks _links = default!;
 
     private const int PageSize = 10;
 

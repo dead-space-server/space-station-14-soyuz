@@ -14,11 +14,11 @@ namespace Content.Shared.DeadSpace._Soyuz.Construction;
 /// <summary>
 /// Performs exact fixture checks against a grid tile's center point.
 /// </summary>
-public sealed class TileCenterCollisionSystem : EntitySystem
+public sealed partial class TileCenterCollisionSystem : EntitySystem
 {
-    [Dependency] private readonly FixtureSystem _fixtures = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private FixtureSystem _fixtures = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private EntityQuery<FixturesComponent> _fixturesQuery;
     private EntityQuery<PhysicsComponent> _physicsQuery;

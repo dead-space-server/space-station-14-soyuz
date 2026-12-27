@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using Content.Shared.DeadSpace._Soyuz.Credits;
 using Robust.Shared.IoC;
@@ -17,10 +17,10 @@ public interface ICreditCosmetics
     string? GetOocColor(Guid userId);
 }
 
-public sealed class CreditCosmetics : ICreditCosmetics
+public sealed partial class CreditCosmetics : ICreditCosmetics
 {
-    [Dependency] private readonly ICreditPerkCache _cache = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private ICreditPerkCache _cache = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     public string? GetOocColor(Guid userId)
     {

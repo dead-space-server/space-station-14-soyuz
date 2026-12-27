@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using Content.Server.AlertLevel;
@@ -16,7 +16,7 @@ public sealed partial class MilitiaOperationSystem
     private static readonly TimeSpan EvacuationTime = TimeSpan.FromMinutes(5);
     private static readonly ProtoId<RadioChannelPrototype> MilitiaChannel = "Security";
 
-    [Dependency] private readonly RadioSystem _radio = default!;
+    [Dependency] private RadioSystem _radio = default!;
 
     private void InitializeDeadlines()
     {

@@ -94,16 +94,16 @@ public sealed class DoAfterOverlay : Overlay
             if (comp.DoAfters.Count == 0)
                 continue;
 
-            // DS14-Soyuz: do-after progress is private to the player performing the action.
-            // Do not draw another player's action bar at all.
-            if (uid != localEnt)
-                continue;
-
             var worldPosition = _transform.GetWorldPosition(xform, xformQuery);
             if (!bounds.Contains(worldPosition))
                 continue;
 
-            handle.UseShader(_unshadedShader);
+            // DS14-Soyuz-start
+            if (uid != localEnt)
+                handle.UseShader(null);
+            else
+                handle.UseShader(_unshadedShader);
+            // DS14-Soyuz-end
 
             // If the entity is paused, we will draw the do-after as it was when the entity got paused.
             var meta = metaQuery.GetComponent(uid);

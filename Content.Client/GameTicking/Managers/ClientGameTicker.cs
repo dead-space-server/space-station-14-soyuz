@@ -2,6 +2,7 @@ using Content.Client.Administration.Managers;
 using Content.Client.Gameplay;
 using Content.Client.Lobby;
 using Content.Client.RoundEnd;
+using Content.Client.DeadSpace.RoundEnd.Credits; // DS14
 using Content.Shared.GameTicking;
 using Content.Shared.GameWindow;
 using Content.Shared.Roles;
@@ -16,12 +17,13 @@ using Content.Shared.GameTicking.Prototypes;
 namespace Content.Client.GameTicking.Managers
 {
     [UsedImplicitly]
-    public sealed class ClientGameTicker : SharedGameTicker
+    public sealed partial class ClientGameTicker : SharedGameTicker
     {
-        [Dependency] private readonly IStateManager _stateManager = default!;
-        [Dependency] private readonly IClientAdminManager _admin = default!;
-        [Dependency] private readonly IClyde _clyde = default!;
-        [Dependency] private readonly IUserInterfaceManager _userInterfaceManager = default!;
+        [Dependency] private IStateManager _stateManager = default!;
+        [Dependency] private IClientAdminManager _admin = default!;
+        [Dependency] private IClyde _clyde = default!;
+        [Dependency] private IUserInterfaceManager _userInterfaceManager = default!;
+        [Dependency] private Robust.Shared.Configuration.IConfigurationManager _cfg = default!; // DS14
 
         private Dictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>>  _jobsAvailable = new();
         private Dictionary<NetEntity, string> _stationNames = new();
@@ -44,6 +46,7 @@ namespace Content.Client.GameTicking.Managers
 
         public event Action? InfoBlobUpdated;
         public event Action? LobbyStatusUpdated;
+        public IReadOnlyDictionary<NetEntity, HashSet<ProtoId<JobPrototype>>> RecommendedJobs { get; private set; } = new Dictionary<NetEntity, HashSet<ProtoId<JobPrototype>>>(); // DS14-Soyuz
         public event Action? LobbyLateJoinStatusUpdated;
         public event Action<IReadOnlyDictionary<NetEntity, Dictionary<ProtoId<JobPrototype>, int?>>>? LobbyJobsAvailableUpdated;
 
@@ -114,6 +117,7 @@ namespace Content.Client.GameTicking.Managers
                 _jobWeightsByStation[station] = jobWeights;
             }
 
+            RecommendedJobs = message.RecommendedJobs; // DS14-Soyuz
             LobbyJobsAvailableUpdated?.Invoke(JobsAvailable);
         }
 
@@ -161,6 +165,15 @@ namespace Content.Client.GameTicking.Managers
         {
             // Force an update in the event of this song being the same as the last.
             RestartSound = message.RestartSound;
+
+            // DS14-start
+            if (!_cfg.GetCVar(Content.Shared.DeadSpace.CCCCVars.CCCCVars.RoundEndLegacySummary))
+            {
+                _userInterfaceManager.GetUIController<RoundEndSummaryUIController>().PrepareRoundEndSummaryWindow(message);
+                _userInterfaceManager.GetUIController<RoundEndCreditsUIController>().OnRoundEnd(message);
+                return;
+            }
+            // DS14-end
 
             _userInterfaceManager.GetUIController<RoundEndSummaryUIController>().OpenRoundEndSummaryWindow(message);
         }

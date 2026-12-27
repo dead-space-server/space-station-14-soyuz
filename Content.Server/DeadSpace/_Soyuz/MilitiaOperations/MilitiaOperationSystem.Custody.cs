@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -452,5 +452,5 @@ public sealed partial class MilitiaOperationSystem
         _ui.SetUiState(cabinet.Owner, MilitiaCustodyUiKey.Key, view);
     }
 
-    [Dependency] private readonly SharedAppearanceSystem _custodyAppearance = default!;
+    [Dependency] private SharedAppearanceSystem _custodyAppearance = default!;
 }

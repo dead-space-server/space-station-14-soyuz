@@ -6,10 +6,10 @@ using Robust.Shared.Console;
 namespace Content.Server.Administration.Commands
 {
     [AdminCommand(AdminFlags.Ban)]
-    public sealed class PardonCommand : LocalizedCommands
+    public sealed partial class PardonCommand : LocalizedCommands
     {
-        [Dependency] private readonly IServerDbManager _dbManager = default!;
-        [Dependency] private readonly IEntityManager _entities = default!;
+        [Dependency] private IServerDbManager _dbManager = default!;
+        [Dependency] private IEntityManager _entities = default!;
 
         public override string Command => "pardon";
 
@@ -53,6 +53,7 @@ namespace Content.Server.Administration.Commands
             }
 
             await _dbManager.AddUnbanAsync(new UnbanDef(banId, player?.UserId, DateTimeOffset.Now));
+            Console.WriteLine($"[UNBAN] Server ban {banId} pardoned by {player?.UserId}"); // DS14-Soyuz (where is Log.info?)
             _entities.EntitySysManager.GetEntitySystem<PrisonSystem>().RefreshPrisonBanState();
 
             shell.WriteLine(Loc.GetString($"cmd-pardon-success", ("id", banId)));

@@ -17,7 +17,6 @@ public sealed partial class StationGoalPrototype : IPrototype
 
     [DataField]
     public int? ModifyStationBalance;
-
     [DataField]
     public List<StampDisplayInfo>? ExtraStamps;
 

@@ -26,27 +26,29 @@ using System.Text.RegularExpressions;
 using Content.Shared.DeadSpace.Languages.Components;
 using Content.Server.DeadSpace.Languages;
 using Content.Shared.DeadSpace.Languages.Prototypes;
-using Content.Shared.DeadSpace._Soyuz.Radio; // DS14-Soyuz
-using Content.Shared.DeadSpace._Soyuz.StationSpecialization; // DS14-Soyuz
-using Robust.Shared.Audio; // DS14-Soyuz
+// DS14-Soyuz-start
+using Content.Shared.DeadSpace._Soyuz.Radio;
+using Content.Shared.DeadSpace._Soyuz.StationSpecialization;
+using Robust.Shared.Audio;
+// DS14-Soyuz-end
 
 namespace Content.Server.Radio.EntitySystems;
 
 /// <summary>
 ///     This system handles intrinsic radios and the general process of converting radio messages into chat messages.
 /// </summary>
-public sealed class RadioSystem : EntitySystem
+public sealed partial class RadioSystem : EntitySystem
 {
-    [Dependency] private readonly INetManager _netMan = default!;
-    [Dependency] private readonly IReplayRecordingManager _replay = default!;
-    [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly LanguageSystem _language = default!; // DS14-Languages
-    [Dependency] private readonly IAdminManager _admin = default!; // DS14
-    [Dependency] private readonly GameTicker _gameTicker = default!; // DS14
+    [Dependency] private INetManager _netMan = default!;
+    [Dependency] private IReplayRecordingManager _replay = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private LanguageSystem _language = default!; // DS14-Languages
+    [Dependency] private IAdminManager _admin = default!; // DS14
+    [Dependency] private GameTicker _gameTicker = default!; // DS14
 
     // set used to prevent radio feedback loops.
     private readonly HashSet<(EntityUid Source, string Message, string Channel, int Frequency)> _messages = new(); // DS14-Soyuz
@@ -169,19 +171,19 @@ public sealed class RadioSystem : EntitySystem
     /// <param name="radioSource">Entity that picked up the message and will send it, e.g. headset</param>
     public void SendRadioMessage(EntityUid messageSource, string message, RadioChannelPrototype channel, EntityUid radioSource, bool escapeMarkup = true, ResolvedSoundSpecifier? sound = null, AudioParams? soundParams = null) // DS14-Soyuz
     {
-        // DS14-Soyuz start
+        // DS14-Soyuz-start
         var frequency = channel.ID == TunableRadioComponent.Channel.Id &&
             TryComp<TunableRadioComponent>(radioSource, out var tuning) ? tuning.Frequency : channel.Frequency;
-        // DS14-Soyuz end
+        // DS14-Soyuz-end
         // TODO if radios ever garble / modify messages, feedback-prevention needs to be handled better than this.
-        // DS14-Soyuz start
+        // DS14-Soyuz-start
         var messageKey = (messageSource, message, channel.ID, frequency);
         if (!_messages.Add(messageKey))
             return;
 
         try
         {
-            // DS14-Soyuz end
+            // DS14-Soyuz-end
             var evt = new TransformSpeakerNameEvent(messageSource, MetaData(messageSource).EntityName);
             RaiseLocalEvent(messageSource, evt);
 
@@ -345,27 +347,27 @@ public sealed class RadioSystem : EntitySystem
 
             var selectedLanguage = language != null ? language.SelectedLanguage : string.Empty; // DS14-Languages
 
-            // DS14-Soyuz start
+            // DS14-Soyuz-start
             if (canSend && sound == null)
                 RaiseLocalEvent(new RadioSpokeEvent(messageSource, message, lexiconMessage, selectedLanguage, ev.Receivers.ToArray()));
-            // DS14-Soyuz end
+            // DS14-Soyuz-end
 
             if (name != Name(messageSource))
                 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} as {name} on {channel.LocalizedName}: {message}");
             else
                 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Radio message from {ToPrettyString(messageSource):user} on {channel.LocalizedName}: {message}");
 
-            // DS14-Soyuz start
+            // DS14-Soyuz-start
             if (canSend)
                 _replay.RecordServerMessage(chat);
-            // DS14-Soyuz end
-            // DS14-Soyuz start
+            // DS14-Soyuz-end
+            // DS14-Soyuz-start
         }
         finally
         {
             _messages.Remove(messageKey);
         }
-        // DS14-Soyuz end
+        // DS14-Soyuz-end
     }
 
     // DS14-Soyuz-start

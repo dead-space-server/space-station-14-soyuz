@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using Content.Server.Atmos.Components;
@@ -11,6 +11,7 @@ using Content.Shared.EntityTable;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Inventory;
 using Content.Shared.Item;
+using Content.Shared.Mobs;
 using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Prototypes;
 
@@ -18,7 +19,26 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
 public sealed partial class MilitiaOperationSystem
 {
-    [Dependency] private readonly EntityTableSystem _operationLootTables = default!;
+    [Dependency] private EntityTableSystem _operationLootTables = default!;
+    private static readonly EntProtoId DeathLootCase = "MilitiaOperationLootCase";
+    private static readonly EntProtoId PremiumDeathLootCase = "MilitiaOperationPremiumLootCase";
+    private const double DeathLootCaseChance = 0.45;
+    private const double PremiumDeathLootCaseChance = 0.10;
+
+    private void OnActorDeathLoot(EntityUid uid, MilitiaOperationActorComponent actor, MobStateChangedEvent args)
+    {
+        if (args.NewMobState != MobState.Dead || actor.PendingDeathLootCase is not { } lootCase)
+            return;
+
+        actor.PendingDeathLootCase = null;
+        if (TerminatingOrDeleted(uid) ||
+            EntityManager.IsQueuedForDeletion(uid) || !TryComp<MilitiaOperationEnemyComponent>(uid, out var owner) ||
+            owner.Operation == Guid.Empty || !IsActive(owner.Controller, owner.Operation) ||
+            Transform(uid).MapUid is not { } map || TerminatingOrDeleted(map))
+            return;
+
+        SpawnNextToOrDrop(lootCase, uid);
+    }
 
     private void RegisterRestrictedGear(EntityUid item, MilitiaContrabandKind kind)
     {

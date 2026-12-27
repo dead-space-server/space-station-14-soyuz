@@ -528,7 +528,6 @@
     possibleSets:
     - ScarLBlueShieldSet
     - MP5SDBlueShieldSet
-    - AresSWCBlueShieldSet
     - CQCBlueShieldSet
     - TruncheonsecBlueShieldSet
     - PistolBlueShieldUpgradeKitSet
@@ -554,7 +553,6 @@
     possibleSets:
     - ScarLBlueShieldSet
     - MP5SDBlueShieldSet
-    - AresSWCBlueShieldSet
     - CQCBlueShieldSet
     - TruncheonsecBlueShieldSet
   - type: ActivatableUI

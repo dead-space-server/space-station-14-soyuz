@@ -3,56 +3,56 @@
   category: NTMedical
   name: paperwork-form-title-medical-0
   text: "/Paperwork/default.xml"
-  paperPrototype: PaperPrintedUSSPMedical
+  paperPrototype: PaperPrintedUSSPMedical # DS14-Soyuz
 
 - type: paperworkForm
   id: Medical1
   category: NTMedical
   name: paperwork-form-title-medical-1
   text: "/Paperwork/Medical/1.xml"
-  paperPrototype: PaperPrintedUSSPMedical
+  paperPrototype: PaperPrintedUSSPMedical # DS14-Soyuz
 
 - type: paperworkForm
   id: Medical2
   category: NTMedical
   name: paperwork-form-title-medical-2
   text: "/Paperwork/Medical/2.xml"
-  paperPrototype: PaperPrintedUSSPMedical
+  paperPrototype: PaperPrintedUSSPMedical # DS14-Soyuz
 
 - type: paperworkForm
   id: Medical3
   category: NTMedical
   name: paperwork-form-title-medical-3
   text: "/Paperwork/Medical/3.xml"
-  paperPrototype: PaperPrintedUSSPMedical
+  paperPrototype: PaperPrintedUSSPMedical # DS14-Soyuz
 
 - type: paperworkForm
   id: Medical4
   category: NTMedical
   name: paperwork-form-title-medical-4
   text: "/Paperwork/Medical/4.xml"
-  paperPrototype: PaperPrintedUSSPMedical
+  paperPrototype: PaperPrintedUSSPMedical # DS14-Soyuz
 
 - type: paperworkForm
   id: Medical5
   category: NTMedical
   name: paperwork-form-title-medical-5
   text: "/Paperwork/Medical/5.xml"
-  paperPrototype: PaperPrintedUSSPMedical
+  paperPrototype: PaperPrintedUSSPMedical # DS14-Soyuz
 
 - type: paperworkForm
   id: Medical6
   category: NTMedical
   name: paperwork-form-title-medical-6
   text: "/Paperwork/Medical/6.xml"
-  paperPrototype: PaperPrintedUSSPMedical
+  paperPrototype: PaperPrintedUSSPMedical # DS14-Soyuz
 
 - type: paperworkForm
   id: Medical7
   category: NTMedical
   name: paperwork-form-title-medical-7
   text: "/Paperwork/Medical/7.xml"
-  paperPrototype: PaperPrintedUSSPMedical
+  paperPrototype: PaperPrintedUSSPMedical # DS14-Soyuz
 
 - type: paperworkForm
   id: Medical8

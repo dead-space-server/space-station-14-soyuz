@@ -1,0 +1,10 @@
+- type: entity
+  parent: ClothingUniformSkirtBase
+  id: SoyuzClothingShoesJumpskirtTeto
+  name: крутая юбка музыканта
+  description: Смотря на неё... Я не знаю что вы чувствуете.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Clothing/Uniforms/Jumpskirt/teto.rsi
+  - type: Clothing
+    sprite: _DeadSpace/_Soyuz/Clothing/Uniforms/Jumpskirt/teto.rsi

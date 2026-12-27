@@ -12,7 +12,6 @@
     <PackageReference Include="Moq" />
     <!-- DS14-start -->
     <PackageReference Include="VorbisPizza" PrivateAssets="All" />
-    <PackageReference Include="OggVorbisEncoder" PrivateAssets="All" />
     <!-- DS14-end -->
   </ItemGroup>
 

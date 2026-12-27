@@ -22,14 +22,14 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
 
-public sealed class MilitiaRestrictedGearSystem : EntitySystem
+public sealed partial class MilitiaRestrictedGearSystem : EntitySystem
 {
-    [Dependency] private readonly SharedContainerSystem _containers = default!;
-    [Dependency] private readonly ItemToggleSystem _toggle = default!;
-    [Dependency] private readonly SharedMindSystem _minds = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
+    [Dependency] private ItemToggleSystem _toggle = default!;
+    [Dependency] private SharedMindSystem _minds = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {

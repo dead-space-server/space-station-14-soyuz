@@ -290,6 +290,7 @@
   text: "/ServerInfo/Guidebook/Engineering/Power.xml"
   children:
     - Generators
+    - SoyuzFusion # DS14-Soyuz
     - InspectingPower
     - PowerStorage
     - Ramping

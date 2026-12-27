@@ -49,9 +49,21 @@ public sealed partial class ConstructionSystem
 
         foreach (var (stackType, amount) in machineBoard.StackRequirements)
         {
-            var stack = _stackSystem.SpawnAtPosition(amount, stackType, xform.Coordinates);
-            if (!_container.Insert(stack, partContainer))
-                throw new Exception($"Couldn't insert machine material of type {stackType} to machine with prototype {Prototype(uid)?.ID ?? "N/A"}");
+            // DS14-Soyuz-start
+            if (component.SpawnAllRequiredStacks)
+            {
+                foreach (var stack in _stackSystem.SpawnMultipleAtPosition(stackType, amount, xform.Coordinates))
+                    InsertStack(stack);
+            }
+            else
+                InsertStack(_stackSystem.SpawnAtPosition(amount, stackType, xform.Coordinates));
+
+            void InsertStack(EntityUid stack)
+            {
+                if (!_container.Insert(stack, partContainer))
+                    throw new Exception($"Couldn't insert machine material of type {stackType} to machine with prototype {Prototype(uid)?.ID ?? "N/A"}");
+            }
+            // DS14-Soyuz-end
         }
 
         foreach (var (compName, info) in machineBoard.ComponentRequirements)

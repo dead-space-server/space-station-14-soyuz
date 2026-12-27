@@ -9,11 +9,11 @@ namespace Content.Shared.DeadSpace._Soyuz.StationSpecialization;
 /// <summary>
 /// Общий API специализаций станции. Его можно вызывать и из shared-систем (например, растений)
 /// </summary>
-public abstract class SharedStationSpecializationSystem : EntitySystem
+public abstract partial class SharedStationSpecializationSystem : EntitySystem
 {
-    [Dependency] protected readonly IConfigurationManager Cfg = default!;
-    [Dependency] protected readonly IPrototypeManager Proto = default!;
-    [Dependency] protected readonly SharedStationSystem Station = default!;
+    [Dependency] protected IConfigurationManager Cfg = default!;
+    [Dependency] protected IPrototypeManager Proto = default!;
+    [Dependency] protected SharedStationSystem Station = default!;
 
     public bool IsEnabled => Cfg.GetCVar(StationSpecializationCVars.Enabled);
 

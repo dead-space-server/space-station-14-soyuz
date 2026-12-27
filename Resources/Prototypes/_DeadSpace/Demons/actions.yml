@@ -87,7 +87,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Action
-    useDelay: 30
+    useDelay: 35
     icon:
       sprite: _DeadSpace/Demons/shadow_cocoon.rsi
       state: cocoon

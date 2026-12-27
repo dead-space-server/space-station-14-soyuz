@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Content.Server.Gatherable;
 using Content.Shared.Destructible;
@@ -11,9 +11,9 @@ namespace Content.Server.DeadSpace._Soyuz.Mining;
 [RegisterComponent]
 public sealed partial class GibtoniteComponent : Component;
 
-public sealed class GibtoniteSystem : EntitySystem
+public sealed partial class GibtoniteSystem : EntitySystem
 {
-    [Dependency] private readonly TriggerSystem _trigger = default!;
+    [Dependency] private TriggerSystem _trigger = default!;
 
     public override void Initialize()
     {

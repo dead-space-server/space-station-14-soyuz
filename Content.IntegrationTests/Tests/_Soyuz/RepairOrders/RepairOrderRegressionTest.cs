@@ -310,7 +310,7 @@ public sealed partial class RepairOrderRegressionTest
             await server.WaitPost(() =>
             {
                 var station = CreateStation(entMan);
-                var repairGrid = server.MapMan.CreateGridEntity(map.MapId);
+                var repairGrid = server.System<SharedMapSystem>().CreateGridEntity(map.MapId);
                 entMan.EnsureComponent<ShuttleComponent>(repairGrid.Owner);
                 entMan.EnsureComponent<ShuttleComponent>(map.Grid.Owner);
                 try

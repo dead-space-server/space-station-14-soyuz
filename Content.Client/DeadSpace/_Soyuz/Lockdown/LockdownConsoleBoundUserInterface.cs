@@ -8,9 +8,9 @@ using Robust.Client.UserInterface;
 namespace Content.Client.DeadSpace._Soyuz.Lockdown;
 
 [UsedImplicitly]
-public sealed class LockdownConsoleBoundUserInterface : BoundUserInterface
+public sealed partial class LockdownConsoleBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private IPlayerManager _player = default!;
 
     private LockdownConsoleWindow? _window;
 

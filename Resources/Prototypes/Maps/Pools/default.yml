@@ -19,7 +19,7 @@
   # - CorvaxGlacier
   # DS14-Soyuz-end
   # - CorvaxPaper # remap in progress
-  - SoyuzSilly # DS14-Soyuz
+  - Silly # DS14-Soyuz
   - CorvaxPearl
   - Elkridge
   # - Fland # remap in progress
@@ -36,7 +36,7 @@
   - Plasma
   # DS14-soyuz-start 
   - Reach
-  - SoyuzSaltern
+  - Saltern
   - Snowball
   # DS14-soyuz-end
   # - Exo # map prototype is commented out

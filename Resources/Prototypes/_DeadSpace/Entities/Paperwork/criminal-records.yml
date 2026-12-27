@@ -10,11 +10,11 @@
   category: NTCriminalRecords
   name: paperwork-form-title-criminal-arrest-warrant
   text: "/Paperwork/Security/arrest-warrant-auto.xml"
-  paperPrototype: PaperPrintedSecurity
+  paperPrototype: PaperPrintedUSSPSecurity # DS14-Soyuz
 
 - type: paperworkForm
   id: CriminalVerdict
   category: NTCriminalRecords
   name: paperwork-form-title-criminal-verdict
   text: "/Paperwork/Security/verdict-auto.xml"
-  paperPrototype: PaperPrintedSecurity
+  paperPrototype: PaperPrintedUSSPSecurity # DS14-Soyuz

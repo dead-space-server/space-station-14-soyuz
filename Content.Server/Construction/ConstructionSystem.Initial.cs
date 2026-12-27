@@ -8,6 +8,7 @@ using Content.Shared.Construction;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Construction.Steps;
 using Content.Shared.Coordinates;
+using Content.Shared.DeadSpace._Soyuz.Fusion; // DS14-Soyuz
 using Content.Shared.DeadSpace._Soyuz.Nutrition; // DS14-Soyuz
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
@@ -26,13 +27,13 @@ namespace Content.Server.Construction
 {
     public sealed partial class ConstructionSystem
     {
-        [Dependency] private readonly InventorySystem _inventorySystem = default!;
-        [Dependency] private readonly SharedInteractionSystem _interactionSystem = default!;
-        [Dependency] private readonly ActionBlockerSystem _actionBlocker = default!;
-        [Dependency] private readonly SharedHandsSystem _handsSystem = default!;
-        [Dependency] private readonly EntityLookupSystem _lookupSystem = default!;
-        [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-        [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
+        [Dependency] private InventorySystem _inventorySystem = default!;
+        [Dependency] private SharedInteractionSystem _interactionSystem = default!;
+        [Dependency] private ActionBlockerSystem _actionBlocker = default!;
+        [Dependency] private SharedHandsSystem _handsSystem = default!;
+        [Dependency] private EntityLookupSystem _lookupSystem = default!;
+        [Dependency] private SharedTransformSystem _transformSystem = default!;
+        [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
 
         // --- WARNING! LEGACY CODE AHEAD! ---
         // This entire file contains the legacy code for initial construction.
@@ -94,6 +95,16 @@ namespace Content.Server.Construction
             }
         }
 
+        //DS-14
+        private void DropSecretStash(EntityUid entity, EntityCoordinates coords)
+        {
+            if (!TryComp<Content.Shared.Storage.Components.SecretStashComponent>(entity, out var stash)
+                || stash.ItemContainer.Count == 0)
+                return;
+
+            _container.EmptyContainer(stash.ItemContainer, force: true, destination: coords);
+        }
+
         // LEGACY CODE. See warning at the top of the file!
         private async Task<EntityUid?> Construct(
             EntityUid user,
@@ -102,7 +113,8 @@ namespace Content.Server.Construction
             ConstructionGraphEdge edge,
             ConstructionGraphNode targetNode,
             EntityCoordinates coords,
-            Angle angle = default)
+            Angle angle = default,
+            FusionPlacement? fusionPlacement = null) // DS14-Soyuz
         {
             // We need a place to hold our construction items!
             var container = _container.EnsureContainer<Container>(user, materialContainer, out var existed);
@@ -233,6 +245,10 @@ namespace Content.Server.Construction
                                 _container.EmptyContainer(storage.Container);
                             }
 
+                            // DS14-start: and what was hidden in it (a nuke disk in a plushie sewn into slippers)
+                            DropSecretStash(entity, coords);
+                            // DS14-end
+
                             if (string.IsNullOrEmpty(arbitraryStep.Store))
                             {
                                 if (!_container.Insert(entity, container))
@@ -284,6 +300,15 @@ namespace Content.Server.Construction
             }
 
             // DS14-Soyuz-start
+            // The core can move or another frame can claim the floor during the do-after.
+            if (fusionPlacement != null && (!angle.EqualsApprox(angle.GetCardinalDir().ToAngle()) ||
+                !fusionPlacement.Condition(user, coords, angle.GetCardinalDir()) ||
+                !EntityManager.System<FusionPlacementSystem>().CanReach(user, fusionPlacement.Kind, coords, angle.GetCardinalDir())))
+            {
+                FailCleanup();
+                return null;
+            }
+
             var soyFood = EntityManager.System<SoyFoodSystem>();
             var foodOrigin = default(SoyFoodOrigin);
             foreach (var ingredient in container.ContainedEntities)
@@ -511,7 +536,13 @@ namespace Content.Server.Construction
             var mapPos = _transformSystem.ToMapCoordinates(location);
             var predicate = GetPredicate(constructionPrototype.CanBuildInImpassable, mapPos);
 
-            if (!_interactionSystem.InRangeUnobstructed(user, mapPos, predicate: predicate))
+            // DS14-Soyuz-start
+            var fusionPlacement = constructionPrototype.Conditions.OfType<FusionPlacement>().FirstOrDefault();
+            var inRange = fusionPlacement == null
+                ? _interactionSystem.InRangeUnobstructed(user, mapPos, predicate: predicate)
+                : EntityManager.System<FusionPlacementSystem>().CanReach(user, fusionPlacement.Kind, location, ev.Angle.GetCardinalDir());
+            // DS14-Soyuz-end
+            if (!inRange)
             {
                 Cleanup();
                 return;
@@ -566,7 +597,8 @@ namespace Content.Server.Construction
                     edge,
                     targetNode,
                     GetCoordinates(ev.Location),
-                    constructionPrototype.CanRotate ? ev.Angle : Angle.Zero) is not {Valid: true} structure)
+                    constructionPrototype.CanRotate ? ev.Angle : Angle.Zero,
+                    fusionPlacement) is not {Valid: true} structure) // DS14-Soyuz
             {
                 Cleanup();
                 return;

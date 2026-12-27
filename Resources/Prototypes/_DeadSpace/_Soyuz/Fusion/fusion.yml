@@ -1,0 +1,494 @@
+- type: gas
+  id: Deuterium
+  name: gases-deuterium
+  specificHeat: 20
+  heatCapacityRatio: 1.4
+  molarMass: 4
+  gasOverlaySprite: /Textures/_DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+  gasOverlayState: gas
+  gasMolesVisible: 0.5
+  color: 80DFFF
+  reagent: Deuterium
+  pricePerMole: 4
+
+- type: reagent
+  id: Deuterium
+  name: gases-deuterium
+  desc: reagent-desc-deuterium
+  physicalDesc: reagent-physical-desc-gaseous
+  flavor: bitter
+  color: "#80DFFF"
+  boilingPoint: -249
+  meltingPoint: -254
+
+- type: entity
+  parent: GasCanister
+  id: DeuteriumCanister
+  name: deuterium canister
+  description: A dark canister with a blue stripe and a large D₂ marking.
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion, GasCanisters]
+  - type: Sprite
+    layers:
+    - sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+      state: canister
+    - state: paper
+      visible: false
+      map: ["enum.PaperLabelVisuals.Layer"]
+  - type: GasCanister
+    gasMixture:
+      volume: 1500
+      moles:
+        Deuterium: 2769.36
+      temperature: 293.15
+
+- type: guideEntry
+  id: SoyuzFusion
+  name: fusion-title
+  text: "/Prototypes/_DeadSpace/_Soyuz/Fusion/FusionReactor.xml"
+
+- type: technology
+  id: SoyuzFusion
+  name: fusion-title
+  icon:
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: core
+  discipline: Industrial
+  tier: 3
+  cost: 20000
+  technologyPrerequisites:
+  - AdvancedAtmospherics
+  - ProcessingTungsten
+  recipeUnlocks:
+  - SoyuzFusionChamberMachineCircuitboard
+  - SoyuzNeutronConverterMachineCircuitboard
+  - SoyuzIsotopeSeparatorMachineCircuitboard
+  - SoyuzFusionConsoleMachineCircuitboard
+  - SoyuzFusionCoilSuperconducting
+  - SoyuzFusionCoilReinforced
+  - SoyuzFusionCoilHighTemperature
+  - SoyuzFusionLiningTungsten
+  - SoyuzFusionLiningBeryllium
+  - SoyuzFusionLiningComposite
+  - SoyuzFusionInsertEfficient
+  - SoyuzFusionInsertThermal
+  - SoyuzFusionInsertReinforced
+
+- type: entity
+  abstract: true
+  id: BaseSoyuzFusionMachine
+  parent: [BaseMachine, ConstructibleMachine]
+  components:
+  - type: Transform
+    noRot: false
+  - type: Rotatable
+    rotateWhilePulling: false
+  - type: WiresPanel
+  - type: Appearance
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+
+- type: entity
+  parent: BaseSoyuzFusionMachine
+  id: SoyuzFusionChamber
+  name: fusion reactor
+  description: Heavy coils encircle the round chamber. A radiation trefoil marks the central hatch.
+  components:
+  - type: FusionChamber
+  - type: Repairable
+    doAfterDelay: 3
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      fusion-coil: !type:ContainerSlot
+      fusion-lining: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      fusion-coil:
+        locked: true
+        lockedFailPopup: fusion-slot-locked
+        whitelist:
+          components: [FusionCoil]
+      fusion-lining:
+        locked: true
+        lockedFailPopup: fusion-slot-locked
+        whitelist:
+          components: [FusionLining]
+  - type: FusionStructure
+    kind: Chamber
+  - type: Construction
+    graph: SoyuzFusionChamberFrame
+    node: machine
+    containers: [machine_parts, machine_board]
+  - type: Machine
+    board: SoyuzFusionChamberMachineCircuitboard
+    spawnAllRequiredStacks: true
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/core.rsi
+    noRot: false
+    layers:
+    - state: base
+    - state: active
+      visible: false
+      shader: unshaded
+      map: [signal]
+  - type: GenericVisualizer
+    visuals:
+      enum.FusionVisuals.Mode:
+        signal:
+          Off: { visible: false }
+          Standby: { visible: true, state: standby }
+          Heating: { visible: true, state: heating }
+          Active: { visible: true, state: active }
+          High: { visible: true, state: high }
+          Warning: { visible: true, state: warning }
+          Hot: { visible: true, state: hot }
+          Trip: { visible: true, state: trip }
+          Damaged: { visible: true, state: damaged }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-2.46,-2.46,2.46,2.46"
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      power:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+      deuterium:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: West
+        volume: 200
+      tritium:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: East
+        volume: 200
+      helium:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: South
+        volume: 200
+  - type: PowerConsumer
+    drawRate: 0
+  - type: RadiationSource
+    enabled: false
+    intensity: 0
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SoyuzFusionChamberMachineCircuitboard
+  name: fusion reactor board
+  description: A circuit board with a red stripe and a row of gold-plated contacts.
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: core
+  - type: MachineBoard
+    prototype: SoyuzFusionChamber
+    stackRequirements:
+      Steel: 90
+      Plasteel: 120
+      Silver: 90
+      Gold: 90
+      Diamond: 30
+      SheetTungsten: 240
+      CableHV: 90
+      Manipulator: 9
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory]
+  id: SoyuzFusionChamberMachineCircuitboard
+  result: SoyuzFusionChamberMachineCircuitboard
+
+- type: entity
+  parent: BaseSoyuzFusionMachine
+  id: SoyuzNeutronConverter
+  name: neutron converter
+  description: Two banks of copper plates sit inside a heavy steel casing, with narrow vents at either end.
+  components:
+  - type: NeutronConverter
+  - type: Repairable
+    doAfterDelay: 3
+  - type: AtmosDevice
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      fusion-insert: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      fusion-insert:
+        locked: true
+        lockedFailPopup: fusion-slot-locked
+        whitelist:
+          components: [FusionInsert]
+  - type: FusionStructure
+    kind: Converter
+  - type: Construction
+    graph: SoyuzNeutronConverterFrame
+    node: machine
+    containers: [machine_parts, machine_board]
+  - type: Machine
+    board: SoyuzNeutronConverterMachineCircuitboard
+    spawnAllRequiredStacks: true
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/converter.rsi
+    noRot: false
+    layers:
+    - state: base
+    - state: active
+      visible: false
+      shader: unshaded
+      map: [signal]
+  - type: GenericVisualizer
+    visuals:
+      enum.FusionVisuals.Mode:
+        signal:
+          Off: { visible: false }
+          Standby: { visible: true, state: standby }
+          Active: { visible: true, state: active }
+          Warning: { visible: true, state: warning }
+          Hot: { visible: true, state: hot }
+          Damaged: { visible: true, state: damaged }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.46,-0.46,1.46,0.46"
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      power:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+      inlet:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: West
+        volume: 1200
+      outlet:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: East
+        volume: 1200
+  - type: PowerMonitoringDevice
+    group: Generator
+    loadNode: power
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: converter
+  - type: PowerSupplier
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SoyuzNeutronConverterMachineCircuitboard
+  name: neutron converter board
+  description: A circuit board with an orange stripe and a row of gold-plated contacts.
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: converter
+  - type: MachineBoard
+    prototype: SoyuzNeutronConverter
+    stackRequirements:
+      Steel: 30
+      Plasteel: 40
+      Silver: 30
+      Gold: 30
+      SheetTungsten: 60
+      CableHV: 30
+      Manipulator: 3
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory]
+  id: SoyuzNeutronConverterMachineCircuitboard
+  result: SoyuzNeutronConverterMachineCircuitboard
+
+- type: entity
+  parent: BaseSoyuzFusionMachine
+  id: SoyuzIsotopeSeparator
+  name: isotope separator
+  description: Thin plates are stacked behind blue inspection windows.
+  components:
+  - type: IsotopeSeparator
+  - type: FusionStructure
+    kind: Separator
+  - type: Construction
+    graph: SoyuzIsotopeSeparatorFrame
+    node: machine
+    containers: [machine_parts, machine_board]
+  - type: Machine
+    board: SoyuzIsotopeSeparatorMachineCircuitboard
+    spawnAllRequiredStacks: true
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/separator.rsi
+    noRot: false
+    layers:
+    - state: base
+    - state: active
+      visible: false
+      shader: unshaded
+      map: [signal]
+  - type: GenericVisualizer
+    visuals:
+      enum.FusionVisuals.Mode:
+        signal:
+          Off: { visible: false }
+          Standby: { visible: false }
+          Active: { visible: true, state: active }
+          Warning: { visible: true, state: warning }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.46,-0.46,1.46,0.46"
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      power:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+      steam:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: West
+        volume: 200
+      deuterium:
+        !type:PipeNode
+        nodeGroupID: Pipe
+        pipeDirection: East
+        volume: 200
+  - type: PowerConsumer
+    drawRate: 0
+  - type: ActivatableUI
+    key: enum.FusionUiKey.Control
+  - type: UserInterface
+    interfaces:
+      enum.FusionUiKey.Control:
+        type: FusionBoundUserInterface
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SoyuzIsotopeSeparatorMachineCircuitboard
+  name: isotope separator board
+  description: A circuit board with a blue stripe and a row of gold-plated contacts.
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: separator
+  - type: MachineBoard
+    prototype: SoyuzIsotopeSeparator
+    stackRequirements:
+      Steel: 30
+      Plasteel: 40
+      Silver: 30
+      Gold: 30
+      SheetTungsten: 60
+      CableHV: 30
+      Manipulator: 3
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory]
+  id: SoyuzIsotopeSeparatorMachineCircuitboard
+  result: SoyuzIsotopeSeparatorMachineCircuitboard
+
+- type: entity
+  parent: BaseSoyuzFusionMachine
+  id: SoyuzFusionConsole
+  name: fusion reactor control console
+  description: A row of closely spaced keys runs beneath the screen. The far right key stands out in red.
+  components:
+  - type: FusionConsole
+  - type: FusionStructure
+    kind: Console
+  - type: Construction
+    graph: SoyuzFusionConsoleFrame
+    node: machine
+    containers: [machine_parts, machine_board]
+  - type: Machine
+    board: SoyuzFusionConsoleMachineCircuitboard
+    spawnAllRequiredStacks: true
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    noRot: false
+    layers:
+    - state: base
+    - state: active
+      visible: false
+      shader: unshaded
+      map: [signal]
+  - type: GenericVisualizer
+    visuals:
+      enum.FusionVisuals.Mode:
+        signal:
+          Off: { visible: false }
+          Active: { visible: true, state: active }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: NodeContainer
+    examinable: true
+    nodes:
+      power:
+        !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: PowerConsumer
+    drawRate: 5000
+  - type: ActivatableUI
+    key: enum.FusionUiKey.Control
+  - type: UserInterface
+    interfaces:
+      enum.FusionUiKey.Control:
+        type: FusionBoundUserInterface
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: SoyuzFusionConsoleMachineCircuitboard
+  name: fusion reactor control console board
+  description: A circuit board with a green stripe and a row of gold-plated contacts.
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/items.rsi
+    state: console
+  - type: MachineBoard
+    prototype: SoyuzFusionConsole
+    stackRequirements:
+      Steel: 10
+      Plasteel: 20
+      Silver: 10
+      Gold: 10
+      Cable: 10
+      CableMV: 10
+      CableHV: 10
+      Manipulator: 3
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory]
+  id: SoyuzFusionConsoleMachineCircuitboard
+  result: SoyuzFusionConsoleMachineCircuitboard

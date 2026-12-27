@@ -54,11 +54,11 @@ public sealed class MilitiaOperationBoundUserInterface : BoundUserInterface
 
 }
 
-public sealed class MilitiaOperationWindow : FancyWindow
+public sealed partial class MilitiaOperationWindow : FancyWindow
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IResourceCache _resources = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IResourceCache _resources = default!;
     private static readonly Color Ink = Color.FromHex("#EADCE0");
     private static readonly Color Muted = Color.FromHex("#BFA7AE");
     private static readonly Color Accent = Color.FromHex("#E16E79");

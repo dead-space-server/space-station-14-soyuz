@@ -3,4 +3,4 @@
   category: NTSecurity
   name: paperwork-form-title-camera-archive
   text: "/Paperwork/Security/camera-archive.xml"
-  paperPrototype: PaperPrintedSecurity
+  paperPrototype: PaperPrintedUSSPSecurity # DS14-Soyuz

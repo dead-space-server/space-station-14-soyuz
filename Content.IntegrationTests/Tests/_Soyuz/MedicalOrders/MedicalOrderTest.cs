@@ -3,7 +3,10 @@
 using System.Linq;
 using Content.Server.DeadSpace._Soyuz.MedicalOrders;
 using Content.Server.Station.Systems;
+using Content.Shared.CCVar;
+using Content.Shared.Damage.Components;
 using Content.Shared.DeadSpace._Soyuz.MedicalOrders;
+using Content.Shared.DeadSpace.Body.Limbs;
 using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -65,6 +68,55 @@ public sealed class MedicalOrderTest
         });
     }
 
+    [Test, NonParallelizable]
+    public async Task PatientLimbTreatmentFollowsServerRulesAndDoesNotInflateDamage()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var orders = server.System<MedicalOrderSystem>();
+            var wounds = server.System<LimbWoundSystem>();
+            var previous = server.CfgMan.GetCVar(CCVars.LimbEnabled);
+            var body = server.EntMan.SpawnEntity("MobHuman", map.GridCoords);
+            try
+            {
+                server.CfgMan.SetCVar(CCVars.LimbEnabled, false);
+                Assert.That(orders.InjurePatient(body, 7), Is.Null);
+                server.CfgMan.SetCVar(CCVars.LimbEnabled, true);
+                var damage = server.EntMan.GetComponent<DamageableComponent>(body);
+                var before = damage.TotalDamage;
+                var zone = orders.InjurePatient(body, 7);
+                Assert.That(zone, Is.Not.Null);
+                var active = new MedicalOrderActive { Patient = body, InjuredLimb = zone };
+                Assert.That(damage.TotalDamage, Is.EqualTo(before));
+                Assert.That(orders.PatientInjuries(active), Is.EqualTo(MedicalLimbInjury.Wound |
+                    MedicalLimbInjury.Fracture | MedicalLimbInjury.Bleeding | MedicalLimbInjury.Fragment));
+
+                server.CfgMan.SetCVar(CCVars.LimbEnabled, false);
+                Assert.That(orders.PatientInjuries(active), Is.EqualTo(MedicalLimbInjury.None));
+                server.CfgMan.SetCVar(CCVars.LimbEnabled, true);
+                var limb = zone.GetValueOrDefault();
+                Assert.That(wounds.ApplyEdit(body, limb, new LimbEdit
+                {
+                    SetBone = true,
+                    SetBleed = true,
+                    Health = LimbWoundRules.LimbHealth,
+                }), Is.True);
+                Assert.That(orders.PatientInjuries(active), Is.EqualTo(MedicalLimbInjury.Fragment));
+                Assert.That(wounds.ApplyEdit(body, limb, new LimbEdit { ClearEmbedded = true }), Is.True);
+                Assert.That(orders.PatientInjuries(active), Is.EqualTo(MedicalLimbInjury.None));
+            }
+            finally
+            {
+                server.CfgMan.SetCVar(CCVars.LimbEnabled, previous);
+                server.EntMan.DeleteEntity(body);
+            }
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task PatientOffersUseConfiguredCatalogAndRefreshKeepsActiveSnapshot()
     {
@@ -101,7 +153,8 @@ public sealed class MedicalOrderTest
                     roll += difficulty.Weight;
                 }
 
-                Assert.That(config.MarketReagents.Any(r => r.Enabled), Is.True);
+                Assert.That(config.MarketReagents.Where(r => r.Enabled).Select(r => r.Reagent.Id),
+                    Is.SupersetOf(new[] { "Hemostatin", "Calcigen", "Ferrolysin", "Myoregen" }));
                 Assert.That(state.Machines, Does.Contain(reagentMachine));
                 var allowedDamages = config.Damages.Where(d => d.CanGenerate)
                     .ToDictionary(d => d.DamageType.Id);

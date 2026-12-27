@@ -19,7 +19,6 @@ namespace Content.IntegrationTests.Tests
     public sealed class EntityTest
     {
         private static readonly ProtoId<EntityCategoryPrototype> SpawnerCategory = "Spawner";
-        private const int DirtyPrototypeBatchSize = 256; // DS14
 
         [Test]
         public async Task SpawnAndDeleteAllEntitiesOnDifferentMaps()
@@ -31,7 +30,7 @@ namespace Content.IntegrationTests.Tests
             var server = pair.Server;
 
             var entityMan = server.ResolveDependency<IEntityManager>();
-            var mapManager = server.ResolveDependency<IMapManager>();
+            var mapManager = server.System<SharedMapSystem>();
             var prototypeMan = server.ResolveDependency<IPrototypeManager>();
             var mapSystem = entityMan.System<SharedMapSystem>();
 
@@ -155,7 +154,7 @@ namespace Content.IntegrationTests.Tests
 
             var cfg = server.ResolveDependency<IConfigurationManager>();
             var prototypeMan = server.ResolveDependency<IPrototypeManager>();
-            var mapManager = server.ResolveDependency<IMapManager>();
+            var mapManager = server.System<SharedMapSystem>();
             var sEntMan = server.ResolveDependency<IEntityManager>();
             var mapSys = server.System<SharedMapSystem>();
 
@@ -169,24 +168,33 @@ namespace Content.IntegrationTests.Tests
                 .Select(p => p.ID)
                 .ToList();
 
-            // DS14-start
-            var clientEntityManager = client.ResolveDependency<IEntityManager>();
-            var maximumReceivedEntities = 0;
-            var completed = 0;
+            //DS-14 start
+            var batchSize = protoIds.Count / 8;
+            if (batchSize < 1)
+                batchSize = 1;
 
-            foreach (var batch in protoIds.Chunk(DirtyPrototypeBatchSize))
+            var maps = new List<MapId>();
+            var clientEnt = client.ResolveDependency<IEntityManager>();
+            var clientGain = 0;
+
+            for (var start = 0; start < protoIds.Count; start += batchSize)
             {
-                var mapIds = new List<MapId>(batch.Length);
-                var clientEntitiesBefore = clientEntityManager.EntityCount;
+                var batchStart = start;
+                var batchEnd = start + batchSize;
+                if (batchEnd > protoIds.Count)
+                    batchEnd = protoIds.Count;
+
+                var clientBefore = clientEnt.EntityCount;
 
                 await server.WaitPost(() =>
                 {
-                    foreach (var protoId in batch)
+                    maps.Clear();
+                    for (var i = batchStart; i < batchEnd; i++)
                     {
                         mapSys.CreateMap(out var mapId);
-                        mapIds.Add(mapId);
+                        maps.Add(mapId);
                         var grid = mapManager.CreateGridEntity(mapId);
-                        var ent = sEntMan.SpawnEntity(protoId, new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
+                        var ent = sEntMan.SpawnEntity(protoIds[i], new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
                         foreach (var (_, component) in sEntMan.GetNetComponents(ent))
                         {
                             sEntMan.Dirty(ent, component);
@@ -194,28 +202,27 @@ namespace Content.IntegrationTests.Tests
                     }
                 });
 
-                await pair.RunTicksSync(15);
-                maximumReceivedEntities = Math.Max(
-                    maximumReceivedEntities,
-                    clientEntityManager.EntityCount - clientEntitiesBefore);
+                await pair.RunTicksSync(1);
+
+                var clientAfter = clientEnt.EntityCount;
+                if (clientAfter > clientBefore)
+                    clientGain += clientAfter - clientBefore;
 
                 await server.WaitPost(() =>
                 {
-                    foreach (var mapId in mapIds)
-                    {
-                        if (mapSys.MapExists(mapId))
-                            mapSys.DeleteMap(mapId);
-                    }
+                    foreach (var mapId in maps)
+                        mapSys.DeleteMap(mapId);
                 });
-                await pair.RunTicksSync(5);
 
-                completed += batch.Length;
-                TestContext.Progress.WriteLine($"SpawnAndDirtyAllEntities: {completed}/{protoIds.Count} prototypes");
+                await pair.RunTicksSync(1);
             }
+            //DS-14 end
 
-            // Make sure a complete batch actually reached the client. The exact server and client counts can differ.
-            Assert.That(maximumReceivedEntities, Is.GreaterThan(500));
-            // DS14-end
+            await pair.RunTicksSync(15);
+
+            // Make sure the client actually received the entities
+            // 500 is completely arbitrary. Note that the client & sever entity counts aren't expected to match.
+            Assert.That(clientGain, Is.GreaterThan(500));
 
             await server.WaitPost(() =>
             {

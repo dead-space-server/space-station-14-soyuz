@@ -27,16 +27,18 @@ public sealed partial class SprayPainterDecals : Control
 
     private PaletteColorPicker? _palette;
 
-    private SpriteSystem? _sprite;
+    // DS14-Soyuz-start
+    private static readonly Color SelectedBorderColor = Color.FromHex("#E8D374");
+    private readonly Dictionary<string, (PanelContainer Panel, StyleBoxFlat Border, TextureButton Button, string DisplayName)> _choices = new();
     private string _selectedDecal = string.Empty;
-    private List<SprayPainterDecalEntry> _decals = [];
-    // DS14-Soyuz-start: Blueprint choices always preview with their fixed ghost tint.
+    private Color? _appliedColor;
     private Color? _fixedDecalColor;
     // DS14-Soyuz-end
 
     public SprayPainterDecals()
     {
         RobustXamlLoader.Load(this);
+        DecalSearch.OnTextChanged += args => FilterDecals(args.Text); // DS14-Soyuz
 
         AddAngleButton.OnButtonUp += _ => AngleSpinBox.Value = (AngleSpinBox.Value + 90) % 360;
         SubAngleButton.OnButtonUp += _ => AngleSpinBox.Value = (AngleSpinBox.Value - 90) % 360;
@@ -67,9 +69,10 @@ public sealed partial class SprayPainterDecals : Control
     /// </summary>
     public void PopulateDecals(List<SprayPainterDecalEntry> decals, SpriteSystem sprite)
     {
-        _sprite ??= sprite;
-
-        _decals = decals;
+        // DS14-Soyuz-start
+        _choices.Clear();
+        _appliedColor = null;
+        // DS14-Soyuz-end
         DecalsGrid.Children.Clear();
 
         foreach (var decal in decals)
@@ -83,24 +86,26 @@ public sealed partial class SprayPainterDecals : Control
             };
             button.OnPressed += DecalButtonOnPressed;
 
-            // DS14-Soyuz: Match the preview to the decal color enforced by the server.
-            button.Modulate = _fixedDecalColor ?? (UseCustomColorCheckBox.Pressed ? ColorSelector.Color : Color.White);
-
-            // DS14-Soyuz-start: Every grid cell has the same border and size.
-            // Only its color changes on selection, so selecting an icon cannot reflow the grid.
-            var panelContainer = new PanelContainer
+            // DS14-Soyuz-start
+            var border = new StyleBoxFlat
             {
-                PanelOverride = new StyleBoxFlat
-                {
-                    BackgroundColor = Color.Transparent,
-                    BorderColor = _selectedDecal == decal.Name ? Color.FromHex("#E8D374") : Color.Transparent,
-                    BorderThickness = new Thickness(1),
-                },
+                BackgroundColor = Color.Transparent,
+                BorderColor = Color.Transparent,
+                BorderThickness = new Thickness(1),
             };
+            var panelContainer = new PanelContainer { PanelOverride = border };
+            _choices.Add(decal.Name, (panelContainer, border, button, decal.DisplayName));
             panelContainer.AddChild(button);
             DecalsGrid.AddChild(panelContainer);
             // DS14-Soyuz-end
         }
+
+        // DS14-Soyuz-start
+        UpdateColorButtons(UseCustomColorCheckBox.Pressed);
+        SetSelectedDecal(_selectedDecal);
+        if (DecalSearch.Text.Length > 0)
+            FilterDecals(DecalSearch.Text);
+        // DS14-Soyuz-end
     }
 
     private void OnColorSelected(Color color)
@@ -113,26 +118,29 @@ public sealed partial class SprayPainterDecals : Control
         UpdateColorButtons(UseCustomColorCheckBox.Pressed);
     }
 
+    // DS14-Soyuz-start
+    private void FilterDecals(string text)
+    {
+        var query = text.Trim();
+        foreach (var (id, choice) in _choices)
+        {
+            choice.Panel.Visible = query.Length == 0
+                || choice.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || id.Contains(query, StringComparison.OrdinalIgnoreCase);
+        }
+
+        DecalScroll.SetScrollValue(Vector2.Zero);
+    }
+
     private void UpdateColorButtons(bool apply)
     {
-        // DS14-Soyuz: Ignore editable color state when this tool has a fixed tint.
-        Color modulateColor = _fixedDecalColor ?? (apply ? ColorSelector.Color : Color.White);
-        foreach (var button in DecalsGrid.Children)
-        {
-            switch (button)
-            {
-                case TextureButton:
-                    button.Modulate = modulateColor;
-                    break;
-                case PanelContainer panelContainer:
-                    {
-                        foreach (TextureButton textureButton in panelContainer.Children)
-                            textureButton.Modulate = modulateColor;
+        var color = _fixedDecalColor ?? (apply ? ColorSelector.Color : Color.White);
+        if (_appliedColor == color)
+            return;
 
-                        break;
-                    }
-            }
-        }
+        _appliedColor = color;
+        foreach (var choice in _choices.Values)
+            choice.Button.Modulate = color;
     }
 
     private void DecalButtonOnPressed(BaseButton.ButtonEventArgs obj)
@@ -140,26 +148,26 @@ public sealed partial class SprayPainterDecals : Control
         if (obj.Button.Name is not { } name)
             return;
 
-        _selectedDecal = name;
-        OnDecalSelected?.Invoke(_selectedDecal);
-
-        if (_sprite is null)
-            return;
-
-        PopulateDecals(_decals, _sprite);
+        SetSelectedDecal(name);
+        OnDecalSelected?.Invoke(name);
     }
 
     public void SetSelectedDecal(string name)
     {
+        if (_choices.TryGetValue(_selectedDecal, out var previous))
+            previous.Border.BorderColor = Color.Transparent;
+
         _selectedDecal = name;
-        // DS14-Soyuz: Keep the prototype ID for selection while showing its configured name.
-        SelectedDecalName.Text = _decals.FirstOrDefault(decal => decal.Name == name)?.DisplayName ?? name;
-
-        if (_sprite is null)
+        if (!_choices.TryGetValue(name, out var selected))
+        {
+            SelectedDecalName.Text = name;
             return;
+        }
 
-        PopulateDecals(_decals, _sprite);
+        selected.Border.BorderColor = SelectedBorderColor;
+        SelectedDecalName.Text = selected.DisplayName;
     }
+    // DS14-Soyuz-end
 
     public void SetAngle(int degrees)
     {

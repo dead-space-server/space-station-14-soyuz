@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Client.Clickable; // DS14-Soyuz
 using Content.Client.Popups;
+using Content.Shared.DeadSpace._Soyuz.Fusion; // DS14-Soyuz
 using Content.Shared.Construction;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Examine;
@@ -21,13 +23,13 @@ namespace Content.Client.Construction
     /// The client-side implementation of the construction system, which is used for constructing entities in game.
     /// </summary>
     [UsedImplicitly]
-    public sealed class ConstructionSystem : SharedConstructionSystem
+    public sealed partial class ConstructionSystem : SharedConstructionSystem
     {
-        [Dependency] private readonly IPlayerManager _playerManager = default!;
-        [Dependency] private readonly ExamineSystemShared _examineSystem = default!;
-        [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-        [Dependency] private readonly SpriteSystem _sprite = default!;
-        [Dependency] private readonly PopupSystem _popupSystem = default!;
+        [Dependency] private IPlayerManager _playerManager = default!;
+        [Dependency] private ExamineSystemShared _examineSystem = default!;
+        [Dependency] private SharedTransformSystem _transformSystem = default!;
+        [Dependency] private SpriteSystem _sprite = default!;
+        [Dependency] private PopupSystem _popupSystem = default!;
 
         private readonly Dictionary<int, EntityUid> _ghosts = new();
         private readonly Dictionary<string, ConstructionGuide> _guideCache = new();
@@ -289,6 +291,13 @@ namespace Content.Client.Construction
             Comp<TransformComponent>(ghost.Value).LocalRotation = dir.ToAngle();
             _ghosts.Add(comp.GhostId, ghost.Value);
 
+            // DS14-Soyuz-start
+            // A frame can be clicked through the transparent gaps between its beams.
+            if (prototype.Conditions.Any(condition => condition is FusionPlacement) &&
+                targetProto.TryComp(out ClickableComponent? clickable, EntityManager.ComponentFactory))
+                Comp<ClickableComponent>(ghost.Value).Bounds = clickable.Bounds;
+            // DS14-Soyuz-end
+
             var sprite = Comp<SpriteComponent>(ghost.Value);
 
             if (targetProto.TryGetComponent(out IconComponent? icon, EntityManager.ComponentFactory))
@@ -411,7 +420,7 @@ namespace Content.Client.Construction
         }
     }
 
-    public sealed class CraftingAvailabilityChangedArgs : EventArgs
+    public sealed partial class CraftingAvailabilityChangedArgs : EventArgs
     {
         public bool Available { get; }
 

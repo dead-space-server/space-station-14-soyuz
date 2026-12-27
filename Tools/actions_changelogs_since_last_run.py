@@ -55,7 +55,7 @@ SECTION_TITLE_TO_TYPE = {
 UNKNOWN_TYPE_LABEL = "❓ Прочее"
 
 ChangelogEntry = dict[str, Any]
-GroupedChanges = dict[str, dict[str, list[str]]]
+GroupedChanges = dict[str, dict[str, list[tuple[str, str]]]]  # author -> type -> list of (message, pr_url)
 
 
 def main():
@@ -83,7 +83,7 @@ def main():
         print("No changelog changes found since the last publish")
         return
 
-    messages = changelog_entries_to_messages(diff, last_publish_date)
+    messages = changelog_entries_to_messages(diff)
     send_messages(messages, last_publish_date)
 
 
@@ -96,8 +96,6 @@ def get_most_recent_workflow(
         if run["id"] == workflow_run["id"]:
             continue
         return run
-    return None
-
     return None
 
 
@@ -356,10 +354,7 @@ def send_discord_webhook(webhook_url: str, content: str):
         "content": content,
         "allowed_mentions": {"parse": []},
     }
-
-
-def send_discord_webhook(description: str, last_publish_date: str, include_footer: bool):
-    body = get_discord_body(description, last_publish_date, include_footer)
+    
     retry_attempt = 0
     try:
         response = requests.post(webhook_url, json=body, timeout=10)

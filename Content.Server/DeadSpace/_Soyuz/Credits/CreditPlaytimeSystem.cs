@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -19,16 +19,16 @@ namespace Content.Server.DeadSpace._Soyuz.Credits;
 /// Игроки в AFK (IAfkManager, порог задаётся стандартным CVar afk.time) не считаются: им не идёт ни время игры,
 /// ни награда за него, ни прогресс по реферальному порогу. Отключается CVar soyuz.credits.afk_check.
 /// </summary>
-public sealed class CreditPlaytimeSystem : EntitySystem
+public sealed partial class CreditPlaytimeSystem : EntitySystem
 {
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly ICreditsDbFactory _db = default!;
-    [Dependency] private readonly ICreditRepository _repo = default!;
-    [Dependency] private readonly IReferralService _referrals = default!;
-    [Dependency] private readonly ICreditNotifier _notifier = default!;
-    [Dependency] private readonly ICreditWebhook _webhook = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IAfkManager _afk = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private ICreditsDbFactory _db = default!;
+    [Dependency] private ICreditRepository _repo = default!;
+    [Dependency] private IReferralService _referrals = default!;
+    [Dependency] private ICreditNotifier _notifier = default!;
+    [Dependency] private ICreditWebhook _webhook = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IAfkManager _afk = default!;
 
     private const float TickSeconds = 60f;
     private float _accum;

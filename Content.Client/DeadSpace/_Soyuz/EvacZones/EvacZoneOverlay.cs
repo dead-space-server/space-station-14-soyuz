@@ -14,10 +14,10 @@ namespace Content.Client.DeadSpace._Soyuz.EvacZones;
 /// <summary>
 /// Голограммы зон в мире
 /// </summary>
-public sealed class EvacZoneOverlay : Overlay
+public sealed partial class EvacZoneOverlay : Overlay
 {
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     private readonly SharedMapSystem _map;
     private readonly List<Vector2> _tris = new();
@@ -48,9 +48,9 @@ public sealed class EvacZoneOverlay : Overlay
     }
 }
 
-public sealed class EvacZoneOverlaySystem : EntitySystem
+public sealed partial class EvacZoneOverlaySystem : EntitySystem
 {
-    [Dependency] private readonly IOverlayManager _overlay = default!;
+    [Dependency] private IOverlayManager _overlay = default!;
 
     public override void Initialize()
     {

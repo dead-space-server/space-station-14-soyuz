@@ -10,9 +10,11 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Temperature.Systems;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Part;
+using Content.Shared.Chemistry.Components; // DS14-Soyuz
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reaction;
+using Content.Shared.Chemistry.Reagent; // DS14-Soyuz
 using Content.Shared.Construction.EntitySystems;
 using Content.Shared.Database;
 using Content.Shared.DeviceLinking.Events;
@@ -46,32 +48,32 @@ using Content.Shared.DeadSpace._Soyuz.Nutrition; // DS14-Soyuz
 
 namespace Content.Server.Kitchen.EntitySystems
 {
-    public sealed class MicrowaveSystem : EntitySystem
+    public sealed partial class MicrowaveSystem : EntitySystem
     {
-        [Dependency] private readonly BodySystem _bodySystem = default!;
-        [Dependency] private readonly DeviceLinkSystem _deviceLink = default!;
-        [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
-        [Dependency] private readonly PowerReceiverSystem _power = default!;
-        [Dependency] private readonly RecipeManager _recipeManager = default!;
-        [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-        [Dependency] private readonly SharedAudioSystem _audio = default!;
-        [Dependency] private readonly LightningSystem _lightning = default!;
-        [Dependency] private readonly IRobustRandom _random = default!;
-        [Dependency] private readonly IGameTiming _gameTiming = default!;
-        [Dependency] private readonly ExplosionSystem _explosion = default!;
-        [Dependency] private readonly SharedContainerSystem _container = default!;
-        [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-        [Dependency] private readonly TagSystem _tag = default!;
-        [Dependency] private readonly TemperatureSystem _temperature = default!;
-        [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
-        [Dependency] private readonly HandsSystem _handsSystem = default!;
-        [Dependency] private readonly SharedItemSystem _item = default!;
-        [Dependency] private readonly SharedStackSystem _stack = default!;
-        [Dependency] private readonly IPrototypeManager _prototype = default!;
-        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
-        [Dependency] private readonly SharedSuicideSystem _suicide = default!;
-        [Dependency] private readonly SharedPowerStateSystem _powerState = default!;
-        [Dependency] private readonly SoyFoodSystem _soyFood = default!; // DS14-Soyuz
+        [Dependency] private BodySystem _bodySystem = default!;
+        [Dependency] private DeviceLinkSystem _deviceLink = default!;
+        [Dependency] private SharedPopupSystem _popupSystem = default!;
+        [Dependency] private PowerReceiverSystem _power = default!;
+        [Dependency] private RecipeManager _recipeManager = default!;
+        [Dependency] private SharedAppearanceSystem _appearance = default!;
+        [Dependency] private SharedAudioSystem _audio = default!;
+        [Dependency] private LightningSystem _lightning = default!;
+        [Dependency] private IRobustRandom _random = default!;
+        [Dependency] private IGameTiming _gameTiming = default!;
+        [Dependency] private ExplosionSystem _explosion = default!;
+        [Dependency] private SharedContainerSystem _container = default!;
+        [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+        [Dependency] private TagSystem _tag = default!;
+        [Dependency] private TemperatureSystem _temperature = default!;
+        [Dependency] private UserInterfaceSystem _userInterface = default!;
+        [Dependency] private HandsSystem _handsSystem = default!;
+        [Dependency] private SharedItemSystem _item = default!;
+        [Dependency] private SharedStackSystem _stack = default!;
+        [Dependency] private IPrototypeManager _prototype = default!;
+        [Dependency] private IAdminLogManager _adminLogger = default!;
+        [Dependency] private SharedSuicideSystem _suicide = default!;
+        [Dependency] private SharedPowerStateSystem _powerState = default!;
+        [Dependency] private SoyFoodSystem _soyFood = default!; // DS14-Soyuz
 
         private static readonly EntProtoId MalfunctionSpark = "Spark";
 
@@ -201,9 +203,9 @@ namespace Content.Server.Kitchen.EntitySystems
         }
 
         // DS14-Soyuz-start
-        private string? GetIngredientId(EntityUid item)
+        private string? GetIngredientId(EntityUid item, out StackComponent? stack)
         {
-            return TryComp<StackComponent>(item, out var stack)
+            return TryComp(item, out stack)
                 ? _prototype.Index(stack.StackTypeId).Spawn
                 : _soyFood.GetIngredientId(item);
         }
@@ -211,86 +213,82 @@ namespace Content.Server.Kitchen.EntitySystems
         private bool TrySubtractContents(MicrowaveComponent component, FoodRecipePrototype recipe, out SoyFoodOrigin origin)
         {
             origin = default;
-            var solids = new Dictionary<string, int>();
-            var reagents = new Dictionary<string, FixedPoint2>();
+            var solids = new Dictionary<string, FixedPoint2>(recipe.IngredientsSolids);
+            var reagents = new Dictionary<string, FixedPoint2>(recipe.IngredientsReagents);
+            var items = new List<(EntityUid Item, StackComponent? Stack, int Amount)>();
+            var liquids = new List<(Entity<SolutionComponent> Solution, ReagentId Reagent, FixedPoint2 Amount)>();
+
+            // Plan one complete portion before changing the container or any of its solutions.
             foreach (var item in component.Storage.ContainedEntities)
             {
                 if (TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item))
                     return false;
-                if (GetIngredientId(item) is { } id)
-                    solids[id] = solids.GetValueOrDefault(id) + (TryComp<StackComponent>(item, out var stack) ? stack.Count : 1);
-                if (!_solutionContainer.TryGetDrainableSolution(item, out _, out var solution))
-                    continue;
-                foreach (var (reagent, quantity) in solution.Contents)
-                    reagents[reagent.Prototype] = reagents.GetValueOrDefault(reagent.Prototype) + quantity;
-            }
-            if (CanSatisfyRecipe(component, recipe, solids, reagents).Item2 <= 0)
-                return false;
-        // DS14-Soyuz-end
 
-            // TODO Turn recipe.IngredientsReagents into a ReagentQuantity[]
-
-            var totalReagentsToRemove = new Dictionary<string, FixedPoint2>(recipe.IngredientsReagents);
-
-            // this is spaghetti ngl
-            foreach (var item in component.Storage.ContainedEntities)
-            {
-                // use the same reagents as when we selected the recipe
-                if (!_solutionContainer.TryGetDrainableSolution(item, out var solutionEntity, out var solution))
-                    continue;
-
-                foreach (var (reagent, _) in recipe.IngredientsReagents)
+                if (solids.Count > 0 && GetIngredientId(item, out var stack) is { } id &&
+                    solids.TryGetValue(id, out var needed))
                 {
-                    // removed everything
-                    if (!totalReagentsToRemove.ContainsKey(reagent))
+                    var amount = Math.Min(needed.Int(), stack?.Count ?? 1);
+                    if (amount <= 0)
+                        return false;
+
+                    if (amount == needed)
+                        solids.Remove(id);
+                    else
+                        solids[id] = needed - amount;
+
+                    items.Add((item, stack, amount));
+                }
+
+                if (reagents.Count == 0 ||
+                    !_solutionContainer.TryGetDrainableSolution(item, out var solutionEntity, out var solution))
+                    continue;
+
+                foreach (var (reagent, quantity) in solution.Contents)
+                {
+                    if (!reagents.TryGetValue(reagent.Prototype, out var remaining))
                         continue;
 
-                    var quant = solution.GetTotalPrototypeQuantity(reagent);
-
-                    if (quant >= totalReagentsToRemove[reagent])
-                    {
-                        quant = totalReagentsToRemove[reagent];
-                        totalReagentsToRemove.Remove(reagent);
-                    }
+                    var take = FixedPoint2.Min(quantity, remaining);
+                    liquids.Add((solutionEntity.Value, reagent, take));
+                    if (take == remaining)
+                        reagents.Remove(reagent.Prototype);
                     else
-                    {
-                        totalReagentsToRemove[reagent] -= quant;
-                    }
-
-                    _solutionContainer.RemoveReagent(solutionEntity.Value, reagent, quant);
+                        reagents[reagent.Prototype] = remaining - take;
                 }
             }
 
-            foreach (var recipeSolid in recipe.IngredientsSolids)
+            if (solids.Count != 0 || reagents.Count != 0)
+                return false;
+
+            foreach (var (solution, reagent, amount) in liquids)
             {
-                for (var i = 0; i < recipeSolid.Value; i++)
-                {
-                    foreach (var item in component.Storage.ContainedEntities)
-                    {
-                        if (GetIngredientId(item) != recipeSolid.Key)
-                        {
-                            continue;
-                        }
-
-                        origin = origin.Merge(_soyFood.GetOrigin(item));
-                        if (TryComp<StackComponent>(item, out var stackComp))
-                        {
-                            if (stackComp.Count == 1)
-                            {
-                                _container.Remove(item, component.Storage);
-                            }
-                            _stack.ReduceCount((item, stackComp), 1);
-                            break;
-                        }
-                        else
-                        {
-                            _container.Remove(item, component.Storage);
-                            Del(item);
-                            break;
-                        }
-                    }
-                }
+                if (_solutionContainer.RemoveReagent(solution, reagent, amount) != amount)
+                    return false;
             }
+
+            foreach (var (item, stack, amount) in items)
+            {
+                if (!component.Storage.Contains(item) || TerminatingOrDeleted(item) || EntityManager.IsQueuedForDeletion(item))
+                    return false;
+
+                origin = origin.Merge(_soyFood.GetOrigin(item));
+                if (stack == null)
+                {
+                    if (!_container.Remove(item, component.Storage))
+                        return false;
+
+                    Del(item);
+                    continue;
+                }
+
+                // Empty stacks are deleted at the end of the tick. Exclude them from the next portion now.
+                if (!stack.Unlimited && stack.Count == amount && !_container.Remove(item, component.Storage))
+                    return false;
+
+                if (!_stack.TryUse((item, stack), amount))
+                    return false;
+            }
+
             return true;
         }
         // DS14-Soyuz-end
@@ -589,27 +587,12 @@ namespace Content.Server.Kitchen.EntitySystems
                 var microwavedComp = AddComp<ActivelyMicrowavedComponent>(item);
                 microwavedComp.Microwave = uid;
 
-                string? solidID = null;
-                int amountToAdd = 1;
-
-                // If a microwave recipe uses a stacked item, use the default stack prototype id instead of prototype id
-                if (TryComp<StackComponent>(item, out var stackComp))
-                {
-                    solidID = _prototype.Index<StackPrototype>(stackComp.StackTypeId).Spawn;
-                    amountToAdd = stackComp.Count;
-                }
-                else
-                {
-                    // DS14-Soyuz-start
-                    solidID = _soyFood.GetIngredientId(item);
-                    // DS14-Soyuz-end
-                }
-
-                if (solidID is null)
+                // DS14-Soyuz-start
+                if (GetIngredientId(item, out var stack) is not { } solidID)
                     continue;
 
-                if (!solidsDict.TryAdd(solidID, amountToAdd))
-                    solidsDict[solidID] += amountToAdd;
+                solidsDict[solidID] = solidsDict.GetValueOrDefault(solidID) + (stack?.Count ?? 1);
+                // DS14-Soyuz-end
 
                 // only use reagents we have access to
                 // you have to break the eggs before we can use them!

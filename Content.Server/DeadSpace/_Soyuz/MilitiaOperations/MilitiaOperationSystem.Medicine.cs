@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Linq;
 using Content.Server.NPC.HTN;
@@ -24,10 +24,10 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 
 public sealed partial class MilitiaOperationSystem
 {
-    [Dependency] private readonly SharedSolutionContainerSystem _medicalSolutions = default!;
-    [Dependency] private readonly MobThresholdSystem _medicalThresholds = default!;
-    [Dependency] private readonly InjectorSystem _medicalInjectors = default!;
-    [Dependency] private readonly BloodstreamSystem _medicalBloodstream = default!;
+    [Dependency] private SharedSolutionContainerSystem _medicalSolutions = default!;
+    [Dependency] private MobThresholdSystem _medicalThresholds = default!;
+    [Dependency] private InjectorSystem _medicalInjectors = default!;
+    [Dependency] private BloodstreamSystem _medicalBloodstream = default!;
     private readonly Dictionary<EntityUid, HashSet<EntityUid>> _treatmentReservations = new();
     private static readonly ProtoId<ReagentPrototype> MilitiaMedicine = "Omnizine";
     private static readonly ProtoId<ReagentPrototype> MilitiaCombatMedicine = "Derytracine";
@@ -491,6 +491,8 @@ public sealed partial class MilitiaOperationSystem
                 target.TreatingMedic = uid;
             }
             committed = AvailableActor(uid, out _) && TreatmentPathSafe(uid, patient, path) && OwnsItem(uid, item);
+            if (committed && patient != uid)
+                _squadSpeech.Treatment(uid, patient, MilitiaSpeechKind.Approaching);
             return committed;
         }
         finally
@@ -512,7 +514,16 @@ public sealed partial class MilitiaOperationSystem
         {
             var status = _doAfter.GetStatus(uid, current, null);
             if (status == DoAfterStatus.Finished)
+            {
+                if (actor.Patient != uid && TryComp<DoAfterComponent>(uid, out var treatment))
+                {
+                    IReadOnlyDictionary<ushort, Content.Shared.DoAfter.DoAfter> outcomes = treatment.DoAfters;
+                    if (outcomes.TryGetValue(current, out var outcome) && outcome.Args.Target == actor.Patient &&
+                        outcome.Args.Used == actor.Treatment && outcome.Args.Event.Handled && !outcome.Args.Event.Repeat)
+                        _squadSpeech.Treatment(uid, actor.Patient, MilitiaSpeechKind.Treated);
+                }
                 return HTNOperatorStatus.Finished;
+            }
             if (status != DoAfterStatus.Running)
                 return HTNOperatorStatus.Failed;
             return ValidPatient(uid, actor.Patient, actor) && _interaction.InRangeUnobstructed(uid, actor.Patient)
@@ -538,10 +549,16 @@ public sealed partial class MilitiaOperationSystem
         else
             _interaction.UserInteraction(uid, Transform(actor.Patient).Coordinates, actor.Patient);
         if (volume != null && solution != null && solution.Volume < volume.Value)
+        {
+            if (actor.Patient != uid)
+                _squadSpeech.Treatment(uid, actor.Patient, MilitiaSpeechKind.Treated);
             return HTNOperatorStatus.Finished;
+        }
         if (doAfter.NextId == next)
             return HTNOperatorStatus.Failed;
         actor.HealingDoAfter = next;
+        if (actor.Patient != uid)
+            _squadSpeech.Treatment(uid, actor.Patient, MilitiaSpeechKind.Treating);
         return HTNOperatorStatus.Continuing;
     }
 
@@ -552,6 +569,8 @@ public sealed partial class MilitiaOperationSystem
             return;
         _squadHostileQueries.Clear();
         var patient = actor.Patient;
+        if (patient.IsValid() && patient != uid)
+            _squadSpeech.Treatment(uid, patient, MilitiaSpeechKind.TreatmentStopped);
         if (_treatmentReservations.TryGetValue(patient, out var medics))
         {
             medics.Remove(uid);

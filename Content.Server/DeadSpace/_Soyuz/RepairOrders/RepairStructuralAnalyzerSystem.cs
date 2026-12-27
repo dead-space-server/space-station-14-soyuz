@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Numerics;
 using System.Linq;
@@ -30,21 +30,21 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// Authorizes structural-analyzer data on the server and sends only in-range unfinished tasks
 /// to the specific player who currently owns an enabled analyzer.
 /// </summary>
-public sealed class RepairStructuralAnalyzerSystem : EntitySystem
+public sealed partial class RepairStructuralAnalyzerSystem : EntitySystem
 {
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private StationSystem _station = default!;
     private readonly Dictionary<NetUserId, EntityUid> _navigationGrids = new();
     private const float SnapshotInterval = 0.25f;
 
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     private readonly Dictionary<NetUserId, Dictionary<EntityUid, RepairAnalyzerTaskData[]>> _sentSnapshots = new();
     private readonly Dictionary<NetUserId, Dictionary<EntityUid, RepairAnalyzerTaskData[]>> _sentNavigationSnapshots = new();

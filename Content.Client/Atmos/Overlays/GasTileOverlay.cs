@@ -23,7 +23,6 @@ namespace Content.Client.Atmos.Overlays
         private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 
         private readonly IEntityManager _entManager;
-        private readonly IMapManager _mapManager;
         private readonly SharedAtmosphereSystem _atmosphereSystem;
         private readonly SharedMapSystem _mapSystem;
         private readonly SharedTransformSystem _xformSys;
@@ -59,7 +58,6 @@ namespace Content.Client.Atmos.Overlays
         public GasTileOverlay(GasTileOverlaySystem system, IEntityManager entManager, IResourceCache resourceCache, IPrototypeManager protoMan, SpriteSystem spriteSys, SharedTransformSystem xformSys)
         {
             _entManager = entManager;
-            _mapManager = IoCManager.Resolve<IMapManager>();
             _atmosphereSystem = entManager.System<SharedAtmosphereSystem>();
             _mapSystem = entManager.System<SharedMapSystem>();
             _xformSys = xformSys;
@@ -67,7 +65,7 @@ namespace Content.Client.Atmos.Overlays
             ZIndex = GasOverlayZIndex;
 
             _gasCount = system.VisibleGasId.Length;
-            // DS14-Soyuz-start: new gases reuse neutral textures tinted by their prototype colors.
+            // DS14-Soyuz-start
             _soyuzGasIds = system.VisibleGasId;
             _soyuzGasColors = new Color[_gasCount];
             for (var i = 0; i < _gasCount; i++)
@@ -192,7 +190,7 @@ namespace Content.Client.Atmos.Overlays
                 return;
 
             // TODO: WorldBounds callback.
-            _mapManager.FindGridsIntersecting(args.MapId, args.WorldAABB, ref gridState,
+            _mapSystem.FindGridsIntersecting(args.MapId, args.WorldAABB, ref gridState,
                 static (EntityUid uid, MapGridComponent grid,
                     ref (Box2Rotated WorldBounds,
                         DrawingHandleWorld drawHandle,
@@ -278,7 +276,7 @@ namespace Content.Client.Atmos.Overlays
                         }
                     }
 
-                    // DS14-Soyuz-start: bounded attenuation after gas/fire rendering, never absolute black.
+                    // DS14-Soyuz-start
                     foreach (var chunk in comp.Chunks.Values)
                     {
                         var enumerator = new GasChunkEnumerator(chunk);

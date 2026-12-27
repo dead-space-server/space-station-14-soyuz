@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Kofeecheks
+﻿// SPDX-FileCopyrightText: 2026 Kofeecheks
 // SPDX-License-Identifier: LicenseRef-Kofeecheks
 using System.IO;
 using Content.Server.GameTicking;
@@ -24,18 +24,18 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.Server.DeadSpace._Soyuz.Polaroid;
 
-public sealed class PolaroidCameraSystem : EntitySystem
+public sealed partial class PolaroidCameraSystem : EntitySystem
 {
-    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedViewSubscriberSystem _viewSubscriber = default!;
-    [Dependency] private readonly PvsOverrideSystem _pvsOverride = default!; // DS14
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
+    [Dependency] private ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedViewSubscriberSystem _viewSubscriber = default!;
+    [Dependency] private PvsOverrideSystem _pvsOverride = default!; // DS14
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
 
     private const string CartridgeSlotId = "cartridge";
     private const int StationYear = 2710;

@@ -10,9 +10,9 @@ namespace Content.Server.DeadSpace.Abilities.AutoInjectReagentOnAllowedState;
 
 public sealed partial class AutoInjectReagentOnAllowedStateSystem : SharedReagentSystem
 {
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {
@@ -87,21 +87,11 @@ public sealed partial class AutoInjectReagentOnAllowedStateSystem : SharedReagen
         {
             if (allowedState == args.NewMobState)
             {
-                // DS14-Soyuz-start
-                if (component.TimeUntilNextInject == 0 && component.IsReady)
-                {
-                    PerformInject(uid, component);
-                    component.IsReady = false;
-                    component.TimeUntilRegen = TimeSpan.FromSeconds(component.DurationRegenReagents) + _timing.CurTime;
-                    Dirty(uid, component);
-                }
-                else if (component.TimeUntilNextInject > 0 && !component.IsReady)
-                {
-                    component.IsReady = true;
-                    component.NextInjectTime = _timing.CurTime;
-                    Dirty(uid, component);
-                }
-                break;
+                Inject(component.Reagents, uid);
+                _popup.PopupEntity(Loc.GetString("hypospray-component-feel-prick-message"), uid, uid);
+                _audio.PlayPvs(component.InjectSound, uid);
+                component.IsReady = false;
+                component.TimeUntilRegen = TimeSpan.FromSeconds(component.DurationRegenReagents) + _timing.CurTime;
             }
         }
     }

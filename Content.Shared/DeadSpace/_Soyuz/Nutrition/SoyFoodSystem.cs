@@ -27,12 +27,12 @@ public readonly record struct SoyFoodOrigin(bool ContainsSoy, bool ContainsAnima
         ContainsSoy || other.ContainsSoy, ContainsAnimalMeat || other.ContainsAnimalMeat);
 }
 
-public sealed class SoyFoodSystem : EntitySystem
+public sealed partial class SoyFoodSystem : EntitySystem
 {
-    [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
-    [Dependency] private readonly TagSystem _tags = default!;
-    [Dependency] private readonly MetaDataSystem _metadata = default!;
-    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private TagSystem _tags = default!;
+    [Dependency] private MetaDataSystem _metadata = default!;
+    [Dependency] private INetManager _net = default!;
 
     private static readonly ProtoId<TagPrototype> MeatTag = "Meat";
     private static readonly ProtoId<ReagentPrototype> RawProtein = "UncookedAnimalProteins";

@@ -32,13 +32,13 @@ namespace Content.Client.DeadSpace._Soyuz.Marta;
 [GenerateTypedNameReferences]
 public sealed partial class MartaPanel : PanelContainer
 {
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IResourceCache _cache = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IEntitySystemManager _sysMan = default!;
-    [Dependency] private readonly IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IResourceCache _cache = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IEntitySystemManager _sysMan = default!;
+    [Dependency] private IEntityManager _entMan = default!;
 
     private const string NoSignalPath = "/Textures/_DeadSpace/_Soyuz/Interface/Marta/nosignal.png";
     private const string VoiceFolder = "/Audio/_DeadSpace/_Soyuz/Marta";

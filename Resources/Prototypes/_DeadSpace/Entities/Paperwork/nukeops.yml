@@ -3,32 +3,32 @@
   category: Nukeops
   name: paperwork-form-title-syndicate-1
   text: "/Paperwork/Syndicate/1.xml"
-  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP
+  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP # DS14-Soyuz
 
 - type: paperworkForm
   id: Nukeops2
   category: Nukeops
   name: paperwork-form-title-syndicate-2
   text: "/Paperwork/Syndicate/2.xml"
-  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP
+  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP # DS14-Soyuz
 
 - type: paperworkForm
   id: Nukeops3
   category: Nukeops
   name: paperwork-form-title-syndicate-3
   text: "/Paperwork/Syndicate/3.xml"
-  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP
+  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP # DS14-Soyuz
 
 - type: paperworkForm
   id: Nukeops4
   category: Nukeops
   name: paperwork-form-title-syndicate-4
   text: "/Paperwork/Syndicate/4.xml"
-  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP
+  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP # DS14-Soyuz
 
 - type: paperworkForm
   id: Nukeops5
   category: Nukeops
   name: paperwork-form-title-syndicate-5
   text: "/Paperwork/Syndicate/5.xml"
-  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP
+  paperPrototype: PaperPrintedNukeopsSyndicateToUSSP # DS14-Soyuz

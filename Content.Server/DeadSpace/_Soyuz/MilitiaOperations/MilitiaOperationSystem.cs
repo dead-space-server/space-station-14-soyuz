@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Globalization;
 using System.Linq;
@@ -20,6 +20,7 @@ using Content.Shared.DeadSpace._Soyuz.RepairOrders;
 using Content.Shared.Interaction;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.StepTrigger.Systems;
@@ -38,21 +39,22 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 public sealed partial class MilitiaOperationSystem : EntitySystem
 {
     public const string DocumentSlot = "operationDocument";
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ILogManager _logs = default!;
-    [Dependency] private readonly StationSystem _stations = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly ActionBlockerSystem _blocker = default!;
-    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
-    [Dependency] private readonly ItemSlotsSystem _slots = default!;
-    [Dependency] private readonly MobStateSystem _mobs = default!;
-    [Dependency] private readonly RepairOrderSystem _repair = default!;
-    [Dependency] private readonly RepairOrderRewardSystem _rewards = default!;
-    [Dependency] private readonly RepairOrderRewardDeliverySystem _delivery = default!;
-    [Dependency] private readonly ShuttleSystem _shuttles = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ILogManager _logs = default!;
+    [Dependency] private StationSystem _stations = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private ActionBlockerSystem _blocker = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private ItemSlotsSystem _slots = default!;
+    [Dependency] private MobStateSystem _mobs = default!;
+    [Dependency] private RepairOrderSystem _repair = default!;
+    [Dependency] private RepairOrderRewardSystem _rewards = default!;
+    [Dependency] private RepairOrderRewardDeliverySystem _delivery = default!;
+    [Dependency] private ShuttleSystem _shuttles = default!;
+    [Dependency] private MilitiaSquadSpeechSystem _squadSpeech = default!;
 
     private ISawmill _log = default!;
     private TimeSpan _nextUpdate;
@@ -106,8 +108,9 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         SubscribeLocalEvent<MilitiaOperationGridComponent, GridSplitEvent>(OnSplit);
         SubscribeLocalEvent<MilitiaOperationTargetComponent, EntityTerminatingEvent>(OnTargetTerminating);
         SubscribeLocalEvent<MilitiaOperationActorComponent, DamageChangedEvent>(OnActorDamaged);
+        SubscribeLocalEvent<MilitiaOperationActorComponent, MobStateChangedEvent>(OnActorDeathLoot);
         SubscribeLocalEvent<DamageOnTriggerComponent, StepTriggerAttemptEvent>(OnActorShardStep);
-        SubscribeLocalEvent<Content.Shared.Projectiles.ProjectileComponent, Content.Shared.Projectiles.ProjectileHitEvent>(OnActorProjectileHit);
+        SubscribeLocalEvent<MilitiaOperationActorComponent, MilitiaOperationProjectileHitEvent>(OnActorProjectileHit);
         SubscribeLocalEvent<MilitiaOperationActorComponent, Content.Shared.Weapons.Hitscan.Events.HitscanRaycastStrikeEvent>(OnActorHitscanHit);
         SubscribeLocalEvent<Content.Shared.Weapons.Hitscan.Events.HitscanRaycastFiredEvent>(OnThreateningHitscan);
         SubscribeLocalEvent<MilitiaOperationActorComponent, TryingToSleepEvent>(OnActorSleepAttempt);
@@ -163,7 +166,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         var consoles = EntityQueryEnumerator<MilitiaOperationConsoleComponent>();
         while (consoles.MoveNext(out var uid, out var console))
         {
-            if (EnsureOperationState(console.Config) is not { } state || state.Comp.Busy)
+            if (GetOperationState(console.Config) is not { } state || state.Comp.Busy)
                 continue;
             try
             {
@@ -182,16 +185,25 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
             CleanupPreparationMap(map);
     }
 
-    private Entity<MilitiaOperationStateComponent>? EnsureOperationState(ProtoId<MilitiaOperationConfigPrototype> configId)
+    private Entity<MilitiaOperationStateComponent>? GetOperationState(ProtoId<MilitiaOperationConfigPrototype> configId)
     {
-        if (!_prototypes.TryIndex(configId, out var config))
-            return null;
         if (_operationControllers.TryGetValue(configId, out var owner) && !TerminatingOrDeleted(owner) &&
             !EntityManager.IsQueuedForDeletion(owner) && TryComp<MilitiaOperationStateComponent>(owner, out var existing))
             return (owner, existing);
 
+        return null;
+    }
+
+    // The controller outlives individual consoles. Only create it when a user opens the first one.
+    private Entity<MilitiaOperationStateComponent>? EnsureOperationState(ProtoId<MilitiaOperationConfigPrototype> configId)
+    {
+        if (GetOperationState(configId) is { } existing)
+            return existing;
+        if (!_prototypes.TryIndex(configId, out var config))
+            return null;
+
         var offers = ReplenishOffers(Array.Empty<MilitiaPendingOperation>(), config);
-        owner = Spawn(null, MapCoordinates.Nullspace);
+        var owner = Spawn(null, MapCoordinates.Nullspace);
         var state = EnsureComp<MilitiaOperationStateComponent>(owner);
         state.Config = configId;
         state.Offers.AddRange(offers);
@@ -259,7 +271,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
     private void OnRequest(Entity<MilitiaOperationConsoleComponent> console, ref MilitiaOperationRequest args)
     {
         if (!CanUseConsole(console.Owner, args.Actor) ||
-            EnsureOperationState(console.Comp.Config) is not { } controller || args.Token == Guid.Empty ||
+            GetOperationState(console.Comp.Config) is not { } controller || args.Token == Guid.Empty ||
             !_prototypes.TryIndex(console.Comp.Config, out var config))
         {
             SendOperationResult(console.Owner, args.Actor, false, "militia-operation-unavailable", args.Token);
@@ -416,7 +428,7 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
 
     private void OnDocumentInserted(Entity<MilitiaOperationConsoleComponent> console, ref EntInsertedIntoContainerMessage args)
     {
-        if (args.Container.ID == DocumentSlot && EnsureOperationState(console.Comp.Config) is { } state)
+        if (args.Container.ID == DocumentSlot && GetOperationState(console.Comp.Config) is { } state)
             TryReceiveEvidence(console.Owner, state, args.Entity);
     }
 
@@ -530,6 +542,10 @@ public sealed partial class MilitiaOperationSystem : EntitySystem
         foreach (var fragment in args.NewGrids)
         {
             MarkGrid(fragment, grid.Comp.Controller, grid.Comp.Operation);
+            // Split grids retain the original local tile indices. Consumers also check that the tile still exists.
+            var marker = Comp<MilitiaOperationGridComponent>(fragment);
+            marker.InteriorTiles = grid.Comp.InteriorTiles;
+            marker.InteriorDoorways = grid.Comp.InteriorDoorways;
             if (TryComp<MilitiaOperationStateComponent>(grid.Comp.Controller, out var state))
             {
                 if (state.Active is { } active && active.Id == grid.Comp.Operation)
@@ -690,6 +706,8 @@ public sealed partial class MilitiaOperationGridComponent : Component
 {
     public EntityUid Controller;
     public Guid Operation;
+    internal IReadOnlySet<Vector2i> InteriorTiles = new HashSet<Vector2i>();
+    internal IReadOnlySet<Vector2i> InteriorDoorways = new HashSet<Vector2i>();
 }
 
 [RegisterComponent]

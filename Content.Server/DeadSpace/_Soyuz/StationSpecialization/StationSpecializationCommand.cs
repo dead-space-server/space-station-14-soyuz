@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System.Linq;
 using Content.Server.Administration;
 using Content.Shared.Administration;
@@ -13,10 +13,10 @@ namespace Content.Server.DeadSpace._Soyuz.StationSpecialization;
 /// Редактирование и просмотр специализации станции
 /// </summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed class StationSpecializationCommand : IConsoleCommand
+public sealed partial class StationSpecializationCommand : IConsoleCommand
 {
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     public string Command => "stationspec";
 

@@ -9,10 +9,10 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.Client.DeadSpace.TEMP_FOR_EVENT.Elfiry;
 
-public sealed class ElfiryPaintingDrawingSystem : EntitySystem
+public sealed partial class ElfiryPaintingDrawingSystem : EntitySystem
 {
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly IClyde _clyde = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IClyde _clyde = default!;
 
     private readonly Dictionary<EntityUid, (int Revision, int Cell, OwnedTexture Texture)> _textures = new();
     private readonly Dictionary<(EntityUid Canvas, EntityUid Artist), (int Revision, uint[] Pixels)> _drafts = new();

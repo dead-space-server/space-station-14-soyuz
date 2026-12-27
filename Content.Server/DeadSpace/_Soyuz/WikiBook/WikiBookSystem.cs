@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using Content.Shared.DeadSpace._Soyuz.StationSpecialization;
 using Content.Shared.DeadSpace._Soyuz.WikiBook;
 using Robust.Server.GameObjects;
@@ -11,12 +11,12 @@ namespace Content.Server.DeadSpace._Soyuz.WikiBook;
 /// <summary>
 /// Загрузка страниц вики
 /// </summary>
-public sealed class WikiBookSystem : EntitySystem
+public sealed partial class WikiBookSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly ITaskManager _taskManager = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly SharedStationSpecializationSystem _specialization = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ITaskManager _taskManager = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private SharedStationSpecializationSystem _specialization = default!;
 
     private sealed record Candidate(string Title, bool Specialized);
 

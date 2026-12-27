@@ -9,10 +9,10 @@ using SixLabors.ImageSharp.PixelFormats;
 
 namespace Content.Client.DeadSpace._Soyuz.Paper;
 
-public sealed class HandmadePosterDrawingSystem : EntitySystem
+public sealed partial class HandmadePosterDrawingSystem : EntitySystem
 {
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly IClyde _clyde = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private IClyde _clyde = default!;
 
     private readonly Dictionary<EntityUid, (int Revision, OwnedTexture Texture)> _textures = new();
 

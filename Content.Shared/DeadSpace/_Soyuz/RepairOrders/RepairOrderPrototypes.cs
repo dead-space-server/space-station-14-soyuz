@@ -20,6 +20,8 @@ public static class RepairOrderDifficulty
     {
         if (!CanRetain(difficulty) || maxPoints <= 0)
             return null;
+        if (maxPoints <= 1000)
+            return 1000;
 
         var markup = difficulty <= 6 ? (maxPoints + 5L) / 10 : 0L;
         return maxPoints + markup;

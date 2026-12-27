@@ -188,6 +188,8 @@ public sealed partial class MedicalOrderWindow
                 });
                 content.AddChild(WrappedText(string.Join(", ", patient.Order.Lines.Select(l =>
                     LineText(l, MedicalOrderMachineKind.PatientReceiver)))));
+                if (patient.Status == MedicalSpecialPatientStatus.Issued)
+                    AddLimbReport(content, patient.Order);
                 if (patient.CurrentDamage is { } damage)
                     content.AddChild(Info(Loc.GetString("medical-special-patient-damage", ("damage", damage))));
             }

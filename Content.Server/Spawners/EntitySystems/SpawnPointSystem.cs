@@ -2,39 +2,80 @@
 using Content.Server.GameTicking;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
+using Content.Shared.Roles;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server.Spawners.EntitySystems;
 
-public sealed class SpawnPointSystem : EntitySystem
+public sealed partial class SpawnPointSystem : EntitySystem
 {
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly StationSystem _stationSystem = default!;
-    [Dependency] private readonly StationSpawningSystem _stationSpawning = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private StationSystem _stationSystem = default!;
+    [Dependency] private StationSpawningSystem _stationSpawning = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<PlayerSpawningEvent>(OnPlayerSpawning);
     }
 
+    // DS14-Soyuz-start
+    /// <summary>
+    /// Проверка чья это роль (ГШ или станции)
+    /// </summary>
+    public bool IsGeneralStaffJob(ProtoId<JobPrototype>? job)
+    {
+        if (job == null)
+            return false;
+
+        var query = EntityQueryEnumerator<SpawnPointComponent>();
+        while (query.MoveNext(out var spawnPoint))
+        {
+            if (spawnPoint.GeneralStaffRole && spawnPoint.Job == job)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Проверка где стоит спавн поинт
+    /// </summary>
+    public bool IsOnCentComm(EntityUid uid, TransformComponent xform)
+    {
+        if (xform.MapUid is { } map && HasComp<CentCommStationComponent>(map))
+            return true;
+
+        var station = _stationSystem.GetOwningStation(uid, xform);
+        return station != null && HasComp<CentCommStationComponent>(station.Value);
+    }
+    // DS14-Soyuz-end
+
     private void OnPlayerSpawning(PlayerSpawningEvent args)
     {
         if (args.SpawnResult != null)
             return;
 
-        // TODO: Cache all this if it ends up important.
+        // DS14-Soyuz-start
+        var roundStart = _gameTicker.RunLevel != GameRunLevel.InRound;
+        var generalStaff = roundStart && IsGeneralStaffJob(args.Job);
+        // DS14-Soyuz-end
+
         var points = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
         var possiblePositions = new List<EntityCoordinates>();
 
         while (points.MoveNext(out var uid, out var spawnPoint, out var xform))
         {
-            if (args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station)
-                continue;
-
             // DS14-Soyuz-start
-            if (spawnPoint.GeneralStaffRole != (args.Station != null && HasComp<CentCommStationComponent>(args.Station.Value)))
+            if (roundStart)
+            {
+                if (IsOnCentComm(uid, xform) != generalStaff)
+                    continue;
+            }
+
+            if (!generalStaff && args.Station != null && _stationSystem.GetOwningStation(uid, xform) != args.Station)
                 continue;
             // DS14-Soyuz-end
 

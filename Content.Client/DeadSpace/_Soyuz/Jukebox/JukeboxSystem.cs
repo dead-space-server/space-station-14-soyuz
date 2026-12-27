@@ -1,52 +1,51 @@
 // SPDX-FileCopyrightText: 2026 Kofeecheks
 // SPDX-License-Identifier: LicenseRef-Kofeecheks
-using System; // DS-14
-using System.Collections.Generic; // DS-14
+using System;
+using System.Collections.Generic;
 using Content.Shared.Audio.Jukebox;
 using Content.Shared.DeadSpace.Audio;
-using Content.Shared.DeadSpace.CCCCVars; // DS14-jukebox-mute
+using Content.Shared.DeadSpace.CCCCVars;
 using Content.Shared.DeadSpace._Soyuz.Jukebox;
-using Robust.Client.Audio; // DS-14
+using Robust.Client.Audio;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
-using Robust.Shared.Audio.Components; // DS-14
+using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Configuration; // DS14-jukebox-mute
+using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client.DeadSpace._Soyuz.Jukebox;
 
 
-public sealed class JukeboxSystem : SharedJukeboxSystem
+public sealed partial class JukeboxSystem : SharedJukeboxSystem
 {
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
-    [Dependency] private readonly AnimationPlayerSystem _animationPlayer = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!; // DS14-jukebox-mute
-    [Dependency] private readonly SharedUserInterfaceSystem _uiSystem = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!; // DS14
-    // DS-14 Start: Store a transient client-only override per jukebox so menu drags can
+    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private AnimationPlayerSystem _animationPlayer = default!;
+    [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private SharedUserInterfaceSystem _uiSystem = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    // Store a transient client-only override per jukebox so menu drags can
     // update the local audio stream before replicated component state arrives.
     private readonly Dictionary<EntityUid, float> _volumeOverrides = new();
     private const float VolumeOverrideSyncTolerance = 0.01f;
-    // DS-14 End
-    private float _jukeboxAutoVolume; // DS14
+    private float _jukeboxAutoVolume;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        UpdatesOutsidePrediction = true; // DS14
-        UpdatesAfter.Add(typeof(Robust.Client.Audio.AudioSystem)); // DS14
+        UpdatesOutsidePrediction = true;
+        UpdatesAfter.Add(typeof(Robust.Client.Audio.AudioSystem));
 
         SubscribeLocalEvent<JukeboxComponent, AppearanceChangeEvent>(OnAppearanceChange);
         SubscribeLocalEvent<JukeboxComponent, AnimationCompletedEvent>(OnAnimationCompleted);
         SubscribeLocalEvent<JukeboxComponent, AfterAutoHandleStateEvent>(OnJukeboxAfterState);
-        SubscribeLocalEvent<JukeboxComponent, ComponentShutdown>(OnJukeboxShutdown); // DS-14
+        SubscribeLocalEvent<JukeboxComponent, ComponentShutdown>(OnJukeboxShutdown);
 
         _protoManager.PrototypesReloaded += OnProtoReload;
-        Subs.CVar(_cfg, CCCCVars.JukeboxAutoVolume, SetJukeboxAutoVolume, true); // DS14
+        Subs.CVar(_cfg, CCCCVars.JukeboxAutoVolume, SetJukeboxAutoVolume, true);
     }
 
     public override void Shutdown()
@@ -55,15 +54,11 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
         _protoManager.PrototypesReloaded -= OnProtoReload;
     }
 
-    // DS14-Start
     private void SetJukeboxAutoVolume(float volume)
     {
         _jukeboxAutoVolume = volume;
     }
-    // DS14-End
 
-    // DS-14 Start: Audio stream entities may be recreated independently of the UI, so the
-    // effective client volume is re-applied every frame to whichever stream is active.
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
@@ -90,7 +85,6 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
             ApplyClientVolume(comp.AudioStream, targetVolume);
         }
     }
-    // DS-14 End
 
     private void OnProtoReload(PrototypesReloadedEventArgs obj)
     {
@@ -108,7 +102,7 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
         }
     }
 
-    // DS-14 Start: When replicated jukebox state updates, reconcile it with any local
+    // When replicated jukebox state updates, reconcile it with any local
     // override and refresh the open menu without snapping mid-drag.
     private void OnJukeboxAfterState(Entity<JukeboxComponent> ent, ref AfterAutoHandleStateEvent args)
     {
@@ -128,7 +122,6 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
     {
         _volumeOverrides.Remove(uid);
     }
-    // DS-14 End
 
     private void OnAnimationCompleted(EntityUid uid, JukeboxComponent component, AnimationCompletedEvent args)
     {
@@ -220,7 +213,7 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
         _sprite.LayerSetRsiState(sprite.AsNullable(), layer, state);
     }
 
-    // DS-14 Start: These helpers are the menu-facing API for previewing, storing, and
+    // These helpers are the menu-facing API for previewing, storing, and
     // eventually clearing local-only volume overrides.
     public void SetVolumeOverride(EntityUid jukebox, float volume)
     {
@@ -252,10 +245,9 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
 
     private float GetEffectiveVolume(EntityUid jukebox, JukeboxComponent component)
     {
-        // DS14-start: hard mute from options should silence all jukebox streams.
+        // Hard mute from options should silence all jukebox streams.
         if (_cfg.GetCVar(CCCCVars.JukeboxMusicMute))
             return 0f;
-        // DS14-end
 
         if (!_volumeOverrides.TryGetValue(jukebox, out var volume))
             return component.Volume;
@@ -268,5 +260,4 @@ public sealed class JukeboxSystem : SharedJukeboxSystem
 
         return volume;
     }
-    // DS-14 End
 }

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using System.Threading.Tasks;
 using System.Threading;
 using System.IO;
@@ -19,9 +19,9 @@ public interface ICreditServerIdProvider
 /// <summary>
 /// Единственное место, где читается server_id. Пустое значение = сервер не запускается
 /// </summary>
-public sealed class CreditServerIdProvider : ICreditServerIdProvider
+public sealed partial class CreditServerIdProvider : ICreditServerIdProvider
 {
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private string? _id;
 

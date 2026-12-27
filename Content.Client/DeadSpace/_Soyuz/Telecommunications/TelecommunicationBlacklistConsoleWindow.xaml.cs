@@ -14,7 +14,7 @@ namespace Content.Client.DeadSpace._Soyuz.Telecommunications;
 [GenerateTypedNameReferences]
 public sealed partial class TelecommunicationBlacklistConsoleWindow : DefaultWindow
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     public event Action<NetEntity>? OnTargetSelected;
     public event Action<NetEntity, List<ProtoId<RadioChannelPrototype>>>? OnApply;

@@ -156,3 +156,20 @@
   minLimit: 0
   loadouts:
   - POSAHeadCap
+
+## Musician 
+- type: loadoutGroup
+  id: MusicianWig
+  name: loadout-group-musician-wig
+  minLimit: 0
+  loadouts:
+  - MusicianTetoWig
+  - MusicianMikuWig
+
+- type: loadoutGroup
+  id: MusicianBoots
+  name: loadout-group-musician-boots
+  minLimit: 1
+  loadouts:
+  - MusicianTetoBoots
+  - MusicianMikuBoots

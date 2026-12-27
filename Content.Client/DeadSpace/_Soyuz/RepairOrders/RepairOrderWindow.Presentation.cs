@@ -8,6 +8,7 @@ using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client.DeadSpace._Soyuz.RepairOrders;
 
@@ -17,7 +18,7 @@ public sealed partial class RepairOrderWindow
     private static readonly Color Amber = Color.FromHex("#ECAF4F");
     private static readonly Color Muted = Color.FromHex("#94A6AD");
 
-    [Dependency] private readonly IResourceCache _resources = default!;
+    [Dependency] private IResourceCache _resources = default!;
 
     private readonly List<ContainerButton> _navigation = new();
     private int? _selectedOfferId;
@@ -55,11 +56,26 @@ public sealed partial class RepairOrderWindow
         return heading;
     }
 
+    private static EntityPrototypeView CreatePrototypeIcon(EntityPrototype entity, int size)
+    {
+        var icon = new EntityPrototypeView
+        {
+            SetSize = new Vector2(size, size),
+            Stretch = SpriteView.StretchMode.Fit,
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
+            MouseFilter = MouseFilterMode.Ignore,
+        };
+        icon.SetPrototype(entity.ID);
+        return icon;
+    }
+
     private void InitializePresentation()
     {
         BackgroundPanel.PanelOverride = SurfaceStyle(background: true);
         HeaderPanel.PanelOverride = SurfaceStyle(accent: true);
-        foreach (var panel in new[] { OffersPanel, OfferDetailsPanel, WorklistPanel, ShopAccountPanel, CartPanel })
+        foreach (var panel in new[] { OffersPanel, OfferDetailsPanel, WorklistPanel, ShopAccountPanel, CartPanel,
+                     ShuttleSaleOffersPanel, ShuttleSaleDetailsPanel })
             panel.PanelOverride = SurfaceStyle();
         OrderTabs.PanelStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Color.Transparent };
         ShopProgressBar.BackgroundStyleBoxOverride = SurfaceStyle(background: true);
@@ -70,9 +86,9 @@ public sealed partial class RepairOrderWindow
             _referenceDialog = null;
         };
 
-        var icons = new[] { "orders", "active", "worklist", "shop" };
+        var icons = new[] { "orders", "active", "worklist", "shuttle-sale", "shop" };
         var titles = new[] { "repair-orders-nav-offers", "repair-orders-active-heading",
-            "repair-orders-worklist-heading", "repair-orders-shop-heading" };
+            "repair-orders-worklist-heading", "repair-shuttle-sale-tab", "repair-orders-shop-heading" };
         for (var index = 0; index < icons.Length; index++)
         {
             var tab = index;

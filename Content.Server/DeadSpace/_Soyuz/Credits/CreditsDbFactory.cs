@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
@@ -23,11 +23,11 @@ public interface ICreditsDbFactory
 }
 
 /// <summary>Создаёт контекст Кредитов на тех же настройках БД, что и основной сервер</summary>
-public sealed class CreditsDbFactory : ICreditsDbFactory
+public sealed partial class CreditsDbFactory : ICreditsDbFactory
 {
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly ICreditServerIdProvider _server = default!;
-    [Dependency] private readonly IResourceManager _res = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ICreditServerIdProvider _server = default!;
+    [Dependency] private IResourceManager _res = default!;
     private readonly string _memoryName = $"soyuz_credits_{Guid.NewGuid():N}";
     private readonly object _memoryLock = new();
     private SqliteConnection? _memoryKeeper;

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Power.Components;
@@ -6,9 +6,9 @@ using Content.Shared.Atmos;
 
 namespace Content.Server.DeadSpace._Soyuz.Atmos;
 
-public sealed class SoyuzImpulseSystem : EntitySystem
+public sealed partial class SoyuzImpulseSystem : EntitySystem
 {
-    [Dependency] private readonly AtmosphereSystem _atmos = default!;
+    [Dependency] private AtmosphereSystem _atmos = default!;
 
     private readonly Dictionary<EntityUid, PowerSupplierComponent> _suppliers = new();
     private float _elapsed;
@@ -20,7 +20,9 @@ public sealed class SoyuzImpulseSystem : EntitySystem
 
     private void OnStartup(EntityUid uid, PowerSupplierComponent component, ComponentStartup args)
     {
-        _suppliers[uid] = component;
+        // Fusion output is bounded by the energy already extracted from a fuel packet.
+        if (!HasComp<Fusion.NeutronConverterComponent>(uid))
+            _suppliers[uid] = component;
     }
 
     public void RemoveSupplier(EntityUid uid, PowerSupplierComponent component)

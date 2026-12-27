@@ -126,7 +126,7 @@ namespace Content.IntegrationTests.Tests
             "CorvaxPaper",
             "CorvaxPearl",
             // "CorvaxGlacier", // DS14-Soyuz disabled
-            "SoyuzSilly", // DS14-Soyuz
+            "Silly", // DS14-Soyuz
             // "CorvaxSpectrum", // DS14-Soyuz disabled
             "Elkridge",
             "Fland",
@@ -142,8 +142,7 @@ namespace Content.IntegrationTests.Tests
             "Packed",
             "Plasma",
             "Reach",
-            "Ishimura",
-            "SoyuzSaltern", // DS14-Soyuz
+            "Saltern",
             "Snowball",
             "Serpentcrest",
             "Train",
@@ -432,7 +431,7 @@ namespace Content.IntegrationTests.Tests
             });
             var server = pair.Server;
 
-            var mapManager = server.ResolveDependency<IMapManager>();
+            var mapManager = server.System<SharedMapSystem>();
             var entManager = server.ResolveDependency<IEntityManager>();
             var mapLoader = entManager.System<MapLoaderSystem>();
             var mapSystem = entManager.System<SharedMapSystem>();

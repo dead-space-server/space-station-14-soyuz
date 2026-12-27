@@ -1,19 +1,109 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
+using System.Linq;
 using Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 using Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
 using Content.Shared.Inventory;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Robust.Shared.Audio.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._Soyuz.MilitiaOperations;
 
 public sealed class MilitiaOperationCleanupTest
 {
+    private static readonly EntProtoId DeathLootCase = "MilitiaOperationLootCase";
+
+    [Test]
+    public async Task UnopenedConsoleLeavesNoEntitiesAfterMaintenance()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var timing = server.ResolveDependency<IGameTiming>();
+        await pair.RunTicksSync(3);
+
+        static int Count(IEntityManager entities) => entities.EntityCount - entities.Count<AudioComponent>();
+        var serverCount = Count(server.EntMan);
+        var clientCount = Count(pair.Client.EntMan);
+        EntityUid console = default;
+        await server.WaitPost(() => console = server.EntMan.SpawnEntity("MilitiaOperationConsole", map.GridCoords));
+
+        // Cross the one-second maintenance interval regardless of where in the tick cycle we spawned.
+        await pair.RunTicksSync(timing.TickRate * 2);
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(server.EntMan.EntityExists(console), Is.True);
+            Assert.That(server.EntMan.Count<MilitiaOperationStateComponent>(), Is.Zero);
+            server.EntMan.DeleteEntity(console);
+        });
+        await pair.RunTicksSync(3);
+
+        Assert.That(Count(server.EntMan), Is.EqualTo(serverCount));
+        Assert.That(Count(pair.Client.EntMan), Is.EqualTo(clientCount));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task PredeterminedCaseOnlyDropsOnFirstDeath()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.EntMan;
+
+        await server.WaitAssertion(() =>
+        {
+            var controller = entities.SpawnEntity(null, MapCoordinates.Nullspace);
+            var operation = Guid.NewGuid();
+            entities.AddComponent<MilitiaOperationStateComponent>(controller).Active = new MilitiaActiveOperation
+            {
+                Id = operation,
+                Prototype = "MilitiaOperationDesant",
+                Name = "militia-operation-ready",
+                Description = "militia-operation-ready",
+                Points = 0,
+                Reputation = 0,
+                Cooldown = TimeSpan.Zero,
+                Document = EntityUid.Invalid,
+                Deadline = server.ResolveDependency<IGameTiming>().CurTime + TimeSpan.FromMinutes(10),
+                Seed = 0,
+            };
+            var mobStates = server.System<MobStateSystem>();
+            var unassigned = entities.SpawnEntity("MilitiaOperationRaiderScout", map.GridCoords);
+            var assigned = entities.SpawnEntity("MilitiaOperationRaiderScout", map.GridCoords);
+            foreach (var actor in new[] { unassigned, assigned })
+            {
+                var owner = entities.AddComponent<MilitiaOperationEnemyComponent>(actor);
+                owner.Controller = controller;
+                owner.Operation = operation;
+            }
+            entities.GetComponent<MilitiaOperationActorComponent>(assigned).PendingDeathLootCase = DeathLootCase;
+
+            var original = CountCases();
+            mobStates.ChangeMobState(unassigned, MobState.Dead);
+            Assert.That(CountCases(), Is.EqualTo(original));
+            mobStates.ChangeMobState(assigned, MobState.Dead);
+            Assert.That(CountCases(), Is.EqualTo(original + 1));
+            Assert.That(entities.GetComponent<MilitiaOperationActorComponent>(assigned).PendingDeathLootCase, Is.Null);
+
+            mobStates.ChangeMobState(assigned, MobState.Alive);
+            mobStates.ChangeMobState(assigned, MobState.Dead);
+            Assert.That(CountCases(), Is.EqualTo(original + 1));
+
+            entities.DeleteEntity(map.MapUid);
+            entities.DeleteEntity(controller);
+
+            int CountCases() => entities.EntityQuery<MetaDataComponent>().Count(meta => meta.EntityPrototype?.ID == DeathLootCase.Id);
+        });
+        await pair.CleanReturnAsync();
+    }
+
     [Test]
     public async Task ManuallyDeletingRaiderKeepsRemovedGear()
     {

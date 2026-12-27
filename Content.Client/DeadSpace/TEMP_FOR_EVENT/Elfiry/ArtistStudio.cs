@@ -374,9 +374,9 @@ public sealed partial class ElfiryPaintingCanvas
     }
 }
 
-internal sealed class ArtistWheel : Control
+internal sealed partial class ArtistWheel : Control
 {
-    [Dependency] private readonly IClyde _clyde = default!;
+    [Dependency] private IClyde _clyde = default!;
     private OwnedTexture? _disk;
     private bool _drag;
     internal Color Ink;

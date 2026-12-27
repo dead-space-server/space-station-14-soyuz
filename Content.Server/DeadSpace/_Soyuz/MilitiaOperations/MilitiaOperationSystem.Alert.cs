@@ -1,11 +1,13 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 
 using System.Numerics;
 using Content.Server.NPC.Systems;
+using Content.Shared.Doors.Components;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Hitscan.Components;
 using Content.Shared.Weapons.Hitscan.Events;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.DeadSpace._Soyuz.MilitiaOperations;
 using Microsoft.Extensions.ObjectPool;
 using Robust.Shared.Map;
 using Robust.Shared.Utility;
@@ -15,7 +17,7 @@ namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
 public sealed partial class MilitiaOperationSystem
 {
     private const float RangedResponseRange = 40f;
-    [Dependency] private readonly NPCSystem _actorNpcs = default!;
+    [Dependency] private NPCSystem _actorNpcs = default!;
     private readonly ObjectPool<HashSet<Entity<MilitiaOperationActorComponent>>> _hitscanActors =
         new DefaultObjectPool<HashSet<Entity<MilitiaOperationActorComponent>>>(new SetPolicy<Entity<MilitiaOperationActorComponent>>());
 
@@ -24,21 +26,53 @@ public sealed partial class MilitiaOperationSystem
            Transform(other).MapID == Transform(uid).MapID && !_transform.ContainsEntity(uid, (other, Transform(other)))
             ? _transform.GetMapCoordinates(other) : null;
 
-    private void OnActorProjectileHit(Entity<ProjectileComponent> projectile, ref ProjectileHitEvent args)
+    private void RecordSuppressingHit(MilitiaOperationActorComponent actor)
     {
-        if (!TryComp<MilitiaOperationActorComponent>(args.Target, out var actor) || !args.Damage.AnyPositive())
-            return;
-        var threat = DamageSourcePosition(args.Target, args.Shooter) ?? DamageSourcePosition(args.Target, projectile.Comp.Weapon);
-        if (threat == null)
+        const int maxHits = 5;
+        var now = _timing.CurTime;
+        var hits = actor.RecentBulletHits ??= new Queue<TimeSpan>(maxHits);
+        var cutoff = now - TimeSpan.FromSeconds(1);
+        while (hits.TryPeek(out var oldest) && oldest < cutoff)
+            hits.Dequeue();
+        if (hits.Count == maxHits)
+            hits.Dequeue();
+        hits.Enqueue(now);
+
+        // Keep the strongest burst until the fighter has been out of fire for two seconds.
+        var current = actor.SuppressedUntil > now ? actor.SuppressedSpread : SquadAimSpreadDegrees;
+        var burst = hits.Count switch
         {
-            var velocity = _squadPhysics.GetMapLinearVelocity(new EntityCoordinates(projectile.Owner, Vector2.Zero));
+            2 => 5.75f,
+            3 => 6.5f,
+            4 => 7.25f,
+            5 => 8f,
+            _ => SquadAimSpreadDegrees,
+        };
+        actor.SuppressedSpread = MathF.Max(current, burst);
+        actor.SuppressedUntil = now + TimeSpan.FromSeconds(2);
+    }
+
+    private void OnActorProjectileHit(Entity<MilitiaOperationActorComponent> actor, ref MilitiaOperationProjectileHitEvent args)
+    {
+        if (!args.Damage.AnyPositive())
+            return;
+
+        if (args.Shooter != actor.Owner && args.Damage.DamageDict.TryGetValue("Piercing", out var piercing) &&
+            piercing > 0 && !HasPlayerMind(actor.Owner) && !_mobs.IsIncapacitated(actor.Owner))
+            RecordSuppressingHit(actor.Comp);
+
+        var threat = DamageSourcePosition(actor.Owner, args.Shooter) ?? DamageSourcePosition(actor.Owner, args.Weapon);
+        if (threat == null && TryComp<ProjectileComponent>(args.Projectile, out var proj))
+        {
+            var velocity = _squadPhysics.GetMapLinearVelocity(new EntityCoordinates(args.Projectile, Vector2.Zero));
             if (velocity.LengthSquared() > 0.01f)
             {
-                var position = _transform.GetMapCoordinates(args.Target);
-                threat = new MapCoordinates(position.Position - Vector2.Normalize(velocity) * actor.ThreatRange, position.MapId);
+                var position = _transform.GetMapCoordinates(actor.Owner);
+                threat = new MapCoordinates(position.Position - Vector2.Normalize(velocity) * actor.Comp.ThreatRange, position.MapId);
             }
         }
-        AlertRangedActor((args.Target, actor), threat, args.Shooter ?? projectile.Comp.Weapon, hit: true);
+
+        AlertRangedActor(actor, threat, args.Shooter ?? args.Weapon, hit: true);
     }
 
     private void OnActorHitscanHit(Entity<MilitiaOperationActorComponent> actor, ref HitscanRaycastStrikeEvent args)
@@ -107,8 +141,9 @@ public sealed partial class MilitiaOperationSystem
         // Being able to answer with a laser does not make a blocked primary firing lane safe.
         var weapon = UsingSecondary(actor.Comp) ? actor.Comp.PrimaryWeapon : actor.Comp.Weapon;
         var range = attacker is { } shooter ? CombatVision(actor.Comp, shooter) : CombatVision(actor.Comp);
-        if (Vector2.DistanceSquared(position.Position, source.Position) <= range * range &&
-            sameGrid && !FindTransparentBarrier(position, source, includeGirders: true).IsValid() &&
+        var localThreat = sameGrid && Vector2.DistanceSquared(position.Position, source.Position) <= range * range;
+        var barrier = localThreat ? FindTransparentBarrier(position, source, includeGirders: true) : EntityUid.Invalid;
+        if (localThreat && !barrier.IsValid() &&
             !SquadShotBlocked(actor.Owner, EntityUid.Invalid, position, source, GetShotCollision(weapon), 0f))
             return;
         RememberWindowThreat(actor.Owner, actor.Comp, source);
@@ -123,6 +158,10 @@ public sealed partial class MilitiaOperationSystem
         actor.Comp.ExposedToThreat = true;
         if (!wasEscaping)
         {
+            var glass = barrier.IsValid() && (_squadTags.HasTag(barrier, WindowTag) ||
+                TryComp<DoorComponent>(barrier, out var door) && !door.Occludes);
+            _squadSpeech.Report(actor.Owner, glass ? MilitiaSpeechKind.ThroughGlass : MilitiaSpeechKind.UnderFire,
+                attacker ?? EntityUid.Invalid, source);
             // Interrupt an idle/combat plan once on entering danger, not on every incoming laser tick.
             actor.Comp.NextRangedRetreatSearch = TimeSpan.Zero;
             actor.Comp.RetreatRetryAfter = TimeSpan.Zero;

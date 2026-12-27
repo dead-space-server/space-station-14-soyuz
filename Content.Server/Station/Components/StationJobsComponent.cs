@@ -4,8 +4,6 @@ using Content.Shared.Roles;
 using JetBrains.Annotations;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Dictionary;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Set;
 
 namespace Content.Server.Station.Components;
 
@@ -58,6 +56,9 @@ public sealed partial class StationJobsComponent : Component
     /// </remarks>
     [DataField]
     public Dictionary<ProtoId<JobPrototype>, int?> JobList = new();
+
+    // DS14-Soyuz: recommendations for this station and shift only.
+    [ViewVariables] public readonly HashSet<ProtoId<JobPrototype>> RecommendedJobs = new();
 
     /// <summary>
     /// Overflow jobs that round-start can spawn infinitely many of.

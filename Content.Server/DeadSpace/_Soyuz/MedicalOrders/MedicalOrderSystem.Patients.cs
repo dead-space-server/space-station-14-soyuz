@@ -5,6 +5,7 @@ using Content.Server.Power.EntitySystems;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.DeadSpace._Soyuz.MedicalOrders;
+using Content.Shared.DeadSpace.Body.Limbs;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
@@ -15,6 +16,11 @@ namespace Content.Server.DeadSpace._Soyuz.MedicalOrders;
 
 public sealed partial class MedicalOrderSystem
 {
+    [Dependency] private LimbWoundSystem _limbs = default!;
+
+    private static readonly LimbZone[] PatientLimbs =
+        [LimbZone.ArmLeft, LimbZone.ArmRight, LimbZone.LegLeft, LimbZone.LegRight];
+
     private readonly HashSet<EntityUid> _patientCleanup = new();
 
     private void CleanupPatients()
@@ -92,11 +98,14 @@ public sealed partial class MedicalOrderSystem
                     PointsPerUnit = config.PointsPerDamage,
                 });
             }
-            if (!_damageable.TryChangeDamage(body.Value, damage, ignoreResistances: true))
+            // The order already specifies the final damage and reward, independent of server damage multipliers.
+            if (!_damageable.TryChangeDamage(body.Value, damage, ignoreResistances: true, ignoreGlobalModifiers: true))
                 return null;
 
+            var injuredLimb = InjurePatient(body.Value, offer.Difficulty + 1);
             _mobState.ChangeMobState(body.Value, MobState.Dead);
-            if (!_storage.CanInsert(body.Value, receiver, storage) || !_storage.Insert(body.Value, receiver, storage))
+            if (!CanReceivePatient(receiver) || !_storage.CanInsert(body.Value, receiver, storage) ||
+                !_storage.Insert(body.Value, receiver, storage))
                 return null;
 
             var marker = EnsureComp<MedicalOrderPatientComponent>(body.Value);
@@ -120,6 +129,7 @@ public sealed partial class MedicalOrderSystem
                 Patient = body,
                 Gown = gown,
                 PatientName = Name(body.Value),
+                InjuredLimb = injuredLimb,
                 InitialDamage = Comp<DamageableComponent>(body.Value).TotalDamage,
             };
             body = null;
@@ -139,6 +149,57 @@ public sealed partial class MedicalOrderSystem
                 Reject(receiver, actor, "medical-orders-error-patient-create");
             }
         }
+    }
+
+    internal LimbZone? InjurePatient(EntityUid body, int level)
+    {
+        if (!LimbTuning.Enabled || !TryComp<LimbBodyComponent>(body, out var limbs))
+            return null;
+
+        var zone = _random.Pick(PatientLimbs);
+        var pool = LimbWoundRules.HealthFor(zone, limbs);
+        var organic = !limbs.Soft && limbs.Bleeds;
+        var atrophy = organic && level >= 9 && _random.Prob(0.5f);
+        // Local trauma is part of the quoted injury, not a second hit to the general damage pool.
+        var injury = new LimbEdit
+        {
+            KeepLedger = true,
+            SetHealth = true,
+            Health = atrophy ? 0f : pool * Math.Max(0.3f, 0.8f - level * 0.05f),
+            SetAtrophy = atrophy,
+            Bone = !organic || level < 3 ? 0f : level < 6 ? LimbWoundRules.StrainBone : LimbWoundRules.BreakBone,
+            Bleed = organic && !atrophy && level >= 5 ? 0.3f : 0f,
+            SetEmbedded = organic && level >= 7,
+            Embedded = true,
+        };
+        return _limbs.ApplyEdit(body, zone, injury) ? zone : null;
+    }
+
+    internal MedicalLimbInjury PatientInjuries(MedicalOrderActive active)
+    {
+        if (!LimbTuning.Enabled || active.InjuredLimb is not { } zone || active.Patient is not { } body)
+            return MedicalLimbInjury.None;
+
+        var index = LimbWoundRules.Index(zone);
+        if (!TryComp<LimbBodyComponent>(body, out var limbs) ||
+            (uint) index >= (uint) limbs.Zones.Count || limbs.Zones[index].Severed)
+            return MedicalLimbInjury.Missing;
+
+        var state = limbs.Zones[index];
+        var result = MedicalLimbInjury.None;
+        if (state.Atrophied || state.Health <= 0f)
+            result |= MedicalLimbInjury.Atrophy;
+        else if (state.Health < LimbWoundRules.HealthFor(zone, limbs) * 0.8f)
+            result |= MedicalLimbInjury.Wound;
+        if (state.Bleed > LimbWoundRules.TickBleed)
+            result |= MedicalLimbInjury.Bleeding;
+        if (state.Bone >= LimbWoundRules.BreakBone)
+            result |= MedicalLimbInjury.Fracture;
+        else if (state.Bone >= LimbWoundRules.StrainBone)
+            result |= MedicalLimbInjury.Crack;
+        if (state.Embedded)
+            result |= MedicalLimbInjury.Fragment;
+        return result;
     }
 
     private void DiscardPreparedPatient(MedicalOrderActive? prepared)
@@ -178,6 +239,10 @@ public sealed partial class MedicalOrderSystem
 
         error = "medical-orders-error-not-alive";
         if (!_mobState.IsAlive(body) || _mobState.IsCritical(body))
+            return false;
+
+        error = "medical-orders-error-limb";
+        if (PatientInjuries(active) != MedicalLimbInjury.None)
             return false;
 
         error = "medical-orders-error-damage";

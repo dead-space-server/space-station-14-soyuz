@@ -2,6 +2,7 @@
 
 using Content.Shared.FixedPoint;
 using Content.Shared.DeadSpace._Soyuz.MedicalOrders;
+using Content.Shared.DeadSpace.Body.Limbs;
 
 namespace Content.Server.DeadSpace._Soyuz.MedicalOrders;
 
@@ -80,6 +81,7 @@ public sealed class MedicalOrderActive
     public EntityUid? Patient;
     public EntityUid? Gown;
     public string PatientName = string.Empty;
+    public LimbZone? InjuredLimb;
     public FixedPoint2 InitialDamage;
     public readonly Dictionary<string, FixedPoint2> Submitted = new();
     public bool Finalizing;

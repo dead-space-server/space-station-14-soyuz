@@ -63,6 +63,7 @@
       Tlec: danger
       Detonite: danger
       Boracite: danger
+      Deuterium: danger
       # DS14-Soyuz end
   - type: Tag
     tags:

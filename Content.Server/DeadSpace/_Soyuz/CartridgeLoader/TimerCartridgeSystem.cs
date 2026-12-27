@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 using Content.Server.CartridgeLoader;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.DeadSpace._Soyuz.CartridgeLoader;
@@ -19,10 +19,10 @@ public sealed partial class TimerCartridgeComponent : Component
     [DataField] public int Revision;
 }
 
-public sealed class TimerCartridgeSystem : EntitySystem
+public sealed partial class TimerCartridgeSystem : EntitySystem
 {
-    [Dependency] private readonly CartridgeLoaderSystem _loader = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private CartridgeLoaderSystem _loader = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
     {

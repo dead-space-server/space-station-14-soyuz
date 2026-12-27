@@ -9,7 +9,8 @@ namespace Content.Shared.DeadSpace._Soyuz.GhostBar;
 public sealed class JoinGhostBarEvent : EntityEventArgs;
 
 [Serializable, NetSerializable]
-public sealed class GhostBarEuiState : EuiStateBase
+[DataDefinition]
+public sealed partial class GhostBarEuiState : EuiStateBase
 {
     [DataField] public string Title { get; set; } = string.Empty;
     [DataField] public string Description { get; set; } = string.Empty;
@@ -21,7 +22,8 @@ public sealed class GhostBarEuiState : EuiStateBase
 }
 
 [Serializable, NetSerializable]
-public sealed class GhostBarCostumeOption
+[DataDefinition]
+public sealed partial class GhostBarCostumeOption
 {
     [DataField] public string Id { get; set; } = string.Empty;
     [DataField] public string Name { get; set; } = string.Empty;
@@ -32,7 +34,8 @@ public sealed class GhostBarCostumeOption
 }
 
 [Serializable, NetSerializable]
-public sealed class GhostBarCostumeToggleMessage : EuiMessageBase
+[DataDefinition]
+public sealed partial class GhostBarCostumeToggleMessage : EuiMessageBase
 {
     [DataField] public string CostumeId { get; set; } = string.Empty;
 }

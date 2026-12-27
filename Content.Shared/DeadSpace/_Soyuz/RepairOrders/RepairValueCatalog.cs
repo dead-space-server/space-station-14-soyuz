@@ -36,6 +36,8 @@ public sealed class RepairValueCatalog
     public bool IsExcluded(string entity) => (_allowPartial || Errors.Count == 0) &&
         (_excluded.Contains(entity) || _autoExcludeUnclassified && !_values.ContainsKey(entity));
 
+    public bool IsExplicitlyExcluded(string entity) => _excluded.Contains(entity);
+
     public bool TryGetCategory(string entity, out string category)
     {
         category = string.Empty;

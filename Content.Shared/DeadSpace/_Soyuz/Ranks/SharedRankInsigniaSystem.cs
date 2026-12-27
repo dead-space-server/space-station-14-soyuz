@@ -9,9 +9,9 @@ namespace Content.Shared.DeadSpace._Soyuz.Ranks;
 /// <summary>
 /// Кнопка свернуть и развернуть лычки
 /// </summary>
-public abstract class SharedRankInsigniaSystem : EntitySystem
+public abstract partial class SharedRankInsigniaSystem : EntitySystem
 {
-    [Dependency] protected readonly SharedContainerSystem Container = default!;
+    [Dependency] protected SharedContainerSystem Container = default!;
 
     public override void Initialize()
     {

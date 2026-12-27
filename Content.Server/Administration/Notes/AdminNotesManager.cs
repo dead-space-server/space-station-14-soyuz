@@ -1,3 +1,4 @@
+using System.Linq; // DS14-Soyuz
 using System.Text;
 using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
@@ -19,18 +20,18 @@ using Robust.Shared.Player;
 
 namespace Content.Server.Administration.Notes;
 
-public sealed class AdminNotesManager : IAdminNotesManager, IPostInjectInit
+public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectInit
 {
-    [Dependency] private readonly IAdminManager _admins = default!;
-    [Dependency] private readonly IServerDbManager _db = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly EuiManager _euis = default!;
-    [Dependency] private readonly IEntitySystemManager _systems = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
+    [Dependency] private IAdminManager _admins = default!;
+    [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private EuiManager _euis = default!;
+    [Dependency] private IEntitySystemManager _systems = default!;
+    [Dependency] private IConfigurationManager _config = default!;
     // DS14-start: readonly dependencies for the pre-v288 engine.
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly ILocalizationManager _loc = default!;
-    [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private ILocalizationManager _loc = default!;
+    [Dependency] private IChatManager _chat = default!;
     // DS14-end
 
     public const string SawmillId = "admin.notes";
@@ -85,8 +86,11 @@ public sealed class AdminNotesManager : IAdminNotesManager, IPostInjectInit
         // There's a foreign key constraint in place here. If there's no player record, it will fail.
         // Not like there's much use in adding notes on accounts that have never connected.
         // You can still ban them just fine, which is why we should allow admins to view their bans with the notes panel
-        if (await _db.GetPlayerRecordByUserId(netUserId) is null)
+        // DS14-Soyuz-start
+        var playerRecord = await _db.GetPlayerRecordByUserId(netUserId);
+        if (playerRecord is null)
             return;
+        // DS14-Soyuz-end
 
         var sb = new StringBuilder($"{createdBy.Name} added a");
 
@@ -122,6 +126,7 @@ public sealed class AdminNotesManager : IAdminNotesManager, IPostInjectInit
         }
 
         _sawmill.Info(sb.ToString());
+        Console.WriteLine($"[ADMIN NOTE] {sb} | Player: {playerRecord.LastSeenUserName}"); // DS14-Soyuz
 
         _systems.TryGetEntitySystem(out GameTicker? ticker);
         int? roundId = ticker == null || ticker.RoundId == 0 ? null : ticker.RoundId;
@@ -229,6 +234,13 @@ public sealed class AdminNotesManager : IAdminNotesManager, IPostInjectInit
         }
 
         _sawmill.Info($"{deletedBy.Name} has deleted {type} {noteId}");
+        // DS14-Soyuz-start
+        var targetId = note.Players.FirstOrDefault();
+        var targetName = _player.TryGetSessionById(targetId, out var targetSession)
+            ? targetSession.Name
+            : targetId.ToString();
+        Console.WriteLine($"[ADMIN NOTE] {deletedBy.Name} deleted {type} {noteId} for {targetName}");
+        // DS14-Soyuz-end
         NoteDeleted?.Invoke(note);
     }
 
@@ -282,6 +294,13 @@ public sealed class AdminNotesManager : IAdminNotesManager, IPostInjectInit
         }
 
         _sawmill.Info(sb.ToString());
+        // DS14-Soyuz-start
+        var targetId = note.Players.FirstOrDefault();
+        var targetName = _player.TryGetSessionById(targetId, out var targetSession)
+            ? targetSession.Name
+            : targetId.ToString();
+        Console.WriteLine($"[ADMIN NOTE] {sb} | Player: {targetName}");
+        // DS14-Soyuz-start
 
         var editedAt = DateTime.UtcNow;
 

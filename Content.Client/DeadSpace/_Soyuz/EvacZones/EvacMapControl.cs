@@ -19,9 +19,9 @@ namespace Content.Client.DeadSpace._Soyuz.EvacZones;
 /// <summary>
 /// Карта космоса планшета: сетки кораблей/станций, зоны, рисование (ЛКМ), ластик, сдвиг (ПКМ), масштаб (колесо).
 /// </summary>
-public sealed class EvacMapControl : Control
+public sealed partial class EvacMapControl : Control
 {
-    [Dependency] private readonly IEntityManager _entMan = default!;
+    [Dependency] private IEntityManager _entMan = default!;
 
     private readonly SharedTransformSystem _xform;
     private readonly SharedShuttleSystem _shuttles;

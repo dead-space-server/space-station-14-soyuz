@@ -21,6 +21,7 @@ using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes; // DS14-Soyuz
 using Robust.Shared.Timing;
 
 namespace Content.Server.Construction
@@ -316,6 +317,16 @@ namespace Content.Server.Construction
             // DS14-Soyuz-end
 
             var newEntityProto = graph.Nodes[edge.Target].Entity.GetId(null, user, new(EntityManager));
+            // DS14-Soyuz-start
+            if (newEntityProto == null || !PrototypeManager.HasIndex<EntityPrototype>(newEntityProto))
+            {
+                Log.Error($"Construction graph '{graph.ID}' has an invalid target prototype '{newEntityProto}' at node '{edge.Target}'.");
+                FailCleanup();
+                _popup.PopupEntity(Loc.GetString("construction-system-cannot-start"), user, user);
+                return null;
+            }
+            // DS14-Soyuz-end
+
             var newEntity = SpawnAttachedTo(newEntityProto, coords, rotation: angle);
 
             if (!TryComp(newEntity, out ConstructionComponent? construction))

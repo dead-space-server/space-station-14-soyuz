@@ -44,6 +44,7 @@ namespace Content.Client.Construction
             base.Initialize();
 
             WarmupRecipesCache();
+            SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnRecipesReloaded); // DS14-Soyuz
 
             UpdatesOutsidePrediction = true;
             SubscribeLocalEvent<LocalPlayerAttachedEvent>(HandlePlayerAttached);
@@ -76,6 +77,19 @@ namespace Content.Client.Construction
             targetProtoId = null;
             return false;
         }
+
+        // DS14-Soyuz-start
+        private void OnRecipesReloaded(PrototypesReloadedEventArgs args)
+        {
+            if (!args.WasModified<ConstructionPrototype>() && !args.WasModified<ConstructionGraphPrototype>())
+                return;
+
+            // Reloaded recipes lose the localized text stored on the prototype itself.
+            _recipesMetadataCache.Clear();
+            _guideCache.Clear();
+            WarmupRecipesCache();
+        }
+        // DS14-Soyuz-end
 
         private void WarmupRecipesCache()
         {

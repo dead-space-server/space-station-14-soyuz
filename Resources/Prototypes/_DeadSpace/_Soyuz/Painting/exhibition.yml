@@ -1,0 +1,165 @@
+- type: entity
+  id: SoyuzPaintingExhibitionBase
+  parent: PaintingBase
+  abstract: true
+  components:
+  - type: ActivatableUI
+    key: enum.ArtistCanvasUiKey.Exhibition
+    requiresComplex: false
+  - type: UserInterface
+    interfaces:
+      enum.ArtistCanvasUiKey.Exhibition:
+        type: ArtistExhibitionBoundUserInterface
+
+# The frame has a 20 × 26 opening. Only the world sprite is scaled.
+- type: entity
+  id: SoyuzPaintingHeardYou
+  parent: SoyuzPaintingExhibitionBase
+  name: painting "No, You’re Cute"
+  description: Artist - Andrey Khisyao. From the "Colors of the Union" exhibition.
+  components:
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Painting/Exhibition/previews.rsi
+    state: heard_you
+  - type: Sprite
+    layers:
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/heard_you.png
+      scale: 0.05277045, 0.05295316
+      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/frame.png
+  - type: Construction
+    graph: SoyuzPaintingHeardYou
+    node: decor
+
+- type: entity
+  id: SoyuzPaintingEncore
+  parent: SoyuzPaintingExhibitionBase
+  name: painting "Unatya at Dawn"
+  description: Artist unknown. From the "Colors of the Union" exhibition.
+  components:
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Painting/Exhibition/previews.rsi
+    state: encore
+  - type: Sprite
+    layers:
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/encore.png
+      scale: 0.05305040, 0.05284553
+      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/frame.png
+  - type: Construction
+    graph: SoyuzPaintingEncore
+    node: decor
+
+- type: entity
+  id: SoyuzPaintingRustle
+  parent: SoyuzPaintingExhibitionBase
+  name: painting "Was That a Treat Bag?"
+  description: Artist - Valeriya Romanova. From the "Colors of the Union" exhibition.
+  components:
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Painting/Exhibition/previews.rsi
+    state: rustle
+  - type: Sprite
+    layers:
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/rustle.png
+      scale: 0.05319149, 0.05273834
+      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/frame.png
+  - type: Construction
+    graph: SoyuzPaintingRustle
+    node: decor
+
+- type: entity
+  id: SoyuzPaintingPortraitInBlue
+  parent: SoyuzPaintingExhibitionBase
+  name: painting "Take the Shot"
+  description: Artist - Valeriya Romanova. From the "Colors of the Union" exhibition.
+  components:
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Painting/Exhibition/previews.rsi
+    state: portrait_in_blue
+  - type: Sprite
+    layers:
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/portrait_in_blue.png
+      scale: 0.05319149, 0.05306122
+      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/frame.png
+  - type: Construction
+    graph: SoyuzPaintingPortraitInBlue
+    node: decor
+
+- type: entity
+  id: SoyuzPaintingFirstSnow
+  parent: SoyuzPaintingExhibitionBase
+  name: painting "First Snow"
+  description: Artist - E. Kovalik. From the "Colors of the Union" exhibition.
+  components:
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Painting/Exhibition/previews.rsi
+    state: first_snow
+  - type: Sprite
+    layers:
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/first_snow.png
+      scale: 0.05263158, 0.05252525
+      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/frame.png
+  - type: Construction
+    graph: SoyuzPaintingFirstSnow
+    node: decor
+
+- type: entity
+  id: SoyuzPaintingBetweenStars
+  parent: SoyuzPaintingExhibitionBase
+  name: painting "Space"
+  description: Artist - Avrora Drimur. From the "Colors of the Union" exhibition.
+  components:
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Painting/Exhibition/previews.rsi
+    state: between_stars
+  - type: Sprite
+    layers:
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/between_stars.png
+      scale: 0.05305040, 0.05295316
+      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/frame.png
+  - type: Construction
+    graph: SoyuzPaintingBetweenStars
+    node: decor
+
+- type: entity
+  id: SoyuzPaintingBeyondSunset
+  parent: SoyuzPaintingExhibitionBase
+  name: painting "Inquisition"
+  description: Artist unknown. From the "Colors of the Union" exhibition.
+  components:
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Painting/Exhibition/previews.rsi
+    state: beyond_sunset
+  - type: Sprite
+    layers:
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/beyond_sunset.png
+      scale: 0.05319149, 0.05295316
+      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/frame.png
+  - type: Construction
+    graph: SoyuzPaintingBeyondSunset
+    node: decor
+
+- type: entity
+  id: SoyuzPaintingHermes
+  parent: SoyuzPaintingExhibitionBase
+  name: painting "Hermes"
+  description: Artist - Sakius-Nitzara. From the "Colors of the Union" exhibition.
+  components:
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Painting/Exhibition/previews.rsi
+    state: hermes
+  - type: Sprite
+    layers:
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/hermes.png
+      scale: 0.05305040, 0.05295316
+      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
+    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/frame.png
+  - type: Construction
+    graph: SoyuzPaintingHermes
+    node: decor

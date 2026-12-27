@@ -378,7 +378,7 @@ public static class ArtistDrawing
 }
 
 [Serializable, NetSerializable]
-public enum ArtistCanvasUiKey : byte { Drawing }
+public enum ArtistCanvasUiKey : byte { Drawing, Exhibition }
 
 [Serializable, NetSerializable]
 public enum ArtistCanvasVisualLayers : byte { Drawing }

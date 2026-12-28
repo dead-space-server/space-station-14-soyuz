@@ -1,5 +1,3 @@
-ent-SoyuzPaintingHeardYou = картина "Сам ты милашка"
-    .desc = Автор - Андрей Хисяо. С выставки "Краски Союза".
 ent-SoyuzPaintingEncore = картина "Унатя на рассвете"
     .desc = Автор неизвестен. С выставки "Краски Союза".
 ent-SoyuzPaintingRustle = картина "Ты пакетиком шуршал?"

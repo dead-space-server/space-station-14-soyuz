@@ -1,5 +1,3 @@
-ent-SoyuzPaintingHeardYou = painting "No, You’re Cute"
-    .desc = Artist - Andrey Khisyao. From the "Colors of the Union" exhibition.
 ent-SoyuzPaintingEncore = painting "Unatya at Dawn"
     .desc = Artist unknown. From the "Colors of the Union" exhibition.
 ent-SoyuzPaintingRustle = painting "Was That a Treat Bag?"

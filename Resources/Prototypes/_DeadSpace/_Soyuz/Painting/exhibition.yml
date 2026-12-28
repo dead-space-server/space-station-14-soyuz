@@ -15,25 +15,6 @@
 
 # The frame has a 20 × 26 opening. Only the world sprite is scaled.
 - type: entity
-  id: SoyuzPaintingHeardYou
-  parent: SoyuzPaintingExhibitionBase
-  name: painting "No, You’re Cute"
-  description: Artist - Andrey Khisyao. From the "Colors of the Union" exhibition.
-  components:
-  - type: Icon
-    sprite: _DeadSpace/_Soyuz/Painting/Exhibition/previews.rsi
-    state: heard_you
-  - type: Sprite
-    layers:
-    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/heard_you.png
-      scale: 0.05277045, 0.05295316
-      map: ["enum.ArtistCanvasVisualLayers.Drawing"]
-    - texture: _DeadSpace/_Soyuz/Painting/Exhibition/frame.png
-  - type: Construction
-    graph: SoyuzPaintingHeardYou
-    node: decor
-
-- type: entity
   id: SoyuzPaintingEncore
   parent: SoyuzPaintingExhibitionBase
   name: painting "Unatya at Dawn"

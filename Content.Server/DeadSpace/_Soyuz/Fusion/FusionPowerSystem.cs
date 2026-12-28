@@ -59,6 +59,7 @@ public sealed partial class FusionPowerSystem : EntitySystem
     {
         if (!args.IsInDetailsRange)
             return;
+        args.PushText(Loc.GetString("fusion-examine-ports"));
         args.PushText(Loc.GetString("fusion-examine-chamber",
             ("coil", PartName(ent.Owner, CoilSlot, "fusion-coil-standard")),
             ("lining", PartName(ent.Owner, LiningSlot, "fusion-lining-bare"))));
@@ -103,11 +104,14 @@ public sealed partial class FusionPowerSystem : EntitySystem
             ReadChamberParts(uid, c);
             Array.Clear(c.Slots);
             var online = xform.Anchored && !_wires.IsPanelOpen(uid);
-            load.DrawRate = online ? Positive(c.Demand * Mega) : 0;
             if (!online || xform.GridUid is not { } gridUid ||
                 !TryComp(gridUid, out MapGridComponent? grid))
+            {
+                load.DrawRate = 0;
                 continue;
+            }
 
+            var localSupply = 0f;
             var center = _map.TileIndicesFor(gridUid, grid, xform.Coordinates);
             for (var i = 0; i < c.Slots.Length; i++)
             {
@@ -130,10 +134,14 @@ public sealed partial class FusionPowerSystem : EntitySystem
                         // Only the last step's prepaid electrical energy may enter the grid.
                         supplier.MaxSupply = Positive(module.Pending / frameTime * Mega);
                         supplier.SupplyRampTolerance = supplier.MaxSupply;
+                        if (supplier.Enabled && load.Net != null && supplier.Net == load.Net)
+                            localSupply += supplier.MaxSupply / Mega;
                     }
                     break;
                 }
             }
+            Regulate(c, localSupply, frameTime);
+            load.DrawRate = Positive(c.Demand * Mega);
         }
     }
 }

@@ -133,6 +133,8 @@
     noRot: false
     layers:
     - state: base
+    - sprite: _DeadSpace/_Soyuz/Structures/Fusion/ports.rsi
+      state: ports
     - state: active
       visible: false
       shader: unshaded
@@ -162,24 +164,29 @@
     examinable: true
     nodes:
       power:
-        !type:CableDeviceNode
+        !type:FusionCableNode
+        portOffset: "-3, -2"
         nodeGroupID: HVPower
       deuterium:
-        !type:PipeNode
+        !type:FusionPipeNode
+        portOffset: "-3, 2"
         nodeGroupID: Pipe
         pipeDirection: West
         volume: 200
       tritium:
-        !type:PipeNode
+        !type:FusionPipeNode
+        portOffset: "3, 2"
         nodeGroupID: Pipe
         pipeDirection: East
         volume: 200
       helium:
-        !type:PipeNode
+        !type:FusionPipeNode
+        portOffset: "3, -2"
         nodeGroupID: Pipe
         pipeDirection: South
         volume: 200
   - type: PowerConsumer
+    priorityLoad: true
     drawRate: 0
   - type: RadiationSource
     enabled: false
@@ -391,6 +398,7 @@
         pipeDirection: East
         volume: 200
   - type: PowerConsumer
+    priorityLoad: true
     drawRate: 0
   - type: ActivatableUI
     key: enum.FusionUiKey.Control
@@ -472,6 +480,7 @@
         !type:CableDeviceNode
         nodeGroupID: HVPower
   - type: PowerConsumer
+    priorityLoad: true
     drawRate: 5000
   - type: ActivatableUI
     key: enum.FusionUiKey.Control

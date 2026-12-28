@@ -196,7 +196,7 @@ public sealed partial class FusionSystem : EntitySystem
         var product = Pipe(uid, "deuterium");
         s.Steam = input.GetMoles(Gas.WaterVapor);
         s.Production = 0;
-        s.Powered = s.Enabled && Transform(uid).Anchored && power.Net != null && power.ReceivedPower >= s.Demand;
+        s.Powered = s.Enabled && Transform(uid).Anchored && power.Net != null && power.ReceivedPower >= s.Demand * 0.9999f;
         if (!s.Powered || input == product || !CanOutput(product) || s.Extraction is <= 0 or > 1)
             return;
 
@@ -225,15 +225,15 @@ public sealed partial class FusionSystem : EntitySystem
         Put(exhaust, Gas.Tritium, vent.Tritium, Atmospherics.T20C);
 
         Advance(c, anchored && power.Net != null ? power.ReceivedPower / Mega : 0, dt);
-        var missed = c.Neutrons;
+        var captured = 0f;
         foreach (var id in c.Slots)
         {
             if (id is not {} module || !TryComp(module, out NeutronConverterComponent? m) || m.Chamber != uid)
                 continue;
             Capture(c, m, dt);
-            missed -= m.Absorbed;
+            captured += m.Absorbed;
         }
-        missed = Positive(missed);
+        var missed = Positive(c.Neutrons - captured);
         c.Radiation = missed * c.EscapeFraction;
         c.Heat += missed - c.Radiation;
         c.Hull += (missed - c.Radiation) * dt / c.HullCapacity;

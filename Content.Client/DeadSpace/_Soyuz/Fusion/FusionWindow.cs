@@ -235,7 +235,7 @@ internal abstract class FusionWindow : FancyWindow
         {
             _actual.Text = actual;
             _unit.Text = T(unit);
-            _input.Editable = state.Connected && !state.Scram;
+            _input.Editable = state.Connected && !state.Scram && state.Auto == FusionAutoStage.Off;
             if (!_input.Editable || state.Target != _target)
                 _editing = false;
             _target = state.Target;

@@ -24,6 +24,7 @@ internal sealed partial class ReactorWindow : FusionWindow
     private readonly Label _fuelStock = Caption("", Cold);
     private readonly Label _required = Caption("", Text);
     private readonly Label _coupling = Caption("", Warm);
+    private readonly Button _auto = new() { Text = T("auto") };
     private readonly Button _purge = new() { Text = T("purge") };
     private readonly Trace _trace = new();
     private readonly Label _tempTop = Caption("", Warm, StyleClass.LabelSubText);
@@ -137,7 +138,8 @@ internal sealed partial class ReactorWindow : FusionWindow
         var controls = Column(3);
         controls.Align = BoxContainer.AlignMode.Center;
         var header = Row();
-        header.AddChild(Caption(T("feed-mode"), Muted));
+        _auto.OnPressed += _ => Send(FusionCommand.Auto, Data.Auto == FusionAutoStage.Off ? 1 : 0);
+        header.AddChild(_auto);
         header.AddChild(new Control { HorizontalExpand = true });
         header.AddChild(_burn);
         header.AddChild(new Control { HorizontalExpand = true });
@@ -208,7 +210,10 @@ internal sealed partial class ReactorWindow : FusionWindow
         _tempMid.Text = $"{s.PlasmaScale / 2:0.#}";
         _powerTop.Text = $"{s.PowerScale:0}";
         _powerMid.Text = $"{s.PowerScale / 2:0.#}";
-        _stop.Disabled = !s.Connected || s.Scram || (s.Field == 0 && s.Heater == 0 && s.Feed == 0 && s.TritiumFeed == 0 && s.Plasma == 0);
+        _auto.Disabled = !s.Connected || s.Scram;
+        _auto.Text = s.Auto == FusionAutoStage.Off ? T("auto") : T("auto-" + s.Auto.ToString().ToLowerInvariant());
+        _auto.Modulate = s.Auto == FusionAutoStage.Off ? Color.White : Cold;
+        _stop.Disabled = !s.Connected || s.Scram || (s.Auto == FusionAutoStage.Off && s.Field == 0 && s.Heater == 0 && s.Feed == 0 && s.TritiumFeed == 0 && s.Plasma == 0);
         _burn.Text = $"{T("burn")}  {Rate(s.Burn)}";
         var fuel = s.Deuterium + s.Tritium;
         var stock = Moles(fuel);
@@ -216,7 +221,8 @@ internal sealed partial class ReactorWindow : FusionWindow
         _required.FontColorOverride = fuel > 0 && s.ActualField < s.RequiredField ? Warm : Text;
         _required.Text = $"{T("required")}  {s.RequiredField:F2} {T("tesla")}";
         _coupling.Text = $"{T("coupling")}  {s.Coupling:P0}";
-        _purge.Disabled = !s.Connected || s.Scram || s.Plasma > 0 || s.Heater > 0 || fuel + s.Helium <= 0;
+        _purge.Disabled = !s.Connected || s.Scram ||
+            s.Auto is not (FusionAutoStage.Off or FusionAutoStage.PurgeRequired) || s.Plasma > 0 || s.Heater > 0 || fuel + s.Helium <= 0;
         _settings[FusionCommand.Feed].Sync(s.Feed, s, "rate", Rate(s.IntakeD));
         _settings[FusionCommand.TritiumFeed].Sync(s.TritiumFeed, s, "rate", Rate(s.IntakeT));
         _settings[FusionCommand.Exhaust].Sync(s.Exhaust, s, "rate", Rate(s.Vent + s.FuelLoss));

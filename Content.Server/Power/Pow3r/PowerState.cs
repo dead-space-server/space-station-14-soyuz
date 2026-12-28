@@ -628,6 +628,20 @@ namespace Content.Server.Power.Pow3r
             private bool _paused;
             private float _desiredPower;
             private float _receivingPower;
+            // DS14-Soyuz-start
+            private bool _priority;
+            public bool Priority
+            {
+                get => _priority;
+                set
+                {
+                    if (_priority == value)
+                        return;
+                    _priority = value;
+                    Owner?.MarkLoadDirty(Id);
+                }
+            }
+            // DS14-Soyuz-end
             // DS14-end
 
             // == Static parameters ==
@@ -1019,6 +1033,8 @@ namespace Content.Server.Power.Pow3r
             [ViewVariables] [JsonIgnore] public bool BatterySupplyDirty = true;
             [ViewVariables] [JsonIgnore] public bool SupplyDirty = true;
             [ViewVariables] [JsonIgnore] public float CachedLoadDemand;
+            [JsonIgnore] public float PriorityDemand; // DS14-Soyuz
+            [JsonIgnore] public float LastPriorityRatio = float.NaN; // DS14-Soyuz
             [ViewVariables] [JsonIgnore] public float LastLoadSupplyRatio = float.NaN;
             // DS14-end
         }

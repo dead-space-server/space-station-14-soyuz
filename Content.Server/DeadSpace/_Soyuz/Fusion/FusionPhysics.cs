@@ -23,8 +23,57 @@ public static class FusionPhysics
 
     public static void Shutdown(FusionChamberComponent c)
     {
+        c.Auto = FusionAutoStage.Off;
         c.Scram = true;
         c.Feed = c.TritiumFeed = c.Heater = 0;
+    }
+
+    // Set controls before the power solve. Only prepaid output on the chamber's own
+    // HV network can supplement the external starting budget.
+    public static void Regulate(FusionChamberComponent c, float localSupply, float dt)
+    {
+        if (c.Auto == FusionAutoStage.Off || c.Scram || dt <= 0)
+            return;
+
+        const float external = 4.65f;
+        var charge = c.HeatingDensity * c.FuelCapacity;
+        var temperature = c.Plasma / c.Optimum;
+        c.Exhaust = c.NominalBurn + 0.1f;
+        if (temperature < 0.05f && MathF.Max(c.Deuterium, c.Tritium) > charge * 1.1f)
+        {
+            // Do not dump the operator's excess fuel automatically.
+            c.Auto = FusionAutoStage.PurgeRequired;
+            c.Heater = c.Field = c.Feed = c.TritiumFeed = 0;
+            return;
+        }
+
+        if (MathF.Min(c.Deuterium, c.Tritium) < charge - 0.001f && temperature < 0.05f)
+        {
+            c.Auto = FusionAutoStage.Filling;
+            c.Field = c.Heater = 0;
+            c.Feed = Math.Clamp((charge - c.Deuterium) / dt, 0, c.NominalBurn);
+            c.TritiumFeed = Math.Clamp((charge - c.Tritium) / dt, 0, c.NominalBurn);
+            return;
+        }
+
+        // Track the RF resonance. Field and auxiliaries take precedence over heating.
+        c.Field = c.RequiredField + 0.05f * FusionChamberComponent.ReferenceField;
+        var budget = Positive(external + localSupply - c.BaseDemand);
+        c.Heater = MathF.Min(budget, Math.Clamp((0.98f - temperature) * 200, 0, 18));
+
+        // Replace burnt pairs first. Build the working charge only when hot enough
+        // to absorb fresh fuel. Stop filling a side if its counterpart runs dry.
+        var ramp = Math.Clamp((temperature - 0.82f) * 0.6f, 0, 0.06f);
+        var running = c.Density >= 0.90f && temperature >= 0.9f;
+        c.Auto = running ? FusionAutoStage.Running :
+            ramp > 0 ? FusionAutoStage.Ramp : FusionAutoStage.Heating;
+        var rate = running ? c.NominalBurn : MathF.Min(c.NominalBurn, c.Burn + ramp);
+        var limit = MathF.Min(c.FuelCapacity * 1.1f, MathF.Min(c.Deuterium, c.Tritium) + 0.1f);
+        c.Feed = Valve(c.Deuterium);
+        c.TritiumFeed = Valve(c.Tritium);
+
+        float Valve(float amount) => Math.Clamp(rate + MathF.Max(0, charge - amount), 0,
+            MathF.Min(c.NominalBurn, Positive((limit - amount) / dt)));
     }
 
     // Each valve draws its own gas. Credit only the amount actually removed from the pipe.
@@ -221,6 +270,7 @@ public static class FusionPhysics
         m.Integrity = Math.Clamp(Positive(m.Integrity), 0, 1);
         m.Pending = Positive(m.Pending);
         var used = MathF.Min(m.Pending, Positive(supplied * dt));
+        m.Available = m.Pending / dt;
         m.Delivered = used / dt;
         m.DirectHeat += m.Pending - used;
         m.Temperature += (m.Pending - used) / m.Capacity;

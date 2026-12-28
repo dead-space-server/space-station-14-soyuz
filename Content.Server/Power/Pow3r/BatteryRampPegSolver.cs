@@ -117,6 +117,7 @@ namespace Content.Server.Power.Pow3r
             if (loadDemandDirty) // DS14
             {
                 demand = 0f;
+                network.PriorityDemand = 0f; // DS14-Soyuz
                 foreach (var loadId in network.Loads)
                 {
                     var load = state.Loads[loadId];
@@ -126,6 +127,8 @@ namespace Content.Server.Power.Pow3r
 
                     DebugTools.Assert(load.DesiredPower >= 0);
                     demand += load.DesiredPower;
+                    if (load.Priority) // DS14-Soyuz
+                        network.PriorityDemand += load.DesiredPower;
                 }
 
                 // DS14-start
@@ -233,9 +236,20 @@ namespace Content.Server.Power.Pow3r
             var met = Math.Min(demand, network.LastCombinedSupply);
             // DS14-start
             var supplyRatio = demand == 0f ? 0f : met / demand;
-            var distributeLoads = loadDemandDirty || network.LastLoadSupplyRatio != supplyRatio;
-            if (distributeLoads)
-                DistributeLoadPower(network, state, supplyRatio);
+            // DS14-Soyuz-start: meet critical loads first, including during battery charging.
+            // Keep the original total demand for supplier dispatch and monitoring.
+            var priorityRatio = 1f;
+            if (network.PriorityDemand > 0 && met < demand)
+            {
+                priorityRatio = Math.Min(1f, met / network.PriorityDemand);
+                supplyRatio = met <= network.PriorityDemand
+                    ? 0f
+                    : (met - network.PriorityDemand) / (demand - network.PriorityDemand);
+            }
+            if (loadDemandDirty || network.LastLoadSupplyRatio != supplyRatio || network.LastPriorityRatio != priorityRatio)
+                DistributeLoadPower(network, state, supplyRatio, priorityRatio);
+            network.LastPriorityRatio = priorityRatio;
+            // DS14-Soyuz-end
             network.LastLoadSupplyRatio = supplyRatio;
             // DS14-end
 
@@ -337,16 +351,17 @@ namespace Content.Server.Power.Pow3r
         }
 
         // DS14-start
-        private static void DistributeLoadPower(Network network, PowerState state, float supplyRatio)
+        private static void DistributeLoadPower(Network network, PowerState state, float supplyRatio, float priorityRatio)
         {
             foreach (var loadId in network.Loads)
             {
                 var load = state.Loads[loadId];
+                var ratio = load.Priority ? priorityRatio : supplyRatio; // DS14-Soyuz
                 var receiving = !load.Enabled || load.DesiredPower == 0 || load.Paused
                     ? 0f
-                    : supplyRatio >= 1f
+                    : ratio >= 1f
                         ? load.DesiredPower
-                        : load.DesiredPower * supplyRatio;
+                        : load.DesiredPower * ratio;
 
                 load.SetReceivingPower(receiving);
             }

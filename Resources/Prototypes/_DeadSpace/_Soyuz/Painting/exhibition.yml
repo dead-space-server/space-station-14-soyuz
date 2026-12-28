@@ -3,6 +3,8 @@
   parent: PaintingBase
   abstract: true
   components:
+  - type: StaticPrice
+    price: 30
   - type: ActivatableUI
     key: enum.ArtistCanvasUiKey.Exhibition
     requiresComplex: false

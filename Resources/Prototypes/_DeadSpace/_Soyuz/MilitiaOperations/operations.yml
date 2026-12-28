@@ -108,7 +108,7 @@
     rootTask:
       task: MilitiaCombatCompound
     blackboard:
-      MeleeMissChance: !type:Single 0.08
+      MeleeMissChance: !type:Single 0.15
       VisionRadius: !type:Single 12
       AggroVisionRadius: !type:Single 12
       NavInteract: !type:Bool true
@@ -336,4 +336,4 @@
     treatmentThreshold: 15
     treatmentRange: 14
     treatmentCooldown: 2s
-    treatmentSafetyDelay: 3s
+    treatmentSafetyDelay: 2s

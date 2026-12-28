@@ -46,11 +46,11 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: HitscanBasicRaycast
-    maxDistance: 18
+    maxDistance: 8
   - type: HitscanBasicDamage
     damage:
       types:
-        Heat: 11
+        Heat: 8
 
 - type: entity
   id: WeaponAdvancedLaserMilitiaOperation
@@ -96,6 +96,17 @@
   abstract: true
   secondaryWeapon: WeaponAdvancedLaserMilitiaOperation
   secondaryAmmo: MilitiaOperationLaserRay
+  burstWeapons:
+  - WeaponSubMachineGunC20r
+  - WeaponVeresk
+  - WeaponRifleAEK
+  - WeaponRifleAk
+  - WeaponRifleASH12
+  - WeaponRifleAsValSoyuz
+  - WeaponRiflehkg3a1
+  - WeaponRifleM90GrenadeLauncher
+  - WeaponRifleSG336
+  - WeaponRifleXC67
   equipment:
     ears:
     - ClothingHeadsetAltSyndicate

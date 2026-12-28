@@ -2,6 +2,7 @@
 
 using System.Linq;
 using System.Numerics;
+using Content.Server.NPC;
 using Content.Server.NPC.Components;
 using Content.Server.Destructible;
 using Content.Server.NPC.HTN;
@@ -36,8 +37,54 @@ using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics;
 using Robust.Shared.Physics.Systems;
+using Robust.Shared.Random;
 
 namespace Content.Server.DeadSpace._Soyuz.MilitiaOperations;
+
+internal struct MilitiaFireBurst
+{
+    private int _remaining;
+    private TimeSpan _expires;
+    private TimeSpan _pauseUntil;
+
+    public bool CanFire(float distance, TimeSpan now)
+    {
+        if (distance <= 5f)
+            this = default;
+
+        return now >= _pauseUntil;
+    }
+
+    // Only successful shots count. A short loss of sight must not restart the burst.
+    public bool RecordShots(float distance, int shots, TimeSpan now, IRobustRandom random)
+    {
+        if (distance <= 5f)
+            return false;
+
+        if (_remaining == 0 || now >= _expires)
+        {
+            _remaining = distance switch
+            {
+                <= 8f => random.Next(6, 11),
+                < 20f => random.Next(4, 8),
+                _ => random.Next(2, 6),
+            };
+        }
+
+        _expires = now + MilitiaOperationSystem.RecentContactDuration;
+        _remaining = Math.Max(0, _remaining - shots);
+        if (_remaining > 0)
+            return false;
+
+        _pauseUntil = now + TimeSpan.FromSeconds(distance switch
+        {
+            <= 8f => random.NextFloat(0.2f, 0.4f),
+            < 20f => random.NextFloat(0.3f, 0.5f),
+            _ => random.NextFloat(0.3f, 0.6f),
+        });
+        return true;
+    }
+}
 
 public sealed partial class MilitiaOperationSystem
 {
@@ -70,9 +117,9 @@ public sealed partial class MilitiaOperationSystem
     private const CollisionGroup SquadSight = CollisionGroup.Impassable | CollisionGroup.InteractImpassable;
     private static readonly TimeSpan RecentTargetCheckInterval = TimeSpan.FromSeconds(0.1);
     internal static readonly TimeSpan RecentContactDuration = TimeSpan.FromSeconds(1.5);
-    private const float SquadFireReactionDelay = 0.25f;
-    internal const float MaximumRememberedAim = SquadFireReactionDelay - 0.10f;
-    private const float SquadAimSpreadDegrees = 2.5f;
+    private const float SquadFireReactionDelay = 0.4f;
+    internal const float MaximumRememberedAim = SquadFireReactionDelay - 0.2f;
+    private const float SquadAimSpreadDegrees = 5f;
 
     private bool SquadMember(EntityUid uid)
         => AvailableActor(uid, out _) && HasComp<ActiveNPCComponent>(uid) && !MetaData(uid).EntityPaused &&
@@ -1583,7 +1630,14 @@ public sealed partial class MilitiaOperationSystem
             distance <= weapon.Range && SquadLineClear(uid, target, weapon.Range))
         {
             _squadHostileQueries.Clear();
-            _squadMelee.AttemptLightAttack(uid, actor.Backup, weapon, target);
+            if (TryComp<HTNComponent>(uid, out var htn) &&
+                _random.Prob(htn.Blackboard.GetValueOrDefault<float>(NPCBlackboard.MeleeMissChance, EntityManager)))
+            {
+                _squadMelee.AttemptLightAttackMiss(uid, actor.Backup, weapon,
+                    Transform(target).Coordinates.Offset(_random.NextVector2(0.5f)));
+            }
+            else
+                _squadMelee.AttemptLightAttack(uid, actor.Backup, weapon, target);
             actor.AlertUntil = _timing.CurTime + TimeSpan.FromSeconds(12);
         }
     }
@@ -2226,7 +2280,10 @@ public sealed partial class MilitiaOperationSystem
 
         var shotOrigin = _transform.GetMapCoordinates(actor.Owner);
         var predictedTarget = _transform.ToMapCoordinates(aim);
-        var aimOffset = Angle.FromDegrees(_random.NextFloat(-SquadAimSpreadDegrees, SquadAimSpreadDegrees));
+        var aimSpread = actor.Comp.SuppressedUntil > _timing.CurTime
+            ? actor.Comp.SuppressedSpread
+            : SquadAimSpreadDegrees;
+        var aimOffset = Angle.FromDegrees(_random.NextFloat(-aimSpread, aimSpread));
         var shotTarget = new MapCoordinates(shotOrigin.Position + aimOffset.RotateVec(predictedTarget.Position - shotOrigin.Position),
             predictedTarget.MapId);
         var ammo = new GetAmmoCountEvent();

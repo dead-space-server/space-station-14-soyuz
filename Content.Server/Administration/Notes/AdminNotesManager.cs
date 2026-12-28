@@ -1,3 +1,4 @@
+using System.Linq; // DS14-Soyuz
 using System.Text;
 using System.Threading.Tasks;
 using Content.Server.Administration.Managers;
@@ -85,8 +86,11 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
         // There's a foreign key constraint in place here. If there's no player record, it will fail.
         // Not like there's much use in adding notes on accounts that have never connected.
         // You can still ban them just fine, which is why we should allow admins to view their bans with the notes panel
-        if (await _db.GetPlayerRecordByUserId(netUserId) is null)
+        // DS14-Soyuz-start
+        var playerRecord = await _db.GetPlayerRecordByUserId(netUserId);
+        if (playerRecord is null)
             return;
+        // DS14-Soyuz-end
 
         var sb = new StringBuilder($"{createdBy.Name} added a");
 
@@ -122,6 +126,7 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
         }
 
         _sawmill.Info(sb.ToString());
+        Console.WriteLine($"[ADMIN NOTE] {sb} | Player: {playerRecord.LastSeenUserName}"); // DS14-Soyuz
 
         _systems.TryGetEntitySystem(out GameTicker? ticker);
         int? roundId = ticker == null || ticker.RoundId == 0 ? null : ticker.RoundId;
@@ -229,6 +234,13 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
         }
 
         _sawmill.Info($"{deletedBy.Name} has deleted {type} {noteId}");
+        // DS14-Soyuz-start
+        var targetId = note.Players.FirstOrDefault();
+        var targetName = _player.TryGetSessionById(targetId, out var targetSession)
+            ? targetSession.Name
+            : targetId.ToString();
+        Console.WriteLine($"[ADMIN NOTE] {deletedBy.Name} deleted {type} {noteId} for {targetName}");
+        // DS14-Soyuz-end
         NoteDeleted?.Invoke(note);
     }
 
@@ -282,6 +294,13 @@ public sealed partial class AdminNotesManager : IAdminNotesManager, IPostInjectI
         }
 
         _sawmill.Info(sb.ToString());
+        // DS14-Soyuz-start
+        var targetId = note.Players.FirstOrDefault();
+        var targetName = _player.TryGetSessionById(targetId, out var targetSession)
+            ? targetSession.Name
+            : targetId.ToString();
+        Console.WriteLine($"[ADMIN NOTE] {sb} | Player: {targetName}");
+        // DS14-Soyuz-start
 
         var editedAt = DateTime.UtcNow;
 

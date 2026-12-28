@@ -99,6 +99,7 @@ jobs:
     # DS14-Soyuz-start
     - name: Publish changelog (Soyuz Discord)
       continue-on-error: true
+      timeout-minutes: 10
       run: python3 -u Tools/actions_changelogs_since_last_run.py
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -107,6 +108,7 @@ jobs:
 
     - name: Publish changelog (DeadSpace Discord)
       continue-on-error: true
+      timeout-minutes: 10
       run: python3 -u Tools/actions_changelogs_since_last_run.py
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -160,6 +162,8 @@ jobs:
 
     - name: Send Discord Webhook Notification (Soyuz Discord)
       if: success()
+      continue-on-error: true
+      timeout-minutes: 10
       env:
         DISCORD_WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK }}
         PUBLISH_TYPE: ${{ steps.publish_messages.outputs.soyuz_message }}
@@ -181,6 +185,8 @@ jobs:
 
     - name: Send Discord Webhook Notification (DeadSpace Discord)
       if: success()
+      continue-on-error: true
+      timeout-minutes: 10
       env:
         DISCORD_WEBHOOK_URL: ${{ secrets.CHANGELOG_DISCORD_WEBHOOK_DEADSPACE }}
         PUBLISH_TYPE: ${{ steps.publish_messages.outputs.deadspace_message }}

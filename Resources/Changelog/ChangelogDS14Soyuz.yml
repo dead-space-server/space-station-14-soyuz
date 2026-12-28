@@ -2634,3 +2634,102 @@ Entries:
     message: Аспид.
   - type: Fix
     message: Стандарты на Oasis, ishimura (Так-же добавлен ТоксВенд), Omega
+- id: 243
+  author: Ezio50
+  time: '2026-12-20T18:42:25.919818+00:00'
+  pr: 599
+  changes:
+  - type: Tweak
+    message: Расширен чертёжник, больше объектов.
+  - type: Fix
+    message: В краскопульт вернулись декали.
+- id: 244
+  author: Ezio50
+  time: '2026-12-21T04:41:16.672699+00:00'
+  pr: 597
+  changes:
+  - type: Fix
+    message: Отображение процента гниения и температуры в криокапсуле.
+- id: 245
+  author: tigigik667
+  time: '2026-12-21T17:13:01.890148+00:00'
+  pr: 601
+  changes:
+  - type: Fix
+    message: Баги на аспиде
+- id: 246
+  author: Genes1us
+  time: '2026-12-21T21:09:41.455677+00:00'
+  pr: 604
+  changes:
+  - type: Add
+    message: 'Новый напиток: Егермейстер. Чуть слабее антивируса, но вещь убойная'
+- id: 247
+  author: Ezio50
+  time: '2026-12-22T07:21:28.978805+00:00'
+  pr: 602
+  changes:
+  - type: Fix
+    message: Микроволновка более не дублирует предметы
+- id: 248
+  author: Ezio50
+  time: '2026-12-22T20:06:20.047844+00:00'
+  pr: 596
+  changes:
+  - type: Tweak
+    message: Боты ослаблены
+- id: 249
+  author: Genes1us
+  time: '2026-12-23T14:22:56.659328+00:00'
+  pr: 609
+  changes:
+  - type: Add
+    message: Ремапп новой карты силли под новогодний стиль. Ремапом занималась кайнзе
+  - type: Fix
+    message: Система голосования за хирургию в раунде
+  - type: Fix
+    message: Некоторые косяки на риче и силли
+  - type: Fix
+    message: Силли вернулся в голосовалку за карты
+- id: 250
+  author: PERed5
+  time: '2026-12-23T21:48:14.494672+00:00'
+  pr: 611
+  changes:
+  - type: Add
+    message: '[Experimental] Новый чейнджлог'
+- id: 251
+  author: PERed5
+  time: '2026-12-23T21:58:02.266232+00:00'
+  pr: 612
+  changes:
+  - type: Add
+    message: Чейнджлог поновее
+  - type: Remove
+    message: Новый чейнджлог
+- id: 252
+  author: Genes1us
+  time: '2026-12-24T17:47:00.854899+00:00'
+  pr: 614
+  changes:
+  - type: Tweak
+    message: Движок игры обновлён до версии 297.0.5
+- id: 253
+  author: PERed5
+  time: '2026-12-24T19:39:15.416790+00:00'
+  pr: 615
+  changes:
+  - type: Add
+    message: Добавил необязательным шагам (Отправка сообщений в дискорд о паблише)
+      таймауты в 10 минут и убрал прерывание процесса паблиша, если эти шаги зафейлили
+  - type: Remove
+    message: Ещё дохуя ивентовой музыки, которая вернулась после апстрима
+  - type: Tweak
+    message: Чёртовы игроки решили Эмбед чейнджлог
+- id: 254
+  author: Genes1us
+  time: '2026-12-26T08:01:19.032423+00:00'
+  pr: 616
+  changes:
+  - type: Tweak
+    message: Игровой движок обновлён до версии 297.0.6

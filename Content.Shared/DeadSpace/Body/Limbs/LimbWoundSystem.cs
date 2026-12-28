@@ -75,7 +75,6 @@ using Content.Shared.Weapons.Ranged.Events;
 using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Wieldable.Components;
 using Content.Shared.Blocking.Components;
-using Content.Shared.DeadSpace._Soyuz.MilitiaOperations; // DS14-Soyuz
 using Robust.Shared.Configuration;
 using Robust.Shared.Containers;
 using Robust.Shared.Input.Binding;
@@ -1278,11 +1277,6 @@ public sealed partial class LimbWoundSystem : EntitySystem
             limbs.LedgerZone = null;
             args = args with { Damage = new DamageSpecifier() };
         }
-
-        // DS14-Soyuz-start
-        var militiaEv = new MilitiaOperationProjectileHitEvent(ent.Owner, args.Shooter, ent.Comp.Weapon, args.Damage);
-        RaiseLocalEvent(args.Target, ref militiaEv);
-        // DS14-Soyuz-end
     }
 
     private void OnDeadLimbHit(EntityUid uid, LimbBodyComponent limbs, DamageModifyEvent args)
@@ -1454,6 +1448,7 @@ public sealed partial class LimbWoundSystem : EntitySystem
             if (ent.Comp.Died == null)
             {
                 ent.Comp.Died = _timing.CurTime;
+                ent.Comp.CryoSinceDeath = false; // DS14-Soyuz
                 ent.Comp.Decay = 0f;
             }
             if (!_net.IsClient)

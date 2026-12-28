@@ -9,6 +9,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
+using SoyuzCCCCVars = Content.Shared.DeadSpace._Soyuz.CCCCVars.CCCCVars; // DS14-Soyuz
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -57,7 +58,7 @@ public sealed partial class ShuttleSystem
 
     private void CargoSpawn(EntityUid uid, StationCargoShuttleComponent component)
     {
-        if (!_cfg.GetCVar(CCVars.GridFill))
+        if (!_cfg.GetCVar(CCVars.GridFill) || !_cfg.GetCVar(SoyuzCCCCVars.SoyuzRoundstartGridsEnabled)) // DS14-Soyuz
             return;
 
         var targetGrid = _station.GetLargestGrid(uid);
@@ -157,7 +158,7 @@ public sealed partial class ShuttleSystem
 
     private void GridSpawns(EntityUid uid, GridSpawnComponent component)
     {
-        if (!_cfg.GetCVar(CCVars.GridFill))
+        if (!_cfg.GetCVar(CCVars.GridFill) || !_cfg.GetCVar(SoyuzCCCCVars.SoyuzRoundstartGridsEnabled)) // DS14-Soyuz
             return;
 
         var targetGrid = _station.GetLargestGrid(uid);
@@ -218,7 +219,7 @@ public sealed partial class ShuttleSystem
 
     private void OnGridFillMapInit(EntityUid uid, GridFillComponent component, MapInitEvent args)
     {
-        if (!_cfg.GetCVar(CCVars.GridFill))
+        if (!_cfg.GetCVar(CCVars.GridFill) || !_cfg.GetCVar(SoyuzCCCCVars.SoyuzRoundstartGridsEnabled)) // DS14-Soyuz
             return;
 
         if (!TryComp<DockingComponent>(uid, out var dock) ||

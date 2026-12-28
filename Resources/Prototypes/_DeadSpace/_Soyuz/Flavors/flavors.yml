@@ -2,3 +2,8 @@
   id: morby
   flavorType: Base
   description: цитрусовый коктейль с обжигающим спиртовым послевкусием
+
+- type: flavor
+  id: jagermeister
+  flavorType: Complex
+  description: reagent-flavor-jager

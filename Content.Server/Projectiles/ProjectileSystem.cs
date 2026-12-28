@@ -7,6 +7,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Database;
+using Content.Shared.DeadSpace._Soyuz.MilitiaOperations; // DS14-Soyuz
 using Content.Shared.DeadSpace.Player;
 using Content.Shared.FixedPoint;
 using Content.Shared.Projectiles;
@@ -57,6 +58,14 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         RaiseLocalEvent(uid, ref damageEv);
         var ev = new ProjectileHitEvent(damageEv.Damage * _damageableSystem.UniversalProjectileDamageModifier, target, component.Shooter);
         RaiseLocalEvent(uid, ref ev);
+
+        // DS14-Soyuz-start: notify operatives after ricochets, even when limb damage is disabled.
+        if (HasComp<MilitiaOperativeComponent>(target) && !HasComp<GodmodeComponent>(target))
+        {
+            var militiaEv = new MilitiaOperationProjectileHitEvent(uid, ev.Shooter, component.Weapon, ev.Damage);
+            RaiseLocalEvent(target, ref militiaEv);
+        }
+        // DS14-Soyuz-end
 
         var otherName = ToPrettyString(target);
         var damageRequired = _destructibleSystem.DestroyedAt(target);

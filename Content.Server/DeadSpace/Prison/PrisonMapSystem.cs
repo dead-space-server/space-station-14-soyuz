@@ -19,6 +19,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using SoyuzCCCCVars = Content.Shared.DeadSpace._Soyuz.CCCCVars.CCCCVars; // DS14-Soyuz
 
 namespace Content.Server.DeadSpace.Prison;
 
@@ -59,7 +60,7 @@ public sealed partial class PrisonMapSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        if (!_enabled || _generationFailed)
+        if (!_enabled || _generationFailed || !_configuration.GetCVar(SoyuzCCCCVars.SoyuzRoundstartGridsEnabled)) // DS14-Soyuz
             return;
 
         if (_generatedMap is { Valid: true } generatedMap && Exists(generatedMap) && !Deleted(generatedMap))

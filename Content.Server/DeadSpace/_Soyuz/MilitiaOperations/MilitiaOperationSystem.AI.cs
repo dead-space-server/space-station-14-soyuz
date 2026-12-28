@@ -159,6 +159,7 @@ public sealed partial class MilitiaOperationSystem
             throw new InvalidOperationException($"Invalid militia ammunition allowance in {profile.ID}.");
         actor.Weapon = Spawn(weapon.Weapon, Transform(uid).Coordinates);
         actor.PrimaryWeapon = actor.Weapon;
+        actor.UsesFireBursts = profile.BurstWeapons.Contains(weapon.Weapon);
         actor.CreatedEquipment.Add(actor.Weapon);
         actor.ReloadTime = profile.ReloadTime;
         if (!HasComp<GunComponent>(actor.Weapon) || !_hands.TryPickupAnyHand(uid, actor.Weapon, animate: false) ||
@@ -1020,7 +1021,7 @@ public sealed partial class MilitiaOperationActorComponent : Component
     [DataField] public float TreatmentRange = 12;
     [DataField] public TimeSpan TreatmentCooldown = TimeSpan.FromSeconds(4);
     [DataField] public float ThreatRange = 24;
-    [DataField] public TimeSpan TreatmentSafetyDelay = TimeSpan.FromSeconds(4);
+    [DataField] public TimeSpan TreatmentSafetyDelay = TimeSpan.FromSeconds(6);
     [DataField] public MilitiaSquadRole SquadRole;
     [DataField] public float SquadVision = 12f;
     [DataField] public float SquadRange = 24f;
@@ -1039,6 +1040,11 @@ public sealed partial class MilitiaOperationActorComponent : Component
     internal MilitiaFoamBreach? FoamBreach;
     public TimeSpan NextRecentTargetCheck;
     internal (EntityUid Target, EntityUid Weapon, TimeSpan Until, float Elapsed) RecentRangedAim;
+    internal bool UsesFireBursts;
+    internal MilitiaFireBurst FireBurst;
+    internal Queue<TimeSpan>? RecentBulletHits;
+    internal TimeSpan SuppressedUntil;
+    internal float SuppressedSpread;
     public (EntityUid Target, EntityCoordinates Position, TimeSpan SampledAt, System.Numerics.Vector2 LastMovement, TimeSpan DirectUntil) RangedAim;
     public EntityUid[] Grenades = Array.Empty<EntityUid>();
     public readonly List<EntityUid> PersonalGrenades = new();

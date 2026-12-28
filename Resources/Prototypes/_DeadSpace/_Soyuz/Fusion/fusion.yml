@@ -128,13 +128,30 @@
   - type: Machine
     board: SoyuzFusionChamberMachineCircuitboard
     spawnAllRequiredStacks: true
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/core.rsi
+    state: base
   - type: Sprite
     sprite: _DeadSpace/_Soyuz/Structures/Fusion/core.rsi
     noRot: false
     layers:
+    # Extend to the centres of the adjacent connection tiles, behind the casing.
+    - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      state: pipeStraight
+      rotation: 90
+      offset: -2.5, 2
+    - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      state: pipeStraight
+      rotation: 90
+      offset: 2.5, 2
+    - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      state: pipeStraight
+      rotation: 90
+      offset: 2.5, -2
+    - sprite: Structures/Power/Cables/hv_cable.rsi
+      state: hvcable_4
+      offset: -3, -2
     - state: base
-    - sprite: _DeadSpace/_Soyuz/Structures/Fusion/ports.rsi
-      state: ports
     - state: active
       visible: false
       shader: unshaded

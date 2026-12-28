@@ -235,4 +235,4 @@ fusion-auto-heating = Auto · Ignition
 fusion-auto-ramp = Auto · Ramp
 fusion-auto-running = Auto · Running
 fusion-auto-purgerequired = Auto · Purge required
-fusion-examine-ports = Side ports. D — deuterium in, T — tritium in, He — helium out, lightning bolt — HV cable.
+fusion-examine-ports = In the default orientation, deuterium enters at the upper left and tritium at the upper right. Helium exits at the lower right. Connect the HV cable at the lower left.

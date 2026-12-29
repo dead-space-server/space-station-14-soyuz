@@ -2733,3 +2733,28 @@ Entries:
   changes:
   - type: Tweak
     message: Игровой движок обновлён до версии 297.0.6
+- id: 255
+  author: PERed5
+  time: '2026-12-29T22:15:50.714438+00:00'
+  pr: 610
+  changes:
+  - type: Add
+    message: '[Experimental] Личное дело персонажей'
+  - type: Add
+    message: '[WIP] Достижения'
+  - type: Add
+    message: '[WIP] Рекорды'
+  - type: Add
+    message: Новая аналитика онлайна
+  - type: Add
+    message: Список желаемого
+  - type: Add
+    message: '[WIP] Фидбек между раундами'
+  - type: Add
+    message: '[WIP] Награда за серию заходов в игру'
+  - type: Add
+    message: '[WIP] Скины призраков'
+  - type: Tweak
+    message: Оптимизировано добавление указов
+  - type: Tweak
+    message: Бонус за приглашения

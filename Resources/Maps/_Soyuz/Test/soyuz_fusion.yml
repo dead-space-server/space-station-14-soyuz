@@ -1,7 +1,7 @@
 meta:
   format: 7
   category: Grid
-  entityCount: 128
+  entityCount: 116
 maps: []
 grids:
 - 2
@@ -85,53 +85,6 @@ entities:
       parent: 2
 - proto: GasPipeBend
   entities:
-  - uid: 7
-    components:
-    - type: Transform
-      pos: 7.5,11.5
-      rot: 3.141592653589793 rad
-      parent: 2
-  - uid: 11
-    components:
-    - type: Transform
-      pos: 9.5,11.5
-      rot: -1.5707963267948966 rad
-      parent: 2
-  - uid: 16
-    components:
-    - type: Transform
-      pos: 5.5,7.5
-      rot: 4.71238898038469 rad
-      parent: 2
-  - uid: 20
-    components:
-    - type: Transform
-      pos: 5.5,9.5
-      parent: 2
-  - uid: 25
-    components:
-    - type: Transform
-      pos: 9.5,5.5
-      rot: 6.283185307179586 rad
-      parent: 2
-  - uid: 29
-    components:
-    - type: Transform
-      pos: 7.5,5.5
-      rot: 1.5707963267948966 rad
-      parent: 2
-  - uid: 34
-    components:
-    - type: Transform
-      pos: 11.5,9.5
-      rot: 7.853981633974483 rad
-      parent: 2
-  - uid: 38
-    components:
-    - type: Transform
-      pos: 11.5,7.5
-      rot: 3.141592653589793 rad
-      parent: 2
   - uid: 57
     components:
     - type: Transform
@@ -613,11 +566,6 @@ entities:
     - type: Transform
       pos: 5.5,2.5
       parent: 2
-  - uid: 91
-    components:
-    - type: Transform
-      pos: 5.5,8.5
-      parent: 2
   - uid: 92
     components:
     - type: Transform
@@ -647,16 +595,6 @@ entities:
     components:
     - type: Transform
       pos: 8.5,4.5
-      parent: 2
-  - uid: 101
-    components:
-    - type: Transform
-      pos: 8.5,5.5
-      parent: 2
-  - uid: 104
-    components:
-    - type: Transform
-      pos: 8.5,11.5
       parent: 2
   - uid: 105
     components:
@@ -697,11 +635,6 @@ entities:
     components:
     - type: Transform
       pos: 11.5,2.5
-      parent: 2
-  - uid: 113
-    components:
-    - type: Transform
-      pos: 11.5,8.5
       parent: 2
   - uid: 114
     components:

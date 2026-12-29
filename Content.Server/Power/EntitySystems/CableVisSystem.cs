@@ -1,5 +1,6 @@
 using Content.Server.NodeContainer;
 using Content.Server.NodeContainer.EntitySystems;
+using Content.Server.NodeContainer.Nodes; // DS14-Soyuz
 using Content.Server.Power.Components;
 using Content.Server.Power.Nodes;
 using Content.Shared.Wires;
@@ -36,11 +37,15 @@ namespace Content.Server.Power.EntitySystems
 
             foreach (var reachable in node.ReachableNodes)
             {
-                if (reachable is not CableNode)
+                if (reachable is not (CableNode or IOffsetPort)) // DS14-Soyuz
                     continue;
 
                 var otherTransform = Transform(reachable.Owner);
                 var otherTile = _map.TileIndicesFor((transform.GridUid.Value, grid), otherTransform.Coordinates);
+                // DS14-Soyuz-start
+                if (reachable is IOffsetPort port)
+                    otherTile = port.ContactTile(otherTile, tile, otherTransform.LocalRotation);
+                // DS14-Soyuz-end
                 var diff = otherTile - tile;
 
                 mask |= diff switch

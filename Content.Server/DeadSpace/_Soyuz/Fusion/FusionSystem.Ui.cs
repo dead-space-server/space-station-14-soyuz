@@ -135,6 +135,7 @@ public sealed partial class FusionSystem
         var modules = EntityQueryEnumerator<NeutronConverterComponent>();
         while (modules.MoveNext(out var uid, out var m))
         {
+            CheckPorts(uid);
             Mode(uid, ref m.Mode, m.Temperature >= m.Warning ? FusionMode.Hot :
                 m.Integrity < 0.5f ? FusionMode.Damaged :
                 m.Absorbed > 0 && m.Flow <= 0 ? FusionMode.Warning :

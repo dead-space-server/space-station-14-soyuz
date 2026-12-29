@@ -8,7 +8,7 @@ namespace Content.Shared.DeadSpace._Soyuz.Fusion;
 public enum FusionUiKey : byte { Control }
 
 [Serializable, NetSerializable]
-public enum FusionVisuals : byte { Mode }
+public enum FusionVisuals : byte { Mode, Power, Deuterium, Tritium, Helium, Inlet, Outlet }
 
 [Serializable, NetSerializable]
 public enum FusionMode : byte { Off, Standby, Heating, Active, High, Warning, Hot, Trip, Damaged }

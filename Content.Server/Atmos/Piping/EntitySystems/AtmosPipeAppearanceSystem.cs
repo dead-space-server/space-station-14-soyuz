@@ -38,7 +38,7 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
 
         // get connected entities
         var anyPipeNodes = false;
-        HashSet<(EntityUid, AtmosPipeLayer)> connected = new();
+        HashSet<PipeNode> connected = new(); // DS14-Soyuz: keep the individual port for multi-tile machines.
 
         foreach (var node in container.Nodes.Values)
         {
@@ -50,7 +50,7 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
             foreach (var connectedNode in node.ReachableNodes)
             {
                 if (connectedNode is PipeNode { } pipeNode)
-                    connected.Add((connectedNode.Owner, pipeNode.CurrentPipeLayer));
+                    connected.Add(pipeNode); // DS14-Soyuz
             }
         }
 
@@ -63,14 +63,19 @@ public sealed partial class AtmosPipeAppearanceSystem : SharedAtmosPipeAppearanc
 
         var tile = _map.TileIndicesFor(xform.GridUid.Value, grid, xform.Coordinates);
 
-        foreach (var (neighbour, pipeLayer) in connected)
+        // DS14-Soyuz-start
+        foreach (var pipe in connected)
         {
-            var pipeIndex = (int)pipeLayer;
+            var pipeIndex = (int)pipe.CurrentPipeLayer;
 
             if (pipeIndex >= numberOfPipeLayers)
                 continue;
 
-            var otherTile = _map.TileIndicesFor(xform.GridUid.Value, grid, Transform(neighbour).Coordinates);
+            var other = Transform(pipe.Owner);
+            var otherTile = _map.TileIndicesFor(xform.GridUid.Value, grid, other.Coordinates);
+            if (pipe is IOffsetPort port)
+                otherTile = port.ContactTile(otherTile, tile, other.LocalRotation);
+            // DS14-Soyuz-end
             var pipeLayerDirections = connectedDirections[pipeIndex];
 
             pipeLayerDirections |= (otherTile - tile) switch

@@ -59,7 +59,6 @@ public sealed partial class FusionPowerSystem : EntitySystem
     {
         if (!args.IsInDetailsRange)
             return;
-        args.PushText(Loc.GetString("fusion-examine-ports"));
         args.PushText(Loc.GetString("fusion-examine-chamber",
             ("coil", PartName(ent.Owner, CoilSlot, "fusion-coil-standard")),
             ("lining", PartName(ent.Owner, LiningSlot, "fusion-lining-bare"))));
@@ -67,9 +66,11 @@ public sealed partial class FusionPowerSystem : EntitySystem
 
     private void OnExamineModule(Entity<NeutronConverterComponent> ent, ref ExaminedEvent args)
     {
-        if (args.IsInDetailsRange)
-            args.PushText(Loc.GetString("fusion-examine-module",
-                ("insert", PartName(ent.Owner, InsertSlot, "fusion-insert-standard"))));
+        if (!args.IsInDetailsRange)
+            return;
+
+        args.PushText(Loc.GetString("fusion-examine-module",
+            ("insert", PartName(ent.Owner, InsertSlot, "fusion-insert-standard"))));
     }
 
     private void ReadChamberParts(EntityUid uid, FusionChamberComponent chamber)

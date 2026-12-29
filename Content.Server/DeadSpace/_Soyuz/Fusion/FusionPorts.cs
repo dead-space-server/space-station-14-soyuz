@@ -5,12 +5,13 @@ using Content.Server.NodeContainer.EntitySystems;
 using Content.Server.NodeContainer.Nodes;
 using Content.Server.Power.Nodes;
 using Content.Shared.Atmos;
+using Content.Shared.DeadSpace._Soyuz.Fusion;
 using Content.Shared.NodeContainer;
 using Robust.Shared.Map.Components;
 
 namespace Content.Server.DeadSpace._Soyuz.Fusion;
 
-// The machine occupies 5x5 tiles. Its external connections sit one tile beyond its corners.
+// Offsets point to connection tiles just outside the machine, in its local orientation.
 // Preserve the original central connections for existing installations.
 internal static class FusionPorts
 {
@@ -21,9 +22,11 @@ internal static class FusionPorts
     }
 }
 
-public sealed partial class FusionPipeNode : PipeNode
+public sealed partial class FusionPipeNode : PipeNode, IOffsetPort
 {
-    [DataField(required: true)] public Vector2i PortOffset;
+    // Facing of the external machine port. OriginalPipeDirection is for legacy piping.
+    [DataField(required: true)] public Vector2i PortOffset { get; set; }
+    [DataField(required: true)] public Direction PortDirection { get; set; }
 
     public override IEnumerable<Node> GetReachableNodes(TransformComponent xform,
         EntityQuery<NodeContainerComponent> nodeQuery, EntityQuery<TransformComponent> xformQuery,
@@ -37,7 +40,7 @@ public sealed partial class FusionPipeNode : PipeNode
 
         var map = entMan.System<SharedMapSystem>();
         var tile = FusionPorts.Tile(xform, grid, map, PortOffset);
-        var inward = (PortOffset.X < 0 ? PipeDirection.East : PipeDirection.West).RotatePipeDirection(xform.LocalRotation);
+        var inward = PortDirection.ToPipeDirection().GetOpposite().RotatePipeDirection(xform.LocalRotation);
         foreach (var node in NodeHelpers.GetNodesInTile(nodeQuery, map, uid, grid, tile))
         {
             if (node is PipeNode pipe && pipe.CurrentPipeLayer == CurrentPipeLayer &&
@@ -47,9 +50,10 @@ public sealed partial class FusionPipeNode : PipeNode
     }
 }
 
-public sealed partial class FusionCableNode : CableDeviceNode, IRotatableNode
+public sealed partial class FusionCableNode : CableDeviceNode, IRotatableNode, IOffsetPort
 {
-    [DataField(required: true)] public Vector2i PortOffset;
+    [DataField(required: true)] public Vector2i PortOffset { get; set; }
+    [DataField(required: true)] public Direction PortDirection { get; set; }
     bool IRotatableNode.RotateNode(in MoveEvent ev) => true;
 
     public override IEnumerable<Node> GetReachableNodes(TransformComponent xform,
@@ -74,33 +78,58 @@ public sealed partial class FusionCableNode : CableDeviceNode, IRotatableNode
 
 public sealed partial class FusionSystem
 {
+    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private NodeGroupSystem _groups = default!;
 
-    // A pipe or cable placed later cannot discover a machine three tiles away on its own.
+    // A pipe or cable placed later cannot discover an offset port on its own.
     // Only reflood when the node graph is missing a reachable connection.
     private void CheckPorts(EntityUid uid)
     {
         var xform = Transform(uid);
-        if (!xform.Anchored || !TryComp<MapGridComponent>(xform.GridUid, out var grid) ||
-            !TryComp<NodeContainerComponent>(uid, out var container))
+        if (!TryComp<NodeContainerComponent>(uid, out var container))
             return;
 
+        TryComp<MapGridComponent>(xform.GridUid, out var grid);
         var nodes = GetEntityQuery<NodeContainerComponent>();
         var transforms = GetEntityQuery<TransformComponent>();
-        foreach (var node in container.Nodes.Values)
+        foreach (var (name, node) in container.Nodes)
         {
-            if (node is not (FusionPipeNode or FusionCableNode) || !node.Connectable(EntityManager, xform))
+            if (node is not IOffsetPort port)
                 continue;
 
-            foreach (var other in node.GetReachableNodes(xform, nodes, transforms, grid, EntityManager))
+            var visual = name switch
             {
-                if (other.NodeGroupID != node.NodeGroupID || node.ReachableNodes.Contains(other) ||
-                    !other.Connectable(EntityManager))
-                    continue;
+                "power" => FusionVisuals.Power,
+                "deuterium" => FusionVisuals.Deuterium,
+                "tritium" => FusionVisuals.Tritium,
+                "helium" => FusionVisuals.Helium,
+                "inlet" => FusionVisuals.Inlet,
+                "outlet" => FusionVisuals.Outlet,
+                _ => throw new ArgumentOutOfRangeException(nameof(name)),
+            };
 
-                _groups.QueueReflood(node);
-                break;
+            var connected = false;
+            if (xform.Anchored && grid != null && node.Connectable(EntityManager, xform))
+            {
+                var tile = FusionPorts.Tile(xform, grid, _map, port.PortOffset);
+                foreach (var other in node.GetReachableNodes(xform, nodes, transforms, grid, EntityManager))
+                {
+                    if (other.NodeGroupID != node.NodeGroupID || !other.Connectable(EntityManager))
+                        continue;
+
+                    if (!node.ReachableNodes.Contains(other))
+                    {
+                        _groups.QueueReflood(node);
+                        continue;
+                    }
+
+                    // A legacy connection under the machine must not light up an empty edge socket.
+                    if (_map.TileIndicesFor(xform.GridUid!.Value, grid, Transform(other.Owner).Coordinates) == tile)
+                        connected = true;
+                }
             }
+
+            _appearance.SetData(uid, visual, connected);
         }
     }
 }

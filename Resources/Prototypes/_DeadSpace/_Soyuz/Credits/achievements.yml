@@ -1,0 +1,202 @@
+# Достижения и значки Советских кредитов. name и description можно писать ключом локализации или обычным текстом.
+# stat: PlaytimeHours | Rounds | BestStreak | PrizesWon | Referrals | Feedback | Purchases | Records
+# reward: кредиты за получение (0 = только значок). priority: порядок в списках, меньше = выше.
+
+- type: creditAchievement
+  id: SoyuzAchHours1
+  name: Первый час
+  description: Наиграть 1 час на сервере.
+  stat: PlaytimeHours
+  threshold: 1
+  icon: "🌱"
+  priority: 10
+
+- type: creditAchievement
+  id: SoyuzAchHours10
+  name: Освоившийся
+  description: Наиграть 10 часов.
+  stat: PlaytimeHours
+  threshold: 10
+  icon: "🔧"
+  priority: 11
+
+- type: creditAchievement
+  id: SoyuzAchHours50
+  name: Член коллектива
+  description: Наиграть 50 часов.
+  stat: PlaytimeHours
+  threshold: 50
+  icon: "⚙️"
+  priority: 12
+
+- type: creditAchievement
+  id: SoyuzAchHours100
+  name: Ветеран смены
+  description: Наиграть 100 часов.
+  stat: PlaytimeHours
+  threshold: 100
+  icon: "🎖️"
+  priority: 13
+  reward: 10
+
+- type: creditAchievement
+  id: SoyuzAchHours300
+  name: Старый большевик
+  description: Наиграть 300 часов.
+  stat: PlaytimeHours
+  threshold: 300
+  icon: "⭐"
+  priority: 14
+  reward: 25
+
+- type: creditAchievement
+  id: SoyuzAchHours1000
+  name: Герой труда
+  description: Наиграть 1000 часов.
+  stat: PlaytimeHours
+  threshold: 1000
+  icon: "🏆"
+  priority: 15
+  reward: 100
+
+- type: creditAchievement
+  id: SoyuzAchRounds1
+  name: Первая смена
+  description: Отыграть первый раунд.
+  stat: Rounds
+  threshold: 1
+  icon: "🚀"
+  priority: 20
+
+- type: creditAchievement
+  id: SoyuzAchRounds10
+  name: Десять смен
+  description: Отыграть 10 раундов.
+  stat: Rounds
+  threshold: 10
+  icon: "📋"
+  priority: 21
+
+- type: creditAchievement
+  id: SoyuzAchRounds50
+  name: Полсотни смен
+  description: Отыграть 50 раундов.
+  stat: Rounds
+  threshold: 50
+  icon: "📜"
+  priority: 22
+  reward: 10
+
+- type: creditAchievement
+  id: SoyuzAchRounds200
+  name: Бессменный работник
+  description: Отыграть 200 раундов.
+  stat: Rounds
+  threshold: 200
+  icon: "🏭"
+  priority: 23
+  reward: 30
+
+- type: creditAchievement
+  id: SoyuzAchStreak3
+  name: Три дня подряд
+  description: Заходить на сервер 3 дня подряд.
+  stat: BestStreak
+  threshold: 3
+  icon: "🔥"
+  priority: 30
+
+- type: creditAchievement
+  id: SoyuzAchStreak7
+  name: Неделя без прогулов
+  description: Заходить на сервер 7 дней подряд.
+  stat: BestStreak
+  threshold: 7
+  icon: "📅"
+  priority: 31
+  reward: 5
+
+- type: creditAchievement
+  id: SoyuzAchStreak30
+  name: Месяц у станка
+  description: Заходить на сервер 30 дней подряд.
+  stat: BestStreak
+  threshold: 30
+  icon: "🔨"
+  priority: 32
+  reward: 40
+
+- type: creditAchievement
+  id: SoyuzAchPrize1
+  name: Лучший на неделе
+  description: Попасть в тройку по времени игры за неделю.
+  stat: PrizesWon
+  threshold: 1
+  icon: "🥇"
+  priority: 40
+
+- type: creditAchievement
+  id: SoyuzAchPrize5
+  name: Постоянный призёр
+  description: Попасть в призёры недели 5 раз.
+  stat: PrizesWon
+  threshold: 5
+  icon: "🏅"
+  priority: 41
+  reward: 20
+
+- type: creditAchievement
+  id: SoyuzAchInvite1
+  name: Агитатор
+  description: Привести на сервер первого игрока.
+  stat: Referrals
+  threshold: 1
+  icon: "📣"
+  priority: 50
+
+- type: creditAchievement
+  id: SoyuzAchInvite5
+  name: Парторг
+  description: Привести на сервер 5 игроков.
+  stat: Referrals
+  threshold: 5
+  icon: "🚩"
+  priority: 51
+  reward: 25
+
+- type: creditAchievement
+  id: SoyuzAchFeedback5
+  name: Активный голос
+  description: Оценить 5 смен.
+  stat: Feedback
+  threshold: 5
+  icon: "💬"
+  priority: 60
+
+- type: creditAchievement
+  id: SoyuzAchPurchase1
+  name: Первая покупка
+  description: Купить первый товар в магазине.
+  stat: Purchases
+  threshold: 1
+  icon: "🛒"
+  priority: 70
+
+- type: creditAchievement
+  id: SoyuzAchPurchase5
+  name: Коллекционер
+  description: Купить 5 разных товаров.
+  stat: Purchases
+  threshold: 5
+  icon: "🎁"
+  priority: 71
+
+- type: creditAchievement
+  id: SoyuzAchRecord1
+  name: Рекордсмен
+  description: Установить рекорд сервера.
+  stat: Records
+  threshold: 1
+  icon: "🏆"
+  priority: 80
+  reward: 20

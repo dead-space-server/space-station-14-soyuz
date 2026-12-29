@@ -1,0 +1,13 @@
+<PanelContainer xmlns="https://spacestation14.io"
+               xmlns:ui="clr-namespace:Content.Client.DeadSpace._Soyuz.Credits.UI"
+                HorizontalExpand="True">
+    <BoxContainer Orientation="Horizontal" Margin="10 6 10 6" SeparationOverride="10">
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center">
+            <Label Name="TitleLabel" ClipText="True" HorizontalExpand="True" />
+            <Label Name="TextLabel" StyleClasses="LabelSubText" ClipText="True" HorizontalExpand="True" />
+            <ProgressBar Name="Bar" MinHeight="6" MinValue="0" MaxValue="1" Visible="False" />
+        </BoxContainer>
+        <Label Name="ValueLabel" VerticalAlignment="Center" />
+        <ui:SoyuzCreditButton Name="ActionButton" Visible="False" MinWidth="100" />
+    </BoxContainer>
+</PanelContainer>

@@ -70,6 +70,10 @@ credits-type-PlaytimeReward = Награда за проведенное вре�
 credits-type-AdminTake = Списание администратором
 credits-type-Refund = Возврат за покупку
 credits-type-PromoCode = Промокод
+credits-type-WeeklyPrize = Приз недели за время в игре
+credits-type-StreakBonus = Бонус за серию заходов
+credits-type-ReferralMilestone = Награда за время игры приглашённого
+credits-type-Achievement = Награда за достижение
 
 credits-notice-buy-ok = Покупка совершена.
 credits-notice-buy-unknownproduct = Такого товара нет.
@@ -80,6 +84,7 @@ credits-notice-buy-categorylimit = Нельзя купить: достигнут
 credits-notice-buy-unavailable = Этот товар сейчас не продаётся.
 credits-notice-buy-requirementnotmet = Вы пока не выполнили требования для покупки этого товара.
 credits-notice-buy-soldout = Товар распродан.
+credits-notice-buy-frozen = Кредиты временно заморожены. Попробуйте позже.
 credits-notice-equip-ok = Готово.
 credits-notice-equip-unknownproduct = Такого товара нет.
 credits-notice-equip-notowned = Товар не куплен или срок его действия истёк.
@@ -100,6 +105,7 @@ credits-notice-promo-alreadyowned = Этот товар у вас уже куп�
 credits-notice-promo-categorylimit = Нельзя активировать: достигнут лимит товаров этой категории.
 credits-notice-promo-blockedbypermanent = Нельзя активировать: у вас есть постоянный товар этой же группы.
 credits-notice-promo-invalidproduct = Товар этого промокода недоступен.
+credits-notice-promo-frozen = Кредиты временно заморожены. Попробуйте позже.
 
 credits-notify-referral-invitee = Вам начислено { $amount } кр.: реферальная награда за наигранное время.
 credits-notify-referral-inviter = Вам начислено { $amount } кр.: приглашённый вами игрок наиграл нужное время.
@@ -142,6 +148,7 @@ credits-admin-notice-forbidden = Недостаточно прав.
 credits-admin-notice-failed = Не удалось выполнить операцию.
 credits-admin-notice-insufficient = Недостаточно кредитов у игрока.
 credits-admin-notice-notfound = Игрок не найден.
+credits-admin-notice-frozen = Кредиты заморожены (soyuz.credits.frozen). Операция отклонена.
 credits-admin-notice-actor-notfound = Игрок из фильтра «кто выдал» не найден.
 
 credits-shop-empty = В магазине пока нет товаров.
@@ -167,3 +174,56 @@ credits-tag-always-worn = Всегда надето
 credits-notice-buy-blockedbypermanent = Нельзя купить: у вас есть постоянный товар этой же группы, он всегда надет.
 credits-notice-equip-permanent = Этот товар нельзя снять.
 credits-notice-equip-blockedbypermanent = Нельзя надеть: постоянный товар этой же группы всегда надет.
+
+# Автопродление
+credits-autorenew = Автопродление
+credits-autorenew-tooltip = Товар продлится сам, когда останется мало времени, если хватит баланса. Пришлём сообщение в игре и в Discord.
+credits-notice-autorenew-on = Автопродление включено.
+credits-notice-autorenew-off = Автопродление выключено.
+credits-notice-autorenew-unknownproduct = Такого товара нет.
+credits-notice-autorenew-notowned = Товар не куплен или срок его действия истёк.
+credits-notice-autorenew-notrenewable = У этого товара нет срока, продлевать нечего.
+credits-notice-autorenew-disabled = Автопродление сейчас выключено на сервере.
+credits-notify-autorenew-ok = Товар «{ $product }» продлён автоматически за { $price } кр. Действует до { $date }.
+credits-notify-autorenew-failed = Не удалось продлить «{ $product }» автоматически: { $reason }
+credits-notify-autorenew-failed-insufficient = не хватает кредитов.
+credits-notify-autorenew-failed-soldout = товар распродан.
+credits-notify-autorenew-failed-unavailable = товар больше не продаётся.
+credits-notify-autorenew-failed-requirementnotmet = не выполнены требования для покупки.
+credits-notify-autorenew-failed-categorylimit = достигнут лимит товаров категории.
+credits-notify-autorenew-failed-blockedbypermanent = есть постоянный товар этой же группы.
+credits-notify-autorenew-failed-other = продление сейчас недоступно.
+
+credits-notify-weekly-prize = Приз недели: { $place } место по времени игры ({ $hours } ч.). Вам начислено { $amount } кр.
+
+credits-roundend-signatures = Подписи игроков:
+credits-roundend-signature-line = «{ $text }» — { $name }
+
+credits-emote-salute = чётко отдаёт честь.
+credits-emote-clap = неторопливо хлопает в ладоши.
+credits-emote-bow = с достоинством кланяется.
+credits-emote-toast = поднимает воображаемый бокал за общее дело.
+
+credits-notify-streak = Серия заходов: { $days } дн. подряд. Заходите завтра, чтобы продолжить.
+credits-notify-streak-bonus = Серия заходов: { $days } дн. подряд. Бонус: { $amount } кр.
+
+credits-notify-referral-milestone-invitee = Вы наиграли { $hours } ч. Реферальная награда: { $amount } кр.
+credits-notify-referral-milestone-inviter = Приглашённый вами игрок наиграл { $hours } ч. Награда: { $amount } кр.
+
+credits-notify-achievement = Достижение: { $icon } { $name }. { $description }
+
+credits-notify-wish-affordable = Вы накопили на «{ $product }» из списка желаемого: цена { $price } кр.
+
+credits-record-longest_round = Самая долгая смена
+credits-record-peak_online = Рекорд онлайна
+credits-record-best_streak = Самая длинная серия заходов
+credits-record-best_week_hours = Больше всех часов за неделю
+credits-record-value-time = { $hours } ч { $minutes } мин
+credits-record-value-players = { $count } игр.
+credits-record-value-days = { $count } дн.
+credits-record-broken = Побит рекорд «{ $title }»: { $value } (прежний: { $previous }).
+credits-record-holder = Рекордсмен: { $name }.
+credits-record-chronicle-title = Рекорд: { $title }
+
+credits-chronicle-week-title = Итоги недели
+credits-chronicle-week-text = Неделя с { $date }: лидер наиграл { $hours } ч. Призы за время игры выданы.

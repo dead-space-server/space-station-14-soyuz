@@ -1,6 +1,7 @@
 <DefaultWindow xmlns="https://spacestation14.io"
-               MinSize="680 560"
-               SetSize="720 620">
+               xmlns:ui="clr-namespace:Content.Client.DeadSpace._Soyuz.Credits.UI"
+               MinSize="740 480"
+               SetSize="940 660">
     <BoxContainer Orientation="Vertical" SeparationOverride="8" Margin="6 4 6 6">
 
         <PanelContainer Name="HeaderPanel">
@@ -21,16 +22,68 @@
             <Label Name="NoticeLabel" Margin="10 6 10 6" />
         </PanelContainer>
 
-        <TabContainer Name="MainTabs" VerticalExpand="True">
+        <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="8">
+        <PanelContainer Name="NavPanel" MinWidth="180">
+            <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
+                <BoxContainer Name="NavList" Orientation="Vertical" SeparationOverride="3" Margin="6 6 6 6" />
+            </ScrollContainer>
+        </PanelContainer>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4">
+        <Label Name="PageTitle" StyleClasses="LabelHeading" />
+        <TabContainer Name="MainTabs" VerticalExpand="True" HorizontalExpand="True" TabsVisible="False">
 
             <BoxContainer Name="ShopTab" Orientation="Vertical" SeparationOverride="6" Margin="4 4 4 4">
                 <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                     <LineEdit Name="SearchInput" PlaceHolder="{Loc 'credits-shop-search-hint'}" HorizontalExpand="True" />
-                    <OptionButton Name="CategoryFilter" MinWidth="220" />
-                    <OptionButton Name="SortSelect" MinWidth="190" />
+                    <OptionButton Name="CategoryFilter" MinWidth="170" />
+                    <OptionButton Name="SortSelect" MinWidth="150" />
                 </BoxContainer>
                 <ScrollContainer VerticalExpand="True" HScrollEnabled="False">
                     <BoxContainer Name="ShopList" Orientation="Vertical" SeparationOverride="6" Margin="0 0 8 0" />
+                </ScrollContainer>
+            </BoxContainer>
+
+            <ScrollContainer Name="InventoryTab" HScrollEnabled="False" VerticalExpand="True">
+                <BoxContainer Orientation="Vertical" SeparationOverride="4" Margin="4 4 8 4">
+                    <Label Text="{Loc 'credits-ui-emotes'}" StyleClasses="LabelHeading" />
+                    <BoxContainer Name="EmoteList" Orientation="Vertical" SeparationOverride="4" />
+                    <Label Text="{Loc 'credits-ui-sounds'}" StyleClasses="LabelHeading" />
+                    <BoxContainer Name="SoundList" Orientation="Vertical" SeparationOverride="4" />
+                    <BoxContainer Name="SignatureBox" Orientation="Vertical" SeparationOverride="4">
+                        <Label Text="{Loc 'credits-ui-signature'}" StyleClasses="LabelHeading" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                            <LineEdit Name="SignatureInput" HorizontalExpand="True" />
+                            <ui:SoyuzCreditButton Name="SignatureButton" Text="{Loc 'credits-ui-save'}" />
+                        </BoxContainer>
+                    </BoxContainer>
+                </BoxContainer>
+            </ScrollContainer>
+
+            <ScrollContainer Name="WishTab" HScrollEnabled="False" VerticalExpand="True">
+                <BoxContainer Orientation="Vertical" SeparationOverride="4" Margin="4 4 8 4">
+                    <BoxContainer Name="WishList" Orientation="Vertical" SeparationOverride="4" />
+                </BoxContainer>
+            </ScrollContainer>
+
+            <ScrollContainer Name="AchievementsTab" HScrollEnabled="False" VerticalExpand="True">
+                <BoxContainer Orientation="Vertical" SeparationOverride="4" Margin="4 4 8 4">
+                    <Label Name="StreakLabel" />
+                    <BoxContainer Name="AchievementList" Orientation="Vertical" SeparationOverride="4" />
+                </BoxContainer>
+            </ScrollContainer>
+
+            <ScrollContainer Name="RecordsTab" HScrollEnabled="False" VerticalExpand="True">
+                <BoxContainer Orientation="Vertical" SeparationOverride="4" Margin="4 4 8 4">
+                    <BoxContainer Name="RecordList" Orientation="Vertical" SeparationOverride="4" />
+                </BoxContainer>
+            </ScrollContainer>
+
+            <BoxContainer Name="DossierTab" Orientation="Horizontal" SeparationOverride="8" Margin="4 4 4 4">
+                <ScrollContainer HScrollEnabled="False" VerticalExpand="True" HorizontalExpand="True" SizeFlagsStretchRatio="1">
+                    <BoxContainer Name="CharacterList" Orientation="Vertical" SeparationOverride="4" Margin="0 0 8 0" />
+                </ScrollContainer>
+                <ScrollContainer HScrollEnabled="False" VerticalExpand="True" HorizontalExpand="True" SizeFlagsStretchRatio="2.5">
+                    <BoxContainer Name="DossierList" Orientation="Vertical" SeparationOverride="4" Margin="0 0 8 0" />
                 </ScrollContainer>
             </BoxContainer>
 
@@ -39,9 +92,9 @@
                     <BoxContainer Name="HistoryList" Orientation="Vertical" SeparationOverride="4" Margin="0 0 8 0" />
                 </ScrollContainer>
                 <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center" SeparationOverride="10">
-                    <Button Name="PrevButton" Text="&lt;" MinWidth="40" />
+                    <ui:SoyuzCreditButton Name="PrevButton" Text="&lt;" MinWidth="40" />
                     <Label Name="PageLabel" VerticalAlignment="Center" />
-                    <Button Name="NextButton" Text="&gt;" MinWidth="40" />
+                    <ui:SoyuzCreditButton Name="NextButton" Text="&gt;" MinWidth="40" />
                 </BoxContainer>
             </BoxContainer>
 
@@ -61,7 +114,7 @@
                             <Label Text="{Loc 'credits-referral-section-apply'}" StyleClasses="LabelSubText" />
                             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                                 <LineEdit Name="RefInput" PlaceHolder="{Loc 'credits-referral-apply-hint'}" HorizontalExpand="True" />
-                                <Button Name="ApplyButton" Text="{Loc 'credits-referral-apply-button'}" />
+                                <ui:SoyuzCreditButton Name="ApplyButton" Text="{Loc 'credits-referral-apply-button'}" />
                             </BoxContainer>
                             <RichTextLabel Name="RefStatus" HorizontalExpand="True" />
                         </BoxContainer>
@@ -101,7 +154,7 @@
                             <Label Text="{Loc 'credits-promo-section'}" StyleClasses="LabelSubText" />
                             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                                 <LineEdit Name="PromoInput" PlaceHolder="{Loc 'credits-promo-hint'}" HorizontalExpand="True" />
-                                <Button Name="PromoButton" Text="{Loc 'credits-promo-button'}" />
+                                <ui:SoyuzCreditButton Name="PromoButton" Text="{Loc 'credits-promo-button'}" />
                             </BoxContainer>
                             <RichTextLabel Name="PromoInfo" HorizontalExpand="True" />
                         </BoxContainer>
@@ -110,5 +163,7 @@
             </ScrollContainer>
 
         </TabContainer>
+        </BoxContainer>
+        </BoxContainer>
     </BoxContainer>
 </DefaultWindow>

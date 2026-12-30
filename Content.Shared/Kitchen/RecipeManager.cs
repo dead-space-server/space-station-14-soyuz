@@ -3,15 +3,32 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Kitchen
 {
-    public sealed class RecipeManager
+    public sealed partial class RecipeManager
     {
-        [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+        [Dependency] private IPrototypeManager _prototypeManager = default!;
 
         public List<FoodRecipePrototype> Recipes { get; private set; } = new();
 
         public void Initialize()
         {
-            Recipes = new List<FoodRecipePrototype>();
+            //DS14-start
+            _prototypeManager.PrototypesReloaded += OnPrototypesReloaded;
+            ReloadRecipes();
+            //DS14-end
+        }
+
+        //DS14-start
+        private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
+        {
+            if (args.WasModified<FoodRecipePrototype>())
+            {
+                ReloadRecipes();
+            }
+        }
+
+        public void ReloadRecipes()
+        {
+            Recipes.Clear();
             foreach (var item in _prototypeManager.EnumeratePrototypes<FoodRecipePrototype>())
             {
                 if (!item.SecretRecipe)
@@ -20,6 +37,8 @@ namespace Content.Shared.Kitchen
 
             Recipes.Sort(new RecipeComparer());
         }
+        //DS14-end
+
         /// <summary>
         /// Check if a prototype ids appears in any of the recipes that exist.
         /// </summary>
@@ -28,7 +47,7 @@ namespace Content.Shared.Kitchen
             return Recipes.Any(recipe => recipe.IngredientsSolids.ContainsKey(solidId));
         }
 
-        private sealed class RecipeComparer : Comparer<FoodRecipePrototype>
+        private sealed partial class RecipeComparer : Comparer<FoodRecipePrototype>
         {
             public override int Compare(FoodRecipePrototype? x, FoodRecipePrototype? y)
             {

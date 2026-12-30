@@ -1,13 +1,13 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using Content.Server.Speech.Components;
 using Robust.Shared.Random;
 using Content.Shared.Speech;
 
 namespace Content.Server.Speech.EntitySystems;
 
-public sealed class KvirinAccentSystem : EntitySystem
+public sealed partial class KvirinAccentSystem : EntitySystem
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private static readonly Regex _endTRegex = new Regex(@"т(?!.*т.*)", RegexOptions.Compiled);
     private static readonly Regex _eRegex = new Regex("е", RegexOptions.Compiled);

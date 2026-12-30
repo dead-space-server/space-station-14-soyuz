@@ -26,13 +26,13 @@ namespace Content.Server.Administration.Systems;
 
 public sealed partial class AdminVerbSystem
 {
-    [Dependency] private readonly AntagSelectionSystem _antag = default!;
-    [Dependency] private readonly ZombieSystem _zombie = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly OutfitSystem _outfit = default!;
+    [Dependency] private AntagSelectionSystem _antag = default!;
+    [Dependency] private ZombieSystem _zombie = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private OutfitSystem _outfit = default!;
     // DS14-start
-    [Dependency] private readonly TraitorUltraRuleSystem _traitorUltra = default!;
-    [Dependency] private readonly UnitologyRuleSystem _unitologyRule = default!;
+    [Dependency] private TraitorUltraRuleSystem _traitorUltra = default!;
+    [Dependency] private UnitologyRuleSystem _unitologyRule = default!;
     // DS14-end
 
     private static readonly EntProtoId DefaultTraitorRule = "Traitor";
@@ -50,6 +50,7 @@ public sealed partial class AdminVerbSystem
     private static readonly EntProtoId DragonSpawnRule = "DragonSpawn";
     private static readonly EntProtoId RenegadeRule = "RenegadeSpawn";
     private static readonly EntProtoId DefaultHooliganRule = "Hooligan";
+    private static readonly EntProtoId CircleGeistRule = "GeistMidroundSpawn";
     // DS14-end
     private static readonly ProtoId<StartingGearPrototype> PirateGearId = "PirateGear";
 
@@ -187,6 +188,21 @@ public sealed partial class AdminVerbSystem
             Message = string.Join(": ", dragonName, Loc.GetString("admin-verb-make-dragon")),
         };
         args.Verbs.Add(dragon);
+
+        var circleGeistName = Loc.GetString("admin-verb-text-make-circle-geist");
+        Verb circleGeist = new()
+        {
+            Text = circleGeistName,
+            Category = VerbCategory.Antag,
+            Icon = new SpriteSpecifier.Rsi(new("/Textures/_DeadSpace/Necromorfs/TheCircle/Helmet/geist.rsi"), "icon"),
+            Act = () =>
+            {
+                _antag.ForceMakeAntag<RuleGridsComponent>(targetPlayer, CircleGeistRule);
+            },
+            Impact = LogImpact.High,
+            Message = string.Join(": ", circleGeistName, Loc.GetString("admin-verb-make-circle-geist")),
+        };
+        args.Verbs.Add(circleGeist);
 
         var shadowlingName = Loc.GetString("admin-verb-text-make-shadowling");
         Verb shadowling = new()

@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Robust.Shared.Serialization;
 using System.Linq;
@@ -18,6 +18,7 @@ public enum RepairOrderResult : byte
 {
     Completed,
     Expired,
+    Retained,
 }
 
 [Serializable, NetSerializable]
@@ -41,6 +42,14 @@ public static class RepairOrderProgress
     {
         return (int) MathF.Round(CalculateFraction(completedTasks, totalTasks) * 100f);
     }
+
+    public static int CalculateReputationPercent(int finalPoints, int maxPoints)
+    {
+        if (maxPoints <= 0)
+            return 0;
+
+        return (int) ((long) Math.Clamp(finalPoints, 0, maxPoints) * 100 / maxPoints);
+    }
 }
 
 [Serializable, NetSerializable]
@@ -58,6 +67,7 @@ public sealed class RepairOrderBuiEntry
     public readonly int MaxPoints;
     public readonly string[] DamageEvents;
     public readonly RepairExclusionTotals Exclusions;
+    public readonly long? RetentionCost;
 
     public RepairOrderBuiEntry(
         int runtimeId,
@@ -71,13 +81,15 @@ public sealed class RepairOrderBuiEntry
         int maxPoints = 0,
         string[]? damageEvents = null,
         RepairExclusionTotals exclusions = default,
-        TimeSpan? earlySubmissionAvailableAt = null)
+        TimeSpan? earlySubmissionAvailableAt = null,
+        long? retentionCost = null)
     {
         RuntimeId = runtimeId;
         PrototypeId = prototypeId;
         Status = status;
         ExpiresAt = expiresAt;
         EarlySubmissionAvailableAt = earlySubmissionAvailableAt;
+        RetentionCost = retentionCost;
         CompletedTasks = completedTasks;
         TotalTasks = totalTasks;
         BlueprintReady = blueprintReady;
@@ -120,6 +132,7 @@ public sealed class RepairOrderCompletedBuiEntry
     public readonly int RewardBudget;
     public readonly int EarnedReputation;
     public readonly RepairOrderResult Result;
+    public readonly long RetentionCost;
 
     public RepairOrderCompletedBuiEntry(
         int runtimeId,
@@ -133,7 +146,8 @@ public sealed class RepairOrderCompletedBuiEntry
         int earnedReputation,
         RepairOrderResult result,
         string[]? damageEvents = null,
-        RepairExclusionTotals exclusions = default)
+        RepairExclusionTotals exclusions = default,
+        long retentionCost = 0)
     {
         DamageEvents = damageEvents?.ToArray() ?? Array.Empty<string>();
         Exclusions = exclusions;
@@ -147,6 +161,7 @@ public sealed class RepairOrderCompletedBuiEntry
         RewardBudget = rewardBudget;
         EarnedReputation = earnedReputation;
         Result = result;
+        RetentionCost = retentionCost;
     }
 }
 
@@ -180,6 +195,8 @@ public sealed class RepairOrderBoundUserInterfaceState : BoundUserInterfaceState
     public readonly int ShopLevel;
     public readonly int? NextShopLevelThreshold;
     public readonly bool ShopPurchaseInProgress;
+    public readonly bool ShopEmagged;
+    public readonly RepairShuttleSaleView? ShuttleSale;
 
     public RepairOrderBoundUserInterfaceState(
         List<RepairOrderBuiEntry> available,
@@ -195,7 +212,9 @@ public sealed class RepairOrderBoundUserInterfaceState : BoundUserInterfaceState
         long engineeringReputation,
         int shopLevel,
         int? nextShopLevelThreshold,
-        bool shopPurchaseInProgress)
+        bool shopPurchaseInProgress,
+        bool shopEmagged,
+        RepairShuttleSaleView? shuttleSale = null)
     {
         Available = available;
         Active = active;
@@ -211,6 +230,8 @@ public sealed class RepairOrderBoundUserInterfaceState : BoundUserInterfaceState
         ShopLevel = shopLevel;
         NextShopLevelThreshold = nextShopLevelThreshold;
         ShopPurchaseInProgress = shopPurchaseInProgress;
+        ShopEmagged = shopEmagged;
+        ShuttleSale = shuttleSale;
     }
 }
 
@@ -236,11 +257,15 @@ public sealed class RepairOrderCompleteMessage : BoundUserInterfaceMessage
 {
     public readonly int RuntimeId;
     public readonly bool AllowIncomplete;
+    public readonly bool Retain;
+    public readonly long ExpectedRetentionCost;
 
-    public RepairOrderCompleteMessage(int runtimeId, bool allowIncomplete = false)
+    public RepairOrderCompleteMessage(int runtimeId, bool allowIncomplete = false, bool retain = false, long expectedRetentionCost = 0)
     {
         RuntimeId = runtimeId;
         AllowIncomplete = allowIncomplete;
+        Retain = retain;
+        ExpectedRetentionCost = expectedRetentionCost;
     }
 }
 
@@ -273,14 +298,25 @@ public sealed class RepairOrderShopPurchaseMessage : BoundUserInterfaceMessage
 }
 
 [Serializable, NetSerializable]
-public sealed class RepairOrderShopResultMessage : BoundUserInterfaceMessage
+public sealed class RepairOrderShopStatusRequestEvent(NetEntity console, string requestId) : EntityEventArgs
 {
+    public readonly NetEntity Console = console;
+    public readonly string RequestId = requestId;
+}
+
+[Serializable, NetSerializable]
+public sealed class RepairOrderShopResultEvent : EntityEventArgs
+{
+    public readonly NetEntity Console;
+    public readonly NetEntity Actor;
     public readonly string RequestId;
     public readonly bool Success;
     public readonly string Message;
 
-    public RepairOrderShopResultMessage(string requestId, bool success, string message)
+    public RepairOrderShopResultEvent(NetEntity console, NetEntity actor, string requestId, bool success, string message)
     {
+        Console = console;
+        Actor = actor;
         RequestId = requestId;
         Success = success;
         Message = message;

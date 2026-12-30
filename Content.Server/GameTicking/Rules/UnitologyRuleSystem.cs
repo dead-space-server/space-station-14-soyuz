@@ -1,6 +1,7 @@
 // Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
 
 using Content.Server.Antag;
+using Content.Shared.DeadSpace.TheCircle.Geist;
 using Content.Server.DeadSpace.Prison;
 using Content.Server.GameTicking.Rules.Components;
 using Robust.Shared.Timing;
@@ -54,34 +55,34 @@ using Content.Shared.Mobs.Systems;
 
 namespace Content.Server.GameTicking.Rules;
 
-public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
+public sealed partial class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
 {
-    [Dependency] private readonly RoleSystem _role = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly RoundEndSystem _roundEnd = default!;
-    [Dependency] private readonly ServerGlobalSoundSystem _sound = default!;
-    [Dependency] private readonly AntagSelectionSystem _antag = default!;
-    [Dependency] private readonly PrisonSystem _prison = default!;
-    [Dependency] private readonly IServerDbManager _db = default!;
-    [Dependency] private readonly MindSystem _mindSystem = default!;
-    [Dependency] private readonly ChatSystem _chatSystem = default!;
-    [Dependency] private readonly SharedObjectivesSystem _objectives = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly InfectionDeadSystem _infectionDead = default!;
-    [Dependency] private readonly NecromorfSystem _necromorfSystem = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly FaxSystem _faxSystem = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly LoadoutSystem _loadout = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly UnitologySubmissionConditionSystem _submissionCondition = default!;
-    [Dependency] private readonly UnitologyAssemblyConditionSystem _assemblyCondition = default!;
+    [Dependency] private RoleSystem _role = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private RoundEndSystem _roundEnd = default!;
+    [Dependency] private ServerGlobalSoundSystem _sound = default!;
+    [Dependency] private AntagSelectionSystem _antag = default!;
+    [Dependency] private PrisonSystem _prison = default!;
+    [Dependency] private IServerDbManager _db = default!;
+    [Dependency] private MindSystem _mindSystem = default!;
+    [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private SharedObjectivesSystem _objectives = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private InfectionDeadSystem _infectionDead = default!;
+    [Dependency] private NecromorfSystem _necromorfSystem = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private FaxSystem _faxSystem = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private LoadoutSystem _loadout = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private UnitologySubmissionConditionSystem _submissionCondition = default!;
+    [Dependency] private UnitologyAssemblyConditionSystem _assemblyCondition = default!;
     private static readonly EntProtoId UnitologyRule = "Unitology";
     public static readonly ProtoId<AntagPrototype> UnitologyAntagRole = "UniHead";
     public static readonly ProtoId<AntagPrototype> RegularUnitologyAntagRole = "Uni";
@@ -383,7 +384,8 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
                 return true;
         }
 
-        return false;
+        // The Circle's geist has no head's objectives: it raises the obelisk over a body alone, no slaves needed.
+        return HasComp<TheCircleGeistComponent>(head);
     }
 
     public bool TrySummonObelisk(EntityUid head, bool black)
@@ -473,7 +475,7 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
 
         while (query.MoveNext(out var uniUid, out _))
         {
-            if (HasComp<NecromorfComponent>(uniUid) || HasComp<ZombieComponent>(uniUid))
+            if (IsSparedFromTransformation(uniUid))
                 continue;
 
             _necromorfSystem.Necrofication(uniUid, component.AfterGibNecroPrototype, new InfectionDeadStrainData());
@@ -481,7 +483,7 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
 
         while (queryUni.MoveNext(out var uniUid, out _))
         {
-            if (HasComp<NecromorfComponent>(uniUid) || HasComp<ZombieComponent>(uniUid))
+            if (IsSparedFromTransformation(uniUid))
                 continue;
 
             var necromorf = _infectionDead.GetRandomNecromorfPrototypeId();
@@ -491,7 +493,7 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
 
         while (queryEnsl.MoveNext(out var uniUid, out _))
         {
-            if (HasComp<NecromorfComponent>(uniUid) || HasComp<ZombieComponent>(uniUid))
+            if (IsSparedFromTransformation(uniUid))
                 continue;
 
             var necromorf = _infectionDead.GetRandomNecromorfPrototypeId();
@@ -500,6 +502,14 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
         }
 
         component.IsTransformationEnd = true;
+    }
+
+    /// <summary>
+    /// Already turned, or the Circle's geist: it leads the unitologists to the obelisk but neither writhes nor turns.
+    /// </summary>
+    private bool IsSparedFromTransformation(EntityUid uid)
+    {
+        return HasComp<NecromorfComponent>(uid) || HasComp<ZombieComponent>(uid) || HasComp<TheCircleGeistComponent>(uid);
     }
 
     private void VictimTransformations(EntityUid uid, UnitologyRuleComponent? component = null)
@@ -516,7 +526,7 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
 
         while (query.MoveNext(out var uniUid, out _))
         {
-            if (HasComp<NecromorfComponent>(uniUid) || HasComp<ZombieComponent>(uniUid))
+            if (IsSparedFromTransformation(uniUid))
                 continue;
 
             VictimDamage(uid, uniUid, component);
@@ -524,7 +534,7 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
 
         while (queryUni.MoveNext(out var uniUid, out _))
         {
-            if (HasComp<NecromorfComponent>(uniUid) || HasComp<ZombieComponent>(uniUid))
+            if (IsSparedFromTransformation(uniUid))
                 continue;
 
             VictimDamage(uid, uniUid, component);
@@ -532,7 +542,7 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
 
         while (queryEnsl.MoveNext(out var uniUid, out _))
         {
-            if (HasComp<NecromorfComponent>(uniUid) || HasComp<ZombieComponent>(uniUid))
+            if (IsSparedFromTransformation(uniUid))
                 continue;
 
             VictimDamage(uid, uniUid, component);
@@ -608,7 +618,7 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
         {
             index = 2;
         }
-        args.AddLine(Loc.GetString(Outcomes[index]));
+        args.AddOutcome(Loc.GetString(Outcomes[index])); // DS14
 
         // Статистика для дашборда
         var winner = index == 2 ? BiStatWinner.Antagonist : BiStatWinner.Crew;
@@ -624,24 +634,6 @@ public sealed class UnitologyRuleSystem : GameRuleSystem<UnitologyRuleComponent>
             }
         });
 
-    }
-
-    protected override void AppendRoundEndDiscordText(EntityUid uid,
-        UnitologyRuleComponent component,
-        GameRuleComponent gameRule,
-        ref RoundEndDiscordTextAppendEvent args)
-    {
-        var sessionData = _antag.GetAntagIdentifiers(uid);
-        args.AddLine(Loc.GetString("uni-initial-count", ("initialCount", sessionData.Count)));
-
-        foreach (var (_, data, name) in sessionData)
-        {
-            args.AddLine(Loc.GetString("uni-initial-name-user",
-                ("name", name),
-                ("username", data.UserName)));
-        }
-
-        args.AddLine("");
     }
 
     private void SendOrder()

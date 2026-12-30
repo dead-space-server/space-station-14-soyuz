@@ -17,8 +17,8 @@ namespace Content.Client.SprayPainter.UI;
 [GenerateTypedNameReferences]
 public sealed partial class SprayPainterWindow : DefaultWindow
 {
-    [Dependency] private readonly IEntitySystemManager _sysMan = default!;
-    [Dependency] private readonly ILocalizationManager _loc = default!;
+    [Dependency] private IEntitySystemManager _sysMan = default!;
+    [Dependency] private ILocalizationManager _loc = default!;
 
     private readonly SpriteSystem _spriteSystem;
 
@@ -103,7 +103,8 @@ public sealed partial class SprayPainterWindow : DefaultWindow
     /// <param name="stylesByGroup">Each group, mapped by name to the set of named styles by their associated entity prototype.</param>
     /// <param name="groupsByCategory">The set of categories and the groups associated with them.</param>
     /// <param name="decals">A list of each decal.</param>
-    public void PopulateCategories(Dictionary<string, Dictionary<string, EntProtoId>> stylesByGroup, Dictionary<string, List<string>> groupsByCategory, List<SprayPainterDecalEntry> decals, bool decalOnly = false) // DS14-Soyuz
+    /// <param name="decalOnly">Whether to hide the pipe and object tabs.</param>
+    public void PopulateCategories(Dictionary<string, Dictionary<string, EntProtoId>> stylesByGroup, Dictionary<string, List<string>> groupsByCategory, List<SprayPainterDecalEntry> decals, bool decalOnly) // DS14-Soyuz
     {
         // DS14-Soyuz-start
         _decalOnly = decalOnly;
@@ -114,6 +115,7 @@ public sealed partial class SprayPainterWindow : DefaultWindow
         if (!_currentGroupsByCategory.Equals(groupsByCategory))
         {
             // Destroy all existing tabs
+            _currentGroupsByCategory = groupsByCategory; // DS14-Soyuz
             tabsCleared = true;
             _paintableControls.Clear();
             _pipeControl = null;
@@ -193,7 +195,7 @@ public sealed partial class SprayPainterWindow : DefaultWindow
             PopulateColors(_currentPalette);
         // DS14-Soyuz-end
 
-        if (!_currentDecals.Equals(decals))
+        if (tabsCleared || !_currentDecals.Equals(decals)) // DS14-Soyuz
         {
             _currentDecals = decals;
 

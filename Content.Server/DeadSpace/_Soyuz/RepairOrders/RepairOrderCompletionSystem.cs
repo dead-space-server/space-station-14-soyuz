@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Content.Server.Popups;
 using Content.Server.Station.Systems;
@@ -13,18 +13,18 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>
 /// Authoritatively finalizes active orders and removes their repair grids from the playable map.
 /// </summary>
-public sealed class RepairOrderCompletionSystem : EntitySystem
+public sealed partial class RepairOrderCompletionSystem : EntitySystem
 {
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RepairOrderSystem _repairOrders = default!;
-    [Dependency] private readonly RepairOrderExpirationSystem _expiration = default!;
-    [Dependency] private readonly RepairOrderRewardSystem _rewards = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RepairOrderSystem _repairOrders = default!;
+    [Dependency] private RepairOrderExpirationSystem _expiration = default!;
+    [Dependency] private RepairOrderRewardSystem _rewards = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private StationSystem _station = default!;
 
     private ISawmill _sawmill = default!;
 
@@ -80,7 +80,7 @@ public sealed class RepairOrderCompletionSystem : EntitySystem
             return;
         }
 
-        if (_repairOrders.TryFindPlayerOnRepairGrid(active.GridUid, out var player))
+        if (!args.Retain && _repairOrders.TryFindPlayerOnRepairGrid(active.GridUid, out var player))
         {
             Fail(
                 console.Owner,
@@ -90,10 +90,18 @@ public sealed class RepairOrderCompletionSystem : EntitySystem
             return;
         }
 
+        if (args.Retain && (!RepairOrderDifficulty.CanRetain(order.Difficulty) ||
+            HasComp<RepairOrderCleanupComponent>(active.GridUid) || HasComp<RepairRetainedGridComponent>(active.GridUid)))
+        {
+            Fail(console.Owner, args.Actor, "repair-orders-retain-unavailable", "order cannot be retained");
+            return;
+        }
+
         state.Completing = true;
 
         var committed = false;
         var actor = args.Actor;
+        var preparedRetention = false;
         try
         {
             _repairOrders.RefreshStationUis(stationUid.Value);
@@ -126,9 +134,29 @@ public sealed class RepairOrderCompletionSystem : EntitySystem
                 return;
             }
 
-            var rewardBudget = RepairOrderRewardBudget.ForSuccessfulCompletion(active.FinalPoints);
-            var repairPercent = RepairOrderProgress.CalculatePercent(active.CompletedTasks, active.TotalTasks);
-            if (!_rewards.TryCalculateReputation(order, repairPercent, out var earnedReputation))
+            var quotedReward = RepairOrderRewardBudget.ForSuccessfulCompletion(active.FinalPoints);
+            var retentionCost = 0L;
+            if (args.Retain)
+            {
+                if (RepairOrderDifficulty.GetRetentionCost(order.Difficulty, active.MaxPoints) is not { } price)
+                {
+                    Fail(console.Owner, args.Actor, "repair-orders-retain-unavailable", "order has no valid retention price");
+                    return;
+                }
+                if (args.ExpectedRetentionCost != price)
+                {
+                    Fail(console.Owner, args.Actor, "repair-orders-retain-price-changed", "retention quote is stale");
+                    return;
+                }
+                if (state.RepairPoints < price)
+                {
+                    Fail(console.Owner, args.Actor, "repair-orders-shop-error-points", "insufficient retention balance");
+                    return;
+                }
+                retentionCost = price;
+            }
+            var rewardBudget = args.Retain ? 0 : quotedReward;
+            if (!_rewards.TryCalculateReputation(order, active, out var earnedReputation))
             {
                 Fail(console.Owner, args.Actor, "repair-orders-error-complete-unavailable",
                     $"invalid reputation configuration for order {active.Prototype}");
@@ -144,9 +172,18 @@ public sealed class RepairOrderCompletionSystem : EntitySystem
                 active.MaxPoints,
                 rewardBudget,
                 earnedReputation,
-                RepairOrderResult.Completed);
+                args.Retain ? RepairOrderResult.Retained : RepairOrderResult.Completed)
+            {
+                RetentionCost = retentionCost,
+            };
 
             _repairOrders.RememberRepairConsole(stationUid.Value, console.Owner);
+
+            if (args.Retain)
+            {
+                EnsureComp<RepairRetainedGridComponent>(active.GridUid).Station = stationUid.Value;
+                preparedRetention = true;
+            }
 
             if (!_repairOrders.TryCommitCompletion(stationUid.Value, active, completed, out var repairGrid))
             {
@@ -161,15 +198,18 @@ public sealed class RepairOrderCompletionSystem : EntitySystem
             committed = true;
 
             // The completed snapshot contains every persistent result; runtime cleanup remains player-safe.
-            _repairOrders.CleanupTerminalGrid(stationUid.Value, repairGrid);
+            if (!args.Retain)
+                _repairOrders.CleanupTerminalGrid(stationUid.Value, repairGrid);
+            else
+                _repairOrders.RunPostCommitEffect("retained object registration", () => _repairOrders.RegisterRetainedGrid(repairGrid));
 
             _repairOrders.RunPostCommitEffect("completion log", () => _sawmill.Info(
                 $"Completed repair order {completed.RuntimeId} ({completed.Prototype}) for station {stationUid}: " +
                 $"{completed.CompletedTasks}/{completed.TotalTasks} tasks, {completed.FinalPoints}/{completed.MaxPoints} points, " +
                 $"earned {completed.RewardBudget} repair points and {completed.EarnedReputation} reputation; " +
-                $"queued grid {repairGrid} for deletion."));
+                $"grid {repairGrid}: {completed.Result}."));
             _repairOrders.RunPostCommitEffect("completion popup", () => _popup.PopupEntity(
-                Loc.GetString("repair-orders-complete-success"),
+                Loc.GetString(completed.Result == RepairOrderResult.Retained ? "repair-orders-retain-success" : "repair-orders-complete-success"),
                 console.Owner,
                 actor,
                 PopupType.Medium));
@@ -194,9 +234,15 @@ public sealed class RepairOrderCompletionSystem : EntitySystem
         }
         finally
         {
+            if (!committed && preparedRetention && Exists(active.GridUid))
+                RemComp<RepairRetainedGridComponent>(active.GridUid);
             state.Completing = false;
             if (committed)
+            {
+                _repairOrders.RunPostCommitEffect("completion offer refresh", () =>
+                    _repairOrders.GenerateOffer((stationUid.Value, state), refresh: true, resetTimer: false));
                 _repairOrders.RunPostCommitEffect("completion UI refresh", () => _repairOrders.RefreshStationUis(stationUid.Value));
+            }
             else
                 _repairOrders.RefreshStationUis(stationUid.Value);
         }

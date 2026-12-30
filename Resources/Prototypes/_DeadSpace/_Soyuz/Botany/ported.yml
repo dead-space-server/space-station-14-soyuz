@@ -4,46 +4,6 @@
 # All prototype logic and text are locally rewritten; each RSI keeps its own
 # license metadata. No AGPL C# implementation was imported.
 
-- type: entity
-  parent: BaseHandheldComputer
-  id: SoyuzPlantAnalyzer
-  name: plant analyzer
-  description: Переносной прибор для анализа растений и семян.
-  components:
-  - type: Sprite
-    sprite: Objects/Specific/Medical/healthanalyzer.rsi
-    state: icon
-  - type: Item
-    storedRotation: -90
-  - type: ActivatableUI
-    key: enum.SoyuzPlantAnalyzerUiKey.Key
-    inHandsOnly: true
-  - type: UserInterface
-    interfaces:
-      enum.SoyuzPlantAnalyzerUiKey.Key:
-        type: SoyuzPlantAnalyzerBoundUserInterface
-  - type: SoyuzPlantAnalyzer
-    scanDelay: 0.5
-    advancedScanDelay: 1
-
-- type: latheRecipe
-  parent: BaseToolRecipe
-  id: SoyuzPlantAnalyzer
-  result: SoyuzPlantAnalyzer
-  categories:
-  - Tools
-  completetime: 3
-  materials:
-    Steel: 500
-    Glass: 500
-    Plastic: 100
-    Gold: 100
-
-- type: latheRecipePack
-  id: SoyuzBotanyProtolatheStatic
-  recipes:
-  - SoyuzPlantAnalyzer
-
 - type: flavor
   id: spices
   flavorType: Complex
@@ -53,11 +13,6 @@
   id: avocado
   flavorType: Complex
   description: flavor-complex-avocado
-
-- type: flavor
-  id: cucumber
-  flavorType: Complex
-  description: flavor-complex-cucumber
 
 - type: flavor
   id: hairy
@@ -972,41 +927,6 @@
       Taco: Avocado
       Burger: Avocado
 
-- type: entity
-  parent: FoodProduceBase
-  id: FoodCucumber
-  components:
-  - type: FlavorProfile
-    flavors:
-      - cucumber
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 20
-        reagents:
-        - ReagentId: Nutriment #place holder
-          Quantity: 6
-        - ReagentId: Vitamin
-          Quantity: 4
-  - type: Sprite
-    sprite: _DeadSpace/_Soyuz/Objects/Specific/Hydroponics/cucumber.rsi
-    state: produce
-  - type: Item
-    heldPrefix: produce
-  - type: Produce
-    plantId: CucumberPlants
-  - type: SliceableFood
-    count: 4
-    slice: FoodCucumberSlice
-  - type: Extractable
-    grindableSolutionName: food
-    juiceSolution:
-      reagents:
-      - ReagentId: Water
-        Quantity: 10
-  - type: Tag
-    tags:
-      - Vegetable
 
 - type: entity
   parent: ProduceSliceBase
@@ -1362,15 +1282,6 @@
       plantId: AvocadoPlants
     - type: Sprite
       sprite: _DeadSpace/_Soyuz/Objects/Specific/Hydroponics/avocado.rsi
-
-- type: entity
-  parent: SeedBase
-  id: CucumberSeeds
-  components:
-    - type: Seed
-      plantId: CucumberPlants
-    - type: Sprite
-      sprite: _DeadSpace/_Soyuz/Objects/Specific/Hydroponics/cucumber.rsi
 
 - type: entity
   parent: SeedBase
@@ -2488,3 +2399,8 @@
   - type: Tag
     tags:
     - Food
+
+- type: latheRecipePack
+  id: SoyuzBotanyProtolatheStatic
+  recipes:
+  - PlantAnalyzer

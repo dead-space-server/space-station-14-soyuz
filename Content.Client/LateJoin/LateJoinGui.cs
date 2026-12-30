@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.CrewManifest;
 using Content.Client.DeadSpace.Stylesheets;
+using Content.Client.DeadSpace._Soyuz.PriorityConsole; // DS14-Soyuz
 using Content.Client.GameTicking.Managers;
 using Content.Client.Lobby;
 using Content.Client.UserInterface.Controls;
@@ -23,15 +24,15 @@ using static Robust.Client.UserInterface.Controls.BoxContainer;
 
 namespace Content.Client.LateJoin
 {
-    public sealed class LateJoinGui : DefaultWindow
+    public sealed partial class LateJoinGui : DefaultWindow
     {
-        [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-        [Dependency] private readonly IClientConsoleHost _consoleHost = default!;
-        [Dependency] private readonly IConfigurationManager _configManager = default!;
-        [Dependency] private readonly IEntitySystemManager _entitySystem = default!;
-        [Dependency] private readonly JobRequirementsManager _jobRequirements = default!;
-        [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
-        [Dependency] private readonly ILogManager _logManager = default!;
+        [Dependency] private IPrototypeManager _prototypeManager = default!;
+        [Dependency] private IClientConsoleHost _consoleHost = default!;
+        [Dependency] private IConfigurationManager _configManager = default!;
+        [Dependency] private IEntitySystemManager _entitySystem = default!;
+        [Dependency] private JobRequirementsManager _jobRequirements = default!;
+        [Dependency] private IClientPreferencesManager _preferencesManager = default!;
+        [Dependency] private ILogManager _logManager = default!;
 
         public event Action<(NetEntity, string)> SelectedId;
 
@@ -98,7 +99,9 @@ namespace Content.Client.LateJoin
             if (!_gameTicker.DisallowedLateJoin && _gameTicker.StationNames.Count == 0)
                 _sawmill.Warning("No stations exist, nothing to display in late-join GUI");
 
-            foreach (var (id, name) in _gameTicker.StationNames)
+            // DS14-start: the station first (opened), lavaland with the ash walkers below it
+            foreach (var (id, name) in _gameTicker.StationNames.OrderBy(pair => IsLavalandOnly(pair.Key) ? 1 : 0).ToList())
+            // DS14-end
             {
                 var jobList = new BoxContainer
                 {
@@ -298,6 +301,8 @@ namespace Content.Client.LateJoin
                         var jobLabel = new Label
                         {
                             Margin = new Thickness(5f, 0, 0, 0),
+                            HorizontalExpand = true, // DS14-Soyuz
+                            ClipText = true, // DS14-Soyuz
                             VerticalAlignment = VAlignment.Center,
                         };
 
@@ -337,14 +342,22 @@ namespace Content.Client.LateJoin
                                 TextureScale = new Vector2(0.4f, 0.4f),
                                 Stretch = TextureRect.StretchMode.KeepCentered,
                                 Texture = _sprites.Frame0(new SpriteSpecifier.Texture(new ("/Textures/Interface/Nano/lock.svg.192dpi.png"))),
-                                HorizontalExpand = true,
                                 HorizontalAlignment = HAlignment.Right,
                             });
                         }
-                        else if (value == 0)
+                        // DS14-Soyuz-start
+                        else
                         {
-                            jobButton.Disabled = true;
+                            jobButton.Disabled = value == 0;
+                            // Reserve the same trailing space when the priority changes.
+                            jobSelector.AddChild(new Control
+                            {
+                                MinSize = new Vector2(16, 16),
+                                Children = { jobButton.PriorityIcon },
+                            });
+                            jobButton.ToolTip = prototype.LocalizedName;
                         }
+                        // DS14-Soyuz-end
 
                         if (!_jobButtons[id].ContainsKey(prototype.ID))
                         {
@@ -355,7 +368,41 @@ namespace Content.Client.LateJoin
                     }
                 }
             }
+
+            UpdateRecommendations(); // DS14-Soyuz
         }
+
+        // DS14-Soyuz-start
+        private void UpdateRecommendations()
+        {
+            foreach (var (station, jobs) in _jobButtons)
+            {
+                _gameTicker.RecommendedJobs.TryGetValue(station, out var priorities);
+                foreach (var (id, buttons) in jobs)
+                {
+                    var recommended = priorities?.Contains(id) == true;
+                    foreach (var button in buttons)
+                        button.PriorityIcon.Visible = recommended && !button.Disabled;
+                }
+            }
+        }
+        // DS14-Soyuz-end
+
+        // DS14-start
+        private static readonly ProtoId<DepartmentPrototype> LavalandDepartment = "Lavaland";
+
+        /// <summary>A "station" whose every job is of the Lavaland department (the ash walkers).</summary>
+        private bool IsLavalandOnly(NetEntity station)
+        {
+            if (!_gameTicker.JobsAvailable.TryGetValue(station, out var jobs) || jobs.Count == 0 ||
+                !_prototypeManager.TryIndex(LavalandDepartment, out var lavaland))
+            {
+                return false;
+            }
+
+            return jobs.Keys.All(job => lavaland.Roles.Contains(job));
+        }
+        // DS14-end
 
         // DS14-start
         internal static string GetJobRowStyleClass(int rowIndex)
@@ -428,6 +475,7 @@ namespace Content.Client.LateJoin
                     }
                 }
             }
+            UpdateRecommendations(); // DS14-Soyuz
         }
 
         protected override void Dispose(bool disposing)
@@ -444,8 +492,9 @@ namespace Content.Client.LateJoin
         }
     }
 
-    sealed class JobButton : ContainerButton
+    sealed partial class JobButton : ContainerButton
     {
+        public TextureRect PriorityIcon { get; } = PriorityBadge.Create(); // DS14-Soyuz
         public Label JobLabel { get; }
         public string JobId { get; }
         public string JobLocalisedName { get; }

@@ -5,8 +5,8 @@ namespace Content.Shared.Weapons.Ranged.Systems;
 
 public sealed partial class ActionGunSystem : EntitySystem // ds14
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedGunSystem _gun = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
 
     public override void Initialize()
     {
@@ -15,6 +15,7 @@ public sealed partial class ActionGunSystem : EntitySystem // ds14
         SubscribeLocalEvent<ActionGunComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ActionGunComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<ActionGunComponent, ActionGunShootEvent>(OnShoot);
+        SubscribeActionAvailability(); //DS-14
     }
 
     private void OnMapInit(Entity<ActionGunComponent> ent, ref MapInitEvent args)

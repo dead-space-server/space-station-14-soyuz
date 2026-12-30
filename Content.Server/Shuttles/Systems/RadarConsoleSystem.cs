@@ -20,14 +20,14 @@ using Robust.Shared.Map;
 
 namespace Content.Server.Shuttles.Systems;
 
-public sealed class RadarConsoleSystem : SharedRadarConsoleSystem
+public sealed partial class RadarConsoleSystem : SharedRadarConsoleSystem
 {
-    [Dependency] private readonly ShuttleConsoleSystem _console = default!;
-    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private ShuttleConsoleSystem _console = default!;
+    [Dependency] private UserInterfaceSystem _uiSystem = default!;
     // DS14-start
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly SharedHandsSystem _handsSystem = default!;
-    [Dependency] private readonly RadarBlipSystem _radarBlips = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedHandsSystem _handsSystem = default!;
+    [Dependency] private RadarBlipSystem _radarBlips = default!;
 
     private float _updateAccumulator;
     private const float UpdateInterval = 0.5f;
@@ -143,17 +143,14 @@ public sealed class RadarConsoleSystem : SharedRadarConsoleSystem
         _actions.AddAction(args.User, ref component.ToggleActionEntity, component.ToggleAction, uid);
     }
 
-    // DS14-Soyuz-start
     private void OnRadarUnequippedHand(EntityUid uid, RadarConsoleComponent component, GotUnequippedHandEvent args)
     {
-        // DS14-Soyuz disabled
-        // _actions.RemoveAction(args.User, component.ToggleActionEntity);
+        _actions.RemoveAction(args.User, component.ToggleActionEntity);
         component.FollowEntity = false;
 
         if (_uiSystem.IsUiOpen(uid, RadarConsoleUiKey.Key, args.User))
             _uiSystem.CloseUi(uid, RadarConsoleUiKey.Key, args.User);
     }
-    // DS14-Soyuz-end
 
     private void OnRadarEquipped(EntityUid uid, RadarConsoleComponent component, GotEquippedEvent args)
     {
@@ -165,18 +162,15 @@ public sealed class RadarConsoleSystem : SharedRadarConsoleSystem
         _actions.AddAction(args.Equipee, ref component.ToggleActionEntity, component.ToggleAction, uid);
     }
 
-    // DS14-Soyuz-start
     private void OnRadarUnequipped(EntityUid uid, RadarConsoleComponent component, GotUnequippedEvent args)
     {
         component.FollowEntity = false;
 
-        // DS14-Soyuz disabled
-        // _actions.RemoveAction(args.Equipee, component.ToggleActionEntity);
+        _actions.RemoveAction(args.Equipee, component.ToggleActionEntity);
 
         if (_uiSystem.IsUiOpen(uid, RadarConsoleUiKey.Key, args.Equipee))
             _uiSystem.CloseUi(uid, RadarConsoleUiKey.Key, args.Equipee);
     }
-    // DS14-Soyuz-end
 
     private void OnRadarConsoleShutdown(EntityUid uid, RadarConsoleComponent component, ComponentShutdown args)
     {

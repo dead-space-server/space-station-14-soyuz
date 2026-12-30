@@ -1,5 +1,3 @@
-# DS14 ERT
-
 # Leader
 ## Amber
 - type: job
@@ -33,12 +31,12 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
+      isHead: true
 #DS14-Soyuz-end
   ranks:
     NKVBRankCaptain:
@@ -81,6 +79,7 @@
     - CriminalRecordsMonitor
     - HandheldCrewMonitor
     - MedkitCombatFilled
+    - EvacZoneTabletSobr # DS14-Soyuz    
 
 ## Red
 - type: job
@@ -114,12 +113,12 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
+      isHead: true
 #DS14-Soyuz-end
   ranks:
     NKVBRankCaptain:
@@ -157,6 +156,7 @@
     - ERTloadoutRedSecondaryLeader
     - ERTloadoutRedSupport
     - UplinkERTRed
+    - EvacZoneTabletSobr
     # DS14-Soyuz-end
     - BoxCardboardERT
     - PinpointerNuclear
@@ -197,12 +197,12 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
+      isHead: true
 #DS14-Soyuz-end
   ranks:
     NKVBRankCaptain:
@@ -240,6 +240,7 @@
     - ERTloadoutGammaSecondaryLeader
     - ERTloadoutGammaSupport
     - UplinkERTGamma
+    - EvacZoneTabletSobr
     # DS14-Soyuz-end
     - BoxCardboardERT
     - PinpointerNuclear
@@ -277,12 +278,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -356,12 +356,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -430,12 +429,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -508,12 +506,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -560,6 +557,8 @@
     - ADTCombatHypo
     - ChemistryBottleOmnizine
     - ChemistryBottleEpinephrine
+    - LimbRestorerERT
+    - FieldChemistryBox
 
 ## Red
 - type: job
@@ -589,12 +588,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -639,6 +637,8 @@
     - ChemistryBottleOmnizine
     - ChemistryBottleBruizine
     - ChemistryBottlePyrazine
+    - LimbRestorerERT
+    - FieldChemistryBox
 
 ## Gamma
 - type: job
@@ -668,12 +668,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -716,6 +715,8 @@
     - CrowbarRed
     - BSAACombatKitFilled
     - InjectorCaseERTFilled
+    - LimbRestorerERT
+    - FieldChemistryBox
 
 # Engineer
 ## Amber
@@ -746,12 +747,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -827,12 +827,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -903,12 +902,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -979,12 +977,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Эмбер
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -1053,12 +1050,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Вымпел
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:
@@ -1126,12 +1122,11 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant, TrackingImplant ]
+#DS14-Soyuz-start
   - !type:AddComponentSpecial
     components:
-      # DS14-Start
-      - type: Skill
-        group: ALL
-      # DS14-End
+    - type: Callsign
+      base: Альфа
 #DS14-Soyuz-end
   ranks:
     NKVBRankSeniorOfficer:

@@ -1,8 +1,10 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Content.Shared.DeadSpace.Body.Limbs;
+using Content.Shared.FixedPoint;
 
 namespace Content.Shared.DeadSpace._Soyuz.MedicalOrders;
 
@@ -33,6 +35,7 @@ public sealed partial class MedicalOrderPatientComponent : Component
 {
     public EntityUid Station;
     public int RuntimeId;
+    public int SpecialRuntimeId;
 }
 
 [Serializable, NetSerializable]
@@ -52,10 +55,24 @@ public sealed class MedicalOrderLineView
     }
 }
 
+[Flags, Serializable, NetSerializable]
+public enum MedicalLimbInjury : byte
+{
+    None = 0,
+    Wound = 1,
+    Bleeding = 2,
+    Crack = 4,
+    Fracture = 8,
+    Fragment = 16,
+    Atrophy = 32,
+    Missing = 64,
+}
+
 [Serializable, NetSerializable]
 public sealed class MedicalOrderView
 {
     public readonly int RuntimeId;
+    public readonly string Title;
     public readonly MedicalOrderLineView[] Lines;
     public readonly int MaximumScore;
     public readonly int CurrentScore;
@@ -63,11 +80,15 @@ public sealed class MedicalOrderView
     public readonly int ReputationReward;
     public readonly TimeSpan TimeLimit;
     public readonly TimeSpan? Deadline;
+    public readonly LimbZone? InjuredLimb;
+    public readonly MedicalLimbInjury Injuries;
 
-    public MedicalOrderView(int runtimeId, MedicalOrderLineView[] lines, int maximumScore,
-        int currentScore, int difficulty, TimeSpan timeLimit, int reputationReward, TimeSpan? deadline = null)
+    public MedicalOrderView(int runtimeId, string title, MedicalOrderLineView[] lines, int maximumScore,
+        int currentScore, int difficulty, TimeSpan timeLimit, int reputationReward, TimeSpan? deadline = null,
+        LimbZone? injuredLimb = null, MedicalLimbInjury injuries = MedicalLimbInjury.None)
     {
         RuntimeId = runtimeId;
+        Title = title;
         Lines = lines;
         MaximumScore = maximumScore;
         CurrentScore = currentScore;
@@ -75,6 +96,8 @@ public sealed class MedicalOrderView
         ReputationReward = reputationReward;
         TimeLimit = timeLimit;
         Deadline = deadline;
+        InjuredLimb = injuredLimb;
+        Injuries = injuries;
     }
 }
 
@@ -120,15 +143,28 @@ public sealed class MedicalReagentMarketView
     public readonly double Price;
     public readonly double Reputation;
     public readonly float Available;
+    public readonly double Multiplier;
+    public readonly double BasePrice;
+    public readonly int BonusPercent;
+    public readonly float BonusRemaining;
 
-    public MedicalReagentMarketView(string reagent, double price, double reputation, float available)
+    public MedicalReagentMarketView(string reagent, double price, double reputation, float available,
+        double multiplier = 1, double basePrice = 0, int bonusPercent = 0, float bonusRemaining = 0)
     {
         Reagent = reagent;
         Price = price;
         Reputation = reputation;
         Available = available;
+        Multiplier = multiplier;
+        BasePrice = basePrice;
+        BonusPercent = bonusPercent;
+        BonusRemaining = bonusRemaining;
     }
 }
+
+[Serializable, NetSerializable]
+public sealed record MedicalMarketNewsView(int Id, string Reagent, string Headline, string Body, string Source,
+    int BonusPercent, FixedPoint2 Volume, FixedPoint2 Remaining, TimeSpan CreatedAt, TimeSpan ExpiresAt);
 
 [Serializable, NetSerializable]
 public sealed class MedicalOrderUiState : BoundUserInterfaceState
@@ -161,6 +197,12 @@ public sealed class MedicalOrderUiState : BoundUserInterfaceState
     public readonly float MarketRejectedVolume;
     public readonly long LastMarketPoints;
     public readonly long LastMarketReputation;
+    public readonly MedicalSpecialContractView[] SpecialOffers;
+    public readonly MedicalSpecialContractView? SpecialActive;
+    public readonly MedicalSpecialResultView? LastSpecial;
+    public readonly TimeSpan NextSpecialRefresh;
+    public readonly MedicalMarketNewsView[] MarketNews;
+    public readonly TimeSpan NextMarketNews;
 
     public MedicalOrderUiState(MedicalOrderMachineKind kind, MedicalOrderView[] offers,
         MedicalOrderView? active, MedicalOrderView? lastCompleted, TimeSpan nextRefresh,
@@ -171,7 +213,10 @@ public sealed class MedicalOrderUiState : BoundUserInterfaceState
         string? reagentBeakerName, MedicalReagentMarketView[] market,
         long marketPreviewPoints, long marketPreviewReputation, float marketAcceptedVolume,
         float marketRejectedVolume, long lastMarketPoints, long lastMarketReputation,
-        bool lastPatientLost = false)
+        bool lastPatientLost = false, MedicalSpecialContractView[]? specialOffers = null,
+        MedicalSpecialContractView? specialActive = null, MedicalSpecialResultView? lastSpecial = null,
+        TimeSpan nextSpecialRefresh = default, MedicalMarketNewsView[]? marketNews = null,
+        TimeSpan nextMarketNews = default)
     {
         Kind = kind;
         Offers = offers;
@@ -201,6 +246,12 @@ public sealed class MedicalOrderUiState : BoundUserInterfaceState
         MarketRejectedVolume = marketRejectedVolume;
         LastMarketPoints = lastMarketPoints;
         LastMarketReputation = lastMarketReputation;
+        SpecialOffers = specialOffers ?? Array.Empty<MedicalSpecialContractView>();
+        SpecialActive = specialActive;
+        LastSpecial = lastSpecial;
+        NextSpecialRefresh = nextSpecialRefresh;
+        MarketNews = marketNews ?? Array.Empty<MedicalMarketNewsView>();
+        NextMarketNews = nextMarketNews;
     }
 }
 
@@ -211,6 +262,10 @@ public enum MedicalOrderAction : byte
     Complete,
     Purchase,
     SellReagents,
+    AcceptSpecial,
+    IssueSpecialPatient,
+    SubmitSpecialPatient,
+    SupplySpecialReagents,
 }
 
 /// <summary>All fields are untrusted; the server derives station, machine and prices itself.</summary>

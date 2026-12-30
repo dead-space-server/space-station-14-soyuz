@@ -3,13 +3,14 @@ using Content.Server.DeadSpace.Components.NightVision;
 using Content.Shared.DeadSpace.NightVision;
 using Robust.Shared.GameStates;
 using Robust.Shared.Timing;
+using Content.Shared.Actions.Components;
 
 namespace Content.Server.DeadSpace.NightVision;
 
-public sealed class NightVisionSystem : EntitySystem
+public sealed partial class NightVisionSystem : EntitySystem
 {
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private IGameTiming _timing = default!;
     public override void Initialize()
     {
         base.Initialize();
@@ -53,6 +54,7 @@ public sealed class NightVisionSystem : EntitySystem
     private void OnMapInit(EntityUid uid, NightVisionComponent component, MapInitEvent args)
     {
         _actions.AddAction(uid, ref component.ActionToggleNightVisionEntity, component.ActionToggleNightVision);
+        Dirty(uid, Comp<ActionsComponent>(uid));
     }
 
     private void OnComponentRemove(EntityUid uid, NightVisionComponent component, ComponentRemove args)
@@ -66,6 +68,15 @@ public sealed class NightVisionSystem : EntitySystem
             return;
 
         args.Handled = true;
+
+        // DS14: no night vision in the lavaland deep night - refused, not switched on and off again. The state goes out
+        // anyway: a client that switched it on ahead of time gets it off again and its button back.
+        if (!component.IsNightVision && HasComp<Content.Shared.DeadSpace.Lavaland.LavalandLightBlockedComponent>(uid))
+        {
+            Dirty(uid, component);
+            return;
+        }
+
         ToggleNightVision(uid, component);
     }
 

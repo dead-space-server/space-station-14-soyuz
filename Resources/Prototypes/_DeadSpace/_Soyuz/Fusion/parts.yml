@@ -1,0 +1,344 @@
+- type: entity
+  abstract: true
+  id: BaseSoyuzFusionPart
+  parent: BaseItem
+  components:
+  - type: Item
+    size: Normal
+  - type: GuideHelp
+    guides: [SoyuzFusion]
+
+- type: entity
+  parent: BaseSoyuzFusionPart
+  id: SoyuzFusionCoilSuperconducting
+  name: superconducting fusion coils
+  description: Silver windings wrapped in blue insulation. A thin layer of frost lines the inner ring.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    state: coil-superconducting
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: coil-superconducting
+  - type: FusionCoil
+    kind: Superconducting
+
+- type: latheRecipe
+  id: SoyuzFusionCoilSuperconducting
+  result: SoyuzFusionCoilSuperconducting
+  categories: [Engineering]
+  completetime: 4
+  materials:
+    Steel: 500
+    Silver: 500
+    Gold: 200
+
+- type: entity
+  parent: BaseSoyuzFusionPart
+  id: SoyuzFusionCoilReinforced
+  name: reinforced fusion coils
+  description: Steel clamps hold the thick copper windings together.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    state: coil-reinforced
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: coil-reinforced
+  - type: FusionCoil
+    kind: Reinforced
+
+- type: latheRecipe
+  id: SoyuzFusionCoilReinforced
+  result: SoyuzFusionCoilReinforced
+  categories: [Engineering]
+  completetime: 4
+  materials:
+    Steel: 700
+    SheetTungsten: 500
+    Gold: 200
+
+- type: entity
+  parent: BaseSoyuzFusionPart
+  id: SoyuzFusionCoilHighTemperature
+  name: high-temperature fusion coils
+  description: Thin ceramic spacers separate the windings. Red markings run along the outer ring.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    state: coil-high-temperature
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: coil-high-temperature
+  - type: FusionCoil
+    kind: HighTemperature
+
+- type: latheRecipe
+  id: SoyuzFusionCoilHighTemperature
+  result: SoyuzFusionCoilHighTemperature
+  categories: [Engineering]
+  completetime: 4
+  materials:
+    Steel: 500
+    SheetTungsten: 600
+    Gold: 400
+
+- type: entity
+  parent: BaseSoyuzFusionPart
+  id: SoyuzFusionLiningTungsten
+  name: tungsten fusion lining
+  description: A heavy, curved section of dark metal with broad reinforcing ribs.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    state: lining-tungsten
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: lining-tungsten
+  - type: FusionLining
+    kind: Tungsten
+
+- type: latheRecipe
+  id: SoyuzFusionLiningTungsten
+  result: SoyuzFusionLiningTungsten
+  categories: [Engineering]
+  completetime: 4
+  materials:
+    SheetTungsten: 1000
+
+- type: entity
+  parent: BaseSoyuzFusionPart
+  id: SoyuzFusionLiningBeryllium
+  name: beryllium fusion lining
+  description: Lightweight plates with a greenish sheen sit in a curved frame.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    state: lining-beryllium
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: lining-beryllium
+  - type: FusionLining
+    kind: Beryllium
+
+- type: latheRecipe
+  id: SoyuzFusionLiningBeryllium
+  result: SoyuzFusionLiningBeryllium
+  categories: [Engineering]
+  completetime: 4
+  materials:
+    SheetBeryllium: 1000
+
+- type: entity
+  parent: BaseSoyuzFusionPart
+  id: SoyuzFusionLiningComposite
+  name: composite fusion lining
+  description: Alternating layers of fibre and metal are visible along the edges of the violet panels.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    state: lining-composite
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: lining-composite
+  - type: FusionLining
+    kind: Composite
+
+- type: latheRecipe
+  id: SoyuzFusionLiningComposite
+  result: SoyuzFusionLiningComposite
+  categories: [Engineering]
+  completetime: 4
+  materials:
+    SheetComposite: 1000
+
+- type: entity
+  parent: BaseSoyuzFusionPart
+  id: SoyuzFusionInsertEfficient
+  name: high-efficiency converter insert
+  description: A pair of miniature copper coils share a socket with gold-coloured contacts.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    state: insert-efficient
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: insert-efficient
+  - type: FusionInsert
+    kind: Efficient
+
+- type: latheRecipe
+  id: SoyuzFusionInsertEfficient
+  result: SoyuzFusionInsertEfficient
+  categories: [Engineering]
+  completetime: 4
+  materials:
+    Steel: 500
+    Gold: 500
+    Silver: 300
+
+- type: entity
+  parent: BaseSoyuzFusionPart
+  id: SoyuzFusionInsertThermal
+  name: thermal converter insert
+  description: Thin copper fins are packed so tightly between the side rails that the gaps are barely visible.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    state: insert-thermal
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: insert-thermal
+  - type: FusionInsert
+    kind: Thermal
+
+- type: latheRecipe
+  id: SoyuzFusionInsertThermal
+  result: SoyuzFusionInsertThermal
+  categories: [Engineering]
+  completetime: 4
+  materials:
+    Steel: 500
+    SheetTungsten: 400
+    Glass: 300
+
+- type: entity
+  parent: BaseSoyuzFusionPart
+  id: SoyuzFusionInsertReinforced
+  name: reinforced converter insert
+  description: A sturdy insert in a steel frame with a broad brace across the front.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    state: insert-reinforced
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: insert-reinforced
+  - type: FusionInsert
+    kind: Reinforced
+
+- type: latheRecipe
+  id: SoyuzFusionInsertReinforced
+  result: SoyuzFusionInsertReinforced
+  categories: [Engineering]
+  completetime: 4
+  materials:
+    Steel: 500
+    SheetTungsten: 600
+    Silver: 200
+
+- type: material
+  id: SheetBeryllium
+  stackEntity: SheetBeryllium1
+  name: materials-fusion-beryllium
+  icon: { sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi, state: beryllium }
+  color: "#8DE6BF"
+  price: 0
+
+- type: stack
+  id: SheetBeryllium
+  name: stack-fusion-beryllium
+  icon: { sprite: /Textures/_DeadSpace/_Soyuz/Objects/Fusion/parts.rsi, state: beryllium }
+  spawn: SheetBeryllium1
+  maxCount: 30
+
+- type: entity
+  parent: SheetMetalBase
+  id: SheetBeryllium
+  name: beryllium sheet
+  description: A surprisingly light sheet of pale metal with a faint green sheen.
+  suffix: Full
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion, ExpandingRepairingStation]
+  - type: Material
+  - type: PhysicalComposition
+    materialComposition:
+      SheetBeryllium: 100
+  - type: Stack
+    stackType: SheetBeryllium
+    baseLayer: base
+    layerStates: [beryllium, beryllium_2, beryllium_3]
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    layers:
+    - state: beryllium_3
+      map: ["base"]
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: beryllium
+  - type: Appearance
+
+- type: entity
+  parent: SheetBeryllium
+  id: SheetBeryllium10
+  suffix: 10
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: SheetBeryllium
+  id: SheetBeryllium1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+
+- type: material
+  id: SheetComposite
+  stackEntity: SheetComposite1
+  name: materials-fusion-composite
+  icon: { sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi, state: composite }
+  color: "#D5A5FF"
+  price: 0
+
+- type: stack
+  id: SheetComposite
+  name: stack-fusion-composite
+  icon: { sprite: /Textures/_DeadSpace/_Soyuz/Objects/Fusion/parts.rsi, state: composite }
+  spawn: SheetComposite1
+  maxCount: 30
+
+- type: entity
+  parent: SheetMetalBase
+  id: SheetComposite
+  name: composite sheet
+  description: A rigid violet sheet with a weave of fibres visible beneath the smooth surface.
+  suffix: Full
+  components:
+  - type: GuideHelp
+    guides: [SoyuzFusion, ExpandingRepairingStation]
+  - type: Material
+  - type: PhysicalComposition
+    materialComposition:
+      SheetComposite: 100
+  - type: Stack
+    stackType: SheetComposite
+    baseLayer: base
+    layerStates: [composite, composite_2, composite_3]
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    layers:
+    - state: composite_3
+      map: ["base"]
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Fusion/parts.rsi
+    heldPrefix: composite
+  - type: Appearance
+
+- type: entity
+  parent: SheetComposite
+  id: SheetComposite10
+  suffix: 10
+  components:
+  - type: Stack
+    count: 10
+
+- type: entity
+  parent: SheetComposite
+  id: SheetComposite1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1

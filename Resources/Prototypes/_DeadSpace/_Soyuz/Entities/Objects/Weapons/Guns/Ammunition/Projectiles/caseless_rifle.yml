@@ -1,9 +1,11 @@
 - type: entity
-  parent: BaseBulletIncendiary
   id: BulletCaselessRifleIncendiary
   name: bullet (.25 caseless incendiary)
+  parent: BaseBulletIncendiary
   categories: [ HideSpawnMenu ]
   components:
+  - type: LimbRound
+    embed: 0
   - type: Projectile
     damage:
       types:
@@ -11,11 +13,13 @@
         Heat: 16
 
 - type: entity
-  parent: BaseBulletUranium
   id: BulletCaselessRifleUranium
   name: bullet (.25 caseless uranium)
+  parent: BaseBulletUranium
   categories: [ HideSpawnMenu ]
   components:
+  - type: LimbRound
+    embed: 0
   - type: Projectile
     damage:
       types:
@@ -27,6 +31,8 @@
   id: BulletCaselessRifleNavy
   categories: [ HideSpawnMenu ]
   components:
+  - type: LimbRound
+    embed: 0
   - type: HitscanBasicDamage
     damage:
       types:

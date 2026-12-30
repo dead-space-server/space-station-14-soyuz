@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.DeadSpace.Ninja.Systems; //DS14
 using Content.Client.DeadSpace.Stylesheets;
 using Content.Client.Items.Systems;
 using Content.Shared.Item;
@@ -178,11 +179,12 @@ public sealed class ItemGridPiece : Control, IEntityControl
         if (itemComponent.StoredSprite is { } storageSprite)
         {
             var scale = 2 * UIScale;
-            var sprite = _entityManager.System<SpriteSystem>().Frame0(storageSprite);
+            var recoloredSprite = _entityManager.System<NinjaAppearanceSystem>().RecolorStoredSprite(Entity, storageSprite); //DS14
+            var sprite = _entityManager.System<SpriteSystem>().Frame0(recoloredSprite ?? storageSprite); //DS14
 
             var sizeDifference = ((boundingGrid.Size + Vector2i.One) * _centerTexture.Size * 2 - sprite.Size) * UIScale;
 
-            var spriteBox = new Box2Rotated(new Box2(0f, sprite.Height * scale, sprite.Width * scale, 0f), -iconRotation, Vector2.Zero);
+            var spriteBox = new Box2Rotated(Box2.FromTwoPoints(Vector2.Zero, new Vector2(sprite.Width * scale, sprite.Height * scale)), -iconRotation, Vector2.Zero);
             var root = spriteBox.CalcBoundingBox().BottomLeft;
             var pos = PixelPosition * 2
                       + (Parent?.GlobalPixelPosition ?? Vector2.Zero)

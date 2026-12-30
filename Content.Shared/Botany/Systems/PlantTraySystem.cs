@@ -34,14 +34,14 @@ public sealed partial class PlantTraySystem : EntitySystem
     // DS14-end
 
     // DS14-start
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly PlantHolderSystem _plantHolder = default!;
-    [Dependency] private readonly PlantSystem _plant = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedEntityEffectsSystem _entityEffects = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainer = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private PlantHolderSystem _plantHolder = default!;
+    [Dependency] private PlantSystem _plant = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedEntityEffectsSystem _entityEffects = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private EntityQuery<PlantDataComponent> _dataQuery;
     private EntityQuery<PlantWeedPestComponent> _weedPestQuery;
@@ -125,8 +125,8 @@ public sealed partial class PlantTraySystem : EntitySystem
         if (!_solutionContainer.ResolveSolution(trayUid, trayComp.SoilSolutionName, ref trayComp.SoilSolution, out var solution))
             return;
 
-        // DS14-Soyuz start: reagents must replenish an empty tray as well.
-        TryGetPlant(ent, out var plantUid);
+        if (!TryGetPlant(ent, out var plantUid))
+            return;
 
         if (solution.Volume <= 0)
             return;
@@ -137,10 +137,8 @@ public sealed partial class PlantTraySystem : EntitySystem
         {
             var reagentProto = _prototypeManager.Index<ReagentPrototype>(entry.Reagent.Prototype); // DS14 - current engine has no EntitySystem.ProtoMan shortcut.
             _entityEffects.ApplyEffects(trayUid, [.. reagentProto.PlantMetabolisms], entry.Quantity.Float());
-            if (plantUid is { } plant)
-                _entityEffects.ApplyEffects(plant, [.. reagentProto.PlantMetabolisms], entry.Quantity.Float());
+            _entityEffects.ApplyEffects(plantUid.Value, [.. reagentProto.PlantMetabolisms], entry.Quantity.Float());
         }
-        // DS14-Soyuz end
 
         _solutionContainer.RemoveEachReagent(trayComp.SoilSolution.Value, FixedPoint2.New(1));
     }

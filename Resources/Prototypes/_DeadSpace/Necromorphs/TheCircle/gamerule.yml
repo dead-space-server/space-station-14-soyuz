@@ -72,6 +72,109 @@
     windowUntilSpawnMoon:
       min: 15m
       max: 15m
+  - type: AntagGearSelector
+    selectionTimeout: 1m
+    roles:
+    - CircleShockTrooper
+    gear:
+    - name: antag-gear-selector-geist-name
+      description: antag-gear-selector-geist-description
+      spritePrototype: ClothingHeadHelmetUnitologyGeist
+      startingGear: TheCircleGeistGear
+      roleLoadout: RoleTheCircleShockTrooper
+      briefing:
+        text: antag-gear-selector-geist-briefing
+        color: CornflowerBlue
+        sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
+      components:
+      - type: TheCircleGeist
+      - type: RandomMetadata
+        nameSegments:
+        - UnitologyGeistFirst
+        - UnitologyFighterSecond
+        nameFormat: name-format-nuclear-operation
+    - name: antag-gear-selector-legion-name
+      description: antag-gear-selector-legion-description
+      spritePrototype: ClothingHeadHelmetUnitologyLegion
+      startingGear: TheCircleLegionGear
+      briefing:
+        text: antag-gear-selector-legion-briefing
+        color: Crimson
+        sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
+      components:
+      - type: Legion
+      - type: LimbImmune # no fractures or organ ruptures
+      - type: GunUsageBlocker
+      - type: WeaponRetention
+      - type: RandomMetadata
+        nameSegments:
+        - UnitologyLegionFirst
+        - UnitologyFighterSecond
+        nameFormat: name-format-nuclear-operation
+      perks:
+      - name: antag-gear-selector-survival-name
+        description: antag-gear-selector-survival-description
+        spritePrototype: WeaponUnitologyLegionKnife
+        components:
+        - type: LegionSurvivalPerk
+      - name: antag-gear-selector-predator-name
+        description: antag-gear-selector-predator-description
+        spritePrototype: WeaponUnitologyLegionKnife
+        components:
+        - type: LegionPredatorPerk
+    sets:
+    - roles:
+      - CircleMedic
+      gear:
+      - name: antag-gear-selector-seraphim-mend-name
+        description: antag-gear-selector-seraphim-mend-description
+        spritePrototype: UnitologyMedicHypospray
+        startingGear: TheCircleMedicGear
+        roleLoadout: RoleSurvivalTheCircle
+        briefing:
+          text: roles-antag-thecircle-medic-start
+          color: CornflowerBlue
+          sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
+        components:
+        - type: SeraphimMend
+      - name: antag-gear-selector-seraphim-bond-name
+        description: antag-gear-selector-seraphim-bond-description
+        spritePrototype: WeaponHandHook
+        startingGear: TheCircleMedicGear
+        roleLoadout: RoleSurvivalTheCircle
+        briefing:
+          text: roles-antag-thecircle-medic-start
+          color: CornflowerBlue
+          sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
+        components:
+        - type: SeraphimBond
+    - roles:
+      - CircleFighterLight
+      gear:
+      - name: antag-gear-selector-herald-dash-name
+        description: antag-gear-selector-herald-dash-description
+        spritePrototype: ClothingOuterHardsuitUnitologyLight
+        startingGear: TheCircleLightGear
+        roleLoadout: RoleSurvivalTheCircle
+        briefing:
+          text: roles-antag-thecircle-light-start
+          color: CornflowerBlue
+          sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
+        components:
+        - type: BlinkStyle
+          style: Dash
+      - name: antag-gear-selector-herald-teleport-name
+        description: antag-gear-selector-herald-teleport-description
+        spritePrototype: ClothingOuterHardsuitUnitologyLight
+        startingGear: TheCircleLightGear
+        roleLoadout: RoleSurvivalTheCircle
+        briefing:
+          text: roles-antag-thecircle-light-start
+          color: CornflowerBlue
+          sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
+        components:
+        - type: BlinkStyle
+          style: Teleport
   - type: LoadMapRule
     mapPath: /Maps/Nonstations/ds_thecircle_outpost_docked.yml
   - type: AntagSelection
@@ -89,9 +192,22 @@
       roleLoadout:
         - RoleSurvivalTheCircle
       components:
-      - type: Skill
-        group: ALL
+      - type: GhostRoleIntroduction
+        operationNames: [ОПЕРАЦИЯ «НОВОЕ СБЛИЖЕНИЕ», ОПЕРАЦИЯ «ПРОБУЖДЕНИЕ», ОПЕРАЦИЯ «ПЕРЕХВАТ»]
+        textLoc: roles-antag-thecircle-commander-start
+        textColor: '#9db7ff'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: ObeliskActivateAbility
+      - type: CircleSquad
+      - type: CardinalScream
       - type: IntrinsicRadioTransmitter
         channels:
         - Unitolog
@@ -131,9 +247,22 @@
       roleLoadout:
         - RoleSurvivalTheCircle
       components:
-      - type: Skill
-        group: ALL
+      - type: SteadyDoAfter # works on the move; only a hit interrupts
+      - type: GhostRoleIntroduction
+        operationNames: [ОПЕРАЦИЯ «НОВОЕ СБЛИЖЕНИЕ», ОПЕРАЦИЯ «ПРОБУЖДЕНИЕ», ОПЕРАЦИЯ «ПЕРЕХВАТ»]
+        textLoc: roles-antag-thecircle-medic-start
+        textColor: '#9db7ff'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: ObeliskActivateAbility
+      - type: CircleSquad
       - type: InstantCriticalCarry
       - type: IntrinsicRadioTransmitter
         channels:
@@ -175,10 +304,23 @@
         color: CornflowerBlue
         sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
       components:
-      - type: Skill
-        group: ALL
+      - type: GhostRoleIntroduction
+        operationNames: [ОПЕРАЦИЯ «НОВОЕ СБЛИЖЕНИЕ», ОПЕРАЦИЯ «ПРОБУЖДЕНИЕ», ОПЕРАЦИЯ «ПЕРЕХВАТ»]
+        textLoc: roles-antag-thecircle-heavy-start
+        textColor: '#9db7ff'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: CircleDeacon
+      - type: NecroOrganRegrowth
       - type: ObeliskActivateAbility
+      - type: CircleSquad
       - type: IntrinsicRadioTransmitter
         channels:
         - Unitolog
@@ -217,9 +359,22 @@
         color: CornflowerBlue
         sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
       components:
-      - type: Skill
-        group: ALL
+      - type: LimbImmune # no fractures or organ ruptures
+      - type: GhostRoleIntroduction
+        operationNames: [ОПЕРАЦИЯ «НОВОЕ СБЛИЖЕНИЕ», ОПЕРАЦИЯ «ПРОБУЖДЕНИЕ», ОПЕРАЦИЯ «ПЕРЕХВАТ»]
+        textLoc: roles-antag-thecircle-light-start
+        textColor: '#9db7ff'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: ObeliskActivateAbility
+      - type: CircleSquad
       - type: IntrinsicRadioTransmitter
         channels:
         - Unitolog
@@ -259,10 +414,23 @@
         color: CornflowerBlue
         sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
       components:
-      - type: Skill
-        group: ALL
+      - type: GhostRoleIntroduction
+        operationNames: [ОПЕРАЦИЯ «НОВОЕ СБЛИЖЕНИЕ», ОПЕРАЦИЯ «ПРОБУЖДЕНИЕ», ОПЕРАЦИЯ «ПЕРЕХВАТ»]
+        textLoc: roles-antag-thecircle-heavy-start
+        textColor: '#9db7ff'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: CircleDeacon
+      - type: NecroOrganRegrowth
       - type: ObeliskActivateAbility
+      - type: CircleSquad
       - type: IntrinsicRadioTransmitter
         channels:
         - Unitolog
@@ -301,9 +469,22 @@
         color: CornflowerBlue
         sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
       components:
-      - type: Skill
-        group: ALL
+      - type: LimbImmune # no fractures or organ ruptures
+      - type: GhostRoleIntroduction
+        operationNames: [ОПЕРАЦИЯ «НОВОЕ СБЛИЖЕНИЕ», ОПЕРАЦИЯ «ПРОБУЖДЕНИЕ», ОПЕРАЦИЯ «ПЕРЕХВАТ»]
+        textLoc: roles-antag-thecircle-light-start
+        textColor: '#9db7ff'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: ObeliskActivateAbility
+      - type: CircleSquad
       - type: IntrinsicRadioTransmitter
         channels:
         - Unitolog
@@ -342,9 +523,25 @@
         color: CornflowerBlue
         sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
       components:
-      - type: Skill
-        group: ALL
+      - type: ArchitectBiomass
+      - type: GhostRoleIntroduction
+        operationNames: [ОПЕРАЦИЯ «НОВОЕ СБЛИЖЕНИЕ», ОПЕРАЦИЯ «ПРОБУЖДЕНИЕ», ОПЕРАЦИЯ «ПЕРЕХВАТ»]
+        textLoc: roles-antag-thecircle-engineer-start
+        textColor: '#9db7ff'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: ObeliskActivateAbility
+      - type: CircleSquad
+      - type: AutoImplant
+        implants:
+        - ArchitectIntegratedArmImplant
       - type: IntrinsicRadioTransmitter
         channels:
         - Unitolog
@@ -371,22 +568,32 @@
         - GeneralLanguage
       mindRoles:
       - MindRoleCircleEngineer
-    - prefRoles: [ CircleGeist ]
+    - prefRoles: [ CircleShockTrooper ]
       fallbackRoles: []
-      spawnerPrototype: SpawnPointCircleGeist
-      startingGear: TheCircleGeistGear
+      spawnerPrototype: SpawnPointCircleShockTrooper
       playerRatio: 12
       roleLoadout:
         - RoleSurvivalTheCircleGeist
       briefing:
-        text: roles-antag-thecircle-geist-start
+        text: roles-antag-thecircle-shock-trooper-start
         color: CornflowerBlue
         sound: "/Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg"
       components:
-      - type: Skill
-        group: ALL
+      - type: GhostRoleIntroduction
+        operationNames: [ОПЕРАЦИЯ «НОВОЕ СБЛИЖЕНИЕ», ОПЕРАЦИЯ «ПРОБУЖДЕНИЕ», ОПЕРАЦИЯ «ПЕРЕХВАТ»]
+        textLoc: roles-antag-thecircle-shock-trooper-start
+        textColor: '#9db7ff'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/_DeadSpace/Necromorfs/TheCircle/the-circle-start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: ObeliskActivateAbility
-      - type: TheCircleGeist
+      - type: CircleSquad
       - type: AutoImplant
         implants:
         - DeathAcidifierImplant
@@ -400,11 +607,6 @@
       - type: Unitology
       - type: ImmunNecroobelisk
       - type: IgnoreKudzu
-      - type: RandomMetadata
-        nameSegments:
-        - UnitologyGeistFirst
-        - UnitologyFighterSecond
-        nameFormat: name-format-nuclear-operation
       - type: NpcFactionMember
         factions:
         - Syndicate
@@ -415,6 +617,6 @@
         - NecromorfLanguage
         - GeneralLanguage
       mindRoles:
-      - MindRoleCircleGeist
+      - MindRoleCircleShockTrooper
   - type: DynamicRuleCost
     cost: 200

@@ -12,16 +12,17 @@ namespace Content.Client.RCD;
 /// <summary>
 /// System for handling structure ghost placement in places where RCD can create objects.
 /// </summary>
-public sealed class RCDConstructionGhostSystem : EntitySystem
+public sealed partial class RCDConstructionGhostSystem : EntitySystem
 {
     private const string PlacementMode = nameof(AlignRCDConstruction);
 
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IPlacementManager _placementManager = default!;
-    [Dependency] private readonly IPrototypeManager _protoManager = default!;
-    [Dependency] private readonly HandsSystem _hands = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IPlacementManager _placementManager = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private HandsSystem _hands = default!;
 
     private Direction _placementDirection = default;
+    private EntityUid? _syncRcd; //DS14
 
     public override void Update(float frameTime)
     {
@@ -31,9 +32,10 @@ public sealed class RCDConstructionGhostSystem : EntitySystem
         var placerEntity = _placementManager.CurrentPermission?.MobUid;
         var placerProto = _placementManager.CurrentPermission?.EntityType;
         var placerIsRCD = HasComp<RCDComponent>(placerEntity);
+        var placementWasStartedByRCD = _placementManager.CurrentPermission?.PlacementOption == PlacementMode; // DS14
 
         // Exit if erasing or the current placer is not an RCD (build mode is active)
-        if (_placementManager.Eraser || (placerEntity != null && !placerIsRCD))
+        if (_placementManager.Eraser || (placerEntity != null && !placerIsRCD && !placementWasStartedByRCD))
             return;
 
         // Determine if player is carrying an RCD in their active hand
@@ -49,13 +51,24 @@ public sealed class RCDConstructionGhostSystem : EntitySystem
 
         if (!TryComp<RCDComponent>(heldEntity, out var rcd))
         {
+            _syncRcd = null; //DS14
+
             // If the player was holding an RCD, but is no longer, cancel placement
-            if (placerIsRCD)
+            if (placerIsRCD || placementWasStartedByRCD)
                 _placementManager.Clear();
 
             return;
         }
         var prototype = _protoManager.Index(rcd.ProtoId);
+
+        // DS14-start
+        if (_syncRcd != heldEntity)
+        {
+            _syncRcd = heldEntity;
+            _placementDirection = rcd.ConstructionDirection;
+            _placementManager.Direction = rcd.ConstructionDirection;
+        }
+        // DS14-end
 
         // Update the direction the RCD prototype based on the placer direction
         if (_placementDirection != _placementManager.Direction)

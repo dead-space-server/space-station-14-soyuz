@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Numerics;
 using Robust.Shared.GameStates;
@@ -15,6 +15,9 @@ public sealed partial class RepairStructuralAnalyzerComponent : Component
 {
     [DataField, AutoNetworkedField]
     public float Range = 7f;
+
+    [DataField, AutoNetworkedField]
+    public bool Navigation;
 }
 
 [DataDefinition, Serializable, NetSerializable]
@@ -31,6 +34,7 @@ public sealed partial class RepairAnalyzerTaskData
     public Angle LocalRotation;
     public string ExpectedPrototype = string.Empty;
     public RepairTaskState State;
+    public RepairAnalyzerLayer Layer;
 
     public RepairAnalyzerTaskData(
         RepairTaskType type,
@@ -61,4 +65,18 @@ public enum RepairTaskState : byte
     Missing,
     Wrong,
     Correct,
+}
+
+[Serializable, NetSerializable]
+public enum RepairAnalyzerLayer : byte
+{
+    All,
+    Lattice,
+    Plating,
+    Floor,
+    CableLow,
+    CableMedium,
+    CableHigh,
+    Pipes,
+    Structures,
 }

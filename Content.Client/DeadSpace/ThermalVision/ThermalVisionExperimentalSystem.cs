@@ -16,14 +16,14 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.DeadSpace.ThermalVision;
 
-public sealed class ThermalVisionExperimentalSystem : EntitySystem
+public sealed partial class ThermalVisionExperimentalSystem : EntitySystem
 {
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IOverlayManager _overlayMan = default!;
-    [Dependency] private readonly SpriteSystem _spriteSys = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly SharedBatterySystem _batterySys = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IOverlayManager _overlayMan = default!;
+    [Dependency] private SpriteSystem _spriteSys = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedBatterySystem _batterySys = default!;
 
     private ThermalVisionExperimentalOverlay _overlay = default!;
     private bool _wasActive;
@@ -133,7 +133,7 @@ public sealed class ThermalVisionExperimentalSystem : EntitySystem
     }
 }
 
-public sealed class ThermalVisionExperimentalOverlay : Overlay
+public sealed partial class ThermalVisionExperimentalOverlay : Overlay
 {
     // #b6225a
     private const float TintR = 0.7137255f;
@@ -204,53 +204,45 @@ public sealed class ThermalVisionExperimentalOverlay : Overlay
         _lookup.GetEntitiesIntersecting(args.MapId, args.WorldBounds.Enlarged(1f), _visibleEntities);
         foreach (var (uid, _) in _visibleEntities)
         {
+            if (!_entityManager.TryGetComponent<ThermalVisibleComponent>(uid, out var thermal))
+                continue;
+
             if (!_entityManager.TryGetComponent<SpriteComponent>(uid, out var sprite))
                 continue;
 
             if (!_entityManager.TryGetComponent<TransformComponent>(uid, out var xform))
                 continue;
 
-            if (!sprite.Visible)
+            if (!sprite.Visible && !thermal.DrawWhenInvisible)
                 continue;
 
-            var drawUid = uid;
-            var drawSprite = sprite;
-            var drawXform = xform;
-
             var parentUid = xform.ParentUid;
+            var inInventory = false;
             while (parentUid.IsValid() && !_entityManager.HasComponent<MapGridComponent>(parentUid))
             {
                 if (_entityManager.HasComponent<InventoryComponent>(parentUid))
                 {
-                    drawUid = EntityUid.Invalid;
+                    inInventory = true;
                     break;
-                }
-
-                if (_entityManager.TryGetComponent(parentUid, out SpriteComponent? parentSprite) &&
-                    _entityManager.TryGetComponent(parentUid, out TransformComponent? parentXform))
-                {
-                    drawUid = parentUid;
-                    drawSprite = parentSprite;
-                    drawXform = parentXform;
                 }
 
                 parentUid = _entityManager.GetComponent<TransformComponent>(parentUid).ParentUid;
             }
 
-            if (drawUid == EntityUid.Invalid)
+            if (inInventory)
                 continue;
 
-            var worldPos = _xformSys.GetWorldPosition(drawXform);
-            var worldRot = _xformSys.GetWorldRotation(drawXform);
+            var worldPos = _xformSys.GetWorldPosition(xform);
+            var worldRot = _xformSys.GetWorldRotation(xform);
 
-            var oldColor = drawSprite.Color;
-            _spriteSys.SetColor((drawUid, drawSprite), new Color(
+            var oldColor = sprite.Color;
+            _spriteSys.SetColor((uid, sprite), new Color(
                 oldColor.R * TintR * alpha,
                 oldColor.G * TintG * alpha,
                 oldColor.B * TintB * alpha,
                 oldColor.A * alpha));
-            _spriteSys.RenderSprite((drawUid, drawSprite), worldHandle, eyeRot, worldRot, worldPos);
-            _spriteSys.SetColor((drawUid, drawSprite), oldColor);
+            _spriteSys.RenderSprite((uid, sprite), worldHandle, eyeRot, worldRot, worldPos);
+            _spriteSys.SetColor((uid, sprite), oldColor);
         }
     }
 }

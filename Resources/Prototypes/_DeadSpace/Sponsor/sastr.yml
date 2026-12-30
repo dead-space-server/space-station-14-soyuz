@@ -29,7 +29,7 @@
 
 # backpack.rsi
 - type: entity
-  parent: ClothingBackpack
+  parent: ClothingBackpackDominator
   id: ClothingBackpacksastr
   categories: [ HideSpawnMenu ]
   name: разведывательная сумка Klecsh //
@@ -70,9 +70,12 @@
     - id: DoubleEmergencyOxygenTanksastr
     - id: ClothingUniformJumpsuitsastr
     - id: PDAsastr
-    - id: MedkitAdvancedFilled
+    - id: MedkitCombatsastr
     - id: ClothingHeadHelmetsastr
     - id: ClothingMasksastr
+    - id: WeaponProtoKineticAcceleratorsastr
+    - id: WeaponCrushersastr
+    - id: Vsastr
   - type: TypingIndicatorClothing
     proto: TypingIndicatorsastr
   - type: Tag
@@ -80,17 +83,15 @@
 
 # belt.rsi
 - type: entity
-  parent: ClothingBeltStorageBase
+  parent: ClothingBeltDominatorFilled
   id: ClothingBeltMilitaryWebbingsastr
   name: разгрузочная нагрудная система Klecsh //
   description: Фиксированная разгрузочная система, содержащая все необходимые базовые подсумки.
   categories: [ HideSpawnMenu ]
   components:
-  - type: Storage
-    grid:
-    - 0,0,7,1
   - type: Sprite
     sprite: _DeadSpace/Sponsor/sastr/belt.rsi
+    scale: 0.8, 0.8
     layers:
     - state: icon
       map: [ "unfoldedLayer" ]
@@ -99,8 +100,6 @@
       visible: false
   - type: Clothing
     sprite: _DeadSpace/Sponsor/sastr/belt.rsi
-  - type: Item
-    size: Huge
   - type: Appearance
   - type: Foldable
     canFoldInsideContainer: true
@@ -130,7 +129,7 @@
 
 # hardsuit.rsi
 - type: entity
-  parent: ClothingOuterHardsuitSecurity
+  parent: ClothingOuterHardsuitDominator
   id: ClothingOuterHardsuitsastr
   name: диверсионно-разведывательный скафандр Klecsh //
   categories: [ HideSpawnMenu ]
@@ -141,19 +140,6 @@
     sprite: _DeadSpace/Sponsor/sastr/hardsuit.rsi
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitsastr
-  - type: Item
-    size: Huge
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.5
-        Slash: 0.5
-        Piercing: 0.6
-        Heat: 0.5
-        Cold: 0.5
-        Radiation: 0.5
-        Caustic: 0.5
-        Stun: 0.65
   - type: PressureProtection
     highPressureMultiplier: 0.02
     lowPressureMultiplier: 1000
@@ -162,9 +148,6 @@
     coolingCoefficient: 0.01
   - type: ExplosionResistance
     damageCoefficient: 0.5
-  - type: ClothingSpeedModifier
-    walkModifier: 1.0
-    sprintModifier: 1.0
   - type: FireProtection
     reduction: 0.4
   - type: HideLayerClothing
@@ -177,7 +160,7 @@
 
 # helmet.rsi
 - type: entity
-  parent: [ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase]
+  parent: ClothingHeadHelmetHardsuitDominator
   categories: [ HideSpawnMenu ]
   id: ClothingHeadHelmetHardsuitsastr
   name: шлем диверсионно-разведывательного скафандра Klecsh //
@@ -190,16 +173,6 @@
     color: "#c5ff63"
     radius: 7
     energy: 3
-  - type: PressureProtection
-    highPressureMultiplier: 0.08
-    lowPressureMultiplier: 1000
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.9
-        Slash: 0.9
-        Piercing: 0.9
-        Heat: 0.9
   - type: HideLayerClothing
     slots:
     - Hair
@@ -223,6 +196,7 @@
   components:
   - type: Sprite
     sprite: _DeadSpace/Sponsor/sastr/outer.rsi
+    scale: 0.8, 0.8
   - type: Clothing
     sprite: _DeadSpace/Sponsor/sastr/outer.rsi
   - type: SolutionContainerManager
@@ -244,6 +218,7 @@
   components:
   - type: Sprite
     sprite: _DeadSpace/Sponsor/sastr/helmet2.rsi
+    scale: 0.75, 0.75
     layers:
     - state: icon
       map: [ "unfoldedLayer" ]
@@ -288,31 +263,24 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DeadSpace/Sponsor/sastr/jumpsuit.rsi
-    layers:
-    - state: icon
-      map: [ "unfoldedLayer" ]
-    - state: h-icon
-      map: ["foldedLayer"]
-      visible: false
+    sprite: _DeadSpace/Sponsor/sastr/jumpicon.rsi
+    scale: 0.7, 0.7
   - type: Clothing
     sprite: _DeadSpace/Sponsor/sastr/jumpsuit.rsi
-  - type: Appearance
-  - type: Foldable
-    canFoldInsideContainer: true
-  - type: GroupExamine
-  - type: FoldableClothing
-    foldedEquippedPrefix: h
-    foldedHeldPrefix: h
-  - type: GenericVisualizer
-    visuals:
-      enum.FoldedVisuals.State:
-        foldedLayer:
-          True: {visible: true}
-          False: {visible: false}
-        unfoldedLayer:
-          True: {visible: false}
-          False: {visible: true}
+  - type: Tag
+    tags: [ ]
+
+# jumpsuit2.rsi
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformJumpsuitsastr2
+  name: форма Klecsh //
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Sponsor/sastr/jumpsuit2.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Sponsor/sastr/jumpsuit2.rsi
   - type: Tag
     tags: [ ]
 
@@ -339,10 +307,12 @@
   components:
   - type: Sprite
     sprite: _DeadSpace/Sponsor/sastr/headset.rsi
+    scale: 0.75, 0.75
   - type: Clothing
     sprite: _DeadSpace/Sponsor/sastr/headset.rsi
   - type: Headset
-    color: "#111111"
+    color: "#2a3424" 
+    colorEnd: "#000000"
   - type: EncryptionKeyHolder
     keySlots: 5
   - type: FlashbangProtection
@@ -359,6 +329,7 @@
   components:
   - type: Sprite
     sprite: _DeadSpace/Sponsor/sastr/gloves.rsi
+    scale: 0.8, 0.8
   - type: Clothing
     sprite: _DeadSpace/Sponsor/sastr/gloves.rsi
   - type: Tag
@@ -373,6 +344,7 @@
   components:
   - type: Sprite
     sprite: _DeadSpace/Sponsor/sastr/cloak.rsi
+    scale: 0.8, 0.8
     layers:
     - state: icon
       map: [ "unfoldedLayer" ]
@@ -385,6 +357,8 @@
   - type: Foldable
     canFoldInsideContainer: true
   - type: GroupExamine
+  - type: ClothingVisualLayerAnchor
+    slot: head
   - type: FoldableClothing
     foldedEquippedPrefix: h
     foldedHeldPrefix: h
@@ -467,6 +441,7 @@
   components:
   - type: Sprite
     sprite: _DeadSpace/Sponsor/sastr/hud.rsi
+    scale: 0.8, 0.8
     layers:
     - state: icon
       map: [ "unfoldedLayer" ]
@@ -499,13 +474,14 @@
 
 # gasmask.rsi
 - type: entity
-  parent: ClothingMaskGasSecurity
+  parent: ClothingMaskGasSponsor
   id: ClothingMasksastr
   name: балаклава Klecsh //
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: _DeadSpace/Sponsor/sastr/gasmask.rsi
+    scale: 0.8, 0.8
   - type: Clothing
     sprite: _DeadSpace/Sponsor/sastr/gasmask.rsi
   - type: HideLayerClothing
@@ -601,9 +577,9 @@
       - AstroNavCartridge
       - MessengerCartridge
   - type: PdaBorderColor
-    borderColor: "#2a3424"
-    accentHColor: "#242424"
-    accentVColor: "#3a4533"
+    borderColor: "#010101"
+    accentHColor: "#010101"
+    accentVColor: "#010101"
   - type: Tag
     tags: [ ]
 
@@ -704,13 +680,13 @@
     size: Normal
   - type: MultipleTool
     entries:
-      - behavior: Prying
+      - behavior: [ Prying ]
         sprite:
           sprite: _DeadSpace/Sponsor/sastr/tools_jawsoflife.rsi
           state: syn_jaws_pry
         useSound: /Audio/Items/jaws_pry.ogg
         changeSound: /Audio/Items/change_jaws.ogg
-      - behavior: Cutting
+      - behavior: [ Cutting ]
         sprite:
           sprite: _DeadSpace/Sponsor/sastr/tools_jawsoflife.rsi
           state: syn_jaws_cutter
@@ -737,7 +713,7 @@
   - type: MultipleTool
     statusShowBehavior: true
     entries:
-      - behavior: Screwing
+      - behavior: [ Screwing ]
         sprite:
           sprite: _DeadSpace/Sponsor/sastr/tools_powerdrill.rsi
           state: drill_screw
@@ -745,7 +721,7 @@
           path: /Audio/Items/drill_use.ogg
         changeSound:
           path: /Audio/Items/change_drill.ogg
-      - behavior: Anchoring
+      - behavior: [ Anchoring ]
         sprite:
           sprite: _DeadSpace/Sponsor/sastr/tools_powerdrill.rsi
           state: drill_bolt
@@ -819,7 +795,7 @@
 
 # tools_rcd.rci
 - type: entity
-  parent: RCDCE
+  parent: RCD
   id: RCDsastr
   name: РСУ Klecsh //
   categories: [ HideSpawnMenu ]
@@ -828,8 +804,6 @@
     sprite: _DeadSpace/Sponsor/sastr/tools_rcd.rsi
     layers:
     - state: icon
-  - type: AutoRecharge
-    rechargeDuration: 15
 
 # tools_mineralscanner.rsi
 - type: entity
@@ -937,6 +911,177 @@
   idleState: default3
   offset: 0.125, 0.125
 
+# kinetic_accelerator.rsi
+- type: entity
+  parent: WeaponProtoKineticAcceleratorReapeter
+  id: WeaponProtoKineticAcceleratorsastr
+  categories: [ HideSpawnMenu ]
+  name: протокинетическая винтовка Klecsh //
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Sponsor/sastr/kinetic_accelerator.rsi
+    layers:
+    - state: icon
+    - state: animation-icon
+      visible: false
+      map: [ "empty-icon" ]
+  - type: BasicEntityAmmoProvider
+    proto: BulletChargesastr2
+    capacity: 3
+    count: 3
+  - type: Item
+    sprite: _DeadSpace/Sponsor/sastr/kinetic_accelerator.rsi
+    size: Normal
+    heldPrefix: null
+  - type: Clothing
+    sprite: _DeadSpace/Sponsor/sastr/kinetic_accelerator.rsi
+    quickEquip: false
+    slots:
+    - suitStorage
+    - Belt
+  - type: AttachmentHolder
+    slotOverlays:
+      bayonet_slot:
+        sprite: _DeadSpace/Lavaland/Objects/Weapons/pka_attachments.rsi
+        state: bayonet
+        offset: 0.71875,0.4375
+      light_slot:
+        sprite: _DeadSpace/Lavaland/Objects/Weapons/pka_attachments.rsi
+        state: flight
+        stateOn: flight_on
+        offset: 0.46875,0.34375
+  - type: PointLight
+    color: "#aef633"
+    enabled: false
+    radius: 4
+
+- type: entity
+  id: BulletChargesastr2
+  name: charge bolt
+  parent: BulletKinetic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Sponsor/sastr/crusher.rsi
+    noRot: false
+    layers:
+      - state: icon4
+        shader: unshaded
+
+# crusher.rsi
+- type: entity
+  parent: [ BaseWeaponCrusher, BaseSecurityCargoContraband , BaseCrusherAttachmentSlots]
+  categories: [ HideSpawnMenu ]
+  id: WeaponCrushersastr
+  name: протокинетическое копьё Klecsh //
+  components:
+  - type: AttachmentOverlaySprite
+    sprite: _Goob/Lavaland/Objects/Weapons/Crushers/crusher_overlays.rsi
+  - type: Sprite
+    sprite: _DeadSpace/Sponsor/sastr/crusher.rsi
+    scale: 0.8, 0.8
+    layers:
+    - state: icon
+      map: [ base ]
+    - state: icon2
+      map: [ plunger ]
+      visible: false
+  - type: Item
+    sprite: _DeadSpace/Sponsor/sastr/crusher.rsi
+    size: Huge
+  - type: AmmoCounter
+  - type: UseDelayOnShoot
+  - type: UseDelay
+    delay: 0.9
+  - type: LeechOnMarker
+    leech:
+      groups:
+        Brute: -11
+  - type: Gun
+    soundGunshot: /Audio/_DeadSpace/Sponsor/pvrsifvlAlt2/crusher_shot.ogg
+    fireRate: 1
+    useKey: false
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 0.5
+    rechargeSound:
+      path: /Audio/_DeadSpace/Sponsor/pvrsifvlAlt2/crusher_reload.ogg
+  - type: BasicEntityAmmoProvider
+    proto: BulletChargesastr
+    capacity: 1
+    count: 1
+  - type: MeleeWeapon
+    attackRate: 1
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Blunt: 10
+        Slash: 7
+    soundHit:
+      collection: MetalThud
+  - type: Wieldable
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Blunt: 10
+        Slash: 4
+        Structural: 30
+  - type: GenericVisualizer
+    visuals:
+      enum.WieldableVisuals.Wielded:
+        plunger:
+          True: { state: icon }
+          False: { state: icon }
+        base:
+          True: { state: icon2 }
+          False: { state: icon }
+  - type: Appearance
+  - type: PointLight
+    color: "#aef633"
+    enabled: false
+    radius: 4
+  - type: GunRequiresWield
+  - type: DisarmMalus
+  - type: Prying
+
+- type: entity
+  id: BulletChargesastr
+  name: charge bolt
+  parent: BulletCharge
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Sponsor/sastr/crusher.rsi
+    noRot: false
+    layers:
+      - state: icon4
+        shader: unshaded
+  - type: DamageMarkerOnCollide
+    effect:
+      sprite: _DeadSpace/Sponsor/sastr/crusher.rsi
+      state: icon3
+
+# MEDKIT
+- type: entity
+  parent: MedkitCombat
+  id: MedkitCombatsastr
+  name: боевая аптечка Klecsh //
+  description: Экстренная помощь, возвращающая с того света.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Sponsor/sastr/misk.rsi
+    state: icon
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,3,1
+  - type: StorageFill
+    contents:
+    - id: MedicatedSuture
+      amount: 2
+    - id: RegenerativeMesh
+    - id: Bloodpack
+
 # документ
 - type: entity
   parent: PaperPrintedCentcomm
@@ -974,120 +1119,55 @@
   - type: Tag
     tags: [] # ignore "WhitelistChameleon" tag
 
-#MARK: 0_0
-
 - type: entity
-  parent: BaseVehicleStrap
-  id: Vehiclesastr
-  name: мопед
-  description: Врум врум!
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: UnpoweredFlashlight
-  - type: Strap
-    position: Stand
-    buckleOffset: "0.01,0.15"
-    lockBuckleOffset: true
-  - type: MovementSpeedModifier
-    weightlessModifier: 0
-    baseAcceleration: 1.4
-    baseFriction: 0.8
-    friction: 2
-    frictionNoInput: 8
-    baseWalkSpeed: 5
-    baseSprintSpeed: 8
-  - type: GenericKeyedVehicle
-    containerId: key_slot
-    keyWhitelist:
-      tags:
-      - KeyUniversal
-  - type: Sprite
-    sprite: _DeadSpace/Sponsor/sastr/atv.rsi
-    drawdepth: Mobs
-    layers:
-    - state: vehicle
-      map: ["movement"]
-  - type: ContainerContainer
-    containers:
-      key_slot: !type:ContainerSlot
-  - type: Appearance
-  - type: GravityAffected
-  - type: Vehicle
-    keyEjectRequiresOperator: true
-    protectOperatorUnstrap: true
-    movementSound:
-      collection: FootstepBorg
-    movementSoundDistance: 1.5
-  - type: PointLight
-    enabled: false
-    radius: 10.5
-    softness: 2
-    mask: /Textures/Effects/LightMasks/cone.png
-    autoRot: true
-  - type: ItemSlots
-    slots:
-      key_slot:
-        name: vehicle-slot-component-slot-name-keys
-        whitelist:
-          tags:
-          - KeyUniversal
-        insertSound:
-          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
-          params:
-            volume: -3
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: vehicle-moving
-    noMovementLayers:
-      movement:
-        state: vehicle
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 350
-      behaviors:
-      - !type:DoActsBehavior
-        acts: [ "Destruction" ]
-    - trigger:
-        !type:DamageTrigger
-        damage: 350
-      behaviors:
-      - !type:DoActsBehavior
-        acts: ["Destruction"]
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalGlassBreak
-      - !type:ExplodeBehavior
-
-- type: entity
-  id: Casesastr
-  name: кейс
-  description: Прочный военный кейс.
-  parent: BaseERTloadoutPrimary
+  parent: BasePlushie
+  id: Vsastr
+  name: рофлан лицо
+  description: Смайл-фейс.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
-    sprite: _DeadSpace/Objects/Misc/case_gr.rsi
-    state: closed
-  - type: ThiefUndeterminedBackpack
-    possibleSets:
-    - Vehiclesastr
-  - type: ActivatableUI
-    key: enum.ThiefBackpackUIKey.Key
-  - type: UserInterface
-    interfaces:
-      enum.ThiefBackpackUIKey.Key:
-        type: ThiefBackpackBoundUserInterface
+    sprite: _DeadSpace/Sponsor/sastr/v.rsi
+    scale: 0.75 ,0.75
+    state: scarlett
+  - type: EmitSoundOnUse
+    sound:
+      path: /Audio/_DeadSpace/Sponsor/sastr/sastr.ogg
+      params:
+        volume: -5
+  - type: EmitSoundOnTrigger
+    sound:
+      path: /Audio/_DeadSpace/Sponsor/sastr/sastr.ogg
+      params:
+        volume: -5
+  - type: Edible
+    requiresSpecialDigestion: true
+    useSound:
+      path: /Audio/_DeadSpace/Sponsor/sastr/sastr.ogg
+      params:
+        volume: -5
+  - type: EmitSoundOnActivate
+    sound:
+      path: /Audio/_DeadSpace/Sponsor/sastr/sastr.ogg
+      params:
+        volume: -5
+  - type: MeleeWeapon
+    wideAnimationRotation: 180
+    attackRate: 0.888
+    soundHit:
+      path: /Audio/_DeadSpace/Sponsor/sastr/sastr.ogg
+      params:
+        volume: -5
+    damage:
+      types:
+        Blunt: 0
+  - type: UseDelay
+    delay: 10
 
-- type: thiefBackpackSet
-  id: Vehiclesastr
-  name: ert-loadout-category-sastr-name
-  description: ert-loadout-category-sastr-description
-  sprite:
-    sprite: _DeadSpace/Sponsor/sastr/atv.rsi
-    state: icon
-  content:
-  - Vehiclesastr
-  - VehicleKeyUniversal
+- type: customGhost
+  id: sastr-ghost
+  login: YameteKudasai
+  spritePath: _DeadSpace/Sponsor/sastr/s.rsi
+  alpha: 0.6
+  name: / / / 
+  description: / / /   

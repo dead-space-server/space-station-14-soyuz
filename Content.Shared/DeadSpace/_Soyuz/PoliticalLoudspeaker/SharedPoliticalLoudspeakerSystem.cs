@@ -10,10 +10,10 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared.DeadSpace._Soyuz.PoliticalLoudspeaker;
 
-public sealed class SharedPoliticalLoudspeakerSystem : EntitySystem
+public sealed partial class SharedPoliticalLoudspeakerSystem : EntitySystem
 {
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     public override void Initialize()
     {  base.Initialize();

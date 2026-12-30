@@ -13,9 +13,9 @@ namespace Content.Shared.NPC.Systems;
 /// </summary>
 public sealed partial class NpcFactionSystem : EntitySystem
 {
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
 
     /// <summary>
     /// To avoid prototype mutability we store an intermediary data class that gets used instead.
@@ -266,6 +266,19 @@ public sealed partial class NpcFactionSystem : EntitySystem
         return target;
     }
     // DS14-Soyuz-end
+
+    // DS14-start
+    /// <remarks>
+    /// 1-way and purely faction based, ignores faction exception: one of other's factions is hostile to ent.
+    /// </remarks>
+    public bool IsEntityHostile(Entity<NpcFactionMemberComponent?> ent, Entity<NpcFactionMemberComponent?> other)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || !Resolve(other, ref other.Comp, false))
+            return false;
+
+        return ent.Comp.HostileFactions.Overlaps(other.Comp.Factions);
+    }
+    // DS14-end
 
     public bool IsFactionFriendly([ForbidLiteral] string target, [ForbidLiteral] string with)
     {

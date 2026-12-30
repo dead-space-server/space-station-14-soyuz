@@ -23,7 +23,7 @@ public partial class SharedBodySystem
      * - Each "connection" is a body part (e.g. arm, hand, etc.) and each part can also contain organs.
      */
 
-    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
     private const float GibletLaunchImpulse = 8;
     private const float GibletLaunchImpulseVariance = 3;
@@ -289,7 +289,12 @@ public partial class SharedBodySystem
             {
                 args.Giblets.Add(organ.Id);
             }
-            PredictedQueueDel(part.Id);
+            // DS14-start
+            if (ent.Comp.GibBodyParts)
+                args.Giblets.Add(part.Id);
+            else
+                PredictedQueueDel(part.Id);
+            // DS14-end
         }
 
         foreach (var item in _inventory.GetHandOrInventoryEntities(ent.Owner))

@@ -41,12 +41,11 @@
     - type: NpcFactionMember
       factions:
       - CentralCommand
-  - !type:AddComponentSpecial
-    components:
-      # DS14-Start
-      - type: Skill
-        group: BaseSkills
-      # DS14-End
+# DS14-Soyuz-start
+    - type: Callsign
+      base: Закон
+      isHead: True
+# DS14-Soyuz-end
 
 # Униформа, мантия и парик выдаются через меню снаряжения роли (JobMagistrat).
 - type: startingGear
@@ -96,8 +95,8 @@
   components:
     - type: Sprite
       layers:
-        - state: default
-        - state: idlawyer
+        - state: gold
+        - state: idiaa
     - type: PresetIdCard
       job: Magistrat
 

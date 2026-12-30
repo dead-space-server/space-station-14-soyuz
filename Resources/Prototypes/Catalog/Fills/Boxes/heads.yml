@@ -55,6 +55,7 @@
         - id: IDComputerCircuitboard
         - id: FundingAllocationComputerCircuitboard
         - id: CargoRequestServiceComputerCircuitboard # DS14-Soyuz
+        - id: SoyuzPriorityConsoleCircuitboard # DS14-Soyuz
 
 - type: entity
   parent: BoxStamps
@@ -79,6 +80,8 @@
       storagebase: !type:AllSelector
         children:
         - id: SecurityTechFabCircuitboard
+        - id: MilitiaOperationComputerCircuitboard # DS14-Soyuz
+        - id: MilitiaCustodyMachineCircuitboard # DS14-Soyuz
         - id: CargoRequestSecurityComputerCircuitboard
 
 - type: entity
@@ -98,6 +101,7 @@
         - id: SalvageJobBoardComputerCircuitboard
         - id: MailTeleporterMachineCircuitboard
         - id: SalvageShuttleConsoleCircuitboard #DS14
+        - id: MaterialMarketplacePriceConsoleCircuitboard #DS14-Soyuz
 
 - type: entity
   parent: BoxStamps

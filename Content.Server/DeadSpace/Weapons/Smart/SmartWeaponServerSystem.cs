@@ -2,15 +2,20 @@
 using Content.Server.Physics.Components;
 using Content.Shared.DeadSpace.Implants;
 using Content.Shared.DeadSpace.Weapons.Smart;
+using Content.Shared.Examine;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace.Weapons.Smart;
 
-public sealed class SmartWeaponServerSystem : EntitySystem
+public sealed partial class SmartWeaponServerSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _gameTiming = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     public override void Initialize()
     {
@@ -21,12 +26,32 @@ public sealed class SmartWeaponServerSystem : EntitySystem
 
     private void OnTargetChanged(SmartWeaponTargetChangedEvent ev, EntitySessionEventArgs args)
     {
-        var gun = GetEntity(ev.Gun);
-        if (!TryComp(gun, out SmartWeaponComponent? smartWeapon))
+        // Only the one holding the gun aims it.
+        if (args.SenderSession.AttachedEntity is not { Valid: true } user ||
+            !TryGetEntity(ev.Gun, out var gunUid) ||
+            !TryComp(gunUid, out SmartWeaponComponent? smartWeapon) ||
+            !_hands.IsHolding(user, gunUid.Value))
+        {
             return;
+        }
 
-        smartWeapon.Target = ev.Target != null ? GetEntity(ev.Target.Value) : null;
-        Dirty(gun, smartWeapon);
+        EntityUid? target = null;
+        if (ev.Target is { } netTarget)
+        {
+            // As the client picks it: a living thing, in sight.
+            if (!TryGetEntity(netTarget, out var targetUid) ||
+                TerminatingOrDeleted(targetUid.Value) ||
+                !HasComp<MobStateComponent>(targetUid.Value) ||
+                !_examine.InRangeUnOccluded(user, targetUid.Value, ExamineSystemShared.ExamineRange))
+            {
+                return;
+            }
+
+            target = targetUid;
+        }
+
+        smartWeapon.Target = target;
+        Dirty(gunUid.Value, smartWeapon);
     }
 
     private void OnAmmoShot(EntityUid uid, SmartWeaponComponent component, ref AmmoShotEvent args)

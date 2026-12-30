@@ -15,6 +15,14 @@
     # WeaponProtoKineticAcceleratorShotgun: 1 # DS14
     Fulton: 4
     FultonBeacon: 1
+    FieldSplint: 4
+    Tourniquet: 4
+    ProstheticPegLeg: 2
     #DS14-end
+    #DS14-Soyuz-start
+    WeaponProtoKineticAcceleratorClassic: 4
+    WeaponProtoKineticAcceleratorRepeaterClassic: 1
+    WeaponProtoKineticAcceleratorShotgunClassic: 1
+    #DS14-Soyuz-end
   contrabandInventory:
     PlushieCarp: 1

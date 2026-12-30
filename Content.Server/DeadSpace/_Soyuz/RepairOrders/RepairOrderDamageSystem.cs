@@ -1,9 +1,11 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Collections.Immutable;
 using System.Linq;
 using System.Numerics;
+using Content.Shared.Construction;
 using Content.Shared.DeadSpace._Soyuz.RepairOrders;
+using Content.Shared.Tag;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -12,25 +14,28 @@ using Robust.Shared.Random;
 namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 /// <summary>Accept-time damage only. Pricing and repair tasks remain owned by the existing repair systems.</summary>
-public sealed class RepairOrderDamageSystem : EntitySystem
+public sealed partial class RepairOrderDamageSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly ITileDefinitionManager _tiles = default!;
-    [Dependency] private readonly RepairDamageProtectionSystem _protection = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private ITileDefinitionManager _tiles = default!;
+    [Dependency] private RepairDamageProtectionSystem _protection = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private TagSystem _tags = default!;
+    private static readonly ProtoId<TagPrototype> WindowTag = "Window";
     private static readonly Vector2i[] Neighbors = { new(1, 0), new(0, 1), new(-1, 0), new(0, -1) };
 
-    public RepairDamageSnapshot Snapshot(Entity<MapGridComponent> grid, RepairOrderPrototype order)
+    public RepairDamageSnapshot Snapshot(Entity<MapGridComponent> grid, RepairOrderPrototype order,
+        RepairValueCatalog? values = null)
     {
         _protection.ValidateConfiguration();
-        var values = RepairValueCatalog.Build(_prototypes);
-        if (values.Errors.Count != 0)
-            throw new InvalidOperationException(string.Join("\n", values.Errors));
-        var floorValue = _prototypes.Index(order.ScoreProfile).FloorTilePoints;
-        if (floorValue <= 0) throw new InvalidOperationException($"{order.ID}: invalid floor value.");
+        values ??= _validation.GetValueCatalog();
+        var floorValue = _validation.GetFloorTilePoints(order);
         var floors = SortCells(_map.GetAllTiles(grid.Owner, grid.Comp).Where(t => !t.Tile.IsEmpty).Select(t => t.GridIndices));
         var entities = new List<RepairDamageEntity>();
         var protectedFloors = new HashSet<Vector2i>();
+        var windows = new Dictionary<Vector2i, List<EntityUid>>();
+        var windowSupports = new HashSet<EntityUid>();
         var children = Transform(grid.Owner).ChildEnumerator;
         while (children.MoveNext(out var child))
         {
@@ -38,6 +43,13 @@ public sealed class RepairOrderDamageSystem : EntitySystem
             if (!xform.Anchored || xform.ParentUid != grid.Owner) continue;
             var cell = new Vector2i((int) Math.Floor(xform.LocalPosition.X / grid.Comp.TileSize),
                 (int) Math.Floor(xform.LocalPosition.Y / grid.Comp.TileSize));
+            if (_tags.HasTag(child, WindowTag))
+            {
+                if (!windows.TryGetValue(cell, out var cellWindows))
+                    windows[cell] = cellWindows = new List<EntityUid>();
+                cellWindows.Add(child);
+            }
+            if (HasComp<SharedCanBuildWindowOnTopComponent>(child)) windowSupports.Add(child);
             var id = MetaData(child).EntityPrototype?.ID;
             if (id == null || values.IsExcluded(id))
             {
@@ -45,18 +57,30 @@ public sealed class RepairOrderDamageSystem : EntitySystem
                 protectedFloors.Add(cell);
                 continue;
             }
-            if (!values.TryResolve(id, out var value))
-                throw new InvalidOperationException($"Repair value configuration error: order {order.ID}, grid {grid.Owner}, entity {id}, position {xform.LocalPosition}.");
+            values.TryResolve(id, out var value);
             values.TryGetCategory(id, out var category);
             var protectedEntity = !_protection.CanProcedurallyDamage(child);
             if (protectedEntity) protectedFloors.Add(cell);
             entities.Add(new RepairDamageEntity(0, child, id, xform.LocalPosition, xform.LocalRotation, cell, category, value, protectedEntity));
         }
+        var tracked = entities.ToDictionary(e => e.Uid);
+        for (var i = 0; i < entities.Count; i++)
+        {
+            var entity = entities[i];
+            if (!windowSupports.Contains(entity.Uid) || !windows.TryGetValue(entity.Cell, out var cellWindows) ||
+                cellWindows.All(uid => tracked.TryGetValue(uid, out var window) && !window.Protected)) continue;
+            entities[i] = entity with { Protected = true };
+            protectedFloors.Add(entity.Cell);
+        }
         var sorted = entities.OrderBy(e => e.Position.X).ThenBy(e => e.Position.Y)
             .ThenBy(e => e.Prototype, StringComparer.Ordinal).ThenBy(e => e.Rotation.Theta).ThenBy(e => e.Uid)
             .Select((entity, index) => entity with { Index = index }).ToImmutableArray();
+        var indices = sorted.ToDictionary(e => e.Uid, e => e.Index);
+        var dependencies = sorted.Where(e => !e.Protected && windowSupports.Contains(e.Uid) && windows.ContainsKey(e.Cell))
+            .ToImmutableDictionary(e => e.Index, e => windows[e.Cell].Select(uid => indices[uid]).ToImmutableArray());
         return new RepairDamageSnapshot(grid.Owner, floors, sorted, SortCells(protectedFloors), floorValue)
         {
+            RemovalDependencies = dependencies,
             FloorLayerCounts = floors.ToImmutableDictionary(cell => cell,
                 cell => RepairValueCatalog.GetTileLayers(_map.GetTileRef(grid.Owner, grid.Comp, cell).Tile.TypeId, _tiles).Count),
         };
@@ -66,12 +90,32 @@ public sealed class RepairOrderDamageSystem : EntitySystem
         out RepairOrderDamagePlan plan, out string rejection)
     {
         plan = default!;
-        var errors = RepairDamageConfiguration.Validate(_prototypes);
-        if (errors.Count > 0) { rejection = string.Join("; ", errors); return false; }
-        var events = profile.Events.Select(id => _prototypes.Index(id))
+        if (!RepairDamageConfiguration.IsValid(profile))
+        {
+            rejection = $"Invalid repair damage profile {profile.ID}.";
+            return false;
+        }
+        var validEvents = new List<RepairDamageEventPrototype>();
+        foreach (var id in profile.Events.Distinct())
+        {
+            if (!_prototypes.TryIndex(id, out var ev))
+            {
+                Log.Warning($"{profile.ID}: missing damage event {id}; event ignored.");
+                continue;
+            }
+            var errors = RepairDamageConfiguration.ValidateEvent(_prototypes, ev);
+            if (errors.Count != 0)
+            {
+                Log.Warning(string.Join("; ", errors));
+                continue;
+            }
+            validEvents.Add(ev);
+        }
+        var events = validEvents
             .Where(ev => ev.Severity <= profile.MaxSeverity && CanApply(snapshot, ev))
             .OrderBy(ev => ev.ID, StringComparer.Ordinal).ToArray();
         rejection = "No applicable event combination meets the profile limits.";
+        RepairOrderDamagePlan? fallback = null;
         var floors = snapshot.Floors.ToHashSet();
         for (var attempt = 0; attempt < profile.MaxGenerationAttempts; attempt++)
         {
@@ -103,6 +147,8 @@ public sealed class RepairOrderDamageSystem : EntitySystem
                 // Reject excess and topology damage before accepting even a staged event. Never trim a heavy
                 // event into a different semantic event merely to meet the remaining budget.
                 if (!ValidatePlan(snapshot, profile, candidate, out rejection, requireMinimum: false)) continue;
+                if (candidate.DamageValue > 0 && (fallback == null || candidate.DamageValue > fallback.DamageValue))
+                    fallback = candidate;
                 tiles = nextTiles;
                 entities = nextEntities;
                 selected.Add(result);
@@ -115,6 +161,13 @@ public sealed class RepairOrderDamageSystem : EntitySystem
             var final = MakePlan(snapshot, seed, attempt, tiles, entities, selected);
             if (!ValidatePlan(snapshot, profile, final, out rejection)) continue;
             plan = final;
+            return true;
+        }
+        if (fallback != null)
+        {
+            plan = fallback with { RelaxedMinimums = true };
+            rejection = string.Empty;
+            Log.Warning($"{profile.ID}: generated repair damage below the requested minimum; safety limits remain enforced.");
             return true;
         }
         return false;
@@ -231,6 +284,8 @@ public sealed class RepairOrderDamageSystem : EntitySystem
                             if (applied >= op.MaxTargets) break;
                             if (entity.Protected || removedEntities.Contains(entity.Index) || !targets.Contains(entity.Cell) || !Matches(op.Categories, entity.Category) || random.NextDouble() >= op.Chance) continue;
                             removedEntities.Add(entity.Index);
+                            if (snapshot.RemovalDependencies.TryGetValue(entity.Index, out var dependencies))
+                                removedEntities.UnionWith(dependencies);
                             affected.Add(entity.Cell);
                             applied++;
                         }
@@ -316,6 +371,8 @@ public sealed class RepairOrderDamageSystem : EntitySystem
             reason = "Plan contains invalid, protected or duplicate targets.";
         else if (snapshot.Entities.Any(e => removedTiles.Contains(e.Cell) && !removedEntities.Contains(e.Index)))
             reason = "Plan strands anchored entities without supporting floor.";
+        else if (snapshot.RemovalDependencies.Any(pair => removedEntities.Contains(pair.Key) && pair.Value.Any(i => !removedEntities.Contains(i))))
+            reason = "Plan removes window support without its windows.";
         else if (plan.TotalValue != snapshot.TotalValue || plan.DamageValue != snapshot.CountTileRequirements(removedTiles) * snapshot.FloorValue + removedEntities.Sum(i => snapshot.Entities[i].Value))
             reason = "Plan damage metrics do not match the snapshot.";
         else if (removedTiles.Count > floors.Count * profile.MaxRemovedFloorFraction)
@@ -358,7 +415,9 @@ public sealed class RepairOrderDamageSystem : EntitySystem
     {
         if (grid.Owner != snapshot.Grid)
             throw new InvalidOperationException("Repair damage snapshot belongs to another grid.");
-        if (!ValidatePlan(snapshot, profile, plan, out var reason))
+        if (plan.DamageValue <= 0)
+            throw new InvalidOperationException("Cannot apply empty repair damage.");
+        if (!ValidatePlan(snapshot, profile, plan, out var reason, requireMinimum: !plan.RelaxedMinimums))
             throw new InvalidOperationException($"Cannot apply repair damage: {reason}");
         // Inspect every target before the first mutation. Snapshot and Apply run synchronously on a paused map.
         foreach (var index in plan.RemovedEntities)

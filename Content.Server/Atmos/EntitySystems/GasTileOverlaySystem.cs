@@ -20,20 +20,20 @@ using Robust.Shared.Threading;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using System.Runtime.CompilerServices;
+using Content.Shared.DeadSpace._Soyuz.Atmos; // DS14-Soyuz
 
 // ReSharper disable once RedundantUsingDirective
 
 namespace Content.Server.Atmos.EntitySystems
 {
     [UsedImplicitly]
-    public sealed class GasTileOverlaySystem : SharedGasTileOverlaySystem
+    public sealed partial class GasTileOverlaySystem : SharedGasTileOverlaySystem
     {
-        [Robust.Shared.IoC.Dependency] private readonly IGameTiming _gameTiming = default!;
-        [Robust.Shared.IoC.Dependency] private readonly IPlayerManager _playerManager = default!;
-        [Robust.Shared.IoC.Dependency] private readonly IMapManager _mapManager = default!;
-        [Robust.Shared.IoC.Dependency] private readonly IParallelManager _parMan = default!;
-        [Robust.Shared.IoC.Dependency] private readonly AtmosphereSystem _atmosphereSystem = default!;
-        [Robust.Shared.IoC.Dependency] private readonly ChunkingSystem _chunkingSys = default!;
+        [Robust.Shared.IoC.Dependency] private IGameTiming _gameTiming = default!;
+        [Robust.Shared.IoC.Dependency] private IPlayerManager _playerManager = default!;
+        [Robust.Shared.IoC.Dependency] private IParallelManager _parMan = default!;
+        [Robust.Shared.IoC.Dependency] private AtmosphereSystem _atmosphereSystem = default!;
+        [Robust.Shared.IoC.Dependency] private ChunkingSystem _chunkingSys = default!;
 
         /// <summary>
         /// Per-tick cache of sessions.
@@ -76,7 +76,6 @@ namespace Content.Server.Atmos.EntitySystems
                 ChunkIndexPool = _chunkIndexPool,
                 Sessions = _sessions,
                 ChunkingSys = _chunkingSys,
-                MapManager = _mapManager,
                 ChunkViewerPool = _chunkViewerPool,
                 LastSentChunks = _lastSentChunks,
                 GridQuery = _gridQuery,
@@ -256,16 +255,17 @@ namespace Content.Server.Atmos.EntitySystems
             }
             // DS14-end
 
-            // DS14-Soyuz-Start: sync visual changes even when gas opacity remains constant.
-            var tlec = _atmosphereSystem.GetSoyuzTlecStage(tile);
-            var fireColor = Content.Shared.DeadSpace._Soyuz.Atmos.SoyuzGasVisuals.GetFireColor(tile.Air);
-            var darkness = Content.Shared.DeadSpace._Soyuz.Atmos.SoyuzGasVisuals.Darkness(tile.Air);
-            if (oldData.SoyuzTlecStage != tlec || oldData.SoyuzFireColor != fireColor || oldData.SoyuzDarkness != darkness)
+            // DS14-Soyuz-start
+            var tlecStage = _atmosphereSystem.GetSoyuzTlecStage(tile);
+            var fireColor = SoyuzGasVisuals.GetFireColor(tile.Air);
+            var darkness = SoyuzGasVisuals.Darkness(tile.Air);
+            if (oldData.SoyuzTlecStage != tlecStage || oldData.SoyuzFireColor != fireColor || oldData.SoyuzDarkness != darkness)
             {
-                oldData = new GasOverlayData(oldData.FireState, oldData.Opacity, oldData.ByteGasTemperature, tlec, fireColor, darkness);
                 changed = true;
+                oldData = new GasOverlayData(oldData.FireState, oldData.Opacity, oldData.ByteGasTemperature, pressure,
+                    tlecStage, fireColor, darkness);
             }
-            // DS14-Soyuz-End
+            // DS14-Soyuz-end
 
             if (tile is {Air: not null, NoGridTile: false})
             {
@@ -411,7 +411,6 @@ namespace Content.Server.Atmos.EntitySystems
             public int BatchSize => 2;
 
             public IEntityManager EntManager;
-            public IMapManager MapManager;
             public ChunkingSystem ChunkingSys;
             public GasTileOverlaySystem System;
             public ObjectPool<HashSet<Vector2i>> ChunkIndexPool;

@@ -51,7 +51,10 @@
     - id: ParadoxCloneSpawn
     - id: SleeperAgents
     - id: ZombieOutbreak
+    - id: Xenoborgs # DS14
+    - id: SpiderTerrorOutbreak # DS14
     - id: LoneOpsSpawn
+    - id: GeistMidroundSpawn # DS14
     - id: WizardSpawn
     # DS14-start
     - id: SyndicateRaid
@@ -266,13 +269,18 @@
   parent: BaseGameRule
   id: NinjaSpawn
   components:
+  #DS14-start
+  - type: LoadMapRule
+    mapPath: /Maps/_DeadSpace/Ninja/ninja.yml
+  - type: RuleGrids
+  #DS14-end
   - type: StationEvent
     weight: 3 # DS14
     duration: null
     earliestStart: 30
     reoccurrenceDelay: 30 # DS14
     minimumPlayers: 30
-  - type: SpaceSpawnRule
+  #- type: SpaceSpawnRule ##DS14
   - type: AntagLoadProfileRule
   # DS14-start
     speciesOverride: Human
@@ -299,10 +307,18 @@
     - StealResearchObjective
     # - DoorjackObjective # DS14 ninja balance
     - SpiderChargeObjective
-    - TerrorObjective
-    - MassArrestObjective
+    # - TerrorObjective #DS14
+    # - MassArrestObjective # DS14
     - NinjaSurviveObjective
     - NinjaKillRandomPersonObjective # DS14 ninja balance
+    #DS14-start
+    - NinjaKillRandomPersonObjective
+    - NinjaAiHackObjective
+    - NinjaProtectPersonObjective
+    - NinjaInfoScanObjective
+    - NinjaStealMoneyObjective
+    - MixJibsObjective
+    #DS14-end
   - type: AntagSelection
     agentName: ninja-round-end-agent-name
     definitions:
@@ -318,14 +334,12 @@
         color: Green
         sound: /Audio/Misc/ninja_greeting.ogg
       components:
+      - type: CustomNameOnSpawn #DS14
       - type: RenegadeCANTSubordinate #DS14
       - type: SpaceNinja
       - type: NpcFactionMember
         factions:
-        - Ninja ## ds-14
-      - type: AutoImplant
-        implants:
-        - DeathAcidifierImplant
+        - Ninja ## DS14
       - type: RandomMetadata
         nameSegments:
         - NamesNinjaTitle
@@ -422,6 +436,10 @@
         - NamesWizardFirst
         - NamesWizardLast
         nameFormat: name-format-wizard
+      - type: RuneCaster # DS14
+      - type: CustomNameOnSpawn # DS14
+        title: custom-name-on-start-wizard-title
+        prompt: custom-name-on-start-wizard-prompt
       mindRoles:
       - MindRoleWizard
 
@@ -622,7 +640,7 @@
   parent: BaseGameRule
   components:
   - type: StationEvent
-    earliestStart: 90
+    earliestStart: 60 # ds14
     minimumPlayers: 30 # DS14
     weight: 1 # Zombies was happening basically every single survival round, so now it's super rare
     duration: 1

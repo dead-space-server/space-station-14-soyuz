@@ -2,39 +2,42 @@
   id: DefaultMapPool
   maps:
   - Amber
-  - Aspid # DS14-Soyuz-enabled
+  - Aspid # DS14-Soyuz
   - Bagel
-  - Barratry
+  # - Barratry # remap in progress
   - Box
   - Cluster #DS14-Soyuz-enabled
   - Cog
   - Convex
   - Core
-  # - CorvaxAstra # DS14-Soyuz-disabled
-  # - CorvaxAvrite # DS14-Soyuz-disabled
-  # - CorvaxChloris # DS14-Soyuz-disabled
-  # - CorvaxDelta # DS14-Soyuz-disabled
-  # - CorvaxGlacier # DS14-Soyuz-disabled
+  # DS14-Soyuz-start
+  # - CorvaxAstra
+  # - CorvaxAvrite
+  # - CorvaxChloris
+  # - CorvaxDelta
+  # - CorvaxGlacier
+  # - CorvaxGlacier
+  # DS14-Soyuz-end
   # - CorvaxPaper # remap in progress
-  - CorvaxSilly
-  # - CorvaxSpectrum # DS14-Soyuz-disabled
-  # - CorvaxGlacier # DS14-Soyuz-disabled
+  - Silly # DS14-Soyuz
   - CorvaxPearl
   - Elkridge
-  - Fland
+  # - Fland # remap in progress
   - Gate
   - Ishimura
   - Gemini #DS14
-  - Loop #DS14-Soyuz-enabled
+  - Loop # DS14-Soyuz
   - Marathon
   - Meta
   - Oasis
   - Omega
-  - Origin
+  # - Origin # remap in progress
   - Packed
-  - Plasma 
-  - Reach #DS14-Soyuz-enabled
-  # - Exo # map prototype is commented out
+  - Plasma
+  # DS14-soyuz-start 
+  - Reach
   - Saltern
-  - Snowball # DS14-Soyuz
+  - Snowball
+  # DS14-soyuz-end
+  # - Exo # map prototype is commented out
   - Train

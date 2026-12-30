@@ -1,3 +1,4 @@
+using Content.Shared.DeadSpace.TTS;
 using System.IO;
 using System.Linq;
 using System.Numerics;
@@ -34,15 +35,15 @@ namespace Content.Shared.Humanoid;
 ///     you still need a local copy so that players can set up their
 ///     characters.
 /// </summary>
-public abstract class SharedHumanoidAppearanceSystem : EntitySystem
+public abstract partial class SharedHumanoidAppearanceSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _cfgManager = default!;
-    [Dependency] private readonly INetManager _netManager = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly ISerializationManager _serManager = default!;
-    [Dependency] private readonly MarkingManager _markingManager = default!;
-    [Dependency] private readonly GrammarSystem _grammarSystem = default!;
-    [Dependency] private readonly IdentitySystem _identity = default!;
+    [Dependency] private IConfigurationManager _cfgManager = default!;
+    [Dependency] private INetManager _netManager = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private ISerializationManager _serManager = default!;
+    [Dependency] private MarkingManager _markingManager = default!;
+    [Dependency] private GrammarSystem _grammarSystem = default!;
+    [Dependency] private IdentitySystem _identity = default!;
 
     public static readonly ProtoId<SpeciesPrototype> DefaultSpecies = "Human";
 
@@ -168,7 +169,7 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
         targetHumanoid.Age = sourceHumanoid.Age;
         targetHumanoid.CustomBaseLayers = new(sourceHumanoid.CustomBaseLayers);
         targetHumanoid.MarkingSet = new(sourceHumanoid.MarkingSet);
-        SetTTSVoice(target, sourceHumanoid.Voice, targetHumanoid); // Corvax-TTS
+        SetTTSVoice(target, sourceHumanoid.Voice, targetHumanoid, sourceHumanoid.TtsVoices); // DS14
         targetHumanoid.SpeakerColor = sourceHumanoid.SpeakerColor; // Corvax-SpeakerColor
 
         SetSex(target, sourceHumanoid.Sex, false, targetHumanoid);
@@ -495,7 +496,7 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
         }
 
         EnsureDefaultMarkings(uid, humanoid);
-        SetTTSVoice(uid, profile.Voice, humanoid); // Corvax-TTS
+        SetTTSVoice(uid, profile.Voice, humanoid, profile.TtsVoices); // DS14
         // DS14-start
         humanoid.HairGradientEnabled = profile.Appearance.HairGradientEnabled;
         humanoid.HairGradientColor = profile.Appearance.HairGradientColor;
@@ -581,13 +582,19 @@ public abstract class SharedHumanoidAppearanceSystem : EntitySystem
 
     // Corvax-TTS-Start
     // ReSharper disable once InconsistentNaming
-    public void SetTTSVoice(EntityUid uid, string voiceId, HumanoidAppearanceComponent humanoid)
+    public void SetTTSVoice(EntityUid uid, string voiceId, HumanoidAppearanceComponent humanoid, IReadOnlyDictionary<string, string>? voices = null) // DS14
     {
         if (!TryComp<TTSComponent>(uid, out var comp))
             return;
 
+        humanoid.TtsVoices = voices != null ? new(voices) : new(); // DS14
         humanoid.Voice = voiceId;
-        comp.VoicePrototypeId = voiceId;
+        // DS14-start
+        comp.VoiceOverride = null;
+        comp.Voices = new(humanoid.TtsVoices);
+        if (!string.IsNullOrEmpty(voiceId))
+            comp.Voices.TryAdd(TTSVoices.Silero, voiceId);
+        // DS14-end
     }
     // Corvax-TTS-End
 

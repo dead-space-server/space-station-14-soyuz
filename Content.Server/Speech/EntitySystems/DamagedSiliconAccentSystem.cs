@@ -10,12 +10,12 @@ using Robust.Shared.Random;
 
 namespace Content.Server.Speech.EntitySystems;
 
-public sealed class DamagedSiliconAccentSystem : EntitySystem
+public sealed partial class DamagedSiliconAccentSystem : EntitySystem
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedBatterySystem _battery = default!;
-    [Dependency] private readonly PowerCellSystem _powerCell = default!;
-    [Dependency] private readonly DestructibleSystem _destructibleSystem = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedBatterySystem _battery = default!;
+    [Dependency] private PowerCellSystem _powerCell = default!;
+    [Dependency] private DestructibleSystem _destructibleSystem = default!;
 
     public override void Initialize()
     {
@@ -124,7 +124,11 @@ public sealed class DamagedSiliconAccentSystem : EntitySystem
         }
 
         // Linear interpolation of character damage probability
-        var damagePercent = Math.Clamp((float)totalDamage / (float)damageAtMaxCorruption, 0, 1);
+        // DS14-start: no corruption below the start threshold
+        var start = (float) ent.Comp.DamageAtCorruptionStart;
+        var span = Math.Max(0.001f, (float) damageAtMaxCorruption - start);
+        var damagePercent = Math.Clamp(((float) totalDamage - start) / span, 0, 1);
+        // DS14-end
         var chanceToCorruptLetter = damagePercent * ent.Comp.MaxDamageCorruption;
         foreach (var letter in message)
         {

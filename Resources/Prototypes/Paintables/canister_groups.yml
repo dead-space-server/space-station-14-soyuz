@@ -27,6 +27,7 @@
     hyper-noblium: HyperNobliumCanister
     proto-nitrate: ProtoNitrateCanister
     helium: HeliumCanister
+    deuterium: DeuteriumCanister # DS14-Soyuz
     halon: HalonCanister
     zauker: ZaukerCanister
     antinoblium: AntinobliumCanister

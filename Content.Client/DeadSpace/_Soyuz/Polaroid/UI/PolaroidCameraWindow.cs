@@ -18,7 +18,7 @@ using SixLabors.ImageSharp;
 
 namespace Content.Client.DeadSpace._Soyuz.Polaroid.UI;
 
-public sealed class PolaroidCameraWindow : DefaultWindow
+public sealed partial class PolaroidCameraWindow : DefaultWindow
 {
     private const float MinPreviewZoom = 0.25f;
     private const float MaxPreviewZoom = 1f;
@@ -26,9 +26,9 @@ public sealed class PolaroidCameraWindow : DefaultWindow
     private const float DefaultPreviewZoom = (MinPreviewZoom + MaxPreviewZoom) / 2f;
     private const float PreviewPanStrength = 0.35f; // DS14
 
-    [Dependency] private readonly IEntityManager _entManager = default!;
-    [Dependency] private readonly IClientGameTiming _timing = default!;
-    [Dependency] private readonly IUserInterfaceManager _uiManager = default!;
+    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
+    [Dependency] private IUserInterfaceManager _uiManager = default!;
 
     private readonly EyeLerpingSystem _eyeLerping = default!;
     private readonly FixedEye _defaultEye = new();

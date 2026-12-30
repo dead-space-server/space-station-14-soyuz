@@ -55,6 +55,7 @@
     - id: CriminalRecordsMonitor
     - id: PlushieLizardJobWarden
       prob: 0.02
+    - id: FieldprojectorSecurity # DS14
 
 - type: entityTable
   id: FillLockerWardenHarduit
@@ -138,6 +139,7 @@
     - id: ClothingOuterVestSecurityMedic
     - id: ClothingOuterCoatLabSecurityMedic
     - id: MedkitFilled
+    - id: ChemistryBottleHemostatin #ds14
     - !type:GroupSelector
       prob: 0.7
       children:

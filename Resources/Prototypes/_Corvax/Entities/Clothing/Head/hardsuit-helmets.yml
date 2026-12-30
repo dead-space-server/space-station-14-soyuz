@@ -1,9 +1,9 @@
 - type: entity
-  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase ]
+  parent: [ ClothingHeadHardsuitBase, ClothingHeadSuitWithLightBase, BaseHardsuitHelmetBluespaceMassScanner ] # DS14-Soyuz
   id: ClothingHeadHelmetCBURNLeader
   categories: [ HideSpawnMenu ]
   name: cburn commander helmet
-  description: A pressure resistant and fireproof hood worn by special cleanup units.
+  description: A pressure resistant and fireproof hood worn by special cleanup units. Includes a built-in bluespace mass scanner. # DS14-Soyuz
   components:
   - type: Sprite
     netsync: false
@@ -39,4 +39,4 @@
         Heat: 0.1
         Shock: 0.1
         Cold: 0.2
-        Radiation: 0.2
+        Radiation: 0.1 #ds14

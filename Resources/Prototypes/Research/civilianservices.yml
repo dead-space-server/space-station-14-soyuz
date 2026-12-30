@@ -82,6 +82,7 @@
   recipeUnlocks:
   - FatExtractorMachineCircuitboard
   - BiomassReclaimerMachineCircuitboard
+  - OrganPrinterMachineCircuitboard
 
 # Tier 2
 

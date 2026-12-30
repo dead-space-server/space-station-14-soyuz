@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using Content.Server.Popups;
@@ -6,7 +6,11 @@ using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared.Access.Systems;
 using Content.Shared.DeadSpace._Soyuz.RepairOrders;
+using Content.Shared.Emag.Systems;
 using Content.Shared.Ghost;
+using Content.Shared.Mind.Components;
+using Content.Shared.Station.Components;
+using Robust.Server.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Prototypes;
 using Content.Shared.UserInterface;
@@ -23,21 +27,25 @@ namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 /// <summary>
 /// Generates station-scoped offers and coordinates their authoritative activation.
 /// </summary>
-public sealed class RepairOrderSystem : EntitySystem
+public sealed partial class RepairOrderSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly RepairOrderSpawnSystem _spawn = default!;
-    [Dependency] private readonly RepairOrderValidationSystem _validation = default!;
-    [Dependency] private readonly DockingSystem _docking = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private RepairOrderSpawnSystem _spawn = default!;
+    [Dependency] private RepairShuttleSaleSystem _shuttleSales = default!;
+    [Dependency] private RepairOrderValidationSystem _validation = default!;
+    [Dependency] private DockingSystem _docking = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
 
     private ISawmill _sawmill = default!;
     private TimeSpan _nextConsoleDiscovery;
@@ -49,7 +57,10 @@ public sealed class RepairOrderSystem : EntitySystem
         _sawmill = _logManager.GetSawmill("repair_orders");
 
         SubscribeLocalEvent<RepairOrderConsoleComponent, ComponentStartup>(OnConsoleStartup);
+        SubscribeLocalEvent<RepairOrderConsoleComponent, GotEmaggedEvent>(OnConsoleEmagged);
         SubscribeLocalEvent<RepairOrderStationComponent, ComponentShutdown>(OnStationShutdown);
+        SubscribeLocalEvent<RepairOrderCleanupComponent, GridSplitEvent>(OnCleanupGridSplit);
+        SubscribeLocalEvent<RepairRetainedGridComponent, GridSplitEvent>(OnRetainedGridSplit);
         SubscribeLocalEvent<RepairOrderConsoleComponent, ActivatableUIOpenAttemptEvent>(OnOpenAttempt);
         Subs.BuiEvents<RepairOrderConsoleComponent>(RepairOrderUiKey.Key, subs =>
         {
@@ -61,6 +72,9 @@ public sealed class RepairOrderSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        ProcessRetainedGrids();
+        ProcessCleanupGrids();
 
         var now = _timing.CurTime;
         if (now >= _nextConsoleDiscovery)
@@ -98,6 +112,19 @@ public sealed class RepairOrderSystem : EntitySystem
     private void OnConsoleStartup(Entity<RepairOrderConsoleComponent> console, ref ComponentStartup args)
     {
         EnsureStationState(console.Owner);
+    }
+
+    private void OnConsoleEmagged(Entity<RepairOrderConsoleComponent> console, ref GotEmaggedEvent args)
+    {
+        if (!_emag.CompareFlag(args.Type, EmagType.Interaction) ||
+            _emag.CheckFlag(console.Owner, EmagType.Interaction) ||
+            !_prototype.TryIndex<RepairRewardPoolPrototype>(console.Comp.ShopRewardPool, out var pool) ||
+            !pool.Rewards.Any(id => _prototype.TryIndex<RepairRewardPrototype>(id, out var reward) && reward.EmagOnly) ||
+            EnsureStationState(console.Owner) is not { } station || station.Comp.ShopPurchaseInProgress)
+            return;
+
+        args.Handled = true;
+        UpdateConsoleUi(console.Owner, station, contrabandUnlocked: true);
     }
 
     private void OnOpenAttempt(Entity<RepairOrderConsoleComponent> console, ref ActivatableUIOpenAttemptEvent args)
@@ -302,7 +329,7 @@ public sealed class RepairOrderSystem : EntitySystem
                 finally
                 {
                     if (Exists(grid) && MetaData(grid).EntityLifeStage < EntityLifeStage.Terminating)
-                        QueueDeleteRepairGrid(grid);
+                        EnsureComp<RepairOrderCleanupComponent>(grid).Station = station.Owner;
                 }
             });
         }
@@ -370,8 +397,9 @@ public sealed class RepairOrderSystem : EntitySystem
         UpdateStationUis(station);
     }
 
-    /// <summary>Prepare a weighted batch without replacement, then publish it atomically.</summary>
-    public void GenerateOffer(Entity<RepairOrderStationComponent> station, bool refresh = false)
+    /// <summary>Prepare a weighted batch without replacement, then publish it atomically.
+    /// A full refresh can preserve the existing timer when triggered by order completion.</summary>
+    public void GenerateOffer(Entity<RepairOrderStationComponent> station, bool refresh = false, bool resetTimer = true)
     {
         if (station.Comp.Accepting || station.Comp.Completing)
             return;
@@ -388,7 +416,7 @@ public sealed class RepairOrderSystem : EntitySystem
             .OrderBy(order => order.ID, StringComparer.Ordinal).ToList();
         var seeds = available.Values.Select(offer => offer.DamageSeed).ToHashSet();
         var nextRuntimeId = station.Comp.NextRuntimeId;
-        var nextOffer = refresh ? _timing.CurTime + station.Comp.OfferInterval : station.Comp.NextOffer;
+        var nextOffer = refresh && resetTimer ? _timing.CurTime + station.Comp.OfferInterval : station.Comp.NextOffer;
         while (available.Count < limit && candidates.Count > 0)
         {
             // Prefer different offers; a small catalog can still fill the remaining slots.
@@ -436,10 +464,23 @@ public sealed class RepairOrderSystem : EntitySystem
         out EntityUid repairGrid)
     {
         repairGrid = EntityUid.Invalid;
+        var retentionCost = 0L;
+        if (completed.Result == RepairOrderResult.Retained)
+        {
+            if (!_prototype.TryIndex<RepairOrderPrototype>(expectedActive.Prototype, out var order) ||
+                RepairOrderDifficulty.GetRetentionCost(order.Difficulty, expectedActive.MaxPoints) is not { } price ||
+                completed.RewardBudget != 0 || completed.RetentionCost != price ||
+                !TryComp<RepairRetainedGridComponent>(expectedActive.GridUid, out var retained) ||
+                retained.Station != stationUid || retained.OwnershipRegistered)
+                return false;
+
+            retentionCost = price;
+        }
         if (!TryComp<RepairOrderStationComponent>(stationUid, out var state) ||
             !ReferenceEquals(state.Active, expectedActive) ||
             completed.RuntimeId != expectedActive.RuntimeId ||
             completed.Prototype != expectedActive.Prototype ||
+            (retentionCost > 0 && state.RepairPoints < retentionCost) ||
             completed.RewardBudget < 0 ||
             completed.EarnedReputation < 0 ||
             state.RepairPoints > long.MaxValue - completed.RewardBudget ||
@@ -451,7 +492,7 @@ public sealed class RepairOrderSystem : EntitySystem
         repairGrid = expectedActive.GridUid;
         completed.DamageGeneration = expectedActive.DamageGeneration;
         completed.Exclusions = expectedActive.Exclusions;
-        state.RepairPoints += completed.RewardBudget;
+        state.RepairPoints = state.RepairPoints - retentionCost + completed.RewardBudget;
         state.EngineeringReputation += completed.EarnedReputation;
         state.Completed = completed;
         state.Active = null;
@@ -500,31 +541,16 @@ public sealed class RepairOrderSystem : EntitySystem
 
         // Claim the transition before cleanup so component shutdown and repeated abort calls are harmless.
         state.Active = null;
+        // The computed lock still remains held if a reconstruction journal is awaiting rollback.
         state.Completing = false;
 
         RunPostCommitEffect("abort log", () => _sawmill.Warning(
             $"Aborted repair order {active.RuntimeId} ({active.Prototype}) for station {stationUid}: {reason}. " +
             $"No completion or rewards were produced; disposing {ownedGrids.Count} repair grid(s)."));
 
-        try
-        {
-            _validation.DiscardPreparedSession(active.GridUid);
-        }
-        finally
-        {
-            try
-            {
-                foreach (var gridUid in ownedGrids)
-                {
-                    if (Exists(gridUid) && MetaData(gridUid).EntityLifeStage < EntityLifeStage.Terminating)
-                        QueueDeleteRepairGrid(gridUid);
-                }
-            }
-            finally
-            {
-                RunPostCommitEffect("abort UI refresh", () => UpdateStationUis((stationUid, state)));
-            }
-        }
+        // Register every fragment before any blueprint shutdown callback can run.
+        CleanupTerminalGrids(stationUid, ownedGrids);
+        RunPostCommitEffect("abort UI refresh", () => UpdateStationUis((stationUid, state)));
 
         return true;
     }
@@ -537,7 +563,7 @@ public sealed class RepairOrderSystem : EntitySystem
         if (!TryComp<RepairOrderStationComponent>(stationUid, out var state))
             return;
 
-        if (!Exists(gridUid))
+        if (!Exists(gridUid) || MetaData(gridUid).EntityLifeStage >= EntityLifeStage.Terminating)
         {
             state.PendingCleanupGrids.Remove(gridUid);
             return;
@@ -545,13 +571,9 @@ public sealed class RepairOrderSystem : EntitySystem
 
         // Pending cleanup is authoritative ownership: keep the grid locked until deletion has actually completed.
         state.PendingCleanupGrids.Add(gridUid);
+        EnsureComp<RepairOrderCleanupComponent>(gridUid).Station = stationUid;
 
-        if (TryFindPlayerOnRepairGrid(gridUid, out _))
-            return;
-
-        _validation.DiscardPreparedSession(gridUid);
-        if (Exists(gridUid) && MetaData(gridUid).EntityLifeStage < EntityLifeStage.Terminating)
-            QueueDeleteRepairGrid(gridUid);
+        // Dispose in Update, outside grid-split and component-shutdown callbacks.
     }
 
     /// <summary>
@@ -564,6 +586,11 @@ public sealed class RepairOrderSystem : EntitySystem
             return;
 
         state.PendingCleanupGrids.UnionWith(gridUids);
+        foreach (var gridUid in gridUids)
+        {
+            if (Exists(gridUid) && MetaData(gridUid).EntityLifeStage < EntityLifeStage.Terminating)
+                EnsureComp<RepairOrderCleanupComponent>(gridUid).Station = stationUid;
+        }
 
         foreach (var gridUid in gridUids)
             CleanupTerminalGrid(stationUid, gridUid);
@@ -587,8 +614,24 @@ public sealed class RepairOrderSystem : EntitySystem
     }
 
     public bool TryFindPlayerOnRepairGrid(EntityUid repairGrid, out EntityUid player)
+        => TryFindPlayerInRepairEntity(repairGrid, out player);
+
+    /// <summary>Protects both repair grids and reconstructed containers, including nested offline bodies.</summary>
+    public bool TryFindPlayerInRepairEntity(EntityUid entity, out EntityUid player)
     {
         player = EntityUid.Invalid;
+
+        // Minds remain on bodies when their owners disconnect or visit another entity.
+        var bodies = EntityQueryEnumerator<MindContainerComponent, TransformComponent>();
+        while (bodies.MoveNext(out var body, out var mind, out var bodyTransform))
+        {
+            if (mind.Mind != null && !HasComp<GhostComponent>(body) &&
+                (body == entity || bodyTransform.GridUid == entity || _transform.ContainsEntity(entity, (body, bodyTransform))))
+            {
+                player = body;
+                return true;
+            }
+        }
 
         foreach (var session in _playerManager.Sessions)
         {
@@ -597,7 +640,7 @@ public sealed class RepairOrderSystem : EntitySystem
                 !Exists(attached) ||
                 HasComp<GhostComponent>(attached) ||
                 !TryComp(attached, out TransformComponent? transform) ||
-                transform.GridUid != repairGrid)
+                (attached != entity && transform.GridUid != entity && !_transform.ContainsEntity(entity, (attached, transform))))
             {
                 continue;
             }
@@ -609,29 +652,122 @@ public sealed class RepairOrderSystem : EntitySystem
         return false;
     }
 
+    /// <summary>Disposes a childless rollback entity, isolating an unfinished engine deletion without re-entering it.</summary>
+    public bool TryDisposeRepairEntity(EntityUid entity)
+    {
+        if (!Exists(entity))
+            return true;
+        if (TryFindPlayerInRepairEntity(entity, out _) ||
+            !TryComp(entity, out TransformComponent? transform) || transform.ChildCount != 0 ||
+            !TryComp(entity, out MetaDataComponent? metadata))
+            return false;
+
+        try
+        {
+            _lookup.RemoveFromEntityTree(entity, transform);
+            TryComp(transform.ParentUid, out TransformComponent? parent);
+            _transform.DetachEntity(entity, transform, metadata, parent,
+                terminating: metadata.EntityLifeStage >= EntityLifeStage.Terminating);
+            _metaData.SetEntityPaused(entity, true, metadata);
+            if (!IsRollbackEntityIsolated(entity))
+                return false;
+            if (metadata.EntityLifeStage < EntityLifeStage.Terminating)
+                Del(entity);
+        }
+        catch (Exception exception)
+        {
+            RunPostCommitEffect("rollback disposal log", () =>
+                _sawmill.Error($"Failed to dispose repair-owned entity {entity}: {exception}"));
+        }
+
+        return !Exists(entity) || TryComp(entity, out metadata) &&
+            metadata.EntityLifeStage == EntityLifeStage.Terminating && IsRollbackEntityIsolated(entity);
+    }
+
+    private bool IsRollbackEntityIsolated(EntityUid entity)
+        => TryComp(entity, out MetaDataComponent? metadata) && metadata.EntityPaused &&
+           TryComp(entity, out TransformComponent? transform) &&
+           !transform.ParentUid.IsValid() && transform.MapID == MapId.Nullspace && transform.GridUid == null &&
+           !transform.Anchored && transform.ChildCount == 0 && !_lookup.TryGetCurrentBroadphase(transform, out _);
+
     private void ProcessPendingGridCleanup(Entity<RepairOrderStationComponent> station)
     {
-        foreach (var gridUid in station.Comp.PendingCleanupGrids.ToArray())
+        station.Comp.PendingCleanupGrids.RemoveWhere(grid => !Exists(grid));
+    }
+
+    private void ProcessRetainedGrids()
+    {
+        var pending = new List<EntityUid>();
+        var query = EntityQueryEnumerator<RepairRetainedGridComponent>();
+        while (query.MoveNext(out var grid, out var retained))
         {
-            if (!Exists(gridUid))
-            {
-                station.Comp.PendingCleanupGrids.Remove(gridUid);
+            if (retained.OwnershipRegistered || retained.NextAttempt > _timing.CurTime)
                 continue;
-            }
+            retained.NextAttempt = _timing.CurTime + TimeSpan.FromSeconds(5);
+            pending.Add(grid);
+        }
+        foreach (var grid in pending)
+            RunPostCommitEffect("retained object registration", () => RegisterRetainedGrid(grid));
+    }
 
-            if (TryFindPlayerOnRepairGrid(gridUid, out _))
+    public void RegisterRetainedGrid(EntityUid grid)
+    {
+        if (!TryComp<RepairRetainedGridComponent>(grid, out var retained) || retained.OwnershipRegistered ||
+            !Exists(retained.Station) || !HasComp<StationDataComponent>(retained.Station))
+            return;
+
+        // Register ownership before removing the blueprint; any split inherits the marker below.
+        if (_station.GetOwningStation(grid) != retained.Station)
+            _station.AddGridToStation(retained.Station, grid);
+        _validation.DiscardPreparedSession(grid);
+        retained.OwnershipRegistered = true;
+    }
+
+    private void OnRetainedGridSplit(Entity<RepairRetainedGridComponent> grid, ref GridSplitEvent args)
+    {
+        foreach (var fragment in args.NewGrids)
+            EnsureComp<RepairRetainedGridComponent>(fragment).Station = grid.Comp.Station;
+    }
+
+    private void ProcessCleanupGrids()
+    {
+        // Materialize before deletion: shutdown callbacks may mutate the query's component set.
+        var pending = new List<EntityUid>();
+        var query = EntityQueryEnumerator<RepairOrderCleanupComponent>();
+        while (query.MoveNext(out var grid, out _))
+            pending.Add(grid);
+
+        foreach (var grid in pending)
+        {
+            if (!Exists(grid) || MetaData(grid).EntityLifeStage >= EntityLifeStage.Terminating ||
+                TryFindPlayerOnRepairGrid(grid, out _))
                 continue;
 
-            _validation.DiscardPreparedSession(gridUid);
-            if (Exists(gridUid) && MetaData(gridUid).EntityLifeStage < EntityLifeStage.Terminating)
-                QueueDeleteRepairGrid(gridUid);
+            if (TryComp<RepairBlueprintComponent>(grid, out var blueprint) && blueprint.ReconstructionPending)
+                continue;
+            RunPostCommitEffect("terminal grid cleanup", () => DeleteRepairGrid(grid));
         }
     }
 
-    private void QueueDeleteRepairGrid(EntityUid gridUid)
+    private void OnCleanupGridSplit(Entity<RepairOrderCleanupComponent> grid, ref GridSplitEvent args)
     {
+        foreach (var fragment in args.NewGrids)
+        {
+            EnsureComp<RepairOrderCleanupComponent>(fragment).Station = grid.Comp.Station;
+        }
+
+        TrackPendingCleanupSplit(grid.Comp.Station, grid.Owner, args.NewGrids);
+    }
+
+    private void DeleteRepairGrid(EntityUid gridUid)
+    {
+        _validation.DiscardPreparedSession(gridUid);
         UndockRepairGrid(gridUid);
-        QueueDel(gridUid);
+        // Undocking and blueprint shutdown can invoke other systems. Recheck after all callbacks,
+        // then delete synchronously: no player can enter between this check and a later queue flush.
+        if (Exists(gridUid) && MetaData(gridUid).EntityLifeStage < EntityLifeStage.Terminating &&
+            !TryFindPlayerOnRepairGrid(gridUid, out _))
+            Del(gridUid);
     }
 
     private void UndockRepairGrid(EntityUid gridUid)
@@ -652,7 +788,8 @@ public sealed class RepairOrderSystem : EntitySystem
         }
     }
 
-    private void UpdateConsoleUi(EntityUid console, Entity<RepairOrderStationComponent> station)
+    private void UpdateConsoleUi(EntityUid console, Entity<RepairOrderStationComponent> station,
+        bool contrabandUnlocked = false)
     {
         var available = station.Comp.Available.Values
             .OrderBy(offer => offer.RuntimeId)
@@ -681,7 +818,10 @@ public sealed class RepairOrderSystem : EntitySystem
                 maxPoints: activeOrder.MaxPoints,
                 damageEvents: activeOrder.DamageGeneration?.SelectedEvents.ToArray(),
                 exclusions: activeOrder.Exclusions?.Totals ?? new RepairExclusionTotals(0, 0, RepairTechnicalExclusion.MaxWaivedPoints(activeOrder.MaxPoints), activeOrder.CurrentPoints),
-                earlySubmissionAvailableAt: activeOrder.StartedAt + RepairOrderProgress.EarlySubmissionDelay);
+                earlySubmissionAvailableAt: activeOrder.StartedAt + RepairOrderProgress.EarlySubmissionDelay,
+                retentionCost: _prototype.TryIndex<RepairOrderPrototype>(activeOrder.Prototype, out var activePrototype)
+                    ? RepairOrderDifficulty.GetRetentionCost(activePrototype.Difficulty, activeOrder.MaxPoints)
+                    : null);
         }
 
         RepairOrderCompletedBuiEntry? completed = null;
@@ -699,7 +839,8 @@ public sealed class RepairOrderSystem : EntitySystem
                 completedOrder.EarnedReputation,
                 completedOrder.Result,
                 completedOrder.DamageGeneration?.SelectedEvents.ToArray(),
-                completedOrder.Exclusions?.Totals ?? new RepairExclusionTotals(0, 0, RepairTechnicalExclusion.MaxWaivedPoints(completedOrder.MaxPoints), completedOrder.FinalPoints));
+                completedOrder.Exclusions?.Totals ?? new RepairExclusionTotals(0, 0, RepairTechnicalExclusion.MaxWaivedPoints(completedOrder.MaxPoints), completedOrder.FinalPoints),
+                completedOrder.RetentionCost);
         }
 
         var shopPoolId = Comp<RepairOrderConsoleComponent>(console).ShopRewardPool;
@@ -726,7 +867,9 @@ public sealed class RepairOrderSystem : EntitySystem
             station.Comp.EngineeringReputation,
             shopLevel,
             nextShopLevelThreshold,
-            station.Comp.ShopPurchaseInProgress));
+            station.Comp.ShopPurchaseInProgress,
+            contrabandUnlocked || _emag.CheckFlag(console, EmagType.Interaction),
+            _shuttleSales.GetView(console, station.Owner)));
     }
 
     private void FailRequest(EntityUid console, EntityUid actor, string locKey, string logReason)

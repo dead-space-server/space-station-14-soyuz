@@ -40,7 +40,7 @@ namespace Content.Server.DeadSpace.ERT;
 /// <summary>
 /// Данные ожидаемой команды ERT.
 /// </summary>
-public sealed class PendingErtRequestData
+public sealed partial class PendingErtRequestData
 {
     public int RequestId { get; set; }
     public ProtoId<ErtTeamPrototype> RequestedTeamId { get; set; }
@@ -52,7 +52,7 @@ public sealed class PendingErtRequestData
     public int ReservedPrice { get; set; }
 }
 
-public sealed class ManualApprovedErtRequestData
+public sealed partial class ManualApprovedErtRequestData
 {
     public int RequestId { get; set; }
     public ProtoId<ErtTeamPrototype> TeamId { get; set; }
@@ -65,7 +65,7 @@ public sealed class ManualApprovedErtRequestData
     public bool SuppressAnnouncements { get; set; }
 }
 
-public sealed class ApprovedErtRequestData
+public sealed partial class ApprovedErtRequestData
 {
     public int RequestId { get; set; }
     public ProtoId<ErtTeamPrototype> TeamId { get; set; }
@@ -80,23 +80,23 @@ public sealed class ApprovedErtRequestData
 }
 
 // Работает для одной станции, потому что пока нет смысла делать для множества
-public sealed class ErtResponseSystem : SharedErtResponseSystem
+public sealed partial class ErtResponseSystem : SharedErtResponseSystem
 {
-    [Dependency] private readonly ChatSystem _chatSystem = default!;
-    [Dependency] private readonly StationSystem _stationSystem = default!;
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly TimedWindowSystem _timedWindowSystem = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly MapSystem _mapSystem = default!;
-    [Dependency] private readonly MapLoaderSystem _mapLoaderSystem = default!;
-    [Dependency] private readonly AlertLevelSystem _alertLevelSystem = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedPinpointerSystem _pinpointerSystem = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly IAdminManager _adminManager = default!;
+    [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private StationSystem _stationSystem = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private TimedWindowSystem _timedWindowSystem = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private MapSystem _mapSystem = default!;
+    [Dependency] private MapLoaderSystem _mapLoaderSystem = default!;
+    [Dependency] private AlertLevelSystem _alertLevelSystem = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedPinpointerSystem _pinpointerSystem = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IAdminManager _adminManager = default!;
 
     private readonly Dictionary<int, PendingErtRequestData> _pendingRequests = new();
     private readonly Dictionary<int, ManualApprovedErtRequestData> _manualApprovedRequests = new();
@@ -372,7 +372,7 @@ public sealed class ErtResponseSystem : SharedErtResponseSystem
                 Loc.GetString("ert-console-request-rejected-announcement"),
                 sender: Loc.GetString("ert-response-cso-sender"),
                 announcementSound: DecisionSound,
-                colorOverride: Color.FromHex("#b64444"), //DS14-Soyuz
+                colorOverride: Color.FromHex("#1d8bad"),
                 playSound: true,
                 usePresetTTS: true,
                 languageId: LanguageSystem.DefaultLanguageId);
@@ -725,7 +725,7 @@ public sealed class ErtResponseSystem : SharedErtResponseSystem
                 _chatSystem.DispatchGlobalAnnouncement(
                     message: prototype.CancelMessage,
                     sender: Loc.GetString("chat-manager-sender-announcement"),
-                    colorOverride: Color.FromHex("#b64444"), //DS14-Soyuz
+                    colorOverride: Color.FromHex("#1d8bad"),
                     playSound: true,
                     usePresetTTS: true,
                     languageId: LanguageSystem.DefaultLanguageId);
@@ -894,7 +894,7 @@ public sealed class ErtResponseSystem : SharedErtResponseSystem
                 sender: string.IsNullOrEmpty(prototype.Sender)
                     ? Loc.GetString("chat-manager-sender-announcement")
                     : Loc.GetString(prototype.Sender),
-                colorOverride: Color.FromHex("#b64444"), //DS14-Soyuz
+                colorOverride: Color.FromHex("#1d8bad"),
                 announcementSound: prototype.StartAudio,
                 playSound: true,
                 usePresetTTS: true,
@@ -1092,7 +1092,7 @@ public sealed class ErtResponseSystem : SharedErtResponseSystem
             sender: string.IsNullOrEmpty(prototype.Sender)
                 ? Loc.GetString("chat-manager-sender-announcement")
                 : Loc.GetString(prototype.Sender),
-            colorOverride: prototype.ApprovalColor ?? Color.FromHex("#b64444"), //DS14-Soyuz
+            colorOverride: prototype.ApprovalColor ?? Color.FromHex("#1d8bad"),
             announcementSound: prototype.ApprovalAudio ?? DecisionSound,
             playSound: true,
             usePresetTTS: true,
@@ -1104,7 +1104,7 @@ public sealed class ErtResponseSystem : SharedErtResponseSystem
         _chatSystem.DispatchGlobalAnnouncement(
             message: Loc.GetString("ert-response-team-changed-announcement", ("team", FormatTeamNameForAnnouncement(prototype))),
             sender: Loc.GetString("ert-response-cso-sender"),
-            colorOverride: Color.FromHex("#b64444"), //DS14-Soyuz
+            colorOverride: Color.FromHex("#1d8bad"),
             announcementSound: TeamChangedSound,
             playSound: true,
             usePresetTTS: true,
@@ -1126,7 +1126,7 @@ public sealed class ErtResponseSystem : SharedErtResponseSystem
         _chatSystem.DispatchGlobalAnnouncement(
             message: Loc.GetString("ert-console-request-submitted-announcement"),
             sender: Loc.GetString("ert-response-cso-sender"),
-            colorOverride: Color.FromHex("#b64444"), //DS14-Soyuz
+            colorOverride: Color.FromHex("#1d8bad"),
             announcementSound: RequestSound,
             playSound: true,
             usePresetTTS: true,
@@ -1139,7 +1139,7 @@ public sealed class ErtResponseSystem : SharedErtResponseSystem
     }
 }
 
-public sealed class WaitingSpeciesSettings
+public sealed partial class WaitingSpeciesSettings
 {
     public MapId MapId;
     public TimedWindow Window;

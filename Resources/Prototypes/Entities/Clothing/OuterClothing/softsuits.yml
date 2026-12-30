@@ -191,8 +191,8 @@
     enabled: false
     radius: 2
     energy: 2
-    color: blue
-    mask: /Textures/Effects/LightMasks/double_cone.png
+    color: red
+    lightMask: ConeDouble
   - type: RotatingLight
     speed: 360
   - type: ContainerContainer

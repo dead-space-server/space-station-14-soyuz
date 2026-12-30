@@ -1,3 +1,4 @@
+using Content.Shared.DeadSpace.Weapons.Ranged.Components;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -47,29 +48,29 @@ using ItemToggleMeleeWeaponComponent = Content.Shared.Item.ItemToggle.Components
 
 namespace Content.Shared.Weapons.Melee;
 
-public abstract class SharedMeleeWeaponSystem : EntitySystem
+public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 {
-    [Dependency] protected readonly IGameTiming Timing = default!;
-    [Dependency] protected readonly IMapManager MapManager = default!;
-    [Dependency] private   readonly INetManager _netMan = default!;
-    [Dependency] private   readonly IPrototypeManager _protoManager = default!;
-    [Dependency] private   readonly IRobustRandom _random = default!;
-    [Dependency] protected readonly ISharedAdminLogManager AdminLogger = default!;
-    [Dependency] protected readonly ActionBlockerSystem Blocker = default!;
-    [Dependency] protected readonly DamageableSystem Damageable = default!;
-    [Dependency] private   readonly SharedHandsSystem _hands = default!;
-    [Dependency] private   readonly InventorySystem _inventory = default!;
-    [Dependency] private   readonly MeleeSoundSystem _meleeSound = default!;
-    [Dependency] protected readonly MobStateSystem MobState = default!;
-    [Dependency] private   readonly SharedAudioSystem _audio = default!;
-    [Dependency] protected readonly SharedCombatModeSystem CombatMode = default!;
-    [Dependency] protected readonly SharedInteractionSystem Interaction = default!;
-    [Dependency] private   readonly SharedPhysicsSystem _physics = default!;
-    [Dependency] protected readonly SharedPopupSystem PopupSystem = default!;
-    [Dependency] protected readonly SharedTransformSystem TransformSystem = default!;
-    [Dependency] private   readonly SharedStaminaSystem _stamina = default!;
-    [Dependency] private   readonly DamageExamineSystem _damageExamine = default!;
-    [Dependency] private   readonly SharedEntityEffectsSystem _effects = default!;
+    [Dependency] protected IGameTiming Timing = default!;
+    [Dependency] protected SharedMapSystem MapManager = default!;
+    [Dependency] private   INetManager _netMan = default!;
+    [Dependency] private   IPrototypeManager _protoManager = default!;
+    [Dependency] private   IRobustRandom _random = default!;
+    [Dependency] protected ISharedAdminLogManager AdminLogger = default!;
+    [Dependency] protected ActionBlockerSystem Blocker = default!;
+    [Dependency] protected DamageableSystem Damageable = default!;
+    [Dependency] private   SharedHandsSystem _hands = default!;
+    [Dependency] private   InventorySystem _inventory = default!;
+    [Dependency] private   MeleeSoundSystem _meleeSound = default!;
+    [Dependency] protected MobStateSystem MobState = default!;
+    [Dependency] private   SharedAudioSystem _audio = default!;
+    [Dependency] protected SharedCombatModeSystem CombatMode = default!;
+    [Dependency] protected SharedInteractionSystem Interaction = default!;
+    [Dependency] private   SharedPhysicsSystem _physics = default!;
+    [Dependency] protected SharedPopupSystem PopupSystem = default!;
+    [Dependency] protected SharedTransformSystem TransformSystem = default!;
+    [Dependency] private   SharedStaminaSystem _stamina = default!;
+    [Dependency] private   DamageExamineSystem _damageExamine = default!;
+    [Dependency] private   SharedEntityEffectsSystem _effects = default!;
 
     private const int AttackMask = (int) (CollisionGroup.MobMask | CollisionGroup.Opaque);
 
@@ -123,6 +124,9 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
 
     private void OnMeleeShotAttempted(EntityUid uid, MeleeWeaponComponent comp, ref ShotAttemptedEvent args)
     {
+        if (HasComp<GunMeleeIndependentComponent>(uid)) // DS14
+            return; // DS14
+
         if (comp.NextAttack > Timing.CurTime)
             args.Cancel();
     }
@@ -131,6 +135,9 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
     {
         if (!TryComp<GunComponent>(uid, out var gun))
             return;
+
+        if (HasComp<GunMeleeIndependentComponent>(uid)) // DS14
+            return; // DS14
 
         if (gun.NextFire > component.NextAttack)
         {
@@ -239,6 +246,15 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         {
             return;
         }
+
+        // DS14-start: Legionnaire knife RMB activates rage instead of making a wide attack.
+        if (HasComp<Content.Shared.DeadSpace.TheCircle.Legion.LegionKnifeComponent>(weaponUid))
+        {
+            var ev = new Content.Shared.DeadSpace.TheCircle.Legion.LegionKnifeRageAttemptEvent(user);
+            RaiseLocalEvent(weaponUid, ev);
+            return;
+        }
+        // DS14-end
 
         AttemptAttack(user, weaponUid, weapon, msg, args.SenderSession);
     }
@@ -656,6 +672,9 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
         if (component.HeavyAttackResistanceBypass is { } heavyAttackResistanceBypass) // DS14
             resistanceBypass = heavyAttackResistanceBypass; // DS14
         var entities = GetEntityList(ev.Entities);
+        // DS14-start: the client may list entities the server does not know (client-side ones, or already deleted)
+        entities.RemoveAll(uid => !uid.IsValid() || TerminatingOrDeleted(uid));
+        // DS14-end
 
         if (entities.Count == 0)
         {
@@ -733,7 +752,7 @@ public abstract class SharedMeleeWeaponSystem : EntitySystem
                 continue;
             }
 
-            var parryEvent = new BeforeMeleeDamageEvent(user, meleeUid);
+            var parryEvent = new BeforeMeleeDamageEvent(user, meleeUid, Wide: true);
             RaiseLocalEvent(target, ref parryEvent);
             if (parryEvent.Cancelled)
                 targets.RemoveAt(i);

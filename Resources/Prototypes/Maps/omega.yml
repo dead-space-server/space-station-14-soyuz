@@ -1,7 +1,7 @@
 - type: gameMap
   id: Omega
   mapName: 'Омега' #DS14-Soyuz local
-  mapPath: /Maps/_Soyuz/omega.yml
+  mapPath: /Maps/_Soyuz/S1_Omega.yml
   minPlayers: 7
   maxPlayers: 40
   stations:

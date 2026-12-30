@@ -6,9 +6,9 @@ using System.Numerics;
 
 namespace Content.Client.Holopad;
 
-public sealed class HolopadBoundUserInterface : BoundUserInterface
+public sealed partial class HolopadBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private readonly ISharedPlayerManager _playerManager = default!;
+    [Dependency] private ISharedPlayerManager _playerManager = default!;
 
     [ViewVariables]
     private HolopadWindow? _window;
@@ -20,6 +20,10 @@ public sealed class HolopadBoundUserInterface : BoundUserInterface
 
     protected override void Open()
     {
+        // DS-14
+        if (IsOpened)
+            return;
+
         base.Open();
 
         _window = this.CreateWindow<HolopadWindow>();

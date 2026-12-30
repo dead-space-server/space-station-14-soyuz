@@ -5,6 +5,7 @@ using Content.Client.Hands.Systems;
 using Content.Client.Items.Systems;
 using Content.Client.Storage;
 using Content.Client.Storage.Systems;
+using Content.Client.DeadSpace.UserInterface.Storage; // DS14
 using Content.Shared.IdentityManagement;
 using Content.Shared.Input;
 using Content.Shared.Item;
@@ -22,16 +23,23 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.UserInterface.Systems.Storage.Controls;
 
-public sealed class StorageWindow : BaseWindow
+public sealed partial class StorageWindow : BaseWindow
 {
-    [Dependency] private readonly IEntityManager _entity = default!;
+    [Dependency] private IEntityManager _entity = default!;
     private readonly StorageUIController _storageController;
-    [Dependency] private readonly IPlayerManager _playerManager = default!; // DS14
+    [Dependency] private IPlayerManager _playerManager = default!; // DS14
 
     public EntityUid? StorageEntity;
 
+    // DS14-start
+    public bool OpenedAsNested;
+
+    private bool _pendingOverlapCheck;
+    // DS14-end
+
     private readonly GridContainer _pieceGrid;
     private readonly GridContainer _backgroundGrid;
+    private readonly StorageGridBorderOverlay _gridBorders; // DS14
     private readonly GridContainer _sidebar;
 
     private Control _titleContainer;
@@ -108,6 +116,14 @@ public sealed class StorageWindow : BaseWindow
             VSeparationOverride = 0
         };
 
+        // DS14-start
+        _gridBorders = new StorageGridBorderOverlay
+        {
+            Name = "GridBorders",
+            MouseFilter = MouseFilterMode.Ignore,
+        };
+        // DS14-end
+
         _titleLabel = new Label()
         {
             HorizontalExpand = true,
@@ -149,6 +165,7 @@ public sealed class StorageWindow : BaseWindow
                             Children =
                             {
                                 _backgroundGrid,
+                                _gridBorders,  // DS14
                                 _pieceGrid
                             }
                         }
@@ -194,6 +211,8 @@ public sealed class StorageWindow : BaseWindow
         }
 
         BuildGridRepresentation();
+
+        _pendingOverlapCheck = true; // DS14
     }
 
     private void CloseParent()
@@ -215,19 +234,37 @@ public sealed class StorageWindow : BaseWindow
             parentBui.CloseWindow(Position);
         }
     }
-
+    // DS14-start
+    private static List<Box2i> GetAllBoxes(StorageComponent comp)
+    {
+        var all = new List<Box2i>();
+        foreach (var g in comp.GetEffectiveGroups())
+            all.AddRange(g);
+        return all;
+    }
+    // DS14-end
     private void BuildGridRepresentation()
     {
-        if (!_entity.TryGetComponent<StorageComponent>(StorageEntity, out var comp) || comp.Grid.Count == 0)
+        // DS14-start
+        if (!_entity.TryGetComponent<StorageComponent>(StorageEntity, out var comp))
             return;
 
-        var boundingGrid = comp.Grid.GetBoundingBox();
+        var allBoxes = GetAllBoxes(comp);
+        if (allBoxes.Count == 0)
+            return;
+
+        var boundingGrid = allBoxes.GetBoundingBox();
+        // DS14-end
 
         BuildBackground();
 
         #region Sidebar
         _sidebar.Children.Clear();
         var rows = boundingGrid.Height + 1;
+        // DS14-start
+        if (_entity.System<StorageSystem>().NestedStorage && rows < 2)
+            rows = 2;
+        // DS14-end
         _sidebar.Rows = rows;
 
         var exitButton = new TextureButton
@@ -281,6 +318,7 @@ public sealed class StorageWindow : BaseWindow
             {
                 TextureNormal = _backTexture,
                 Scale = new Vector2(2, 2),
+                ToolTip = Loc.GetString("comp-storage-window-back"), // DS14
             };
             _backButton.OnPressed += _ =>
             {
@@ -340,10 +378,16 @@ public sealed class StorageWindow : BaseWindow
 
     public void BuildBackground()
     {
-        if (!_entity.TryGetComponent<StorageComponent>(StorageEntity, out var comp) || !comp.Grid.Any())
+        // DS14-start
+        if (!_entity.TryGetComponent<StorageComponent>(StorageEntity, out var comp))
             return;
 
-        var boundingGrid = comp.Grid.GetBoundingBox();
+        var allBoxes = GetAllBoxes(comp);
+        if (allBoxes.Count == 0)
+            return;
+
+        var boundingGrid = allBoxes.GetBoundingBox();
+        // DS14-end
 
         var emptyTexture = _storageController.OpaqueStorageWindow
             ? _emptyOpaqueTexture
@@ -359,7 +403,7 @@ public sealed class StorageWindow : BaseWindow
         {
             for (var x = boundingGrid.Left; x <= boundingGrid.Right; x++)
             {
-                var texture = comp.Grid.Contains(x, y)
+                var texture = allBoxes.Contains(x, y) // DS14
                     ? emptyTexture
                     : blockedTexture;
 
@@ -370,6 +414,11 @@ public sealed class StorageWindow : BaseWindow
                 });
             }
         }
+        // DS14-start
+        _gridBorders.Groups = comp.GetEffectiveGroups().Select(g => new List<Box2i>(g)).ToList();
+        _gridBorders.Origin = boundingGrid.BottomLeft;
+        _gridBorders.CellSize = (Vector2)_emptyTexture!.Size * 2;
+        // DS14-end
     }
 
     public void Reclaim(ItemStorageLocation location, ItemGridPiece draggingGhost)
@@ -405,10 +454,13 @@ public sealed class StorageWindow : BaseWindow
         if (!_entity.TryGetComponent<StorageComponent>(StorageEntity, out var storageComp))
             return;
 
-        if (storageComp.Grid.Count == 0)
+        // DS14-start
+        var allBoxes = GetAllBoxes(storageComp);
+        if (allBoxes.Count == 0)
             return;
 
-        var boundingGrid = storageComp.Grid.GetBoundingBox();
+        var boundingGrid = allBoxes.GetBoundingBox();
+        // DS14-end
         var size = _emptyTexture!.Size * 2;
         _contained.Clear();
         _contained.AddRange(storageComp.Container.ContainedEntities.Reverse());
@@ -526,6 +578,14 @@ public sealed class StorageWindow : BaseWindow
 
         if (!IsOpen)
             return;
+
+        // DS14-start
+        if (_pendingOverlapCheck && Visible && Parent != null && Size.X > 0 && Size.Y > 0 && Parent.Size.X > 0)
+        {
+            _pendingOverlapCheck = false;
+            AvoidOverlapWithOtherWindows();
+        }
+        // DS14-end
 
         if (_isDirty)
         {
@@ -662,20 +722,86 @@ public sealed class StorageWindow : BaseWindow
         if (_storageController.StaticStorageUIEnabled)
             return DragMode.None;
 
-        if (_sidebar.SizeBox.Contains(relativeMousePos - _sidebar.Position))
-        {
+        // DS14-start
+        if (IsInDragGrip(_sidebar, relativeMousePos))
             return DragMode.Move;
-        }
+
+        if (_titleContainer.Visible && IsInDragGrip(_titleContainer, relativeMousePos))
+            return DragMode.Move;
+        // DS14-end
 
         return DragMode.None;
     }
+
+    // DS14-start
+    private const float DragGripMargin = 10f;
+
+    private bool IsInDragGrip(Control control, Vector2 relativeMousePos)
+    {
+        var local = control.GlobalPosition - GlobalPosition;
+        var box = new UIBox2(
+            local - new Vector2(DragGripMargin, DragGripMargin),
+            local + control.Size + new Vector2(DragGripMargin, DragGripMargin));
+        return box.Contains(relativeMousePos);
+    }
+
+    private void AvoidOverlapWithOtherWindows()
+    {
+        if (_storageController.StaticStorageUIEnabled || OpenedAsNested || Parent == null)
+            return;
+
+        const float step = 24f;
+        const int maxTries = 40;
+        var size = Size;
+        var bounds = Parent.Size;
+        var pos = Position;
+        var moved = false;
+
+        for (var i = 0; i < maxTries; i++)
+        {
+            var selfRect = new UIBox2(pos, pos + size);
+            var overlaps = false;
+
+            foreach (var sibling in Parent.Children)
+            {
+                if (sibling == this || sibling is not StorageWindow other || !other.Visible)
+                    continue;
+
+                if (new UIBox2(other.Position, other.Position + other.Size).Intersects(selfRect))
+                {
+                    overlaps = true;
+                    break;
+                }
+            }
+
+            if (!overlaps)
+                break;
+
+            pos += new Vector2(step, step);
+            if (pos.X + size.X > bounds.X || pos.Y + size.Y > bounds.Y)
+                pos = new Vector2(step, step);
+
+            moved = true;
+        }
+
+        if (!moved)
+            return;
+
+        LayoutContainer.SetPosition(this, pos);
+    }
+    // DS14-end
 
     public Vector2i GetMouseGridPieceLocation(Entity<ItemComponent?> entity, ItemStorageLocation location)
     {
         var origin = Vector2i.Zero;
 
         if (StorageEntity != null)
-            origin = _entity.GetComponent<StorageComponent>(StorageEntity.Value).Grid.GetBoundingBox().BottomLeft;
+        // DS14-start
+        {
+            var comp = _entity.GetComponent<StorageComponent>(StorageEntity.Value);
+            origin = GetAllBoxes(comp).GetBoundingBox().BottomLeft;
+        }
+        // DS14-end
 
         var textureSize = (Vector2) _emptyTexture!.Size * 2;
         var position = ((UserInterfaceManager.MousePositionScaled.Position
@@ -692,7 +818,7 @@ public sealed class StorageWindow : BaseWindow
 
         if (!_entity.TryGetComponent<StorageComponent>(StorageEntity, out var storageComponent))
             return false;
-        var boundingBox = storageComponent.Grid.GetBoundingBox();
+        var boundingBox = GetAllBoxes(storageComponent).GetBoundingBox(); // DS14
         x -= boundingBox.Left;
         y -= boundingBox.Bottom;
 

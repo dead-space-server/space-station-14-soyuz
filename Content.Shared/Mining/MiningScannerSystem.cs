@@ -8,13 +8,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.Mining;
 
-public sealed class MiningScannerSystem : EntitySystem
+public sealed partial class MiningScannerSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _net = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private InventorySystem _inventory = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -86,6 +86,13 @@ public sealed class MiningScannerSystem : EntitySystem
             if (viewer.QueueRemoval)
             {
                 RemCompDeferred(uid, viewer);
+                continue;
+            }
+
+            // DS14: the crystals of the chromite caves drown the scanner out - no pings down there.
+            if (HasComp<Content.Shared.DeadSpace.Lavaland.ChromiteCaves.LavalandChromiteCavesComponent>(xform.MapUid))
+            {
+                viewer.LastPingLocation = null;
                 continue;
             }
 

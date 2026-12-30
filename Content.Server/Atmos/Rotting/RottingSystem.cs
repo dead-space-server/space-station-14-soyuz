@@ -12,12 +12,12 @@ using Content.Shared.DeadSpace.Virus.Components; // DS14
 
 namespace Content.Server.Atmos.Rotting;
 
-public sealed class RottingSystem : SharedRottingSystem
+public sealed partial class RottingSystem : SharedRottingSystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
-    [Dependency] private readonly ContainerSystem _container = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private AtmosphereSystem _atmosphere = default!;
+    [Dependency] private ContainerSystem _container = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
 
     public override void Initialize()
     {
@@ -26,6 +26,8 @@ public sealed class RottingSystem : SharedRottingSystem
         SubscribeLocalEvent<RottingComponent, GibbedBeforeDeletionEvent>(OnGibbed);
 
         SubscribeLocalEvent<TemperatureComponent, IsRottingEvent>(OnTempIsRotting);
+
+        SubscribeLocalEvent<RotAccelerationComponent, GetRotMultiplierEvent>(GetRotMultiplier);//DS14
     }
 
     private void OnGibbed(EntityUid uid, RottingComponent component, GibbedBeforeDeletionEvent args)
@@ -41,6 +43,12 @@ public sealed class RottingSystem : SharedRottingSystem
         tileMix?.AdjustMoles(Gas.Ammonia, molsToDump);
     }
 
+    //DS14-Start
+    private void GetRotMultiplier(EntityUid uid, RotAccelerationComponent component, ref GetRotMultiplierEvent args)
+    {
+        args.Multiplier *= component.DecayMultiplier;
+    }
+    //DS14-End
     private void OnTempIsRotting(EntityUid uid, TemperatureComponent component, ref IsRottingEvent args)
     {
         if (args.Handled)
@@ -57,17 +65,17 @@ public sealed class RottingSystem : SharedRottingSystem
     private float GetRotRate(EntityUid uid)
     {
         // DS14-start
-        if (TryComp<RotAccelerationComponent>(uid, out var rotAccel))
-            return rotAccel.DecayMultiplier;
-        // DS14-end
+        var ev = new GetRotMultiplierEvent();
+        RaiseLocalEvent(uid, ref ev);
 
         if (_container.TryGetContainingContainer((uid, null, null), out var container) &&
             TryComp<ProRottingContainerComponent>(container.Owner, out var rotContainer))
         {
-            return rotContainer.DecayModifier;
+            ev.Multiplier *= rotContainer.DecayModifier;
         }
 
-        return 1f;
+        return ev.Multiplier;
+        // DS14-End
     }
 
     public override void Update(float frameTime)

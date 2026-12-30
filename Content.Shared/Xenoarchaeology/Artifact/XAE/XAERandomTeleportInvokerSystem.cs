@@ -8,13 +8,13 @@ using Robust.Shared.Physics.Systems;
 
 namespace Content.Shared.Xenoarchaeology.Artifact.XAE;
 
-public sealed class XAERandomTeleportInvokerSystem : BaseXAESystem<XAERandomTeleportInvokerComponent>
+public sealed partial class XAERandomTeleportInvokerSystem : BaseXAESystem<XAERandomTeleportInvokerComponent>
 {
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly SharedTransformSystem _xform = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly SharedJointSystem _jointSystem = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedTransformSystem _xform = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SharedJointSystem _jointSystem = default!;
 
     /// <inheritdoc />
     protected override void OnActivated(Entity<XAERandomTeleportInvokerComponent> ent, ref XenoArtifactNodeActivatedEvent args)
@@ -25,12 +25,17 @@ public sealed class XAERandomTeleportInvokerSystem : BaseXAESystem<XAERandomTele
         var component = ent.Comp;
 
         var xform = Transform(args.Artifact);
+        // DS14-start
+        // Nullspace coordinates point at the artifact itself and cannot be used as a teleport destination.
+        if (!_xform.TryGetMapOrGridCoordinates(args.Artifact, out var coordinates, xform) ||
+            coordinates.Value.EntityId == args.Artifact.Owner)
+            return;
+        // DS14-end
         _popup.PopupPredictedCoordinates(Loc.GetString("blink-artifact-popup"), xform.Coordinates, args.User, PopupType.Medium);
 
         var offsetTo = _random.NextVector2(component.MinRange, component.MaxRange);
 
-        _xform.AttachToGridOrMap(args.Artifact);
         _jointSystem.ClearJoints(args.Artifact);
-        _xform.SetCoordinates(args.Artifact, xform, xform.Coordinates.Offset(offsetTo));
+        _xform.SetCoordinates(args.Artifact, xform, coordinates.Value.Offset(offsetTo)); // DS14
     }
 }

@@ -32,12 +32,12 @@ public sealed partial class PlantHarvestSystem : EntitySystem
     // DS14-end
 
     // DS14-start
-    [Dependency] private readonly BotanySystem _botany = default!;
-    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private readonly PlantSystem _plant = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly PlantHolderSystem _plantHolder = default!;
-    [Dependency] private readonly PlantTraySystem _plantTray = default!;
+    [Dependency] private BotanySystem _botany = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private PlantSystem _plant = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private PlantHolderSystem _plantHolder = default!;
+    [Dependency] private PlantTraySystem _plantTray = default!;
 
     private EntityQuery<PlantHolderComponent> _holderQuery;
     private EntityQuery<PlantHarvestComponent> _harvestQuery;
@@ -58,10 +58,7 @@ public sealed partial class PlantHarvestSystem : EntitySystem
             return;
 
         // TODO: Remove this once trays have a proper UI.
-        // DS14-Soyuz start: let plant traits reject hand harvesting through the tray.
-        var ev = new DoHarvestEvent(args.User, plantUid.Value);
-        RaiseLocalEvent(plantUid.Value, ref ev);
-        // DS14-Soyuz end
+        TryHandleHarvest(plantUid.Value, args.User);
         args.Handled = true;
     }
 

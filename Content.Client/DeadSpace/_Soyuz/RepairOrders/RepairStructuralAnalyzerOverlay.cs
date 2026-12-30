@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Numerics;
 using System.Linq;
@@ -38,6 +38,9 @@ public sealed class RepairStructuralAnalyzerOverlay : Overlay
 
     public EntityUid? Viewer;
     public float Range;
+    public RepairAnalyzerLayer LayerFilter;
+    public (EntityUid Grid, RepairAnalyzerTaskData Task)? NavigationTarget;
+    public (EntityUid Grid, Vector2i Start, Vector2i End, Vector2i[] Blocked)? ReconstructionSelection;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
 
@@ -60,6 +63,7 @@ public sealed class RepairStructuralAnalyzerOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
+        DrawNavigation(args);
         if (!TryGetViewer(args.MapId, out var viewerPosition, out var rangeSquared) ||
             !TryGetSelectedGrid(
                 args.MapId,
@@ -70,6 +74,7 @@ public sealed class RepairStructuralAnalyzerOverlay : Overlay
                 out var grid,
                 out var worldMatrix))
         {
+            DrawReconstructionSelection(args);
             return;
         }
 
@@ -80,7 +85,7 @@ public sealed class RepairStructuralAnalyzerOverlay : Overlay
 
         foreach (var task in tasks.OrderBy(TileDrawOrder))
         {
-            if (task.State == RepairTaskState.Correct && !task.Waived)
+            if (!MatchesLayer(task) || (task.State == RepairTaskState.Correct && !task.Waived))
                 continue;
 
             var worldPosition = Vector2.Transform(task.LocalPosition, worldMatrix);
@@ -93,7 +98,7 @@ public sealed class RepairStructuralAnalyzerOverlay : Overlay
         // A covering ghost can fill the entire cell. Keep the separate missing base-floor outline visible.
         foreach (var task in tasks)
         {
-            if (task.Type != RepairTaskType.Tile || (task.State == RepairTaskState.Correct && !task.Waived)) continue;
+            if (!MatchesLayer(task) || task.Type != RepairTaskType.Tile || (task.State == RepairTaskState.Correct && !task.Waived)) continue;
             var worldPosition = Vector2.Transform(task.LocalPosition, worldMatrix);
             if (Vector2.DistanceSquared(viewerPosition, worldPosition) > rangeSquared) continue;
             var color = task.Waived ? Color.FromHex("#B477FF") : task.State == RepairTaskState.Missing ? MissingBorder : WrongBorder;
@@ -102,6 +107,64 @@ public sealed class RepairStructuralAnalyzerOverlay : Overlay
         }
 
         handle.SetTransform(Matrix3x2.Identity);
+        DrawReconstructionSelection(args);
+    }
+
+    private void DrawReconstructionSelection(in OverlayDrawArgs args)
+    {
+        if (ReconstructionSelection is not { } selection ||
+            !_entityManager.TryGetComponent<MapGridComponent>(selection.Grid, out var grid) ||
+            _transform.GetMapCoordinates(selection.Grid).MapId != args.MapId)
+            return;
+
+        var minimum = new Vector2(Math.Min(selection.Start.X, selection.End.X), Math.Min(selection.Start.Y, selection.End.Y));
+        var maximum = new Vector2(Math.Max(selection.Start.X, selection.End.X) + 1, Math.Max(selection.Start.Y, selection.End.Y) + 1);
+        var bounds = new Box2(minimum * grid.TileSize, maximum * grid.TileSize);
+        var handle = args.WorldHandle;
+        var color = Color.FromHex("#FFB347");
+        handle.SetTransform(_transform.GetWorldMatrix(selection.Grid));
+        handle.DrawRect(bounds, color.WithAlpha(0.12f));
+        handle.DrawRect(bounds, color, false);
+        foreach (var cell in selection.Blocked)
+        {
+            var lower = new Vector2(cell.X, cell.Y) * grid.TileSize;
+            var upper = lower + new Vector2(grid.TileSize);
+            handle.DrawRect(new Box2(lower, upper), WrongBorder.WithAlpha(0.25f));
+            var inset = new Vector2(grid.TileSize * 0.15f);
+            handle.DrawLine(lower + inset, upper - inset, WrongBorder);
+            handle.DrawLine(new Vector2(lower.X, upper.Y) + new Vector2(inset.X, -inset.Y),
+                new Vector2(upper.X, lower.Y) + new Vector2(-inset.X, inset.Y), WrongBorder);
+        }
+        handle.SetTransform(Matrix3x2.Identity);
+    }
+
+    private bool MatchesLayer(RepairAnalyzerTaskData task)
+        => LayerFilter == RepairAnalyzerLayer.All || task.Layer == LayerFilter;
+
+    private void DrawNavigation(in OverlayDrawArgs args)
+    {
+        if (Viewer is not { } viewer || NavigationTarget is not { } target ||
+            !_entityManager.EntityExists(viewer) || !_entityManager.EntityExists(target.Grid))
+            return;
+        var origin = _transform.GetMapCoordinates(viewer);
+        var gridCoordinates = _transform.GetMapCoordinates(target.Grid);
+        if (origin.MapId != args.MapId || gridCoordinates.MapId != args.MapId)
+            return;
+        var position = Vector2.Transform(target.Task.LocalPosition, _transform.GetWorldMatrix(target.Grid));
+        var delta = position - origin.Position;
+        var distance = delta.Length();
+        var handle = args.WorldHandle;
+        handle.SetTransform(Matrix3x2.Identity);
+        var color = Color.FromHex("#FFB347");
+        handle.DrawCircle(position, 0.48f, color, false);
+        if (distance < 0.15f)
+            return;
+        var direction = delta / distance;
+        var end = origin.Position + direction * MathF.Min(distance, 1.7f);
+        var side = new Vector2(-direction.Y, direction.X) * 0.22f;
+        handle.DrawLine(origin.Position + direction * 0.4f, end, color);
+        handle.DrawLine(end, end - direction * 0.35f + side, color);
+        handle.DrawLine(end, end - direction * 0.35f - side, color);
     }
 
     private int TileDrawOrder(RepairAnalyzerTaskData task)
@@ -132,7 +195,7 @@ public sealed class RepairStructuralAnalyzerOverlay : Overlay
         var nearestDistanceSquared = float.MaxValue;
         foreach (var task in selectedTasks)
         {
-            if (task.State == RepairTaskState.Correct && !task.Waived)
+            if (!MatchesLayer(task) || (task.State == RepairTaskState.Correct && !task.Waived))
                 continue;
 
             var worldPosition = Vector2.Transform(task.LocalPosition, worldMatrix);
@@ -154,7 +217,7 @@ public sealed class RepairStructuralAnalyzerOverlay : Overlay
         // Every unfinished requirement at the same precise local position is shown independently.
         foreach (var task in selectedTasks)
         {
-            if ((task.State != RepairTaskState.Correct || task.Waived) &&
+            if (MatchesLayer(task) && (task.State != RepairTaskState.Correct || task.Waived) &&
                 Vector2.DistanceSquared(task.LocalPosition, nearest.LocalPosition) < 0.0001f)
             {
                 tasks.Add(task);
@@ -236,7 +299,7 @@ public sealed class RepairStructuralAnalyzerOverlay : Overlay
             var worldMatrix = _transform.GetWorldMatrix(gridUid);
             foreach (var task in tasks)
             {
-                if (task.State == RepairTaskState.Correct && !task.Waived)
+                if (!MatchesLayer(task) || (task.State == RepairTaskState.Correct && !task.Waived))
                     continue;
 
                 var worldPosition = Vector2.Transform(task.LocalPosition, worldMatrix);

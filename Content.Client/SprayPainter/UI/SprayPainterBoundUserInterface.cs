@@ -19,6 +19,11 @@ public sealed class SprayPainterBoundUserInterface(EntityUid owner, Enum uiKey) 
     {
         base.Open();
 
+        // DS14-Soyuz-start
+        if (!EntMan.TryGetComponent(Owner, out SprayPainterComponent? component))
+            return;
+        // DS14-Soyuz-end
+
         if (_window == null)
         {
             _window = this.CreateWindow<SprayPainterWindow>();
@@ -33,23 +38,17 @@ public sealed class SprayPainterBoundUserInterface(EntityUid owner, Enum uiKey) 
             _window.OnDecalColorPickerToggled += OnDecalColorPickerToggled;
         }
 
+        // DS14-Soyuz-start
         var sprayPainter = EntMan.System<SprayPainterSystem>();
-
-        // DS14-start
-        if (EntMan.TryGetComponent(Owner, out SprayPainterComponent? sprayPainterComp))
-        {
-            var filteredGroups = sprayPainter.GetFilteredPaintableGroups(sprayPainterComp);
-            var filteredStyles = sprayPainter.GetFilteredPaintableStyles(sprayPainterComp);
-            // DS14-Soyuz: Filter decals and tabs by the component on this specific tool.
-            var filteredDecals = sprayPainter.GetFilteredDecals(sprayPainterComp);
-            _window.PopulateCategories(filteredStyles, filteredGroups, filteredDecals, sprayPainterComp.DecalOnly);
-        }
-        // DS14-end
+        _window.PopulateCategories(
+            sprayPainter.GetFilteredPaintableStyles(component),
+            sprayPainter.GetFilteredPaintableGroups(component),
+            sprayPainter.GetFilteredDecals(component),
+            component.DecalOnly);
 
         Update();
-
-        if (EntMan.TryGetComponent(Owner, out SprayPainterComponent? sprayPainterComponent))
-            _window.SetSelectedTab(sprayPainterComponent.SelectedTab);
+        _window.SetSelectedTab(component.SelectedTab);
+        // DS14-Soyuz-end
     }
 
     public override void Update()

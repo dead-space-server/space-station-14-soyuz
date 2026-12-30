@@ -104,3 +104,99 @@
         Heat: 0.9
   - type: Tag
     tags: []
+
+- type: entity
+  parent: [ClothingMaskGas, BaseSecurityContraband]
+  id: ClothingMaskGasCentcomSecurity
+  name: противогаз офицера ЦК
+  description: Стандартный противогаз Офицеров Центрального Командования
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/Mask/gascentcom.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/Mask/gascentcom.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
+  - type: Tag
+    tags:
+    - HamsterWearable
+  # DS14-start
+  - type: SpecialDeathSound
+    sound:
+      path: /Audio/_DeadSpace/Voice/Death/sec_death.ogg
+  - type: ActionGrant
+    actions:
+    - ActionGasMaskDispatch
+  - type: ItemActionGrant
+    actions:
+    - ActionGasMaskDispatch
+    activeIfWorn: true
+  - type: GasMaskDispatch
+    channel: CentCom
+
+- type: entity
+  parent: ClothingMaskGas
+  id: ClothingMaskGasVoice
+  suffix: Голосовая маска
+  name: голосовой противогаз
+  description: Обычный противогаз. Погодите... почему из него торчат провода?
+  components:
+    - type: VoiceMask
+    - type: UIRequiresLock
+      userInterfaceKeys:
+        - enum.VoiceMaskUIKey.Key
+      accessDeniedSound: null
+      popup: null
+    - type: HideLayerClothing
+      slots:
+      - Snout
+    - type: UserInterface
+      interfaces:
+        enum.VoiceMaskUIKey.Key:
+          type: VoiceMaskBoundUserInterface
+    - type: Tag
+      tags:
+      - MaskGasVoice
+    - type: Construction
+      graph: MaskGasVoice
+      node: gasMaskVoice
+  # DS14-end
+
+- type: entity
+  parent: ClothingMaskClownBase
+  id: ClothingMaskClownDark
+  name: тёмная маска клоуна
+  description: Тёмная клоунская маска с рыжим париком. Хонк!
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/Mask/clown_dark.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/Mask/clown_dark.rsi
+  - type: Tag
+    tags:
+    - ClownMask
+    - HamsterWearable
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingMaskClownBase
+  id: ClothingMaskClownOrange
+  name: оранжевая маска клоуна
+  description: Классическая клоунская маска с оранжевым париком. Хонк!
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/Clothing/Mask/clown_orange.rsi
+  - type: Clothing
+    sprite: _DeadSpace/Clothing/Mask/clown_orange.rsi
+  - type: Tag
+    tags:
+    - ClownMask
+    - HamsterWearable
+    - WhitelistChameleon

@@ -1,5 +1,6 @@
 using Content.Server.DeadSpace.Lavaland.Components;
 using Content.Shared.Damage;
+using Content.Shared.Weapons.Melee;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Mobs;
@@ -13,7 +14,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.DeadSpace.Lavaland;
 
-public sealed class LavalandHierophantSystem : EntitySystem
+public sealed partial class LavalandHierophantSystem : EntitySystem
 {
     private static readonly Vector2i[] Cardinals =
     {
@@ -43,14 +44,14 @@ public sealed class LavalandHierophantSystem : EntitySystem
         new(-1, 1),
     };
 
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPlayerManager _players = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly SharedMapSystem _map = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
 
     private readonly List<EntityUid> _participants = new();
     private readonly HashSet<Vector2i> _detonatingTiles = new();
@@ -185,7 +186,7 @@ public sealed class LavalandHierophantSystem : EntitySystem
 
         if (ChebyshevDistance(targetTile.Value, bossTile.Value) <= 2)
         {
-            QueueBurst(hierophant, arena, gridUid, grid, bossTile.Value, burstRange, now, 0.25f);
+            QueueBurst(hierophant, arena, gridUid, grid, bossTile.Value, burstRange, now, hierophant.CloseBurstSpread);
             MarkPressure(hierophant, now, "close-burst", false, target);
             hierophant.NextAttack = now + GetFinalAttackCooldown(boss, hierophant, hierophant.RangedCooldown, rage);
             return;
@@ -684,6 +685,9 @@ public sealed class LavalandHierophantSystem : EntitySystem
         return direction;
     }
 
+    /// <summary>No melee blow this soon after a teleport.</summary>
+    private static readonly TimeSpan PostTeleportMeleeDelay = TimeSpan.FromSeconds(0.5);
+
     private void ProcessTeleports(
         LavalandHierophantComponent hierophant,
         LavalandBossArenaComponent arena,
@@ -706,6 +710,17 @@ public sealed class LavalandHierophantSystem : EntitySystem
                 var destTile = _map.LocalToTile(gridUid, grid, _map.GridTileToLocal(gridUid, grid, pending.Destination));
                 SpawnAnchored(hierophant.TelegraphTeleportPrototype, gridUid, grid, destTile);
                 _transform.SetLocalRotation(pending.Boss, xform.LocalRotation);
+
+                // Out of a teleport onto someone: a moment before the first blow, a chance to step away.
+                if (TryComp<MeleeWeaponComponent>(pending.Boss, out var melee))
+                {
+                    var ready = now + PostTeleportMeleeDelay;
+                    if (melee.NextAttack < ready)
+                    {
+                        melee.NextAttack = ready;
+                        Dirty(pending.Boss, melee);
+                    }
+                }
             }
 
             hierophant.PendingTeleports.RemoveAt(i);
@@ -1017,7 +1032,7 @@ public sealed class LavalandHierophantSystem : EntitySystem
 
     private bool IsDead(EntityUid uid)
     {
-        return TryComp(uid, out MobStateComponent? mobState) && mobState.CurrentState == MobState.Dead;
+        return !TryComp(uid, out MobStateComponent? mobState) || mobState.CurrentState == MobState.Dead;
     }
 
     private void SpawnAnchored(string prototype, EntityUid gridUid, MapGridComponent grid, Vector2i index)
@@ -1141,6 +1156,7 @@ public sealed class LavalandHierophantSystem : EntitySystem
     {
         var halfWidth = arena.Width / 2;
         var halfHeight = arena.Height / 2;
-        return (-halfWidth + 1, halfWidth - 1, -halfHeight + 1, halfHeight - 1);
+        var origin = arena.Origin;
+        return (origin.X - halfWidth + 1, origin.X + halfWidth - 1, origin.Y - halfHeight + 1, origin.Y + halfHeight - 1);
     }
 }

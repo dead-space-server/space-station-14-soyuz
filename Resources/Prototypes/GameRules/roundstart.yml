@@ -22,12 +22,14 @@
     rules:
     - id: Thief
       prob: 0.5
-    - id: Hooligan # DS14 
+    - id: Hooligan # DS14
       prob: 1
     - id: SubWizard
       prob: 0.05
-    - id: SubXenoborgs
-      prob: 0.05
+#ds14-start
+#    - id: SubXenoborgs
+#      prob: 0.05
+#ds14-end
     - id: Changeling
       prob: 0.25
 
@@ -41,8 +43,10 @@
       prob: 0.5
     - id: Hooligan # DS14
       prob: 1
-    - id: SubXenoborgs
-      prob: 0.05
+#ds14-start
+#    - id: SubXenoborgs
+#      prob: 0.05
+#ds14-end
     - id: Changeling
       prob: 0.25
 
@@ -169,11 +173,22 @@
       - RoleSurvivalNukie
       components:
         # DS14-start
+      - type: GhostRoleIntroduction
+        useNukeopsOperationName: true
+        textLoc: nukeops-briefing
+        textColor: '#ff4747'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/Ambience/Antag/nukeops_start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: CustomNameOnSpawn
         namePrefix: "Командир"
       # DS14-end
-      - type: Skill
-        group: ALL
       - type: NukeOperative
       - type: RandomMetadata
         nameSegments:
@@ -193,12 +208,23 @@
       - RoleSurvivalNukie
       components:
         # DS14-start
+      - type: GhostRoleIntroduction
+        useNukeopsOperationName: true
+        textLoc: nukeops-briefing
+        textColor: '#ff4747'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/Ambience/Antag/nukeops_start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: CustomNameOnSpawn
         namePrefix: "Агент"
       # DS14-end
       - type: NukeOperative
-      - type: Skill
-        group: ALL
       - type: RandomMetadata
         nameSegments:
         - NamesSyndicateNormal
@@ -219,12 +245,23 @@
       - RoleSurvivalNukie
       components:
         # DS14-start
+      - type: GhostRoleIntroduction
+        useNukeopsOperationName: true
+        textLoc: nukeops-briefing
+        textColor: '#ff4747'
+        font: /Fonts/Bedstead/Bedstead.otf
+        fontSize: 18
+        operationFontSize: 26
+        sound:
+          path: /Audio/Ambience/Antag/nukeops_start.ogg
+        duration: 12
+        fadeFromBlackDuration: 3
+        textDelay: 0.8
+        charactersPerSecond: 50
       - type: CustomNameOnSpawn
         namePrefix: "Оператор"
       # DS14-end
       - type: NukeOperative
-      - type: Skill
-        group: ALL
       - type: RandomMetadata
         nameSegments:
         - NamesSyndicateNormal
@@ -276,9 +313,6 @@
     - prefRoles: [ Traitor ]
       max: 8
       playerRatio: 10
-      components:
-      - type: Skill
-        group: ALL
       blacklist:
         components:
         - AntagImmune
@@ -293,7 +327,7 @@
   id: TraitorUltra
   components:
   - type: TraitorRule
-    startingBalance: 30
+    startingBalance: 35
     giveUplink: false
   - type: TraitorUltraRule
   - type: AntagSelection
@@ -306,9 +340,6 @@
     - prefRoles: [ Traitor ]
       max: 15
       playerRatio: 5
-      components:
-      - type: Skill
-        group: ALL
       blacklist:
         components:
         - AntagImmune
@@ -337,9 +368,6 @@
       mindRoles:
       - MindRoleTraitorReinforcement
       sponsorsPriority: true
-      components:
-      - type: Skill
-        group: ALL
 
 - type: entity
   id: Changeling
@@ -368,8 +396,6 @@
         color: Red
         sound: /Audio/Ambience/Antag/changeling_start.ogg
       components:
-      - type: Skill
-        group: ALL
       - type: ChangelingDevour
       - type: ChangelingIdentity
       - type: ChangelingTransform
@@ -453,8 +479,6 @@
       components:
       - type: Revolutionary
       - type: HeadRevolutionary
-      - type: Skill
-        group: ALL
       mindRoles:
       - MindRoleHeadRevolutionary
       sponsorsPriority: true
@@ -513,8 +537,6 @@
       startingGear: WizardBlueGear
       # TODO: WizardComp as needed
       components:
-      - type: Skill
-        group: ALL
       - type: NpcFactionMember
         factions:
         - Wizard
@@ -523,6 +545,10 @@
         - NamesWizardFirst
         - NamesWizardLast
         nameFormat: name-format-wizard
+      - type: RuneCaster # DS14
+      - type: CustomNameOnSpawn # DS14
+        title: custom-name-on-start-wizard-title
+        prompt: custom-name-on-start-wizard-prompt
       mindRoles:
       - MindRoleWizard
       sponsorsPriority: true
@@ -557,8 +583,6 @@
       - type: ZombifyOnDeath
       - type: IncurableZombie
       - type: InitialInfected
-      - type: Skill
-        group: ALL
       mindRoles:
       - MindRoleInitialInfected
       sponsorsPriority: true
@@ -579,8 +603,19 @@
   parent: BaseXenoborgsRule
   id: Xenoborgs
   components:
+#ds14-start
+  - type: StationEvent
+    earliestStart: 60
+    minimumPlayers: 30
+    weight: 1
+    duration: null # XenoborgsRule must stay active for shuttle/round-end checks
+    reoccurrenceDelay: 60
+    maxOccurrences: 1
+    occursDuringRoundEnd: false
+  #ds14-end
   - type: GameRule
     minPlayers: 30
+    cancelPresetOnTooFewPlayers: false #ds14
   - type: AntagMultipleRoleSpawner
     antagRoleToPrototypes:
       MothershipCore: [ MothershipCore ]

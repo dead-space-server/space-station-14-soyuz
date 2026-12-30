@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.IO;
 using System.Linq;
@@ -18,10 +18,12 @@ public sealed partial class MedicalOrderConfigPrototype : IPrototype, ISerializa
     public string ID { get; private set; } = default!;
 
     [DataField(required: true)] public int PatientOfferCount;
+    [DataField(required: true)] public List<string> PatientOrderTitles = new();
     [DataField(required: true)] public TimeSpan OfferRefreshInterval;
     [DataField(required: true)] public int MinDamageEntries;
     [DataField(required: true)] public int MaxDamageEntries;
     [DataField(required: true)] public int PointsPerDamage;
+    [DataField] public decimal PatientPointMultiplier = 1m;
     [DataField(required: true)] public int ExpiredRewardMultiplierPercent;
     [DataField(required: true)] public int PatientCompletionDamageThreshold;
     [DataField(required: true)] public ProtoId<RandomHumanoidSettingsPrototype> PatientRandomHumanoidSettings;
@@ -31,7 +33,19 @@ public sealed partial class MedicalOrderConfigPrototype : IPrototype, ISerializa
     [DataField] public decimal? MarketBasePriceMax;
     [DataField] public decimal? MarketBaseReputationMin;
     [DataField] public decimal? MarketBaseReputationMax;
+    [DataField] public decimal MarketPointMultiplier = 1m;
     [DataField] public Dictionary<MedicalReagentDifficulty, MedicalReagentMarketTier> MarketDifficulties = new();
+    [DataField] public TimeSpan MarketFluctuationInterval = TimeSpan.FromSeconds(45);
+    [DataField] public int MarketPriceStepPercent = 8;
+    [DataField] public TimeSpan MarketNewsMinInterval = TimeSpan.FromMinutes(4);
+    [DataField] public TimeSpan MarketNewsMaxInterval = TimeSpan.FromMinutes(7);
+    [DataField] public TimeSpan MarketNewsDuration = TimeSpan.FromMinutes(10);
+    [DataField] public int MarketNewsMinVolume = 150;
+    [DataField] public int MarketNewsMaxVolume = 300;
+    [DataField] public List<int> MarketNewsBonuses = new() { 50, 75, 100 };
+    [DataField] public List<string> MarketNewsHeadlines = new();
+    [DataField] public List<string> MarketNewsBodies = new();
+    [DataField] public List<string> MarketNewsSources = new();
     [DataField(required: true)] public List<MedicalReagentMarketEntry> MarketReagents = new();
     [DataField(required: true)] public List<MedicalOrderDamage> Damages = new();
     [DataField(required: true)] public List<MedicalOrderDifficulty> Difficulties = new();
@@ -42,26 +56,38 @@ public sealed partial class MedicalOrderConfigPrototype : IPrototype, ISerializa
     void ISerializationHooks.AfterDeserialization()
     {
         if (PatientOfferCount < 1 || OfferRefreshInterval <= TimeSpan.Zero ||
+            PatientOrderTitles.Distinct().Count() < PatientOfferCount ||
+            PatientOrderTitles.Any(string.IsNullOrWhiteSpace) ||
             MinDamageEntries < 1 || MaxDamageEntries < MinDamageEntries ||
-            PointsPerDamage < 1 || ExpiredRewardMultiplierPercent is < 0 or > 100 ||
+            PointsPerDamage < 1 || PatientPointMultiplier is <= 0m or > 100m ||
+            ExpiredRewardMultiplierPercent is < 0 or > 100 ||
             PatientCompletionDamageThreshold < 0)
             throw new InvalidDataException($"Medical orders config {ID} has invalid generation limits.");
 
-        if (!MarketReagents.Any(r => r.Enabled) ||
+        if (MarketPointMultiplier is <= 0m or > 100m || !MarketReagents.Any(r => r.Enabled) ||
             MarketReagents.GroupBy(r => r.Reagent).Any(g => g.Count() != 1) ||
             MarketReagents.Any(r => r.BasePrice <= 0 || r.BasePrice > 1000000 ||
-                r.MinimumPrice <= 0 || r.MinimumPrice > r.BasePrice ||
                 r.ReputationPerUnit < 0 || r.ReputationPerUnit > 1000000 ||
                 r.SaturationVolume <= 0 || r.SaturationVolume > 1000000 ||
                 r.RecoveryPerMinute <= 0 || r.RecoveryPerMinute > 1000000))
             throw new InvalidDataException($"Medical orders config {ID} has an invalid reagent market.");
 
+        if (MarketFluctuationInterval < TimeSpan.FromSeconds(5) || MarketFluctuationInterval > TimeSpan.FromMinutes(10) ||
+            MarketPriceStepPercent is < 1 or > 25 ||
+            MarketNewsMinInterval < TimeSpan.FromMinutes(1) || MarketNewsMaxInterval < MarketNewsMinInterval ||
+            MarketNewsMaxInterval > TimeSpan.FromHours(1) || MarketNewsDuration <= TimeSpan.Zero ||
+            MarketNewsDuration > TimeSpan.FromMinutes(30) || MarketNewsMinVolume <= 0 ||
+            MarketNewsMaxVolume < MarketNewsMinVolume || MarketNewsMaxVolume > 10000 ||
+            MarketNewsBonuses.Count == 0 || MarketNewsBonuses.Any(b => b is <= 0 or > 500) ||
+            MarketNewsHeadlines.Count == 0 || MarketNewsBodies.Count == 0 || MarketNewsSources.Count == 0 ||
+            MarketNewsHeadlines.Concat(MarketNewsBodies).Concat(MarketNewsSources).Any(string.IsNullOrWhiteSpace))
+            throw new InvalidDataException($"Medical orders config {ID} has invalid market news or fluctuation settings.");
+
         if (MarketBasePriceMin != null || MarketBasePriceMax != null)
         {
             if (MarketBasePriceMin is not { } minimum || MarketBasePriceMax is not { } maximum ||
                 minimum <= 0 || maximum > 1000000 || minimum > maximum ||
-                decimal.Ceiling(minimum * 100m) > decimal.Floor(maximum * 100m) ||
-                MarketReagents.Any(r => r.MinimumPrice > minimum))
+                decimal.Ceiling(minimum * 100m) > decimal.Floor(maximum * 100m))
                 throw new InvalidDataException($"Medical orders config {ID} has an invalid market base price range.");
         }
 
@@ -84,7 +110,7 @@ public sealed partial class MedicalOrderConfigPrototype : IPrototype, ISerializa
         }
 
         if (MarketDifficulties.Count > 0 && MarketReagents.Any(r =>
-                !MarketDifficulties.TryGetValue(r.Difficulty, out var tier) || r.MinimumPrice > tier.BasePriceMin))
+                !MarketDifficulties.ContainsKey(r.Difficulty)))
             throw new InvalidDataException($"Medical orders config {ID} has a missing or incompatible market difficulty.");
 
         if (Damages.Count(d => d.CanGenerate) < MinDamageEntries ||
@@ -95,8 +121,9 @@ public sealed partial class MedicalOrderConfigPrototype : IPrototype, ISerializa
 
         if (Difficulties.Count < 3 || Difficulties[0].MinScore != 0 ||
             Difficulties.Any(d => d.MaxScore < d.MinScore || d.TimeLimit <= TimeSpan.Zero ||
-                d.BaseReputation < 0 || d.Weight <= 0) ||
-            Difficulties.Sum(d => (long) d.Weight) > int.MaxValue)
+                d.BaseReputation < 0 || d.Weight <= 0 || d.PatientOfferWeight is <= 0) ||
+            Difficulties.Sum(d => (long) d.Weight) > int.MaxValue ||
+            Difficulties.Sum(d => (long) (d.PatientOfferWeight ?? d.Weight)) > int.MaxValue)
             throw new InvalidDataException($"Medical orders config {ID} has invalid difficulties.");
 
         for (var i = 1; i < Difficulties.Count; i++)
@@ -136,6 +163,8 @@ public sealed partial class MedicalOrderConfigPrototype : IPrototype, ISerializa
 
         if (next != 101)
             throw new InvalidDataException($"Medical orders config {ID} must cover every quality percentage.");
+
+        ValidateSpecialContracts();
     }
 }
 
@@ -146,7 +175,6 @@ public sealed partial class MedicalReagentMarketEntry
     [DataField] public bool Enabled = true;
     [DataField] public MedicalReagentDifficulty Difficulty;
     [DataField(required: true)] public decimal BasePrice;
-    [DataField(required: true)] public decimal MinimumPrice;
     [DataField(required: true)] public decimal ReputationPerUnit;
     [DataField(required: true)] public decimal SaturationVolume;
     [DataField(required: true)] public decimal RecoveryPerMinute;
@@ -182,6 +210,7 @@ public sealed partial class MedicalOrderDamage
 public sealed partial class MedicalOrderDifficulty
 {
     [DataField(required: true)] public int Weight;
+    [DataField] public int? PatientOfferWeight;
     [DataField(required: true)] public int MinScore;
     [DataField(required: true)] public int MaxScore;
     [DataField(required: true)] public TimeSpan TimeLimit;
@@ -197,6 +226,8 @@ public sealed partial class MedicalOrderShopItem
     [DataField(required: true)] public int MaxCount;
     [DataField(required: true)] public int MinimumShopLevel;
     [DataField] public bool Enabled = true;
+    [DataField] public bool Classified;
+    [DataField] public bool EmagOnly;
 }
 
 [DataDefinition]

@@ -2,15 +2,18 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Server.DeadSpace.CentComm;
+using Content.Server.DeadSpace.RoundEnd.Credits; //DS-14
 using Content.Server.DeadSpace.Lavaland.Components;
 using Content.Server.DeadSpace.Prison.Components;
 using Content.Server.DeadSpace.NoShuttleFTL;
+using Content.Server.Salvage.Expeditions;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
 using Content.Server.Station.Events;
 using Content.Shared.Body.Components;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
+using Content.Shared.DeadSpace.RoundEnd.Credits; //DS-14
 using Content.Shared.Ghost;
 using Content.Shared.Maps;
 using Content.Shared.Parallax;
@@ -36,6 +39,8 @@ namespace Content.Server.Shuttles.Systems;
 
 public sealed partial class ShuttleSystem
 {
+    [Dependency] private RoundEndCreditsSystem _roundEndCredits = default!; //DS-14
+
     /*
      * This is a way to move a shuttle from one location to another, via an intermediate map for fanciness.
      */
@@ -72,6 +77,14 @@ public sealed partial class ShuttleSystem
     private const float MaxCoord = 20000f;
     private const float CoordRollover = 40000f;
     // Lua-end
+
+    // DS14-start
+    private const int ExpeditionLandingRings = 6;
+    private const int ExpeditionLandingSpokes = 8;
+
+    private const float ExpeditionLandingMinOffset = 10f;
+    private const float ExpeditionLandingMaxOffset = 72f;
+    // DS14-end
 
     /// <summary>
     /// How many times we try to proximity warp close to something before falling back to map-wideAABB.
@@ -149,17 +162,23 @@ public sealed partial class ShuttleSystem
     /// <summary>
     /// Ensures the FTL map exists and returns it.
     /// </summary>
-    private EntityUid EnsureFTLMap()
+    private EntityUid EnsureFTLMap(bool roundEndCreditsFlight) //DS-14
     {
         var query = AllEntityQuery<FTLMapComponent>();
 
         while (query.MoveNext(out var uid, out _))
         {
-            return uid;
+            if (HasComp<RoundEndCreditsFlightMapComponent>(uid) == roundEndCreditsFlight) //DS-14
+                return uid; //DS-14
         }
 
         var mapUid = _mapSystem.CreateMap(out var mapId);
         var ftlMap = AddComp<FTLMapComponent>(mapUid);
+
+        //DS-14 start
+        if (roundEndCreditsFlight)
+            AddComp<RoundEndCreditsFlightMapComponent>(mapUid);
+        //DS-14 end
 
         _metadata.SetEntityName(mapUid, "FTL");
         Log.Debug($"Setup hyperspace map at {mapUid}");
@@ -253,7 +272,10 @@ public sealed partial class ShuttleSystem
 
         // DS14-Soyuz-start
         if (!_shuttleControl.CanControl(shuttleUid, ShuttleControlType.Ftl, out reason))
+        {
+            reason ??= Loc.GetString("shuttle-console-prevent");
             return false;
+        }
         // DS14-Soyuz-end
 
         // Currently in FTL already
@@ -314,7 +336,8 @@ public sealed partial class ShuttleSystem
         string? priorityTag = null,
         bool useProximity = false,
         float proximityMinOffset = 0f,
-        float proximityMaxOffset = 64f)
+        float proximityMaxOffset = 64f, //DS-14
+        bool roundEndCreditsFlight = false) //DS-14
     {
         startupTime ??= DefaultStartupTime;
         hyperspaceTime ??= DefaultTravelTime;
@@ -336,7 +359,7 @@ public sealed partial class ShuttleSystem
             return;
         }
 
-        if (!TrySetupFTL(shuttleUid, component, out var hyperspace))
+        if (!TrySetupFTL(shuttleUid, component, roundEndCreditsFlight, out var hyperspace)) //DS-14
             return;
 
         hyperspace.StartupTime = startupTime.Value;
@@ -370,9 +393,10 @@ public sealed partial class ShuttleSystem
         EntityCoordinates? fallbackCoordinates = null,
         Angle? fallbackAngle = null,
         float fallbackMinOffset = 0f,
-        float fallbackMaxOffset = 64f)
+        float fallbackMaxOffset = 64f, //DS-14
+        bool roundEndCreditsFlight = false) //DS-14
     {
-        if (!TrySetupFTL(shuttleUid, component, out var hyperspace))
+        if (!TrySetupFTL(shuttleUid, component, roundEndCreditsFlight, out var hyperspace)) //DS-14
             return;
 
         startupTime ??= DefaultStartupTime;
@@ -425,7 +449,7 @@ public sealed partial class ShuttleSystem
         }
     }
 
-    private bool TrySetupFTL(EntityUid uid, ShuttleComponent shuttle, [NotNullWhen(true)] out FTLComponent? component)
+    private bool TrySetupFTL(EntityUid uid, ShuttleComponent shuttle, bool roundEndCreditsFlight, [NotNullWhen(true)] out FTLComponent? component) //DS-14
     {
         component = null;
 
@@ -442,12 +466,13 @@ public sealed partial class ShuttleSystem
 
         component = AddComp<FTLComponent>(uid);
         component.State = FTLState.Starting;
+        component.RoundEndCreditsFlight = roundEndCreditsFlight; //DS-14
         var audio = _audio.PlayPvs(_startupSound, uid);
         _audio.SetGridAudio(audio);
         component.StartupStream = audio?.Entity;
 
         // Make sure the map is setup before we leave to avoid pop-in (e.g. parallax).
-        EnsureFTLMap();
+        EnsureFTLMap(roundEndCreditsFlight); //DS-14
         return true;
     }
 
@@ -468,7 +493,7 @@ public sealed partial class ShuttleSystem
 
         var grid = Comp<MapGridComponent>(uid);
         var width = grid.LocalAABB.Width;
-        var ftlMap = EnsureFTLMap();
+        var ftlMap = EnsureFTLMap(comp.RoundEndCreditsFlight); //DS-14
         var body = _physicsQuery.GetComponent(entity);
         var shuttleCenter = grid.LocalAABB.Center;
 
@@ -671,6 +696,13 @@ public sealed partial class ShuttleSystem
                     break;
                 // Arriving, play effects
                 case FTLState.Travelling:
+                    //DS-14 start
+                    // DS14-Soyuz-start
+                    // Disabled
+                    // if (comp.RoundEndCreditsFlight && _roundEndCredits.KeepEvacuationInFlight)
+                    //     break;
+                    // DS14-Soyuz-end
+                    //DS-14 end
                     UpdateFTLTravelling(entity);
                     break;
                 // Arrived
@@ -900,7 +932,7 @@ public sealed partial class ShuttleSystem
             // We don't include this in the actual targetAABB because then we would be double-expanding it.
             // Once in this loop, then again when placing the shuttle later.
             // Note that targetAABB already has expansionAmount factored in already.
-            _mapManager.FindGridsIntersecting(mapId, targetAABB.Enlarged(maxOffset), ref grids);
+            _mapSystem.FindGridsIntersecting(mapId, targetAABB.Enlarged(maxOffset), ref grids);
 
             foreach (var grid in grids)
             {
@@ -1038,7 +1070,7 @@ public sealed partial class ShuttleSystem
             return false;
 
         _ftlCandidateGrids.Clear();
-        _mapManager.FindGridsIntersecting(mapCoordinates.MapId, shuttleBounds, ref _ftlCandidateGrids, includeMap: false);
+        _mapSystem.FindGridsIntersecting(mapCoordinates.MapId, shuttleBounds, ref _ftlCandidateGrids, includeMap: false);
 
         foreach (var grid in _ftlCandidateGrids)
         {
@@ -1050,6 +1082,78 @@ public sealed partial class ShuttleSystem
 
         return true;
     }
+
+    // DS14-Start
+    public bool TryGetExpeditionLandingSpot(
+        EntityUid shuttleUid,
+        EntityCoordinates beacon,
+        Angle angle,
+        out EntityCoordinates coordinates)
+    {
+        coordinates = beacon;
+
+        var mapUid = beacon.EntityId;
+        var mapId = _transform.GetMapId(beacon);
+
+        if (mapId == MapId.Nullspace ||
+            mapUid != _mapSystem.GetMapOrInvalid(mapId) ||
+            !HasComp<SalvageExpeditionComponent>(mapUid) ||
+            !_gridQuery.TryGetComponent(mapUid, out var mapGrid) ||
+            !_gridQuery.TryGetComponent(shuttleUid, out var shuttleGrid))
+        {
+            return false;
+        }
+
+        for (var ring = 0; ring < ExpeditionLandingRings; ring++)
+        {
+            var radius = ExpeditionLandingMinOffset +
+                         (ExpeditionLandingMaxOffset - ExpeditionLandingMinOffset) *
+                         ring / (ExpeditionLandingRings - 1);
+
+            for (var spoke = 0; spoke < ExpeditionLandingSpokes; spoke++)
+            {
+                var direction = Angle.FromDegrees(spoke * 360f / ExpeditionLandingSpokes);
+                var position = beacon.Position + direction.RotateVec(new Vector2(radius, 0f));
+
+                if (!IsExpeditionLandingSpotClear(mapUid, mapGrid, shuttleGrid.LocalAABB, position, angle))
+                    continue;
+
+                // Centre the grid on the dot, same as TryGetFTLProximity does.
+                coordinates = new EntityCoordinates(mapUid, position - shuttleGrid.LocalAABB.Center);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsExpeditionLandingSpotClear(
+        EntityUid mapUid,
+        MapGridComponent mapGrid,
+        Box2 shuttleAabb,
+        Vector2 position,
+        Angle angle)
+    {
+        // The map entity is its own grid on expedition maps, so map coordinates are grid coordinates.
+        var bounds = new Box2Rotated(shuttleAabb.Translated(position), angle, position).CalcBoundingBox();
+
+        for (var x = (int) MathF.Floor(bounds.Left); x <= MathF.Ceiling(bounds.Right); x++)
+        {
+            for (var y = (int) MathF.Floor(bounds.Bottom); y <= MathF.Ceiling(bounds.Top); y++)
+            {
+                var indices = new Vector2i(x, y);
+
+                if (_mapSystem.TryGetTile(mapGrid, indices, out var tile) && !tile.IsEmpty)
+                    return false;
+
+                if (_mapSystem.GetAnchoredEntitiesEnumerator(mapUid, mapGrid, indices).MoveNext(out _))
+                    return false;
+            }
+        }
+
+        return true;
+    }
+    // DS14-end
 
     private bool IsInsidePlanetPlayableArea(EntityUid mapUid, Box2Rotated shuttleBounds)
     {
@@ -1206,6 +1310,10 @@ public sealed partial class ShuttleSystem
         var transform = _physics.GetRelativePhysicsTransform((uid, xform), xform.MapUid.Value);
         var aabbs = new List<Box2>(manager.Fixtures.Count);
         var tileSet = new List<(Vector2i, Tile)>();
+        // DS14-start
+        var clearLandingArea = HasComp<SalvageExpeditionComponent>(xform.MapUid.Value);
+        HashSet<EntityUid>? landingFootprint = clearLandingArea ? new() : null;
+        // DS14-end
 
         foreach (var fixture in manager.Fixtures.Values)
         {
@@ -1216,7 +1324,8 @@ public sealed partial class ShuttleSystem
 
             // Shift it slightly
             // Create a small border around it.
-            aabb = aabb.Enlarged(0.2f);
+            // aabb = aabb.Enlarged(0.2f); // DS14: leave room to exit the expedition shuttle.
+            aabb = aabb.Enlarged(clearLandingArea ? 1f : 0.2f); // DS14
             aabbs.Add(aabb);
 
             // Handle clearing biome stuff as relevant.
@@ -1225,7 +1334,16 @@ public sealed partial class ShuttleSystem
             _lookupEnts.Clear();
             _immuneEnts.Clear();
             // TODO: Ideally we'd query first BEFORE moving grid but needs adjustments above.
-            _lookup.GetLocalEntitiesIntersecting(xform.MapUid.Value, fixture.Shape, transform, _lookupEnts, flags: LookupFlags.Uncontained, lookup: lookup);
+            // DS14-start
+            if (landingFootprint != null)
+            {
+                landingFootprint.Clear();
+                _lookup.GetLocalEntitiesIntersecting(xform.MapUid.Value, fixture.Shape, transform, landingFootprint, flags: LookupFlags.Uncontained, lookup: lookup);
+                _lookup.GetLocalEntitiesIntersecting(xform.MapUid.Value, aabb, _lookupEnts, flags: LookupFlags.Uncontained);
+            }
+            else
+            // DS14-end
+                _lookup.GetLocalEntitiesIntersecting(xform.MapUid.Value, fixture.Shape, transform, _lookupEnts, flags: LookupFlags.Uncontained, lookup: lookup);
 
             foreach (var ent in _lookupEnts)
             {
@@ -1235,8 +1353,9 @@ public sealed partial class ShuttleSystem
                 }
 
                 // DS14-start
-                // Grid-owned entities belong to the arriving shuttle or the target station and must never be flattened.
-                if (!_xformQuery.TryComp(ent, out var childXform) || childXform.GridUid is { Valid: true })
+                // The map itself may be a planetary grid; only entities on separate grids are protected.
+                if (!_xformQuery.TryComp(ent, out var childXform) ||
+                    childXform.GridUid is { Valid: true } childGrid && childGrid != xform.MapUid.Value)
                 {
                     continue;
                 }
@@ -1250,6 +1369,11 @@ public sealed partial class ShuttleSystem
 
                 if (_bodyQuery.TryGetComponent(ent, out var mob))
                 {
+                    // DS14-start: the exit clearance must not crush bystanders outside the shuttle.
+                    if (landingFootprint != null && !landingFootprint.Contains(ent))
+                        continue;
+                    // DS14-end
+
                     _logger.Add(LogType.Gib, LogImpact.Extreme, $"{ToPrettyString(ent):player} got gibbed by the shuttle" +
                                                                 $" {ToPrettyString(uid)} arriving from FTL at {xform.Coordinates:coordinates}");
                     var gibs = _gibbing.Gib(ent);

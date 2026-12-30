@@ -1,0 +1,60 @@
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesHuman
+  species: Human
+  maxHumanity: 115
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesDwarf
+  species: Dwarf
+  maxHumanity: 105
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesReptilian
+  species: Reptilian
+  maxHumanity: 100
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesSlimePerson
+  species: SlimePerson
+  maxHumanity: 95
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesDiona
+  species: Diona
+  maxHumanity: 105
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesArachnid
+  species: Arachnid
+  maxHumanity: 105
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesMoth
+  species: Moth
+  maxHumanity: 120
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesVox
+  species: Vox
+  maxHumanity: 135
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesVulpkanin
+  species: Vulpkanin
+  maxHumanity: 105
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesSkeleton
+  species: Skeleton
+  maxHumanity: 80
+  slots:
+    SoyuzCyberwareSlotCirculatorySystem:
+      capacity: 0
+    SoyuzCyberwareSlotIntegumentarySystem:
+      capacity: 0
+
+- type: soyuzCyberwareSpecies
+  id: SoyuzCyberwareSpeciesMobSuperSoldier
+  species: SuperSoldier
+  humanityEnabled: false
+  maxHumanity: 4444

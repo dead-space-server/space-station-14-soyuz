@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using Robust.Shared.Serialization;
 
@@ -12,10 +12,15 @@ namespace Content.Shared.DeadSpace._Soyuz.RepairOrders;
 public sealed class RepairAnalyzerSnapshotEvent : EntityEventArgs
 {
     public RepairAnalyzerGridSnapshot[] Grids { get; }
+    public RepairAnalyzerGridSnapshot[] NavigationGrids { get; }
+    public bool NavigationChanged { get; }
 
-    public RepairAnalyzerSnapshotEvent(RepairAnalyzerGridSnapshot[] grids)
+    public RepairAnalyzerSnapshotEvent(RepairAnalyzerGridSnapshot[] grids,
+        RepairAnalyzerGridSnapshot[]? navigationGrids = null, bool navigationChanged = true)
     {
         Grids = grids;
+        NavigationGrids = navigationGrids ?? Array.Empty<RepairAnalyzerGridSnapshot>();
+        NavigationChanged = navigationChanged;
     }
 }
 

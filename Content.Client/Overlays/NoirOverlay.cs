@@ -10,9 +10,11 @@ public sealed partial class NoirOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Noir";
 
-    [Dependency] private readonly IEntityManager _entityManager = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!; // DS14-Soyuz
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    // DS14-Soyuz-start
+    [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    // DS14-Soyuz-end
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
@@ -25,10 +27,12 @@ public sealed partial class NoirOverlay : Overlay
         ZIndex = 9; // draw this over the DamageOverlay, RainbowOverlay etc, but before the black and white shader
     }
 
-    protected override bool BeforeDraw(in OverlayDrawArgs args) // DS14-Soyuz
+    // DS14-Soyuz-start
+    protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
         return SoyuzOverlayViewport.IsPrimary(args, _entityManager, _playerManager);
     }
+     // DS14-Soyuz-end
 
     protected override void Draw(in OverlayDrawArgs args)
     {

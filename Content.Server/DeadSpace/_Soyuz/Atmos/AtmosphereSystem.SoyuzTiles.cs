@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using System.Numerics;
@@ -20,7 +20,7 @@ public sealed partial class AtmosphereSystem
 {
     private static readonly ProtoId<ReagentPrototype> SoyuzIneyReagent = "Iney";
 
-    [Dependency] private readonly SharedPointLightSystem _soyuzLights = default!;
+    [Dependency] private SharedPointLightSystem _soyuzLights = default!;
     private readonly Dictionary<TileAtmosphere, SoyuzTileState> _soyuzTiles = new();
     private readonly ITileReaction _soyuzCleanDecals = new CleanDecalsReaction { OnlyCurrentTile = true };
     private readonly ITileReaction _soyuzCleanPuddles = new CleanTileReaction { OnlyCurrentTile = true };
@@ -64,8 +64,6 @@ public sealed partial class AtmosphereSystem
             _soyuzTiles.Add(tile, state = new SoyuzTileState());
         if (air.GetMoles(Gas.Tlec) > Atmospherics.GasMinMoles)
             state.Detonation ??= _gameTiming.CurTime + TimeSpan.FromSeconds(12);
-
-        ProcessSoyuzCondensates(tile, air);
     }
 
     private void ProcessSoyuzCondensates(TileAtmosphere tile, GasMixture air)
@@ -76,6 +74,8 @@ public sealed partial class AtmosphereSystem
             var converted = frost < 0.01f ? frost : frost * 0.5f;
             air.AdjustMoles(Gas.Iney, -converted);
             air.AdjustMoles(Gas.WaterVapor, converted);
+            if (TryComp<GridAtmosphereComponent>(tile.GridIndex, out var atmos))
+                AddActiveTile(atmos, tile);
             var tileRef = _map.GetTileRef(tile.GridIndex, grid, tile.GridIndices);
             var reagent = _protoMan.Index(SoyuzIneyReagent);
             var volume = FixedPoint2.New(Math.Clamp(converted * 50f, 5f, 100f));
@@ -123,6 +123,7 @@ public sealed partial class AtmosphereSystem
             }
 
             GetTileMixture(tile.GridIndex, null, tile.GridIndices, true);
+            ProcessSoyuzCondensates(tile, air);
             var radion = air.GetMoles(Gas.Radion);
             var lumin = air.GetMoles(Gas.Lumin);
             if (radion > Atmospherics.GasMinMoles || lumin > Atmospherics.GasMinMoles)
@@ -132,6 +133,8 @@ public sealed partial class AtmosphereSystem
                 var source = state.Source.Value;
                 var radiation = Comp<RadiationSourceComponent>(source);
                 radiation.Intensity = MathF.Min(radion * 0.02f, 20f);
+                // Weak Radion clouds should still irradiate their own tile away from its center.
+                radiation.Slope = MathF.Min(2f, radiation.Intensity * 0.5f);
                 radiation.Enabled = radion > Atmospherics.GasMinMoles;
                 _soyuzLights.SetEnabled(source, lumin > Atmospherics.GasMinMoles);
                 _soyuzLights.SetEnergy(source, Math.Clamp(lumin / 10f, 0f, 4f));

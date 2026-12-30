@@ -6,6 +6,7 @@ using Content.Shared.Body.Part;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Systems;
 // DS14-start
+using Content.Shared.DeadSpace.Items;
 using Content.Shared.DeadSpace.TheCircle.Geist;
 // DS14-end
 using Content.Shared.Explosion;
@@ -28,15 +29,15 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.Hands.Systems
 {
-    public sealed class HandsSystem : SharedHandsSystem
+    public sealed partial class HandsSystem : SharedHandsSystem
     {
-        [Dependency] private readonly IGameTiming _timing = default!;
-        [Dependency] private readonly IRobustRandom _random = default!;
-        [Dependency] private readonly StackSystem _stackSystem = default!;
-        [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
-        [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
-        [Dependency] private readonly PullingSystem _pullingSystem = default!;
-        [Dependency] private readonly ThrowingSystem _throwingSystem = default!;
+        [Dependency] private IGameTiming _timing = default!;
+        [Dependency] private IRobustRandom _random = default!;
+        [Dependency] private StackSystem _stackSystem = default!;
+        [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
+        [Dependency] private SharedTransformSystem _transformSystem = default!;
+        [Dependency] private PullingSystem _pullingSystem = default!;
+        [Dependency] private ThrowingSystem _throwingSystem = default!;
 
         private EntityQuery<PhysicsComponent> _physicsQuery;
 
@@ -100,6 +101,16 @@ namespace Content.Server.Hands.Systems
         {
             if (args.Handled)
                 return;
+
+            // DS14-start: disarm effects that bypass DisarmAttemptEvent must not throw protected items.
+            if (TryGetActiveItem((uid, component), out var activeItem) &&
+                HasComp<PreventForcedDropComponent>(activeItem.Value))
+            {
+                return;
+            }
+            if (HasComp<BorgChassisComponent>(uid))
+                return;
+            // DS14-end
 
             // Break any pulls
             if (TryComp(uid, out PullerComponent? puller) && TryComp(puller.Pulling, out PullableComponent? pullable))

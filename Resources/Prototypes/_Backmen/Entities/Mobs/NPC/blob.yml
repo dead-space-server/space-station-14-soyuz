@@ -149,6 +149,10 @@
     name: ghost-role-information-blobbernaut-name
     description: ghost-role-information-blobbernaut-description
     rules: ghost-role-component-default-rules
+    # DS14-Soyuz-start
+    mindRoles:
+    - MindRoleGhostRoleTeamAntagonist
+    # DS14-Soyuz-end
   - type: GhostTakeoverAvailable
   - type: Blobbernaut
   - type: BlobSpeak

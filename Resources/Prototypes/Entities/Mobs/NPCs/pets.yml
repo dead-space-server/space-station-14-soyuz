@@ -410,6 +410,8 @@
   id: MobMcGriff
   description: This dog can tell something smells around here, and that something is CRIME!
   components:
+  - type: AnimalChatter
+    dataset: AnimalChatterDog
   # DS14-start
   - type: CarrySize
     size: Small
@@ -544,6 +546,8 @@
   id: MobWalter
   description: He likes chems and treats. Walter.
   components:
+  - type: AnimalChatter
+    dataset: AnimalChatterDog
   # DS14-start
   - type: CarrySize
     size: Small
@@ -746,7 +750,11 @@
     description: ghost-role-information-alexander-description
   - type: GhostTakeoverAvailable
   - type: TTS
-    voice: Chen
+    # DS14-start
+    voices:
+      silero: Chen
+      ntts: NTTSBralik
+    # DS14-end
 # DS14-start
   - type: Language
     knownLanguages:

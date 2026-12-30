@@ -1,3 +1,4 @@
+using Content.Shared.DeadSpace.Ninja.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
 using Content.Shared.SubFloor;
@@ -5,21 +6,24 @@ using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Client.Player;
 using Robust.Shared.Timing;
+using Content.Client.DeadSpace.Ninja.Components; //DS14
+using Content.Shared.Ninja.Components;
+
 
 namespace Content.Client.SubFloor;
 
-public sealed class TrayScannerSystem : SharedTrayScannerSystem
+public sealed partial class TrayScannerSystem : SharedTrayScannerSystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly AnimationPlayerSystem _animation = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedTransformSystem _transform = default!;
-    [Dependency] private readonly SpriteSystem _sprite = default!;
-    [Dependency] private readonly TrayScanRevealSystem _trayScanReveal = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private AnimationPlayerSystem _animation = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private TrayScanRevealSystem _trayScanReveal = default!;
 
     private const string TRayAnimationKey = "trays";
     private const double AnimationLength = 0.3;
@@ -91,6 +95,30 @@ public sealed class TrayScannerSystem : SharedTrayScannerSystem
                     EnsureComp<TrayRevealedComponent>(uid);
             }
         }
+        // DS-14 Start
+        var ninjas = EntityQueryEnumerator<SpaceNinjaComponent, TransformComponent>();
+
+        while (ninjas.MoveNext(out var ninjaUid, out var ninja, out var xform))
+        {
+            if (ninjaUid == player)
+                continue;
+
+            if (xform.MapID != playerMap || ninja.Suit is not { } suitUid || !TryComp<NinjaCloakComponent>(suitUid, out var cloak) || !cloak.Enabled)
+                continue;
+
+            var ninjaPos = _transform.GetWorldPosition(xform);
+            var distance = (playerPos - ninjaPos).Length();
+
+            if (canSee && distance <= range)
+            {
+                EnsureComp<NinjaCloakRevealedComponent>(ninjaUid).Revealed = true;
+            }
+            else if (TryComp<NinjaCloakRevealedComponent>(ninjaUid, out var reveal))
+            {
+                reveal.Revealed = false;
+            }
+        }
+        // DS-14 End
 
         var revealedQuery = AllEntityQuery<TrayRevealedComponent, SpriteComponent>();
         var subfloorQuery = GetEntityQuery<SubFloorHideComponent>();

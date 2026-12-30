@@ -14,6 +14,9 @@
   id: AnimateSpellBlacklist
 
 - type: Tag
+  id: Ashtray
+
+- type: Tag
   id: BatteryWeaponFireModesSprites
 
 - type: Tag
@@ -24,6 +27,9 @@
 
 - type: Tag
   id: BorgModuleSecurity
+
+- type: Tag
+  id: BorgRemoteModule
 
 - type: Tag
   id: BorgSecHead
@@ -45,6 +51,9 @@
 
 - type: Tag
   id: BluespaceHandHeldMassScanner
+
+- type: Tag
+  id: BlueShieldHatUpdateArmor
 
 - type: Tag
   id: DarkFlower
@@ -92,6 +101,9 @@
   id: CloningPodMachineCircuitboard
 
 - type: Tag
+  id: CorruptTeleportItem
+
+- type: Tag
   id: CompactDefibrillator
 
 - type: Tag
@@ -137,10 +149,13 @@
   id: SealWearable
 
 - type: Tag
-  id: DonkCo
+  id: Demon
 
 - type: Tag
-  id: Demon
+  id: DevourImmune
+
+- type: Tag
+  id: DonkCo
 
 - type: Tag
   id: Durf
@@ -298,7 +313,6 @@
 - type: Tag
   id: MagazineEagleAP
 
-
 - type: Tag
   id: MagazineGurza
 
@@ -331,6 +345,15 @@
 
 - type: Tag
   id: Medipen
+
+- type: Tag
+  id: MetalTable # Used by Hooligan smash objectives for metal/iron tables.
+
+- type: Tag
+  id: MaskGasVoice
+
+- type: Tag
+  id: gasmask
 
 - type: Tag
   id: MukhtarWearable
@@ -489,6 +512,9 @@
   id: VulpkaninEmotes
 
 - type: Tag
+  id: voicesensor
+
+- type: Tag
   id: WeldingMaskFlame
 
 - type: Tag
@@ -508,6 +534,9 @@
 
 - type: Tag
   id: WriteReWrite
+
+- type: Tag
+  id: WeaponRevolverBlueShieldKR19
 
 - type: Tag
   id: YellowFlower

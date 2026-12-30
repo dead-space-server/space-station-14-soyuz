@@ -9,14 +9,15 @@ using Robust.Shared.Random;
 
 namespace Content.Server.Spawners.EntitySystems;
 
-public sealed class ContainerSpawnPointSystem : EntitySystem
+public sealed partial class ContainerSpawnPointSystem : EntitySystem
 {
-    [Dependency] private readonly ContainerSystem _container = default!;
-    [Dependency] private readonly GameTicker _gameTicker = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly StationSpawningSystem _stationSpawning = default!;
+    [Dependency] private ContainerSystem _container = default!;
+    [Dependency] private GameTicker _gameTicker = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private StationSpawningSystem _stationSpawning = default!;
+    [Dependency] private SpawnPointSystem _spawnPoints = default!; // DS14-Soyuz
 
     public override void Initialize()
     {
@@ -38,11 +39,20 @@ public sealed class ContainerSpawnPointSystem : EntitySystem
 
         var query = EntityQueryEnumerator<ContainerSpawnPointComponent, ContainerManagerComponent, TransformComponent>();
         var possibleContainers = new List<Entity<ContainerSpawnPointComponent, ContainerManagerComponent, TransformComponent>>();
+        // DS14-Soyuz-start
+        var round = _gameTicker.RunLevel != GameRunLevel.InRound;
+        var generalStaff = round && _spawnPoints.IsGeneralStaffJob(args.Job);
+        // DS14-Soyuz-end
 
         while (query.MoveNext(out var uid, out var spawnPoint, out var container, out var xform))
         {
-            if (args.Station != null && _station.GetOwningStation(uid, xform) != args.Station)
+            // DS14-Soyuz-start
+            if (round && _spawnPoints.IsOnCentComm(uid, xform) != generalStaff)
                 continue;
+
+            if (!generalStaff && args.Station != null && _station.GetOwningStation(uid, xform) != args.Station)
+                continue;
+            // DS14-Soyuz-end
 
             // If it's unset, then we allow it to be used for both roundstart and midround joins
             if (spawnPoint.SpawnType == SpawnPointType.Unset)

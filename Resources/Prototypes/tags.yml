@@ -556,6 +556,15 @@
   id: EncryptionService # ItemMapper: TelecomServer
 
 - type: Tag
+  id: EnergyKatanaDamageUpgrade # ConstructionGraph: UpgradeEnergyKatana
+
+- type: Tag
+  id: EnergyKatanaReflectUpgrade # ConstructionGraph: UpgradeEnergyKatana
+
+- type: Tag
+  id: EnergyKatanaRechargeUpgrade # ConstructionGraph: UpgradeEnergyKatana
+
+- type: Tag
   id: Enzyme # Storage whitelist: ClothingBeltChef. ItemMapper: ClothingBeltChef
 
 - type: Tag
@@ -1276,6 +1285,9 @@
   id: SecBeltEquip # Storage whitelist: ClothingBeltSecurity
 
 - type: Tag
+  id: Seclite # ConstructionGraph: ClothingHeadHelmetSecurityFlashlight
+
+- type: Tag
   id: SecurePlasmaWindoor # Used in ConstructionGraph "Windoor" to navigate between Windoor, PlasmaWindoor, and UraniumWindoor airlocks.
 
 - type: Tag
@@ -1630,4 +1642,8 @@
 
 ## Y ##
 ## Z ##
+
+- type: Tag
+  id: Zipties # ConstructionGraph: ClothingHeadHelmetSecurityFlashlight
+
 # ALPHABETICAL

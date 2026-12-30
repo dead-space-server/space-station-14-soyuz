@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Kofeecheks
+﻿// SPDX-FileCopyrightText: 2026 Kofeecheks
 // SPDX-License-Identifier: LicenseRef-Kofeecheks
 using Content.Server.Atmos.EntitySystems;
 using Content.Shared.Botany.Components;
@@ -11,7 +11,7 @@ namespace Content.Server.Botany.Systems;
 /// </summary>
 public sealed partial class PlantMutationEnvironmentSystem : EntitySystem
 {
-    [Dependency] private readonly AtmosphereSystem _atmosphere = default!;
+    [Dependency] private AtmosphereSystem _atmosphere = default!;
 
     public override void Initialize()
     {

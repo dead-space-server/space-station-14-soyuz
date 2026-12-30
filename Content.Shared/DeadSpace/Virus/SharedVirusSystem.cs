@@ -11,6 +11,7 @@ using Content.Shared.Zombies;
 using Content.Shared.DeadSpace.Necromorphs.InfectionDead.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Tag;
+using Content.Shared.Interaction.Events;
 
 namespace Content.Shared.DeadSpace.Virus;
 
@@ -82,10 +83,10 @@ public struct BaseVirusSettings
 
 public abstract partial class SharedVirusSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private TagSystem _tag = default!;
     private ISawmill _sawmill = default!;
 
     /// <summary>
@@ -102,6 +103,21 @@ public abstract partial class SharedVirusSystem : EntitySystem
         base.Initialize();
 
         _sawmill = _logManager.GetSawmill("SharedVirusSystem");
+
+        SubscribeLocalEvent<SentientVirusComponent, InteractionAttemptEvent>(OnSentientVirusInteract);
+        SubscribeLocalEvent<SentientVirusComponent, UseAttemptEvent>(OnSentientVirusUse);
+    }
+
+    private void OnSentientVirusInteract(Entity<SentientVirusComponent> ent, ref InteractionAttemptEvent args)
+    {
+        // Its own mutation UI and instant actions remain available, but it has no physical body to use objects.
+        if (args.Target != null && args.Target != ent.Owner)
+            args.Cancelled = true;
+    }
+
+    private void OnSentientVirusUse(Entity<SentientVirusComponent> ent, ref UseAttemptEvent args)
+    {
+        args.Cancel();
     }
 
     public int GetSymptomPrice(VirusData data, ProtoId<VirusSymptomPrototype> symptomId)

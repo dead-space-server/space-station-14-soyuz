@@ -1,5 +1,6 @@
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DeadSpace.Attachments; // DS14
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Whitelist;
@@ -10,13 +11,14 @@ using Robust.Shared.Timing;
 
 namespace Content.Shared.Weapons.Marker;
 
-public abstract class SharedDamageMarkerSystem : EntitySystem
+public abstract partial class SharedDamageMarkerSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly INetManager _netManager = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _netManager = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private SharedProjectileSystem _projectiles = default!; // DS14
 
     public override void Initialize()
     {
@@ -25,12 +27,29 @@ public abstract class SharedDamageMarkerSystem : EntitySystem
         SubscribeLocalEvent<DamageMarkerComponent, AttackedEvent>(OnMarkerAttacked);
     }
 
+    // DS14-start
+    /// <summary>Sets the detonation damage of the mark a marker projectile will put on its target.</summary>
+    public void SetMarkDamage(Entity<DamageMarkerOnCollideComponent?> ent, DamageSpecifier damage)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        ent.Comp.Damage = new DamageSpecifier(damage);
+        Dirty(ent);
+    }
+    // DS14-end
+
     private void OnMarkerAttacked(EntityUid uid, DamageMarkerComponent component, AttackedEvent args)
     {
         if (component.Marker != args.Used)
             return;
 
-        args.BonusDamage += component.Damage;
+        // DS14-start: the mark's damage goes through the weapon - crusher attachments (trophies) add to it, lavaland
+        // weapons scale it (args.BonusDamage += component.Damage upstream)
+        var detonated = new DamageMarkerDetonatedEvent(uid, args.User, new DamageSpecifier(component.Damage));
+        RaiseLocalEvent(args.Used, ref detonated);
+        args.BonusDamage += detonated.BonusDamage;
+        // DS14-end
         RemCompDeferred<DamageMarkerComponent>(uid);
         _audio.PlayPredicted(component.Sound, uid, args.User);
 
@@ -67,11 +86,20 @@ public abstract class SharedDamageMarkerSystem : EntitySystem
             return;
         }
 
+        // DS14-start
+        if (_projectiles.WasReflected(uid, projectile, args.OtherEntity))
+            return;
+        // DS14-end
+
         // Markers are exclusive, deal with it.
         var marker = EnsureComp<DamageMarkerComponent>(args.OtherEntity);
         marker.Damage = new DamageSpecifier(component.Damage);
         marker.Marker = projectile.Weapon.Value;
         marker.EndTime = _timing.CurTime + component.Duration;
+        // DS14-start
+        if (component.Effect != null)
+            marker.Effect = component.Effect;
+        // DS14-end
         component.Amount--;
         Dirty(args.OtherEntity, marker);
 

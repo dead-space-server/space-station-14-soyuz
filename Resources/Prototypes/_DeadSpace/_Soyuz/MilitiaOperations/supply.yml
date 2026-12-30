@@ -1,0 +1,391 @@
+- type: repairReward
+  id: MilitiaSupplyMedipen
+  entity: EmergencyMedipen
+  cost: 38
+  maxCount: 4
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: MilitiaSupplyCombatMedipen
+  entity: CombatMedipen
+  cost: 125
+  maxCount: 4
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: MilitiaSupplyPistolAmmo
+  entity: MagazinePistol
+  cost: 38
+  maxCount: 6
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: MilitiaSupplyFlashbang
+  entity: GrenadeFlashBang
+  cost: 75
+  maxCount: 3
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: MilitiaSupplyCombatMedkit
+  entity: MedkitCombatFilled
+  cost: 250
+  maxCount: 2
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRiflehkg3a1
+  entity: WeaponRiflehkg3a1
+  cost: 938
+  maxCount: 2
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleScarL
+  entity: WeaponRifleScarL
+  cost: 938
+  maxCount: 2
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleSG336
+  entity: WeaponRifleSG336
+  cost: 1125
+  maxCount: 2
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleLecterXL8
+  entity: WeaponRifleLecterXL8
+  cost: 2063
+  maxCount: 2
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleAk305
+  entity: WeaponRifleAk305
+  cost: 3188
+  maxCount: 2
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleAk
+  entity: WeaponRifleAk
+  cost: 1875
+  maxCount: 2
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleAMD76
+  entity: WeaponRifleAMD76
+  cost: 2063
+  maxCount: 2
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleAbakan
+  entity: WeaponRifleAbakan
+  cost: 2125
+  maxCount: 2
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleAsValSoyuz
+  entity: WeaponRifleAsValSoyuz
+  cost: 2188
+  maxCount: 2
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleASH12
+  entity: WeaponRifleASH12
+  cost: 7500
+  maxCount: 2
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: MilitiaSupplyWeaponLightMachineGunRPK
+  entity: WeaponLightMachineGunRPK
+  cost: 3750
+  maxCount: 2
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyWeaponRifleVSS
+  entity: WeaponRifleVSS
+  cost: 1125
+  maxCount: 2
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyWeaponSniperSV98
+  entity: WeaponSniperSV98
+  cost: 15000
+  maxCount: 2
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: MilitiaSupplyWeaponSniperSVD
+  entity: WeaponSniperSVD
+  cost: 1875
+  maxCount: 2
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: MilitiaSupplyWeaponLauncherMGL
+  entity: WeaponLauncherMGL
+  cost: 25000
+  maxCount: 2
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: MilitiaSupplyMagazineLightRifle
+  entity: MagazineLightRifle
+  shopName: militia-supply-magazinelightrifle
+  cost: 94
+  maxCount: 10
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyMagazineCarbineSKS
+  entity: MagazineCarbineSKS
+  shopName: militia-supply-magazinecarbinesks
+  cost: 63
+  maxCount: 10
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyMagazineRifle
+  entity: MagazineRifle
+  shopName: militia-supply-magazinerifle
+  cost: 69
+  maxCount: 10
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: MilitiaSupplyMagazineLightRifleExtended
+  entity: MagazineLightRifleExtended
+  shopName: militia-supply-magazinelightrifleextended
+  cost: 144
+  maxCount: 10
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyMagazineLightRifleAMD
+  entity: MagazineLightRifleAMD
+  shopName: militia-supply-magazinelightrifleamd
+  cost: 63
+  maxCount: 10
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyADTExtMagazineRifle
+  entity: ADTExtMagazineRifle
+  shopName: militia-supply-adtextmagazinerifle
+  cost: 131
+  maxCount: 10
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: MilitiaSupplyMagazineLightRifleAsVal
+  entity: MagazineLightRifleAsVal
+  shopName: militia-supply-magazinelightrifleasval
+  cost: 63
+  maxCount: 10
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyMagazineRifleASH
+  entity: MagazineRifleASH
+  shopName: militia-supply-magazinerifleash
+  cost: 106
+  maxCount: 10
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: MilitiaSupplyDrumMagazineLightRifle
+  entity: DrumMagazineLightRifle
+  shopName: militia-supply-drummagazinelightrifle
+  cost: 238
+  maxCount: 10
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyMagazineLightRifleVSS
+  entity: MagazineLightRifleVSS
+  shopName: militia-supply-magazinelightriflevss
+  cost: 31
+  maxCount: 10
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyMagazineAntiMaterielSV
+  entity: MagazineAntiMaterielSV
+  shopName: militia-supply-magazineantimaterielsv
+  cost: 50
+  maxCount: 10
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: MilitiaSupplyMagazineMagnumSVD
+  entity: MagazineMagnumSVD
+  shopName: militia-supply-magazinemagnumsvd
+  cost: 50
+  maxCount: 10
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: MilitiaSupplyMagazineBoxLightRifle
+  entity: MagazineBoxLightRifle
+  cost: 125
+  maxCount: 6
+  minimumShopLevel: 3
+
+- type: repairReward
+  id: MilitiaSupplyMagazineBoxRifle
+  entity: MagazineBoxRifle
+  cost: 94
+  maxCount: 6
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: MilitiaSupplyMagazineBoxMagnum
+  entity: MagazineBoxMagnum
+  cost: 44
+  maxCount: 6
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: MilitiaSupplyMagazineBoxAntiMateriel
+  entity: MagazineBoxAntiMateriel
+  cost: 69
+  maxCount: 6
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: MilitiaSupplyMagazineGrenadeBaton
+  entity: MagazineGrenadeBaton
+  cost: 5000
+  maxCount: 6
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: MilitiaSupplyMagazineGrenadeFlash
+  entity: MagazineGrenadeFlash
+  cost: 5000
+  maxCount: 6
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: MilitiaSupplyMagazineGrenadeEMP
+  entity: MagazineGrenadeEMP
+  cost: 5000
+  maxCount: 6
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: MilitiaSupplyMagazineGrenadeFrag
+  entity: MagazineGrenadeFrag
+  cost: 5000
+  maxCount: 6
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: MilitiaSupplyMagazineGrenadeBlast
+  entity: MagazineGrenadeBlast
+  cost: 5000
+  maxCount: 6
+  minimumShopLevel: 5
+
+- type: repairReward
+  id: MilitiaSupplyAdrenalImplanter
+  entity: AdrenalImplanter
+  shopName: militia-supply-adrenal-implanter
+  cost: 1500
+  maxCount: 2
+  minimumShopLevel: 4
+
+- type: repairReward
+  id: MilitiaSupplyAdvancedNightVision
+  entity: ClothingEyesPNVAdv
+  cost: 563
+  maxCount: 2
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: MilitiaSupplyBallisticShield
+  entity: RiotBulletShield
+  cost: 1250
+  maxCount: 2
+  minimumShopLevel: 2
+
+- type: repairReward
+  id: MilitiaSupplyPoliceBeta
+  entity: ClothingOuterHardsuitPoliceBeta1
+  cost: 875
+  maxCount: 2
+  minimumShopLevel: 1
+
+- type: repairReward
+  id: MilitiaSupplyOperationHardsuit
+  entity: ClothingOuterHardsuitMilitiaOperation
+  cost: 1750
+  maxCount: 2
+  minimumShopLevel: 2
+
+- type: repairRewardPool
+  id: MilitiaOperationSupplyPool
+  deliveryContainer: MilitiaOperationSupplyCrate
+  shopLevelThresholds: [0, 200, 400, 800, 1200, 1600]
+  baseReputationByDifficulty: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  qualityBands:
+  - minPercent: 0
+    maxPercent: 100
+    multiplierPercent: 100
+  rewards:
+  - MilitiaSupplyMedipen
+  - MilitiaSupplyCombatMedipen
+  - MilitiaSupplyPistolAmmo
+  - MilitiaSupplyFlashbang
+  - MilitiaSupplyCombatMedkit
+  - MilitiaSupplyWeaponRiflehkg3a1
+  - MilitiaSupplyWeaponRifleScarL
+  - MilitiaSupplyWeaponRifleSG336
+  - MilitiaSupplyWeaponRifleLecterXL8
+  - MilitiaSupplyWeaponRifleAk305
+  - MilitiaSupplyWeaponRifleAk
+  - MilitiaSupplyWeaponRifleAMD76
+  - MilitiaSupplyWeaponRifleAbakan
+  - MilitiaSupplyWeaponRifleAsValSoyuz
+  - MilitiaSupplyWeaponRifleASH12
+  - MilitiaSupplyWeaponLightMachineGunRPK
+  - MilitiaSupplyWeaponRifleVSS
+  - MilitiaSupplyWeaponSniperSV98
+  - MilitiaSupplyWeaponSniperSVD
+  - MilitiaSupplyWeaponLauncherMGL
+  - MilitiaSupplyMagazineLightRifle
+  - MilitiaSupplyMagazineCarbineSKS
+  - MilitiaSupplyMagazineRifle
+  - MilitiaSupplyMagazineLightRifleExtended
+  - MilitiaSupplyMagazineLightRifleAMD
+  - MilitiaSupplyADTExtMagazineRifle
+  - MilitiaSupplyMagazineLightRifleAsVal
+  - MilitiaSupplyMagazineRifleASH
+  - MilitiaSupplyDrumMagazineLightRifle
+  - MilitiaSupplyMagazineLightRifleVSS
+  - MilitiaSupplyMagazineAntiMaterielSV
+  - MilitiaSupplyMagazineMagnumSVD
+  - MilitiaSupplyMagazineBoxLightRifle
+  - MilitiaSupplyMagazineBoxRifle
+  - MilitiaSupplyMagazineBoxMagnum
+  - MilitiaSupplyMagazineBoxAntiMateriel
+  - MilitiaSupplyMagazineGrenadeBaton
+  - MilitiaSupplyMagazineGrenadeFlash
+  - MilitiaSupplyMagazineGrenadeEMP
+  - MilitiaSupplyMagazineGrenadeFrag
+  - MilitiaSupplyMagazineGrenadeBlast
+  - MilitiaSupplyAdrenalImplanter
+  - MilitiaSupplyPoliceBeta
+  - MilitiaSupplyAdvancedNightVision
+  - MilitiaSupplyBallisticShield
+  - MilitiaSupplyOperationHardsuit

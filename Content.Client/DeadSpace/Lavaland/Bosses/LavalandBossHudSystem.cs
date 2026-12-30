@@ -5,7 +5,9 @@ using Content.Client.Viewport;
 using Content.Shared.DeadSpace.CCCCVars;
 using Content.Shared.DeadSpace.Lavaland.Bosses;
 using Content.Shared.GameTicking;
+using Content.Shared.Input;
 using Robust.Client.Audio;
+using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Audio;
@@ -15,17 +17,18 @@ using Robust.Shared.Player;
 
 namespace Content.Client.DeadSpace.Lavaland.Bosses;
 
-public sealed class LavalandBossHudSystem : EntitySystem
+public sealed partial class LavalandBossHudSystem : EntitySystem
 {
     private const float HudTopMargin = 14f;
     private const float BossMusicMutedVolumeOffset = -32f;
     private const float BossMusicFadeInDuration = 1.75f;
     private const float BossMusicFadeOutDuration = 2.5f;
 
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly ContentAudioSystem _contentAudio = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IUserInterfaceManager _ui = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private ContentAudioSystem _contentAudio = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
+    [Dependency] private IInputManager _input = default!;
 
     private LavalandBossHudControl? _hud;
     private LayoutContainer? _viewportRoot;
@@ -77,7 +80,19 @@ public sealed class LavalandBossHudSystem : EntitySystem
         _activeArena = ev.ArenaId;
 
         hud.Visible = true;
-        hud.UpdateState(ev.BossName, ev.CurrentHealth, ev.MaxHealth, ev.Participants);
+        hud.UpdateState(ev.BossName, ev.CurrentHealth, ev.MaxHealth, ev.Participants, LocalizeHint(ev.Hint));
+    }
+
+    /// <summary>A hint sent as a locale id gets the parry key as this player has it bound.</summary>
+    private string? LocalizeHint(string? hint)
+    {
+        if (hint == null || !Loc.TryGetString(hint, out var text,
+                ("parry", _input.GetKeyFunctionButtonString(ContentKeyFunctions.Parry))))
+        {
+            return hint;
+        }
+
+        return text;
     }
 
     private void OnHudHide(LavalandBossHudHideEvent ev)
@@ -90,6 +105,10 @@ public sealed class LavalandBossHudSystem : EntitySystem
 
     private void OnMusicStart(LavalandBossMusicStartEvent ev)
     {
+        // A boss fight starting during a raid takes the music over.
+        if (_activeArena == LavalandBossMusicStartEvent.RaidMusicId && ev.ArenaId != LavalandBossMusicStartEvent.RaidMusicId)
+            _activeArena = null;
+
         if (_activeArena != null && _activeArena != ev.ArenaId)
             return;
 
@@ -110,6 +129,9 @@ public sealed class LavalandBossHudSystem : EntitySystem
             return;
 
         FadeOutCurrentMusic(true);
+        // Music without a HUD (the raid's) leaves nothing behind to block the next fight's music.
+        if (_activeArena == ev.ArenaId && (_hud == null || !_hud.Visible))
+            _activeArena = null;
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)

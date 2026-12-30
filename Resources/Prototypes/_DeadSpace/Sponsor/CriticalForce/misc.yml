@@ -3,6 +3,7 @@
 - type: entity
   parent: EncryptionKey
   id: EncryptionKeyCriticalForce
+  categories: [ HideSpawnMenu ]
   name: ключ шифрования CriticalForce
   description: Ключ шифрования CriticalForce.
   components:
@@ -45,9 +46,9 @@
 - type: entity
   parent: BaseSubdermalImplant
   id: TrackingImplantCriticalForce
+  categories: [ HideSpawnMenu ]
   name: имплант медицинского вызова CriticalForce
   description: Передаёт запрос на медицинскую эвакуацию при критическом состоянии носителя. Рассчитан на один принятый вызов.
-  categories: [ HideSpawnMenu ]
   components:
   - type: SubdermalImplant
     implantAction: ActionCallErtHelp
@@ -82,6 +83,9 @@
       map: ["enum.ToggleableVisuals.Layer"]
   - type: Clothing
     sprite: _DeadSpace/Sponsor/CriticalForce/magboots.rsi
+  - type: ClothingSpeedModifier
+    sprintModifier: 0.9
+    walkModifier: 0.9
   - type: Item
     sprite: null
     size: Normal
@@ -134,6 +138,9 @@
     sprite: _DeadSpace/Sponsor/CriticalForce/backpack.rsi
   - type: Tag
     tags: []
+  - type: Storage
+    grid:
+    - 0,0,7,5
 
 - type: entity
   parent: ClothingHandsGlovesCombat
@@ -162,6 +169,15 @@
     sprite: _DeadSpace/Sponsor/CriticalForce/secofficer/gasmask1.rsi
   - type: Tag
     tags: []
+  - type: FlashImmunity
+  - type: EyeProtection
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
 
 - type: entity
   parent: ClothingMaskGas
@@ -176,3 +192,44 @@
     sprite: _DeadSpace/Sponsor/CriticalForce/lead-emt/gasmask2.rsi
   - type: Tag
     tags: []
+  - type: FlashImmunity
+  - type: EyeProtection
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
+
+- type: entity
+  parent: BaseLimbRestorer
+  id: LimbRestorerCriticalForce
+  name: полевой автохирург Critical Force
+  description: Полевой автохирург Trauma Tec для быстрого восстановления клиентов. Полностью чинит внутренности и выращивает органы, но только другому.
+  components:
+  - type: Sprite
+    state: ct
+  - type: LimbRestorer
+    charges: 1
+    maxCharges: 1
+    prime: 3
+    delay: 7
+    allowSelf: false
+    health: 0.6
+    primeSound:
+      path: /Audio/Machines/twobeep.ogg
+    heal:
+    - Bleed
+    - Fracture
+    - Shard
+    - Flesh
+    - Skin
+    - Atrophy
+    - Health
+    - Organs
+    - Infection
+    - Rejection
+    - MissingOrgans
+  - type: StaticPrice
+    price: 2000

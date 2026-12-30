@@ -24,15 +24,15 @@ using Robust.Shared.Toolshed;
 namespace Content.Server.Silicons.Laws;
 
 /// <inheritdoc/>
-public sealed class SiliconLawSystem : SharedSiliconLawSystem
+public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
 {
-    [Dependency] private readonly IChatManager _chatManager = default!;
-    [Dependency] private readonly SharedMindSystem _mind = default!;
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly SharedRoleSystem _roles = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
-    [Dependency] private readonly EmagSystem _emag = default!;
+    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private SharedRoleSystem _roles = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private UserInterfaceSystem _userInterface = default!;
+    [Dependency] private EmagSystem _emag = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -302,6 +302,30 @@ public sealed class SiliconLawSystem : SharedSiliconLawSystem
         NotifyLawsChanged(target, cue);
     }
 
+    /// <summary>
+    /// Replaces the laws of a single silicon with its own lawset instance and marks it subverted.
+    /// Unlike <see cref="SetLaws"/> this never aliases the supplied list, so callers can safely
+    /// hand the same list to several targets.
+    /// </summary>
+    public void SetSubvertedLaws(EntityUid target, List<SiliconLaw> newLaws, SoundSpecifier? cue = null)
+    {
+        if (!TryComp<SiliconLawProviderComponent>(target, out var component))
+            return;
+
+        var obeysTo = component.Lawset?.ObeysTo;
+        if (string.IsNullOrEmpty(obeysTo))
+            obeysTo = _prototype.TryIndex(component.Laws, out var proto) ? proto.ObeysTo : string.Empty;
+
+        component.Lawset = new SiliconLawset
+        {
+            Laws = newLaws,
+            ObeysTo = obeysTo
+        };
+        component.Subverted = true;
+
+        NotifyLawsChanged(target, cue ?? component.LawUploadSound);
+    }
+
     protected override void OnUpdaterInsert(Entity<SiliconLawUpdaterComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
         // TODO: Prediction dump this
@@ -320,7 +344,7 @@ public sealed class SiliconLawSystem : SharedSiliconLawSystem
 }
 
 [ToolshedCommand, AdminCommand(AdminFlags.Admin)]
-public sealed class LawsCommand : ToolshedCommand
+public sealed partial class LawsCommand : ToolshedCommand
 {
     private SiliconLawSystem? _law;
 

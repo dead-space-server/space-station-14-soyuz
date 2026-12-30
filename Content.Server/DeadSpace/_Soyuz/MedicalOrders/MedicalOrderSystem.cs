@@ -1,4 +1,4 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
 using System.Linq;
 using Content.Server.DeadSpace._Soyuz.RepairOrders;
@@ -10,14 +10,14 @@ using Content.Server.Storage.EntitySystems;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Access.Systems;
-using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DeadSpace._Soyuz.MedicalOrders;
+using Content.Shared.DeadSpace.Body.Limbs;
+using Content.Shared.Emag.Systems;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Inventory;
-using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Storage.Components;
@@ -33,22 +33,26 @@ namespace Content.Server.DeadSpace._Soyuz.MedicalOrders;
 /// <summary>Owns patient orders, the medicine exchange and their station-wide economy.</summary>
 public sealed partial class MedicalOrderSystem : EntitySystem
 {
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly StationSystem _stations = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
-    [Dependency] private readonly ItemSlotsSystem _itemSlots = default!;
-    [Dependency] private readonly RandomHumanoidSystem _randomHumanoids = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly EntityStorageSystem _storage = default!;
-    [Dependency] private readonly InventorySystem _inventory = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly RepairOrderRewardDeliverySystem _delivery = default!;
+    private const string BeakerSlot = "beakerSlot";
+
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private StationSystem _stations = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
+    [Dependency] private ItemSlotsSystem _itemSlots = default!;
+    [Dependency] private RandomHumanoidSystem _randomHumanoids = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private EntityStorageSystem _storage = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private RepairOrderRewardDeliverySystem _delivery = default!;
+    [Dependency] private RepairOrderSystem _repairOrders = default!;
 
     private ISawmill _sawmill = default!;
     private TimeSpan _nextDiscovery;
@@ -62,12 +66,16 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         {
             _marketBasePrices.Clear();
             _marketBaseReputations.Clear();
+            _patientCleanup.Clear();
         });
         SubscribeLocalEvent<MedicalOrderMachineComponent, ComponentStartup>(OnMachineStartup);
         SubscribeLocalEvent<MedicalOrderMachineComponent, ComponentShutdown>(OnMachineShutdown);
+        SubscribeLocalEvent<MedicalOrderMachineComponent, GotEmaggedEvent>(OnMachineEmagged);
         SubscribeLocalEvent<MedicalOrderStationComponent, ComponentShutdown>(OnStationShutdown);
-        SubscribeLocalEvent<MedicalOrderMachineComponent, EntInsertedIntoContainerMessage>(OnBeakerInserted);
-        SubscribeLocalEvent<MedicalOrderMachineComponent, EntRemovedFromContainerMessage>(OnBeakerRemoved);
+        SubscribeLocalEvent<MedicalOrderMachineComponent, EntInsertedIntoContainerMessage>(OnMachineItemInserted);
+        SubscribeLocalEvent<MedicalOrderMachineComponent, EntRemovedFromContainerMessage>(OnMachineItemRemoved);
+        SubscribeLocalEvent<MedicalOrderMachineComponent, StorageAfterOpenEvent>(OnStorageOpened);
+        SubscribeLocalEvent<MedicalOrderMachineComponent, StorageAfterCloseEvent>(OnStorageClosed);
         Subs.BuiEvents<MedicalOrderMachineComponent>(MedicalOrderUiKey.Key, subs =>
         {
             subs.Event<BoundUIOpenedEvent>(OnUiOpened);
@@ -78,6 +86,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        CleanupPatients();
         var now = _timing.CurTime;
         var refreshUi = now >= _nextUiRefresh;
         if (refreshUi)
@@ -96,11 +105,26 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             if (!_prototypes.TryIndex<MedicalOrderConfigPrototype>(state.ConfigId, out var config))
                 continue;
 
+            var marketChanged = RefreshMarketConfiguration(state, config);
+            marketChanged |= TryFluctuateMarket(state, config);
+            marketChanged |= TryPublishMarketNews(state, config);
+            if (marketChanged)
+                UpdateStationUis(state, config);
+
             if (now >= state.NextRefresh)
             {
                 RefreshOffers(state, config);
                 UpdateStationUis(state, config);
             }
+
+            if (config.SpecialDifficulties.Count > 0 && now >= state.NextSpecialRefresh)
+            {
+                RefreshSpecialOffers(state, config);
+                UpdateStationUis(state, config);
+            }
+            if (state.SpecialActive is { } special &&
+                FinalizeSpecial(state, special, config, expired: now >= special.Deadline))
+                UpdateStationUis(state, config);
 
             if (state.PatientActive is { } patient)
             {
@@ -110,7 +134,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             }
 
             if (refreshUi)
-                UpdateStationUis(state, config, marketOnly: state.PatientActive == null);
+                UpdateStationUis(state, config);
         }
     }
 
@@ -128,14 +152,14 @@ public sealed partial class MedicalOrderSystem : EntitySystem
 
     private void OnMachineShutdown(Entity<MedicalOrderMachineComponent> machine, ref ComponentShutdown args)
     {
-        if (_stations.GetOwningStation(machine.Owner) is not { } station ||
-            !TryComp<MedicalOrderStationComponent>(station, out var state))
-            return;
-
-        state.Machines.Remove(machine.Owner);
-        if (state.PatientActive is { } patient && patient.Terminal == machine.Owner &&
-            _prototypes.TryIndex<MedicalOrderConfigPrototype>(state.ConfigId, out var patientConfig))
-            FinalizeOrder(station, state, patientConfig, patient, expired: true);
+        var query = EntityQueryEnumerator<MedicalOrderStationComponent>();
+        while (query.MoveNext(out var station, out var state))
+        {
+            state.Machines.Remove(machine.Owner);
+            if (state.PatientActive is { } patient && patient.Terminal == machine.Owner &&
+                _prototypes.TryIndex<MedicalOrderConfigPrototype>(state.ConfigId, out var patientConfig))
+                FinalizeOrder(station, state, patientConfig, patient, expired: true);
+        }
     }
 
     private void OnStationShutdown(Entity<MedicalOrderStationComponent> station, ref ComponentShutdown args)
@@ -147,11 +171,23 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             marker.RuntimeId == active.Offer.RuntimeId)
             RemComp<MedicalOrderPatientComponent>(body);
         station.Comp.Machines.Clear();
+        if (station.Comp.SpecialActive is { } special)
+            RemoveSpecialPatientMarkers(special);
     }
 
     private MedicalOrderStationComponent? EnsureStation(EntityUid machineUid, MedicalOrderMachineComponent machine)
     {
-        if (_stations.GetOwningStation(machineUid) is not { } station)
+        if (!machine.Running || Terminating(machineUid))
+            return null;
+
+        var owner = _stations.GetOwningStation(machineUid);
+        var query = EntityQueryEnumerator<MedicalOrderStationComponent>();
+        while (query.MoveNext(out var previousStation, out var previous))
+        {
+            if (previousStation != owner)
+                previous.Machines.Remove(machineUid);
+        }
+        if (owner is not { } station)
             return null;
 
         var state = EnsureComp<MedicalOrderStationComponent>(station);
@@ -160,7 +196,12 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             state.ConfigId = machine.Config.Id;
             if (!_prototypes.TryIndex<MedicalOrderConfigPrototype>(state.ConfigId, out var config))
                 return null;
+            state.MarketTrends = config.MarketReagents.ToDictionary(r => r.Reagent.Id, _ => _random.Next(-10, 11) / 100m);
+            state.NextMarketFluctuation = _timing.CurTime + config.MarketFluctuationInterval;
+            state.NextMarketNews = NextMarketNewsAt(config);
             RefreshOffers(state, config);
+            if (config.SpecialDifficulties.Count > 0)
+                RefreshSpecialOffers(state, config);
         }
 
         if (state.ConfigId != machine.Config.Id)
@@ -175,21 +216,28 @@ public sealed partial class MedicalOrderSystem : EntitySystem
 
     private void RefreshOffers(MedicalOrderStationComponent state, MedicalOrderConfigPrototype config)
     {
-        state.PatientOffers.Clear();
-        var totalWeight = config.Difficulties.Sum(d => d.Weight);
+        var offers = new Dictionary<int, MedicalOrderOffer>();
+        var titles = config.PatientOrderTitles.Distinct().ToList();
+        var totalWeight = config.Difficulties.Sum(d => d.PatientOfferWeight ?? d.Weight);
         for (var i = 0; i < config.PatientOfferCount; i++)
         {
-            var selected = SelectWeighted(config.Difficulties, d => d.Weight, _random.Next(totalWeight));
+            var selected = SelectWeighted(config.Difficulties, d => d.PatientOfferWeight ?? d.Weight,
+                _random.Next(totalWeight));
             var difficulty = config.Difficulties.IndexOf(selected);
-            if (GeneratePatientOffer(state, config, difficulty) is { } offer)
-                state.PatientOffers.Add(offer.RuntimeId, offer);
+            var offer = GeneratePatientOffer(state, config, difficulty);
+            if (offer == null)
+                throw new InvalidOperationException($"Cannot generate medical patient offer for difficulty {difficulty + 1}.");
+
+            offer.Title = _random.PickAndTake(titles);
+            offers.Add(offer.RuntimeId, offer);
         }
 
+        state.PatientOffers = offers;
         state.NextRefresh = _timing.CurTime + config.OfferRefreshInterval;
     }
 
     private MedicalOrderOffer? GeneratePatientOffer(MedicalOrderStationComponent state,
-        MedicalOrderConfigPrototype config, int difficulty)
+        MedicalOrderConfigPrototype config, int difficulty, bool allocateRuntimeId = true)
     {
         var candidates = config.Damages.Where(d => d.CanGenerate).ToList();
         if (candidates.Count < config.MinDamageEntries)
@@ -231,7 +279,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         var futureMaximum = selectedTypes.Sum(d => d.MaxAmount);
         var offer = new MedicalOrderOffer
         {
-            RuntimeId = state.NextPatientRuntimeId++,
+            RuntimeId = allocateRuntimeId ? state.NextPatientRuntimeId++ : 0,
             Patient = true,
             Difficulty = difficulty,
             TimeLimit = definition.TimeLimit,
@@ -269,6 +317,20 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         throw new ArgumentOutOfRangeException(nameof(roll));
     }
 
+    private void OnMachineEmagged(Entity<MedicalOrderMachineComponent> machine, ref GotEmaggedEvent args)
+    {
+        if (machine.Comp.Kind == MedicalOrderMachineKind.PatientReceiver ||
+            !_emag.CompareFlag(args.Type, EmagType.Interaction) ||
+            _emag.CheckFlag(machine.Owner, EmagType.Interaction) ||
+            EnsureStation(machine.Owner, machine.Comp) is not { } state || state.Busy ||
+            !_prototypes.TryIndex<MedicalOrderConfigPrototype>(state.ConfigId, out var config) ||
+            !config.Shop.Any(i => i.Enabled && i.EmagOnly))
+            return;
+
+        args.Handled = true;
+        UpdateUi(machine.Owner, machine.Comp, state, config, contrabandUnlocked: true);
+    }
+
     private void OnUiOpened(Entity<MedicalOrderMachineComponent> machine, ref BoundUIOpenedEvent args)
     {
         if (EnsureStation(machine.Owner, machine.Comp) is { } state &&
@@ -292,6 +354,10 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             return;
         }
 
+        RefreshMarketConfiguration(state, config);
+        if (state.SpecialActive is { } special && _timing.CurTime >= special.Deadline)
+            FinalizeSpecial(state, special, config, expired: true);
+
         switch (args.Action)
         {
             case MedicalOrderAction.Accept:
@@ -312,26 +378,52 @@ public sealed partial class MedicalOrderSystem : EntitySystem
                 if (machine.Comp.Kind == MedicalOrderMachineKind.Reagent)
                     TrySellReagents(machine.Owner, args.Actor, state, config);
                 break;
+            case MedicalOrderAction.AcceptSpecial:
+                if (machine.Comp.Kind == MedicalOrderMachineKind.PatientReceiver)
+                    TryAcceptSpecial(station, machine.Owner, args.Actor, state, config, args.RuntimeId);
+                break;
+            case MedicalOrderAction.IssueSpecialPatient:
+                if (machine.Comp.Kind == MedicalOrderMachineKind.PatientReceiver)
+                    TryIssueSpecialPatient(station, machine.Owner, args.Actor, state, config, args.RuntimeId);
+                break;
+            case MedicalOrderAction.SubmitSpecialPatient:
+                if (machine.Comp.Kind == MedicalOrderMachineKind.PatientSender)
+                    TrySubmitSpecialPatient(station, machine.Owner, args.Actor, state, config, args.RuntimeId);
+                break;
+            case MedicalOrderAction.SupplySpecialReagents:
+                if (machine.Comp.Kind == MedicalOrderMachineKind.Reagent)
+                    TrySupplySpecialReagents(station, machine.Owner, args.Actor, state, config, args.RuntimeId);
+                break;
         }
 
         UpdateStationUis(state, config);
     }
 
-    private void OnBeakerInserted(Entity<MedicalOrderMachineComponent> machine, ref EntInsertedIntoContainerMessage args)
+    private void OnMachineItemInserted(Entity<MedicalOrderMachineComponent> machine, ref EntInsertedIntoContainerMessage args)
     {
-        UpdateBeakerUi(machine);
+        if (args.Container.ID is BeakerSlot or EntityStorageSystem.ContainerName)
+            UpdateMachineUi(machine);
     }
 
-    private void OnBeakerRemoved(Entity<MedicalOrderMachineComponent> machine, ref EntRemovedFromContainerMessage args)
+    private void OnMachineItemRemoved(Entity<MedicalOrderMachineComponent> machine, ref EntRemovedFromContainerMessage args)
     {
-        UpdateBeakerUi(machine);
+        if (args.Container.ID is BeakerSlot or EntityStorageSystem.ContainerName)
+            UpdateMachineUi(machine);
     }
 
-    private void UpdateBeakerUi(Entity<MedicalOrderMachineComponent> machine)
+    private void OnStorageOpened(Entity<MedicalOrderMachineComponent> machine, ref StorageAfterOpenEvent args)
+        => UpdateMachineUi(machine);
+
+    private void OnStorageClosed(Entity<MedicalOrderMachineComponent> machine, ref StorageAfterCloseEvent args)
+        => UpdateMachineUi(machine);
+
+    private void UpdateMachineUi(Entity<MedicalOrderMachineComponent> machine)
     {
-        if (machine.Comp.Kind != MedicalOrderMachineKind.Reagent ||
+        // Container events can be raised before the new machine has finished initializing.
+        if (!machine.Comp.Running || Terminating(machine.Owner) || !_ui.IsUiOpen(machine.Owner, MedicalOrderUiKey.Key) ||
             _stations.GetOwningStation(machine.Owner) is not { } station ||
             !TryComp<MedicalOrderStationComponent>(station, out var state) ||
+            state.Busy || state.ConfigId != machine.Comp.Config.Id ||
             !_prototypes.TryIndex<MedicalOrderConfigPrototype>(state.ConfigId, out var config))
             return;
 
@@ -343,6 +435,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         var copy = new MedicalOrderOffer
         {
             RuntimeId = original.RuntimeId,
+            Title = original.Title,
             Patient = original.Patient,
             MaximumScore = original.MaximumScore,
             Difficulty = original.Difficulty,
@@ -353,98 +446,38 @@ public sealed partial class MedicalOrderSystem : EntitySystem
     }
 
     private void TryAcceptPatient(EntityUid station, EntityUid receiver, EntityUid actor,
-        MedicalOrderStationComponent state,
-        MedicalOrderConfigPrototype config, int runtimeId)
+        MedicalOrderStationComponent state, MedicalOrderConfigPrototype config, int runtimeId)
     {
-        if (state.Busy || state.PatientActive != null || state.PatientAccepting || state.NextRefresh <= _timing.CurTime ||
-            !state.PatientOffers.TryGetValue(runtimeId, out var offer) ||
-            !TryComp<EntityStorageComponent>(receiver, out var storage) || storage.Open ||
-            storage.Contents.ContainedEntities.Count != 0)
+        if (state.Busy || state.PatientActive != null || state.SpecialActive != null || state.PatientAccepting ||
+            state.NextRefresh <= _timing.CurTime || !state.PatientOffers.TryGetValue(runtimeId, out var offer))
         {
             Reject(receiver, actor, "medical-orders-error-unavailable");
             return;
         }
 
-        EntityUid? body = null;
-        EntityUid? gown = null;
+        MedicalOrderActive? prepared = null;
         state.Busy = true;
         state.PatientAccepting = true;
         try
         {
-            body = _randomHumanoids.SpawnRandomHumanoid(config.PatientRandomHumanoidSettings.Id,
-                Transform(receiver).Coordinates, string.Empty);
-            gown = Spawn(config.PatientGown, Transform(receiver).Coordinates);
-            if (!_inventory.TryEquip(body.Value, gown.Value, "outerClothing", silent: true, force: true))
-            {
-                Reject(receiver, actor, "medical-orders-error-patient-create");
+            prepared = PreparePatient(station, receiver, actor, config, offer,
+                _timing.CurTime + offer.TimeLimit);
+            if (prepared == null)
                 return;
-            }
-
-            if (!HasComp<DamageableComponent>(body.Value) || !HasComp<Content.Shared.Mobs.Components.MobStateComponent>(body.Value))
-            {
-                Reject(receiver, actor, "medical-orders-error-patient-create");
-                return;
-            }
-
-            var damage = new DamageSpecifier();
-            foreach (var line in offer.Lines)
-                damage.DamageDict[line.ID] = FixedPoint2.New(line.Amount);
-            if (!_damageable.TryChangeDamage(body.Value, damage, ignoreResistances: true))
-            {
-                Reject(receiver, actor, "medical-orders-error-patient-create");
-                return;
-            }
-
-            _mobState.ChangeMobState(body.Value, MobState.Dead);
-            if (!_storage.CanInsert(body.Value, receiver, storage) ||
-                !_storage.Insert(body.Value, receiver, storage))
-            {
-                Reject(receiver, actor, "medical-orders-error-patient-create");
-                return;
-            }
-
-            var marker = EnsureComp<MedicalOrderPatientComponent>(body.Value);
-            marker.Station = station;
-            marker.RuntimeId = runtimeId;
-            var actualDamage = Comp<DamageableComponent>(body.Value).TotalDamage;
-            var active = new MedicalOrderActive
-            {
-                Offer = CopyOffer(offer),
-                Terminal = receiver,
-                AcceptedAt = _timing.CurTime,
-                Deadline = _timing.CurTime + offer.TimeLimit,
-                Patient = body,
-                InitialDamage = actualDamage,
-            };
-            if (!Exists(station) || Terminating(station) || EntityManager.IsQueuedForDeletion(station) ||
-                !Exists(receiver) || Terminating(receiver) || EntityManager.IsQueuedForDeletion(receiver) ||
-                !Exists(body.Value) || Terminating(body.Value) || EntityManager.IsQueuedForDeletion(body.Value) ||
-                _stations.GetOwningStation(receiver) != station ||
-                !this.IsPowered(receiver, EntityManager) || !_access.IsAllowed(actor, receiver) ||
-                storage.Open || storage.Contents.ContainedEntities.Count != 1 ||
-                !storage.Contents.ContainedEntities.Contains(body.Value) ||
-                state.PatientActive != null || !state.PatientOffers.Remove(runtimeId))
+            if (state.PatientActive != null || state.SpecialActive != null || state.NextRefresh <= _timing.CurTime ||
+                !state.PatientOffers.Remove(runtimeId))
             {
                 Reject(receiver, actor, "medical-orders-error-unavailable");
                 return;
             }
-            state.PatientActive = active;
-            body = null;
-            gown = null;
-        }
-        catch (Exception exception)
-        {
-            _sawmill.Error($"Creating medical order patient {runtimeId} failed: {exception}");
-            Reject(receiver, actor, "medical-orders-error-patient-create");
+            state.PatientActive = prepared;
+            prepared = null;
         }
         finally
         {
             try
             {
-                if (body is { } failedBody && Exists(failedBody))
-                    QueueDel(failedBody);
-                if (gown is { } failedGown && Exists(failedGown))
-                    QueueDel(failedGown);
+                DiscardPreparedPatient(prepared);
             }
             finally
             {
@@ -471,7 +504,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         }
 
         if (!TryComp<EntityStorageComponent>(sender, out var storage) || storage.Open ||
-            storage.Contents.ContainedEntities.Count != 1)
+            storage.Contents is not { ContainedEntities.Count: 1 })
         {
             Reject(sender, actor, "medical-orders-error-no-patient");
             return;
@@ -483,31 +516,15 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             return;
         }
 
-        var body = storage.Contents.ContainedEntities.First();
-        if (active.Patient != body ||
-            !TryComp<MedicalOrderPatientComponent>(body, out var marker) ||
-            marker.Station != station || marker.RuntimeId != runtimeId)
+        if (!CanSubmitPatient(station, sender, active, config, out var error))
         {
-            Reject(sender, actor, "medical-orders-error-wrong-patient");
+            Reject(sender, actor, error);
             return;
         }
+        var body = active.Patient!.Value;
 
-        if (!_mobState.IsAlive(body) || _mobState.IsCritical(body))
-        {
-            Reject(sender, actor, "medical-orders-error-not-alive");
-            return;
-        }
-
-        if (
-            !TryComp<DamageableComponent>(body, out var damageable) ||
-            damageable.TotalDamage > FixedPoint2.New(config.PatientCompletionDamageThreshold))
-        {
-            Reject(sender, actor, "medical-orders-error-damage");
-            return;
-        }
-
-        if (FinalizeOrder(station, state, config, active, expired: false) && Exists(body))
-            QueueDel(body);
+        if (FinalizeOrder(station, state, config, active, expired: false))
+            _patientCleanup.Add(body);
     }
 
     private bool IsPatientMissing(MedicalOrderActive active)
@@ -524,6 +541,9 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         return ((active.InitialDamage - damageable.TotalDamage) *
             FixedPoint2.New(config.PointsPerDamage)).Int();
     }
+
+    private static int RoundPatientPoints(decimal points)
+        => (int) Math.Clamp(decimal.Round(points, MidpointRounding.AwayFromZero), int.MinValue, int.MaxValue);
 
     private bool FinalizeOrder(EntityUid station, MedicalOrderStationComponent state,
         MedicalOrderConfigPrototype config, MedicalOrderActive active, bool expired)
@@ -543,8 +563,8 @@ public sealed partial class MedicalOrderSystem : EntitySystem
                 expired |= patientLost || _timing.CurTime >= active.Deadline;
                 var score = GetScore(active, config);
                 var effective = Math.Max(0, score);
-                var points = (int) Math.Min(int.MaxValue,
-                    ((long) effective * (expired ? config.ExpiredRewardMultiplierPercent : 100) + 50) / 100);
+                var points = RoundPatientPoints(effective * config.PatientPointMultiplier *
+                    (expired ? config.ExpiredRewardMultiplierPercent : 100) / 100m);
                 var maximum = active.Offer.MaximumScore;
                 var quality = maximum <= 0 ? 0 : Math.Clamp((int) ((long) effective * 100 / maximum), 0, 100);
                 var band = config.QualityBands.First(b => quality >= b.MinPercent && quality <= b.MaxPercent);
@@ -581,6 +601,18 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             state.Reputation += result.AwardedReputation;
             state.LastPatient = result;
             state.PatientActive = null;
+
+            if (!result.Expired)
+            {
+                try
+                {
+                    RefreshOffers(state, config);
+                }
+                catch (Exception exception)
+                {
+                    _sawmill.Error($"Refreshing medical patient offers after {active.Offer.RuntimeId} failed: {exception}");
+                }
+            }
 
             if (active.Offer.Patient)
             {
@@ -659,15 +691,18 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             acquired = true;
             var pool = config.Shop;
             var level = GetShopLevel(state.Reputation, config);
+            var emagged = _emag.CheckFlag(machine, EmagType.Interaction);
+            var requiresEmag = false;
 
             var items = new List<EntProtoId>();
             foreach (var (id, count) in normalized)
             {
                 var entry = pool.FirstOrDefault(e => e.ID == id);
-                if (entry == null || !entry.Enabled || level < entry.MinimumShopLevel ||
+                if (entry == null || !entry.Enabled || entry.EmagOnly && !emagged || level < entry.MinimumShopLevel ||
                     count > entry.MaxCount || !_prototypes.TryIndex<EntityPrototype>(entry.Entity, out _))
                     return;
 
+                requiresEmag |= entry.EmagOnly;
                 var lineCost = (long) entry.Cost * count;
                 if (lineCost > long.MaxValue - total)
                     return;
@@ -695,7 +730,8 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             if (!Exists(machine) || Terminating(machine) || EntityManager.IsQueuedForDeletion(machine) ||
                 !Exists(station) || Terminating(station) || EntityManager.IsQueuedForDeletion(station) ||
                 _stations.GetOwningStation(machine) != station || !this.IsPowered(machine, EntityManager) ||
-                !_access.IsAllowed(request.Actor, machine))
+                !_access.IsAllowed(request.Actor, machine) ||
+                requiresEmag && !_emag.CheckFlag(machine, EmagType.Interaction))
             {
                 message = "medical-orders-error-unavailable";
                 return;
@@ -747,37 +783,45 @@ public sealed partial class MedicalOrderSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString(key), machine, actor, PopupType.SmallCaution);
     }
 
-    private void UpdateStationUis(MedicalOrderStationComponent state, MedicalOrderConfigPrototype config,
-        bool marketOnly = false)
+    private void UpdateStationUis(MedicalOrderStationComponent state, MedicalOrderConfigPrototype config)
     {
         foreach (var uid in state.Machines.ToArray())
         {
-            if (!Exists(uid) || !TryComp<MedicalOrderMachineComponent>(uid, out var machine))
+            if (!Exists(uid) || Terminating(uid) || !TryComp<MedicalOrderMachineComponent>(uid, out var machine) ||
+                !machine.Running ||
+                !TryComp<MedicalOrderStationComponent>(_stations.GetOwningStation(uid), out var owner) ||
+                !ReferenceEquals(owner, state) || owner.ConfigId != machine.Config.Id)
             {
                 state.Machines.Remove(uid);
                 continue;
             }
 
-            if (!marketOnly || machine.Kind == MedicalOrderMachineKind.Reagent)
+            if (_ui.IsUiOpen(uid, MedicalOrderUiKey.Key))
                 UpdateUi(uid, machine, state, config);
         }
     }
 
     private void UpdateUi(EntityUid uid, MedicalOrderMachineComponent machine,
-        MedicalOrderStationComponent state, MedicalOrderConfigPrototype config)
+        MedicalOrderStationComponent state, MedicalOrderConfigPrototype config, bool contrabandUnlocked = false)
     {
+        RefreshMarketConfiguration(state, config);
         var patient = machine.Kind != MedicalOrderMachineKind.Reagent;
         var offers = patient ? state.PatientOffers.Values.ToArray() : Array.Empty<MedicalOrderOffer>();
         var active = patient ? state.PatientActive : null;
         var completed = patient ? state.LastPatient : null;
         var level = GetShopLevel(state.Reputation, config);
         var pool = machine.Kind == MedicalOrderMachineKind.PatientReceiver ? null : config.Shop;
-        var shop = pool?.Where(i => i.Enabled).Select((i, index) => new MedicalOrderShopItemView(
-            level < i.MinimumShopLevel ? $"classified-{index}" : i.ID,
-            level < i.MinimumShopLevel ? string.Empty : i.Entity.Id,
-            level < i.MinimumShopLevel ? 0 : i.Cost,
-            level < i.MinimumShopLevel ? 0 : i.MaxCount,
-            i.MinimumShopLevel, level < i.MinimumShopLevel)).ToArray() ??
+        var emagged = contrabandUnlocked || _emag.CheckFlag(uid, EmagType.Interaction);
+        var shop = pool?.Where(i => i.Enabled && (!i.EmagOnly || emagged)).Select((i, index) =>
+        {
+            var classified = i.Classified && level < i.MinimumShopLevel;
+            return new MedicalOrderShopItemView(
+                classified ? $"classified-{index}" : i.ID,
+                classified ? string.Empty : i.Entity.Id,
+                classified ? 0 : i.Cost,
+                classified ? 0 : i.MaxCount,
+                i.MinimumShopLevel, classified);
+        }).ToArray() ??
             Array.Empty<MedicalOrderShopItemView>();
         float? initialDamage = null;
         float? currentDamage = null;
@@ -796,7 +840,7 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             }
             insertedPatient = machine.Kind == MedicalOrderMachineKind.PatientSender &&
                 TryComp<EntityStorageComponent>(uid, out var storage) &&
-                storage.Contents.ContainedEntities.Contains(body);
+                storage.Contents?.ContainedEntities.Contains(body) == true;
         }
         long marketPoints = 0;
         long marketReputation = 0;
@@ -818,20 +862,33 @@ public sealed partial class MedicalOrderSystem : EntitySystem
             completed?.Expired ?? false, initialDamage, currentDamage,
             config.PatientCompletionDamageThreshold, insertedPatient, patientAlive, patientCritical,
             machine.Kind == MedicalOrderMachineKind.Reagent &&
-            _itemSlots.GetItemOrNull(uid, "beakerSlot") is { } beaker ? Name(beaker) : null,
+            _itemSlots.GetItemOrNull(uid, BeakerSlot) is { } beaker ? Name(beaker) : null,
             market, marketPoints, marketReputation, acceptedVolume, rejectedVolume,
-            state.LastMarketPoints, state.LastMarketReputation, completed?.PatientLost ?? false));
+            state.LastMarketPoints, state.LastMarketReputation, completed?.PatientLost ?? false,
+            state.SpecialOffers.Values.OrderBy(o => o.Difficulty).ThenBy(o => o.RuntimeId)
+                .Select(o => SpecialView(uid, machine.Kind, o, null, config)).ToArray(),
+            state.SpecialActive is { } special
+                ? SpecialView(uid, machine.Kind, special.Offer, special, config) : null,
+            state.LastSpecial, state.NextSpecialRefresh,
+            machine.Kind == MedicalOrderMachineKind.Reagent ? state.MarketNews.Select(n =>
+                new MedicalMarketNewsView(n.Id, n.Reagent, n.Headline, n.Body, n.Source, n.BonusPercent,
+                    n.Volume, n.Remaining, n.CreatedAt, n.ExpiresAt)).ToArray() : Array.Empty<MedicalMarketNewsView>(),
+            state.NextMarketNews));
     }
 
-    private static MedicalOrderView View(MedicalOrderOffer offer, MedicalOrderActive? active, int score,
+    private MedicalOrderView View(MedicalOrderOffer offer, MedicalOrderActive? active, int score,
         MedicalOrderConfigPrototype config)
     {
+        offer = active?.Offer ?? offer;
         var lines = offer.Lines.Select(line => new MedicalOrderLineView(line.ID, line.Amount,
             active != null && active.Submitted.TryGetValue(line.ID, out var submitted) ? submitted.Float() : 0,
             line.PointsPerUnit)).ToArray();
-        return new MedicalOrderView(offer.RuntimeId, lines, offer.MaximumScore, score,
+        var maximumPoints = RoundPatientPoints(offer.MaximumScore * config.PatientPointMultiplier);
+        var currentPoints = RoundPatientPoints(score * config.PatientPointMultiplier);
+        return new MedicalOrderView(offer.RuntimeId, offer.Title, lines, maximumPoints, currentPoints,
             offer.Difficulty, offer.TimeLimit, config.Difficulties[offer.Difficulty].BaseReputation,
-            active?.Deadline);
+            active?.Deadline, LimbTuning.Enabled ? active?.InjuredLimb : null,
+            active == null ? MedicalLimbInjury.None : PatientInjuries(active));
     }
 
     private static int GetShopLevel(long reputation, MedicalOrderConfigPrototype config)

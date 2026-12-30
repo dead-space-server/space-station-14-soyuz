@@ -7,10 +7,10 @@ using Robust.Shared.GameObjects;
 
 namespace Content.Client.DeadSpace.Crayon;
 
-public sealed class CrayonGhostSystem : EntitySystem
+public sealed partial class CrayonGhostSystem : EntitySystem
 {
-    [Dependency] private readonly IOverlayManager _overlay = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private IOverlayManager _overlay = default!;
+    [Dependency] private IPlayerManager _player = default!;
 
     private SharedHandsSystem _hands = default!;
     private SharedTransformSystem _transform = default!;
@@ -62,7 +62,8 @@ public sealed class CrayonGhostSystem : EntitySystem
             return false;
 
         decalId = crayon.SelectedState;
-        color = crayon.Color;
+        var tint = crayon.Color;
+        color = tint.WithAlpha(Math.Clamp(crayon.Opacity, crayon.MinOpacity, crayon.MaxOpacity));
         rotation = crayon.Rotation;
         return true;
     }

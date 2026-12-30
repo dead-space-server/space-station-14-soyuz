@@ -12,14 +12,14 @@ namespace Content.Shared.Movement.Systems;
 /// <summary>
 /// This handles the worm component
 /// </summary>
-public sealed class WormSystem : EntitySystem
+public sealed partial class WormSystem : EntitySystem
 {
-    [Dependency] private readonly AlertsSystem _alerts = default!;
-    [Dependency] private readonly SharedStunSystem _stun = default!;
+    [Dependency] private AlertsSystem _alerts = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
     // DS14-start
-    [Dependency] private readonly StandingStateSystem _standing = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly MovementSpeedModifierSystem _movementSpeed = default!;
+    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
     // DS14-end
 
     public override void Initialize()
@@ -36,6 +36,11 @@ public sealed class WormSystem : EntitySystem
 
     private void OnStartup(Entity<WormComponent> ent, ref ComponentStartup args) // DS14
     {
+        // DS14-Soyuz-start: networked knockdown and posture already come from the server.
+        if (_timing.ApplyingState)
+            return;
+        // DS14-Soyuz-end
+
         EnsureComp<KnockedDownComponent>(ent, out var knocked);
         _alerts.ShowAlert(ent.Owner, SharedStunSystem.KnockdownAlert);
         _stun.SetAutoStand((ent, knocked));
@@ -91,6 +96,11 @@ public sealed class WormSystem : EntitySystem
 
     private void OnShutdown(Entity<WormComponent> ent, ref ComponentShutdown args)
     {
+        // DS14-Soyuz-start: state application and entity deletion manage component removal themselves.
+        if (_timing.ApplyingState || TerminatingOrDeleted(ent))
+            return;
+        // DS14-Soyuz-end
+
         RemComp<KnockedDownComponent>(ent.Owner);
         _alerts.ClearAlert(ent.Owner, SharedStunSystem.KnockdownAlert);
     }

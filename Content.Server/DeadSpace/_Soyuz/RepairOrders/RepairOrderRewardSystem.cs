@@ -1,30 +1,36 @@
-// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
+﻿// Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSE-SOYUZ.TXT
 
+using System.Linq;
 using Content.Shared.DeadSpace._Soyuz.RepairOrders;
 using Content.Server.Station.Systems;
 using Content.Shared.Access.Systems;
-using Robust.Server.GameObjects;
+using Content.Shared.Emag.Systems;
+using Content.Shared.GameTicking;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server.DeadSpace._Soyuz.RepairOrders;
 
 /// <summary>Calculates repair reputation and validates the station shop against its configured reward pool.</summary>
-public sealed class RepairOrderRewardSystem : EntitySystem
+public sealed partial class RepairOrderRewardSystem : EntitySystem
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly ILogManager _logManager = default!;
-    [Dependency] private readonly AccessReaderSystem _access = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly UserInterfaceSystem _ui = default!;
-    [Dependency] private readonly RepairOrderSystem _repairOrders = default!;
-    [Dependency] private readonly RepairOrderRewardDeliverySystem _delivery = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private ILogManager _logManager = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private RepairOrderSystem _repairOrders = default!;
+    [Dependency] private RepairOrderRewardDeliverySystem _delivery = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
 
+    private readonly Dictionary<Guid, EntityUid> _completedPurchases = new();
     private ISawmill _sawmill = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         _sawmill = _logManager.GetSawmill("repair_orders");
+        SubscribeNetworkEvent<RepairOrderShopStatusRequestEvent>(OnStatusRequest);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => _completedPurchases.Clear());
         Subs.BuiEvents<RepairOrderConsoleComponent>(RepairOrderUiKey.Key, subs =>
         {
             subs.Event<RepairOrderShopPurchaseMessage>(OnPurchase);
@@ -33,34 +39,37 @@ public sealed class RepairOrderRewardSystem : EntitySystem
 
     private void OnPurchase(Entity<RepairOrderConsoleComponent> console, ref RepairOrderShopPurchaseMessage args)
     {
-        var station = _station.GetOwningStation(console.Owner);
-        if (station == null || !TryComp<RepairOrderStationComponent>(station.Value, out var state))
+        var consoleId = GetNetEntity(console.Owner);
+        if (!Guid.TryParseExact(args.RequestId, "N", out var requestId))
         {
-            Reply(console.Owner, args.Actor, args.RequestId, false, "repair-orders-error-no-station");
+            Reply(consoleId, args.Actor, args.RequestId, false, "repair-orders-shop-error-invalid");
+            return;
+        }
+
+        if (_completedPurchases.TryGetValue(requestId, out var buyer))
+        {
+            var success = buyer == args.Actor;
+            Reply(consoleId, args.Actor, args.RequestId, success,
+                success ? "repair-orders-shop-success" : "repair-orders-shop-error-invalid");
             return;
         }
 
         if (!_access.IsAllowed(args.Actor, console.Owner))
         {
-            Reply(console.Owner, args.Actor, args.RequestId, false, "repair-orders-error-access");
+            Reply(consoleId, args.Actor, args.RequestId, false, "repair-orders-error-access");
             return;
         }
 
-        if (!Guid.TryParseExact(args.RequestId, "N", out var requestId))
+        var station = _station.GetOwningStation(console.Owner);
+        if (station == null || !TryComp<RepairOrderStationComponent>(station.Value, out var state))
         {
-            Reply(console.Owner, args.Actor, args.RequestId, false, "repair-orders-shop-error-invalid");
-            return;
-        }
-
-        if (state.CompletedShopRequests.Contains(requestId))
-        {
-            Reply(console.Owner, args.Actor, args.RequestId, true, "repair-orders-shop-success");
+            Reply(consoleId, args.Actor, args.RequestId, false, "repair-orders-error-no-station");
             return;
         }
 
         if (state.ShopPurchaseInProgress)
         {
-            Reply(console.Owner, args.Actor, args.RequestId, false, "repair-orders-shop-error-busy");
+            Reply(consoleId, args.Actor, args.RequestId, false, "repair-orders-shop-error-busy");
             return;
         }
 
@@ -75,9 +84,11 @@ public sealed class RepairOrderRewardSystem : EntitySystem
                 return;
 
             var shopLevel = GetShopLevel(pool, state.EngineeringReputation);
-            if (!TryBuildPurchase(pool, args.Lines, shopLevel, out var rewards, out var totalCost, out result))
+            if (!TryBuildPurchase(pool, args.Lines, shopLevel, out var rewards, out var totalCost, out result,
+                    emagged: _emag.CheckFlag(console.Owner, EmagType.Interaction)))
                 return;
 
+            var requiresEmag = rewards.Any(r => _prototype.Index<RepairRewardPrototype>(r.Reward).EmagOnly);
             if (state.RepairPoints < totalCost)
             {
                 result = "repair-orders-shop-error-points";
@@ -91,6 +102,15 @@ public sealed class RepairOrderRewardSystem : EntitySystem
                 return;
             }
 
+            foreach (var item in delivery.RewardEntities)
+            {
+                if (HasComp<RepairOrderKeepsakeComponent>(item))
+                    _metaData.SetEntityName(item, Loc.GetString("repair-orders-keepsake-name", ("owner", Name(args.Actor))));
+            }
+
+            if (requiresEmag && !_emag.CheckFlag(console.Owner, EmagType.Interaction))
+                return;
+
             // No callback or other throwing work belongs between the balance check and commit.
             if (state.RepairPoints < totalCost)
             {
@@ -98,7 +118,7 @@ public sealed class RepairOrderRewardSystem : EntitySystem
                 return;
             }
 
-            state.CompletedShopRequests.Add(requestId);
+            _completedPurchases.Add(requestId, args.Actor);
             state.RepairPoints -= totalCost;
             _delivery.Commit(delivery);
             committed = true;
@@ -122,15 +142,27 @@ public sealed class RepairOrderRewardSystem : EntitySystem
                 var requestMessageId = args.RequestId;
                 state.ShopPurchaseInProgress = false;
                 _repairOrders.RunPostCommitEffect("shop UI refresh", () => _repairOrders.RefreshStationUis(station.Value));
-                _repairOrders.RunPostCommitEffect("shop result", () => Reply(console.Owner, actor, requestMessageId, committed, result));
+                _repairOrders.RunPostCommitEffect("shop result", () => Reply(consoleId, actor, requestMessageId, committed, result));
             }
         }
     }
 
-    private void Reply(EntityUid console, EntityUid actor, string requestId, bool success, string message)
+    private void Reply(NetEntity console, EntityUid actor, string requestId, bool success, string message)
     {
-        _ui.ServerSendUiMessage(console, RepairOrderUiKey.Key,
-            new RepairOrderShopResultMessage(requestId, success, message), actor);
+        // A receipt belongs to the buyer even if the console UI closed during the purchase.
+        RaiseNetworkEvent(new RepairOrderShopResultEvent(console, GetNetEntity(actor), requestId, success, message), actor);
+    }
+
+    private void OnStatusRequest(RepairOrderShopStatusRequestEvent args, EntitySessionEventArgs session)
+    {
+        if (session.SenderSession.AttachedEntity is not { } actor ||
+            !Guid.TryParseExact(args.RequestId, "N", out var requestId))
+            return;
+
+        // Reconciliation only reads committed purchases. It cannot charge or deliver the cart again.
+        var success = _completedPurchases.TryGetValue(requestId, out var buyer) && buyer == actor;
+        Reply(args.Console, actor, args.RequestId, success,
+            success ? "repair-orders-shop-success" : "repair-orders-shop-not-completed");
     }
 
     public static int GetShopLevel(RepairRewardPoolPrototype pool, long reputation)
@@ -147,15 +179,15 @@ public sealed class RepairOrderRewardSystem : EntitySystem
         return level;
     }
 
-    public bool TryCalculateReputation(RepairOrderPrototype order, int repairPercent, out int reputation)
+    public bool TryCalculateReputation(RepairOrderPrototype order, ActiveRepairOrder active, out int reputation)
     {
         reputation = 0;
         if (!_prototype.TryIndex<RepairRewardPoolPrototype>(order.RewardPool, out var pool) ||
             order.Difficulty < RepairOrderDifficulty.Minimum ||
-            order.Difficulty > pool.BaseReputationByDifficulty.Count ||
-            repairPercent is < 0 or > 100)
+            order.Difficulty > pool.BaseReputationByDifficulty.Count)
             return false;
 
+        var repairPercent = RepairOrderProgress.CalculateReputationPercent(active.FinalPoints, active.MaxPoints);
         foreach (var band in pool.QualityBands)
         {
             if (repairPercent < band.MinPercent || repairPercent > band.MaxPercent)
@@ -178,7 +210,8 @@ public sealed class RepairOrderRewardSystem : EntitySystem
         int shopLevel,
         out List<RepairOrderRewardResult> rewards,
         out long totalCost,
-        out string error)
+        out string error,
+        bool emagged = false)
     {
         rewards = new List<RepairOrderRewardResult>();
         totalCost = 0;
@@ -205,6 +238,9 @@ public sealed class RepairOrderRewardSystem : EntitySystem
                 !_prototype.TryIndex<RepairRewardPrototype>(line.RewardPrototypeId, out var reward) ||
                 !_prototype.TryIndex<EntityPrototype>(reward.Entity, out _) ||
                 line.Count <= 0 || line.Count > reward.MaxCount || reward.Cost <= 0)
+                return false;
+
+            if (reward.EmagOnly && !emagged)
                 return false;
 
             if (reward.MinimumShopLevel > shopLevel)

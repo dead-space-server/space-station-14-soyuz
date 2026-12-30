@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Server.DeadSpace._Soyuz.MilitiaOperations; // DS14-Soyuz
 using Content.Server.NPC.Components;
 using Content.Shared.Prototypes;
 using Content.Shared.CombatMode;
@@ -15,8 +16,8 @@ namespace Content.Server.NPC.Systems;
 
 public sealed partial class NPCCombatSystem
 {
-    [Dependency] private readonly SharedCombatModeSystem _combat = default!;
-    [Dependency] private readonly RotateToFaceSystem _rotate = default!;
+    [Dependency] private SharedCombatModeSystem _combat = default!;
+    [Dependency] private RotateToFaceSystem _rotate = default!;
 
     private EntityQuery<CombatModeComponent> _combatQuery;
     private EntityQuery<NPCSteeringComponent> _steeringQuery;
@@ -81,12 +82,15 @@ public sealed partial class NPCCombatSystem
             }
             // DS14-Soyuz-end
 
-            if (_steeringQuery.TryGetComponent(uid, out var steering) && steering.Status == SteeringStatus.NoPath)
+            // DS14-Soyuz-start: militia validates every shot independently of its movement path.
+            if (_steeringQuery.TryGetComponent(uid, out var steering) && steering.Status == SteeringStatus.NoPath &&
+                !HasComp<MilitiaOperationActorComponent>(uid))
             {
                 comp.Status = CombatStatus.TargetUnreachable;
                 comp.ShootAccumulator = 0f;
                 continue;
             }
+            // DS14-Soyuz-end
 
             if (!_xformQuery.TryGetComponent(comp.Target, out var targetXform) ||
                 !_physicsQuery.TryGetComponent(comp.Target, out var targetBody))
@@ -171,12 +175,31 @@ public sealed partial class NPCCombatSystem
 
             comp.ShootAccumulator += frameTime;
 
+            // DS14-Soyuz-start: remember partial aim only for the current militia target and weapon.
+            if (TryComp<MilitiaOperationActorComponent>(uid, out var actor) &&
+                actor.RecentRangedAim.Target == comp.Target && actor.RecentRangedAim.Weapon == gun.Owner)
+            {
+                var now = _timing.CurTime;
+                ref var memory = ref actor.RecentRangedAim;
+                if (!oldInLos && memory.Until > now)
+                    comp.ShootAccumulator += memory.Elapsed;
+
+                memory.Elapsed = MathF.Min(comp.ShootAccumulator, MilitiaOperationSystem.MaximumRememberedAim);
+                memory.Until = now + MilitiaOperationSystem.RecentContactDuration;
+            }
+            // DS14-Soyuz-end
+
             if (comp.ShootAccumulator < comp.ShootDelay)
             {
                 continue;
             }
 
+            // DS14-Soyuz-start
             var targetSpot = GetRangedTargetSpot(gun, targetPos, targetBody.LinearVelocity, distance);
+            if (targetSpot != targetPos && actor != null &&
+                AimDirectlyAtErraticTarget(actor, comp.Target, targetXform.Coordinates))
+                targetSpot = targetPos;
+            // DS14-Soyuz-end
 
             // If we have a max rotation speed then do that.
             var goalRotation = (targetSpot - worldPos).ToWorldAngle();
@@ -198,9 +221,16 @@ public sealed partial class NPCCombatSystem
             if (!Enabled || !_gun.CanShoot(gun))
                 continue;
 
+            // DS14-Soyuz-start
+            var burstActor = comp.HoldAutomaticTrigger && actor is { UsesFireBursts: true } && gun.Owner == actor.PrimaryWeapon
+                ? actor : null;
+            if (burstActor != null && !burstActor.FireBurst.CanFire(distance, _timing.CurTime))
+                continue;
+            // DS14-Soyuz-end
+
             EntityCoordinates targetCordinates;
 
-            if (_mapManager.TryFindGridAt(xform.MapID, targetSpot, out var gridUid, out var mapGrid))
+            if (_map.TryFindGridAt(xform.MapID, targetSpot, out var gridUid, out var mapGrid))
             {
                 targetCordinates = new EntityCoordinates(gridUid, _map.WorldToLocal(gridUid, mapGrid, targetSpot));
             }
@@ -211,12 +241,13 @@ public sealed partial class NPCCombatSystem
 
             comp.Status = CombatStatus.Normal;
 
-            if (gun.Comp.NextFire > _timing.CurTime)
-            {
-                return;
-            }
-
-            _gun.AttemptShoot(uid, gun, targetCordinates, comp.Target);
+            // DS14-Soyuz-start
+            var previousShots = gun.Comp.ShotCounter;
+            if (_gun.AttemptShoot(uid, gun, targetCordinates, comp.Target, holdTrigger: comp.HoldAutomaticTrigger) &&
+                burstActor != null &&
+                burstActor.FireBurst.RecordShots(distance, gun.Comp.ShotCounter - previousShots, _timing.CurTime, _random))
+                _gun.StopExecutionShooting(gun);
+            // DS14-Soyuz-end
         }
     }
 
@@ -232,8 +263,36 @@ public sealed partial class NPCCombatSystem
         return targetPos + targetVelocity * distance / projectileSpeed;
     }
 
+    // DS14-Soyuz-start
+    private bool AimDirectlyAtErraticTarget(MilitiaOperationActorComponent actor, EntityUid target, EntityCoordinates position)
+    {
+        var now = _timing.CurTime;
+        ref var aim = ref actor.RangedAim;
+        if (aim.Target != target || aim.Position.EntityId != position.EntityId)
+        {
+            aim = (target, position, now, Vector2.Zero, TimeSpan.Zero);
+            return false;
+        }
+
+        // Tiny steps can report normal walking velocity despite nearly zero displacement.
+        var movement = position.Position - aim.Position.Position;
+        var minimumMovement = (float) (now - aim.SampledAt).TotalSeconds * 0.5f;
+        aim.Position = position;
+        aim.SampledAt = now;
+        if (movement.LengthSquared() <= minimumMovement * minimumMovement)
+            return true;
+
+        if (Vector2.Dot(aim.LastMovement, movement) < 0f)
+            aim.DirectUntil = now + TimeSpan.FromSeconds(0.35);
+
+        aim.LastMovement = movement;
+        return aim.DirectUntil > now;
+    }
+    // DS14-Soyuz-end
+
     private bool UsesHitscanAmmo(Entity<GunComponent> gun)
     {
+        if (TryGetNextHitscanAmmo(gun, out var hitscan)) return hitscan; // DS14-Soyuz
         if (TryComp<BatteryAmmoProviderComponent>(gun.Owner, out var battery))
             return IsHitscanAmmoPrototype(battery.Prototype);
 

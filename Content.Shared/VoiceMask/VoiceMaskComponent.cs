@@ -1,3 +1,4 @@
+using Content.Shared.DeadSpace.TTS;
 using Content.Shared.Speech;
 using Robust.Shared.Prototypes;
 using Content.Shared.Humanoid;
@@ -40,9 +41,17 @@ public sealed partial class VoiceMaskComponent : Component
     public EntProtoId Action = "ActionChangeVoiceMask";
 
     // Corvax-TTS-Start
-    [DataField]
+    // DS14-start: not a data field, it only fronts Voices; serializing both made copies write the default voice into Voices
     [ViewVariables(VVAccess.ReadWrite)]
-    public string VoiceId = SharedHumanoidAppearanceSystem.DefaultVoice;
+    public string VoiceId
+    {
+        get => Voices.GetValueOrDefault(TTSVoices.Silero, SharedHumanoidAppearanceSystem.DefaultVoice);
+        set => Voices[TTSVoices.Silero] = value;
+    }
+
+    [DataField]
+    public Dictionary<string, string> Voices = new();
+    // DS14-end
     // Corvax-TTS-End
 
     /// <summary>

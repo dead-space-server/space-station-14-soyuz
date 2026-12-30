@@ -39,16 +39,12 @@ public sealed partial class SoyuzCreditsAdminWindow : DefaultWindow
 
         Title = Loc.GetString("credits-admin-title");
 
-        TabContainer.SetTabTitle(ActionsTab, Loc.GetString("credits-ui-admin-tab-actions"));
-        TabContainer.SetTabTitle(LogTab, Loc.GetString("credits-ui-admin-tab-log"));
-        TabContainer.SetTabTitle(SummaryTab, Loc.GetString("credits-ui-admin-tab-summary"));
-
-        PlayerPanel.PanelOverride = SoyuzCreditStyle.SoyuzPanel("#5a1418", "#f2c14e");
-        foreach (var panel in new[] { GivePanel, LogPanel, StatsPanel })
-            panel.PanelOverride = SoyuzCreditStyle.SoyuzPanel();
-        NoticePanel.PanelOverride = SoyuzCreditStyle.SoyuzCard("#f2c14e", "#332a14");
-        BalanceLabel.Modulate = SoyuzCreditStyle.Gold;
-        SoyuzCreditStyle.SoyuzInput(TargetInput, AmountInput, ReasonInput, RefundProductInput, FilterActor, FilterReason);
+        PlayerPanel.PanelOverride = Box("#20243a", "#4a4f68");
+        GivePanel.PanelOverride = Box("#1c1f2b", "#383d52");
+        LogPanel.PanelOverride = Box("#1c1f2b", "#383d52");
+        NoticePanel.PanelOverride = Box("#3a331a", "#6b5a14");
+        StatsPanel.PanelOverride = Box("#1c1f2b", "#383d52");
+        BalanceLabel.Modulate = Color.FromHex("#ffd34d");
 
         FilterType.AddItem(Loc.GetString("credits-admin-filter-any-type"), AnyType);
         foreach (var t in Enum.GetValues<CreditTransactionType>())
@@ -136,4 +132,11 @@ public sealed partial class SoyuzCreditsAdminWindow : DefaultWindow
         NextButton.Disabled = !s.HasMore;
         PageLabel.Text = Loc.GetString("credits-history-page", ("page", s.Page + 1));
     }
+
+    private static StyleBoxFlat Box(string background, string border) => new()
+    {
+        BackgroundColor = Color.FromHex(background),
+        BorderColor = Color.FromHex(border),
+        BorderThickness = new Thickness(1),
+    };
 }

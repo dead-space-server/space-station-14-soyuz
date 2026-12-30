@@ -56,9 +56,6 @@ public sealed partial class CreditsGiveCommand : IConsoleCommand
                 case CreditResult.Forbidden:
                     shell.WriteError("Недостаточно прав.");
                     break;
-                case CreditResult.Frozen:
-                    shell.WriteError("Кредиты заморожены (soyuz.credits.frozen). Операция отклонена.");
-                    break;
                 default:
                     shell.WriteError("Не удалось выполнить операцию.");
                     break;
@@ -237,9 +234,6 @@ public sealed partial class CreditsTakeCommand : IConsoleCommand
                 case CreditResult.Forbidden:
                     shell.WriteError("Недостаточно прав.");
                     break;
-                case CreditResult.Frozen:
-                    shell.WriteError("Кредиты заморожены (soyuz.credits.frozen). Операция отклонена.");
-                    break;
                 default:
                     shell.WriteError("Не удалось выполнить операцию.");
                     break;
@@ -295,9 +289,6 @@ public sealed partial class CreditsRefundCommand : IConsoleCommand
                     break;
                 case CreditResult.Forbidden:
                     shell.WriteError("Недостаточно прав.");
-                    break;
-                case CreditResult.Frozen:
-                    shell.WriteError("Кредиты заморожены (soyuz.credits.frozen). Операция отклонена.");
                     break;
                 default:
                     shell.WriteError("Не удалось выполнить операцию.");
@@ -366,9 +357,6 @@ public sealed partial class CreditsPromoCreateCommand : IConsoleCommand
                     break;
                 case PromoResult.Forbidden:
                     shell.WriteError("Недостаточно прав.");
-                    break;
-                case PromoResult.Frozen:
-                    shell.WriteError("Кредиты заморожены (soyuz.credits.frozen). Операция отклонена.");
                     break;
                 default:
                     shell.WriteError("Не удалось выполнить операцию.");

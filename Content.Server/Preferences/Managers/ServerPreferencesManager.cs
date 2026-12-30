@@ -114,6 +114,17 @@ namespace Content.Server.Preferences.Managers
             profile.EnsureValid(session, _dependencies, allowedMarkings);
             // DS14-end
 
+            // DS14-Soyuz-start
+            // Keep the existing identity during an edit. Unsaved guest profiles use a per-slot fallback.
+            if (profile is HumanoidCharacterProfile updated)
+            {
+                updated.SoyuzProfileId = curPrefs.Characters.TryGetValue(slot, out var previous) &&
+                    previous is HumanoidCharacterProfile saved
+                    ? saved.SoyuzProfileId
+                    : -slot;
+            }
+            // DS14-Soyuz-end
+
             var profiles = new Dictionary<int, ICharacterProfile>(curPrefs.Characters)
             {
                 [slot] = profile

@@ -1,5 +1,6 @@
 using Content.Shared.Alert;
 using Content.Shared.Actions.Events;
+using Content.Shared.DeadSpace._Soyuz.Physiology; // DS14-Soyuz
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.Prototypes;
 using Content.Shared.Random.Helpers;
@@ -248,6 +249,11 @@ public sealed partial class SatiationSystem : EntitySystem
         {
             currentChangeMod = 1f;
         }
+
+        // DS14-Soyuz-start
+        if (TryComp<SoyuzPhysiologyComponent>(entity.Owner, out var physiology))
+            currentChangeMod *= physiology.RateFor(satiation.SatiationType);
+        // DS14-Soyuz-end
 
         satiation.ActualChangeRate = proto.BaseChangeRate * currentChangeMod;
         satiation.NextChangeRateModUpdateTime = EvolvesToBoundAt(

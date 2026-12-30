@@ -89,13 +89,6 @@ public sealed partial class CreditsEui : BaseEui
                     _notice = Loc.GetString($"credits-notice-equip-{equip.ToString().ToLowerInvariant()}");
                     break;
 
-                case CreditsAutoRenewMessage ar:
-                    var renew = await _shop.SetAutoRenewAsync(user, ar.ProductId, ar.Enable);
-                    _notice = Loc.GetString(renew == AutoRenewResult.Ok
-                        ? ar.Enable ? "credits-notice-autorenew-on" : "credits-notice-autorenew-off"
-                        : $"credits-notice-autorenew-{renew.ToString().ToLowerInvariant()}");
-                    break;
-
                 case CreditsReferralApplyMessage r:
                     var applied = await _referrals.ApplyAsync(user, r.Code);
                     _notice = Loc.GetString($"credits-notice-ref-{applied.ToString().ToLowerInvariant()}");
@@ -104,10 +97,6 @@ public sealed partial class CreditsEui : BaseEui
                 case CreditsPromoRedeemMessage promo:
                     var redeemed = await _promos.RedeemAsync(user, promo.Code);
                     _notice = Loc.GetString($"credits-notice-promo-{redeemed.Result.ToString().ToLowerInvariant()}");
-                    break;
-
-                default:
-                    await SoyuzHandleExtraAsync(user, msg);
                     break;
             }
 
@@ -121,8 +110,8 @@ public sealed partial class CreditsEui : BaseEui
 
     private static CreditRateKind KindOf(EuiMessageBase msg) => msg switch
     {
-        CreditsBuyMessage or CreditsEquipMessage or CreditsAutoRenewMessage or SoyuzCreditsWishMessage => CreditRateKind.Shop,
-        CreditsReferralApplyMessage or CreditsPromoRedeemMessage or SoyuzCreditsSignatureMessage => CreditRateKind.Code,
+        CreditsBuyMessage or CreditsEquipMessage => CreditRateKind.Shop,
+        CreditsReferralApplyMessage or CreditsPromoRedeemMessage => CreditRateKind.Code,
         _ => CreditRateKind.Browse,
     };
 
@@ -226,8 +215,6 @@ public sealed partial class CreditsEui : BaseEui
                 Permanent = p.Permanent,
                 Category = categoryId,
                 LimitReached = limitReached,
-                Renewable = isOwned && !p.Permanent && p.DurationDays is > 0 && ownedInfo!.ExpiresAt != null,
-                AutoRenew = isOwned && ownedInfo!.AutoRenew,
             };
 
             foreach (var job in p.Jobs)
@@ -235,8 +222,6 @@ public sealed partial class CreditsEui : BaseEui
 
             state.Products.Add(dto);
         }
-
-        await SoyuzFillExtrasAsync(state, user, balance);
 
         _state = state;
         StateDirty();

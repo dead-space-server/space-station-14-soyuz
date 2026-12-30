@@ -1,5 +1,4 @@
 <PanelContainer xmlns="https://spacestation14.io"
-               xmlns:ui="clr-namespace:Content.Client.DeadSpace._Soyuz.Credits.UI"
                 Name="CardPanel"
                 HorizontalExpand="True">
     <BoxContainer Orientation="Horizontal" Margin="12 10 12 10" SeparationOverride="14">
@@ -11,9 +10,8 @@
         </BoxContainer>
         <BoxContainer Orientation="Vertical" VerticalAlignment="Center" SeparationOverride="4" MinWidth="120">
             <Label Name="PriceLabel" HorizontalAlignment="Center" StyleClasses="LabelHeading" />
-            <ui:SoyuzCreditButton Name="BuyButton" />
-            <ui:SoyuzCreditButton Name="EquipButton" Visible="False" />
-            <ui:SoyuzCreditButton Name="WishButton" Visible="False" />
+            <Button Name="BuyButton" />
+            <Button Name="EquipButton" Visible="False" />
         </BoxContainer>
     </BoxContainer>
 </PanelContainer>

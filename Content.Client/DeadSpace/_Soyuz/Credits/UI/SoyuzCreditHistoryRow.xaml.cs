@@ -21,8 +21,12 @@ public sealed partial class SoyuzCreditHistoryRow : PanelContainer
         var positive = entry.Amount >= 0; // запись на 0 (промокод на товар) тоже не трата
         var accent = Color.FromHex(positive ? "#6ccf8a" : "#e06c6c");
 
-        RowPanel.PanelOverride = SoyuzCreditStyle.SoyuzCard(positive ? "#6ccf8a" : "#e06c6c",
-            positive ? "#17251d" : "#2a1a1d");
+        RowPanel.PanelOverride = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex(positive ? "#17251d" : "#2a1a1d"),
+            BorderColor = Color.FromHex(positive ? "#2c4a39" : "#4d2a30"),
+            BorderThickness = new Thickness(1),
+        };
 
         AmountLabel.Text = (positive ? "+" : "") + entry.Amount;
         AmountLabel.Modulate = accent;

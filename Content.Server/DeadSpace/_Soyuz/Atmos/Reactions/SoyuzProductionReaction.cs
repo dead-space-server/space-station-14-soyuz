@@ -16,19 +16,18 @@ public sealed partial class SoyuzProductionReaction : IGasReactionEffect
     [DataField(required: true)] public Dictionary<Gas, float> Reactants = new();
     [DataField] public float ProductMoles = 2f;
     [DataField] public float Fraction = 0.25f;
-    [DataField] public float EnergyPerBlock;
-    [DataField] public float MinimumPressure;
-    [DataField] public float MaximumPressure = float.MaxValue;
-    [DataField] public float MinimumTemperature = Atmospherics.TCMB;
-    [DataField] public float MaximumTemperature = float.MaxValue;
 
     public ReactionResult React(GasMixture mixture, IGasMixtureHolder? holder, AtmosphereSystem atmosphereSystem, float heatScale)
     {
-        if (mixture.Immutable || mixture.Pressure < MinimumPressure || mixture.Pressure > MaximumPressure ||
-            mixture.Temperature < MinimumTemperature || mixture.Temperature > MaximumTemperature ||
-            (Product == Gas.Isoflux && mixture.GetMoles(Gas.Tritium) < 0.01f) ||
-            (Product == Gas.Tlec && mixture.GetMoles(Gas.Coronite) < 1f) ||
-            (Product == Gas.Diborane && mixture.GetMoles(Gas.Boracite) < 1f))
+        if (mixture.Immutable)
+            return ReactionResult.NoReaction;
+
+        // Leave the oxygen and carbon dioxide to Fixirium when its tritium is present.
+        if (Product == Gas.Kryoxide && mixture.GetMoles(Gas.Tritium) >= 0.01f)
+            return ReactionResult.NoReaction;
+
+        // On open tiles Iney decays back to steam. Do not start a permanent cleaning loop.
+        if (Product == Gas.Iney && holder is TileAtmosphere)
             return ReactionResult.NoReaction;
 
         var available = float.MaxValue;
@@ -45,16 +44,16 @@ public sealed partial class SoyuzProductionReaction : IGasReactionEffect
         var rate = mixture.GetMoles(Gas.Forsazh) >= 5f ? 2f : 1f;
         var yield = Product != Gas.Tlec && mixture.GetMoles(Gas.Coronite) >= 5f ? 1.2f : 1f;
         var blocks = available * Math.Clamp(Fraction * rate, 0f, 1f);
-        var temperature = mixture.Temperature;
-        var capacity = atmosphereSystem.GetHeatCapacity(mixture, true);
+
+        // Finish the last batch instead of leaving a residue below the recipe minimum.
+        if (available - blocks < 0.1f)
+            blocks = available;
+
+        // Synthesis is isothermal. Combustion and oxidation handle their own heat separately.
         foreach (var (gas, ratio) in Reactants)
             mixture.AdjustMoles(gas, -blocks * ratio);
         mixture.AdjustMoles(Product, blocks * ProductMoles * yield);
 
-        var newCapacity = atmosphereSystem.GetHeatCapacity(mixture, true);
-        mixture.Temperature = Math.Clamp(
-            (temperature * capacity + blocks * EnergyPerBlock / heatScale) / newCapacity,
-            Atmospherics.TCMB, Atmospherics.Tmax);
         return ReactionResult.Reacting;
     }
 }

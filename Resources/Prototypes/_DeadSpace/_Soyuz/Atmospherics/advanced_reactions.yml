@@ -1,21 +1,15 @@
 - type: gasReaction
   id: SoyuzKryoxideProduction
   priority: 4
-  minimumTemperature: 160
   maximumTemperature: 220
   minimumRequirements:
-    Oxygen: 20
-    CarbonDioxide: 10
+    Oxygen: 0.2
+    CarbonDioxide: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Kryoxide
     productMoles: 2
-    fraction: 0.333333333
-    energyPerBlock: 12000
-    minimumTemperature: 160
-    maximumTemperature: 220
-    minimumPressure: 100
-    maximumPressure: 600
+    fraction: 0.5
     reactants:
       Oxygen: 2
       CarbonDioxide: 1
@@ -23,21 +17,15 @@
 - type: gasReaction
   id: SoyuzEtheriteProduction
   priority: 4
-  minimumTemperature: 120
-  maximumTemperature: 180
+  maximumTemperature: 250
   minimumRequirements:
-    Nitrogen: 20
-    Plasma: 10
+    Nitrogen: 0.2
+    Plasma: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Etherite
     productMoles: 2
-    fraction: 0.250000000
-    energyPerBlock: 20000
-    minimumTemperature: 120
-    maximumTemperature: 180
-    minimumPressure: 0
-    maximumPressure: 400
+    fraction: 0.5
     reactants:
       Nitrogen: 2
       Plasma: 1
@@ -45,22 +33,15 @@
 - type: gasReaction
   id: SoyuzIsofluxProduction
   priority: 4
-  minimumTemperature: 90
-  maximumTemperature: 140
+  maximumTemperature: 250
   minimumRequirements:
-    CarbonDioxide: 20
-    Plasma: 10
-    Tritium: 0.01
+    CarbonDioxide: 0.2
+    Plasma: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Isoflux
     productMoles: 2
-    fraction: 0.250000000
-    energyPerBlock: 18000
-    minimumTemperature: 90
-    maximumTemperature: 140
-    minimumPressure: 0
-    maximumPressure: 300
+    fraction: 0.5
     reactants:
       CarbonDioxide: 2
       Plasma: 1
@@ -68,69 +49,45 @@
 - type: gasReaction
   id: SoyuzResoniteProduction
   priority: 4
-  minimumTemperature: 70
-  maximumTemperature: 110
   minimumRequirements:
-    Kryoxide: 5
-    Etherite: 5
-    Isoflux: 5
+    Kryoxide: 0.1
+    Etherite: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Resonite
     productMoles: 2
-    fraction: 0.200000000
-    energyPerBlock: 35000
-    minimumTemperature: 70
-    maximumTemperature: 110
-    minimumPressure: 80
-    maximumPressure: 300
+    fraction: 0.25
     reactants:
       Kryoxide: 1
       Etherite: 1
-      Isoflux: 1
 
 - type: gasReaction
   id: SoyuzPyroxiteProduction
   priority: 4
-  minimumTemperature: 70
-  maximumTemperature: 110
+  minimumTemperature: 350
   minimumRequirements:
-    Kryoxide: 5
-    Etherite: 5
-    Plasma: 5
+    Kryoxide: 0.1
+    Plasma: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Pyroxite
     productMoles: 2
-    fraction: 0.200000000
-    energyPerBlock: 30000
-    minimumTemperature: 70
-    maximumTemperature: 110
-    minimumPressure: 60
-    maximumPressure: 250
+    fraction: 0.25
     reactants:
       Kryoxide: 1
-      Etherite: 1
       Plasma: 1
 
 - type: gasReaction
   id: SoyuzCoroniteProduction
   priority: 4
-  minimumTemperature: 70
-  maximumTemperature: 110
   minimumRequirements:
-    Resonite: 10
-    NitrousOxide: 5
+    Resonite: 0.2
+    NitrousOxide: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Coronite
     productMoles: 2
-    fraction: 0.200000000
-    energyPerBlock: 45000
-    minimumTemperature: 70
-    maximumTemperature: 110
-    minimumPressure: 0
-    maximumPressure: 250
+    fraction: 0.25
     reactants:
       Resonite: 2
       NitrousOxide: 1
@@ -138,20 +95,14 @@
 - type: gasReaction
   id: SoyuzGravionProduction
   priority: 4
-  minimumTemperature: 100
-  maximumTemperature: 150
   minimumRequirements:
-    Nitrogen: 20
-    Isoflux: 10
+    Nitrogen: 0.2
+    Isoflux: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Gravion
     productMoles: 2
-    fraction: 0.250000000
-    energyPerBlock: 10000
-    minimumTemperature: 100
-    maximumTemperature: 150
-    minimumPressure: 150
+    fraction: 0.25
     reactants:
       Nitrogen: 2
       Isoflux: 1
@@ -159,21 +110,14 @@
 - type: gasReaction
   id: SoyuzRadionProduction
   priority: 4
-  minimumTemperature: 55
-  maximumTemperature: 90
   minimumRequirements:
-    Resonite: 10
-    Tritium: 5
+    Resonite: 0.2
+    Tritium: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Radion
     productMoles: 2
-    fraction: 0.05
-    energyPerBlock: 55000
-    minimumTemperature: 55
-    maximumTemperature: 90
-    minimumPressure: 100
-    maximumPressure: 350
+    fraction: 0.1
     reactants:
       Resonite: 2
       Tritium: 1
@@ -181,42 +125,30 @@
 - type: gasReaction
   id: SoyuzQuartzGasProduction
   priority: 4
-  minimumTemperature: 90
-  maximumTemperature: 130
+  maximumTemperature: 180
   minimumRequirements:
-    Kryoxide: 10
-    CarbonDioxide: 5
+    Kryoxide: 0.1
+    Iney: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: QuartzGas
     productMoles: 2
-    fraction: 0.333333333
-    energyPerBlock: 5000
-    minimumTemperature: 90
-    maximumTemperature: 130
-    minimumPressure: 200
+    fraction: 0.25
     reactants:
-      Kryoxide: 2
-      CarbonDioxide: 1
+      Kryoxide: 1
+      Iney: 1
 
 - type: gasReaction
   id: SoyuzImpulseGasProduction
   priority: 4
-  minimumTemperature: 110
-  maximumTemperature: 160
   minimumRequirements:
-    Etherite: 5
-    Fixirium: 5
+    Etherite: 0.1
+    Fixirium: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: ImpulseGas
     productMoles: 2
-    fraction: 0.250000000
-    energyPerBlock: 18000
-    minimumTemperature: 110
-    maximumTemperature: 160
-    minimumPressure: 100
-    maximumPressure: 400
+    fraction: 0.25
     reactants:
       Etherite: 1
       Fixirium: 1
@@ -224,87 +156,60 @@
 - type: gasReaction
   id: SoyuzIneyProduction
   priority: 4
-  minimumTemperature: 2.7
   maximumTemperature: 220
   minimumRequirements:
-    WaterVapor: 10
+    WaterVapor: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Iney
     productMoles: 1
-    fraction: 0.500000000
-    energyPerBlock: -10000
-    minimumTemperature: 2.7
-    maximumTemperature: 220
-    minimumPressure: 0
+    fraction: 0.5
     reactants:
       WaterVapor: 1
 
 - type: gasReaction
   id: SoyuzDiboraneProduction
   priority: 4
-  minimumTemperature: 80
-  maximumTemperature: 120
+  minimumTemperature: 350
   minimumRequirements:
-    Etherite: 5
-    Plasma: 5
-    Boracite: 1
+    Boracite: 0.1
+    Plasma: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Diborane
     productMoles: 2
-    fraction: 0.05
-    energyPerBlock: 25000
-    minimumTemperature: 80
-    maximumTemperature: 120
-    minimumPressure: 0
-    maximumPressure: 150
+    fraction: 0.1
     reactants:
-      Etherite: 1
+      Boracite: 1
       Plasma: 1
 
 - type: gasReaction
   id: SoyuzGammaGasProduction
   priority: 4
-  minimumTemperature: 45
-  maximumTemperature: 80
+  minimumTemperature: 350
   minimumRequirements:
-    Resonite: 10
-    Plasma: 5
-    Fixirium: 5
+    Radion: 0.1
+    Plasma: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: GammaGas
     productMoles: 1
-    fraction: 0.200000000
-    energyPerBlock: 65000
-    minimumTemperature: 45
-    maximumTemperature: 80
-    minimumPressure: 150
-    maximumPressure: 500
+    fraction: 0.25
     reactants:
-      Resonite: 2
+      Radion: 1
       Plasma: 1
-      Fixirium: 1
 
 - type: gasReaction
   id: SoyuzForsazhProduction
   priority: 4
-  minimumTemperature: 140
-  maximumTemperature: 190
   minimumRequirements:
-    Etherite: 5
-    NitrousOxide: 5
+    Etherite: 0.1
+    NitrousOxide: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Forsazh
     productMoles: 2
-    fraction: 0.250000000
-    energyPerBlock: 18000
-    minimumTemperature: 140
-    maximumTemperature: 190
-    minimumPressure: 0
-    maximumPressure: 300
+    fraction: 0.25
     reactants:
       Etherite: 1
       NitrousOxide: 1
@@ -312,21 +217,14 @@
 - type: gasReaction
   id: SoyuzSumrakProduction
   priority: 4
-  minimumTemperature: 100
-  maximumTemperature: 150
   minimumRequirements:
-    CarbonDioxide: 20
-    Etherite: 10
+    CarbonDioxide: 0.2
+    Etherite: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Sumrak
     productMoles: 2
-    fraction: 0.333333333
-    energyPerBlock: 5000
-    minimumTemperature: 100
-    maximumTemperature: 150
-    minimumPressure: 100
-    maximumPressure: 500
+    fraction: 0.25
     reactants:
       CarbonDioxide: 2
       Etherite: 1
@@ -334,21 +232,14 @@
 - type: gasReaction
   id: SoyuzLuminProduction
   priority: 4
-  minimumTemperature: 150
-  maximumTemperature: 210
   minimumRequirements:
-    Oxygen: 20
-    Etherite: 10
+    Oxygen: 0.2
+    Etherite: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Lumin
     productMoles: 2
-    fraction: 0.333333333
-    energyPerBlock: 5000
-    minimumTemperature: 150
-    maximumTemperature: 210
-    minimumPressure: 100
-    maximumPressure: 500
+    fraction: 0.25
     reactants:
       Oxygen: 2
       Etherite: 1
@@ -356,21 +247,15 @@
 - type: gasReaction
   id: SoyuzLazarusProduction
   priority: 4
-  minimumTemperature: 60
-  maximumTemperature: 100
+  maximumTemperature: 250
   minimumRequirements:
-    Hilium: 10
-    Resonite: 5
+    Hilium: 0.2
+    Resonite: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Lazarus
     productMoles: 2
-    fraction: 0.200000000
-    energyPerBlock: 35000
-    minimumTemperature: 60
-    maximumTemperature: 100
-    minimumPressure: 80
-    maximumPressure: 250
+    fraction: 0.25
     reactants:
       Hilium: 2
       Resonite: 1
@@ -378,69 +263,46 @@
 - type: gasReaction
   id: SoyuzChromatinProduction
   priority: 4
-  minimumTemperature: 190
-  maximumTemperature: 240
   minimumRequirements:
-    Oxygen: 5
-    CarbonDioxide: 5
-    WaterVapor: 5
+    Lumin: 0.1
+    WaterVapor: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Chromatin
     productMoles: 2
-    fraction: 0.333333333
-    energyPerBlock: 0
-    minimumTemperature: 190
-    maximumTemperature: 240
-    minimumPressure: 0
+    fraction: 0.25
     reactants:
-      Oxygen: 1
-      CarbonDioxide: 1
+      Lumin: 1
       WaterVapor: 1
 
 - type: gasReaction
   id: SoyuzTlecProduction
   priority: 4
-  minimumTemperature: 55
-  maximumTemperature: 90
+  minimumTemperature: 400
   minimumRequirements:
-    Pyroxite: 10
-    Detonite: 5
-    Tritium: 5
-    Coronite: 1
+    Detonite: 0.1
+    Tritium: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Tlec
     productMoles: 1
-    fraction: 0.05
-    energyPerBlock: 45000
-    minimumTemperature: 55
-    maximumTemperature: 90
-    minimumPressure: 0
-    maximumPressure: 180
+    fraction: 0.1
     reactants:
-      Pyroxite: 2
       Detonite: 1
       Tritium: 1
 
 - type: gasReaction
   id: SoyuzDetoniteProduction
   priority: 4
-  minimumTemperature: 50
-  maximumTemperature: 80
+  minimumTemperature: 350
   minimumRequirements:
-    Pyroxite: 10
-    Resonite: 5
+    Pyroxite: 0.2
+    Resonite: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Detonite
     productMoles: 1
-    fraction: 0.2
-    energyPerBlock: 40000
-    minimumTemperature: 50
-    maximumTemperature: 80
-    minimumPressure: 100
-    maximumPressure: 300
+    fraction: 0.25
     reactants:
       Pyroxite: 2
       Resonite: 1
@@ -448,26 +310,17 @@
 - type: gasReaction
   id: SoyuzBoraciteProduction
   priority: 4
-  minimumTemperature: 60
-  maximumTemperature: 100
   minimumRequirements:
-    Kryoxide: 5
-    Isoflux: 5
-    Resonite: 5
+    Kryoxide: 0.1
+    Isoflux: 0.1
   effects:
   - !type:SoyuzProductionReaction
     product: Boracite
     productMoles: 1
-    fraction: 0.2
-    energyPerBlock: 30000
-    minimumTemperature: 60
-    maximumTemperature: 100
-    minimumPressure: 80
-    maximumPressure: 250
+    fraction: 0.25
     reactants:
       Kryoxide: 1
       Isoflux: 1
-      Resonite: 1
 
 - type: gasReaction
   id: SoyuzDiboraneOxidation

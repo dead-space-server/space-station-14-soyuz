@@ -28,6 +28,10 @@ namespace Content.Server.Power.Components
 
         public float LastReceived = float.NaN;
 
+        // DS14-Soyuz: critical equipment must keep running when optional loads saturate the network.
+        [DataField("priorityLoad")]
+        public bool PriorityLoad { get => NetworkLoad.Priority; set => NetworkLoad.Priority = value; }
+
         public PowerState.Load NetworkLoad { get; } = new();
 
         protected override void AddSelfToNet(IBasePowerNet powerNet)

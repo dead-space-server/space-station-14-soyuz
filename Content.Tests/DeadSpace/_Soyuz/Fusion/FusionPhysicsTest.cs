@@ -19,6 +19,34 @@ public sealed class FusionPhysicsTest
     };
 
     [Test]
+    public void AutomaticColdStartOnFiveMegawattGrid()
+    {
+        const float dt = 0.05f;
+        var c = new FusionChamberComponent { Auto = FusionAutoStage.Filling };
+        var externalPeak = 0f;
+        for (var i = 0; i < 450 / dt; i++)
+        {
+            // Four converters at 22% on the chamber's grid, fuel and exhaust connected.
+            var local = c.Neutrons * 0.22f;
+            Regulate(c, local, dt);
+            externalPeak = MathF.Max(externalPeak, c.Demand - local);
+            c.Deuterium += c.Feed * dt;
+            c.Tritium += c.TritiumFeed * dt;
+            Exhaust(c, c.Exhaust * dt, dt);
+            Advance(c, MathF.Min(c.Demand, local + 4.9f), dt);
+        }
+
+        Assert.That(externalPeak, Is.LessThan(4.66f));
+        Assert.That(c.Auto, Is.EqualTo(FusionAutoStage.Running));
+        Assert.That(c.Burn, Is.EqualTo(1).Within(0.01));
+        Assert.That(c.Heater, Is.Zero);
+        Shutdown(c);
+        Regulate(c, 0, dt);
+        Assert.That(c.Auto, Is.EqualTo(FusionAutoStage.Off));
+        Assert.That(c.Feed + c.TritiumFeed, Is.Zero);
+    }
+
+    [Test]
     public void GasIndicesAndPadding()
     {
         Assert.That((int) Gas.Helium, Is.EqualTo(18));

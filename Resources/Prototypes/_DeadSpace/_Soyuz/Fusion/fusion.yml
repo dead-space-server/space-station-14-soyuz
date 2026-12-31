@@ -118,6 +118,9 @@
           components: [FusionLining]
   - type: FusionStructure
     kind: Chamber
+  - type: Clickable
+    bounds:
+      all: "-2.46,-2.46,2.46,2.46"
   - type: Construction
     graph: SoyuzFusionChamberFrame
     node: machine
@@ -125,17 +128,56 @@
   - type: Machine
     board: SoyuzFusionChamberMachineCircuitboard
     spawnAllRequiredStacks: true
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/Structures/Fusion/core.rsi
+    state: base
   - type: Sprite
     sprite: _DeadSpace/_Soyuz/Structures/Fusion/core.rsi
     noRot: false
     layers:
     - state: base
+    - sprite: Structures/Power/Cables/hv_cable.rsi
+      state: hvcable_8
+      offset: -2.25, -2
+      visible: false
+      map: [powerPort]
+    - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      state: pipeConnector
+      offset: -2, 2
+      visible: false
+      map: [deuteriumPort]
+    - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      state: pipeConnector
+      offset: 2, 2
+      visible: false
+      map: [tritiumPort]
+    - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      state: pipeConnector
+      offset: 2, -2
+      visible: false
+      map: [heliumPort]
     - state: active
       visible: false
       shader: unshaded
       map: [signal]
   - type: GenericVisualizer
     visuals:
+      enum.FusionVisuals.Power:
+        powerPort:
+          True: { visible: true }
+          False: { visible: false }
+      enum.FusionVisuals.Deuterium:
+        deuteriumPort:
+          True: { visible: true }
+          False: { visible: false }
+      enum.FusionVisuals.Tritium:
+        tritiumPort:
+          True: { visible: true }
+          False: { visible: false }
+      enum.FusionVisuals.Helium:
+        heliumPort:
+          True: { visible: true }
+          False: { visible: false }
       enum.FusionVisuals.Mode:
         signal:
           Off: { visible: false }
@@ -159,24 +201,33 @@
     examinable: true
     nodes:
       power:
-        !type:CableDeviceNode
+        !type:FusionCableNode
+        portOffset: "-3, -2"
+        portDirection: West
         nodeGroupID: HVPower
       deuterium:
-        !type:PipeNode
+        !type:FusionPipeNode
+        portOffset: "-3, 2"
+        portDirection: West
         nodeGroupID: Pipe
         pipeDirection: West
         volume: 200
       tritium:
-        !type:PipeNode
+        !type:FusionPipeNode
+        portOffset: "3, 2"
+        portDirection: East
         nodeGroupID: Pipe
         pipeDirection: East
         volume: 200
       helium:
-        !type:PipeNode
+        !type:FusionPipeNode
+        portOffset: "3, -2"
+        portDirection: East
         nodeGroupID: Pipe
         pipeDirection: South
         volume: 200
   - type: PowerConsumer
+    priorityLoad: true
     drawRate: 0
   - type: RadiationSource
     enabled: false
@@ -234,6 +285,12 @@
           components: [FusionInsert]
   - type: FusionStructure
     kind: Converter
+  - type: Clickable
+    bounds:
+      north: "-1.46,-0.46,1.46,0.46"
+      south: "-1.46,-0.46,1.46,0.46"
+      east: "-0.46,-1.46,0.46,1.46"
+      west: "-0.46,-1.46,0.46,1.46"
   - type: Construction
     graph: SoyuzNeutronConverterFrame
     node: machine
@@ -246,12 +303,39 @@
     noRot: false
     layers:
     - state: base
+    - sprite: Structures/Power/Cables/hv_cable.rsi
+      state: hvcable_1
+      offset: 0, 0.375
+      visible: false
+      map: [powerPort]
+    - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      state: pipeConnector
+      offset: -1, 0
+      visible: false
+      map: [inletPort]
+    - sprite: Structures/Piping/Atmospherics/pipe.rsi
+      state: pipeConnector
+      offset: 1, 0
+      visible: false
+      map: [outletPort]
     - state: active
       visible: false
       shader: unshaded
       map: [signal]
   - type: GenericVisualizer
     visuals:
+      enum.FusionVisuals.Power:
+        powerPort:
+          True: { visible: true }
+          False: { visible: false }
+      enum.FusionVisuals.Inlet:
+        inletPort:
+          True: { visible: true }
+          False: { visible: false }
+      enum.FusionVisuals.Outlet:
+        outletPort:
+          True: { visible: true }
+          False: { visible: false }
       enum.FusionVisuals.Mode:
         signal:
           Off: { visible: false }
@@ -272,15 +356,21 @@
     examinable: true
     nodes:
       power:
-        !type:CableDeviceNode
+        !type:FusionCableNode
+        portOffset: "0, 1"
+        portDirection: North
         nodeGroupID: HVPower
       inlet:
-        !type:PipeNode
+        !type:FusionPipeNode
+        portOffset: "-1, 1"
+        portDirection: North
         nodeGroupID: Pipe
         pipeDirection: West
         volume: 1200
       outlet:
-        !type:PipeNode
+        !type:FusionPipeNode
+        portOffset: "1, 1"
+        portDirection: North
         nodeGroupID: Pipe
         pipeDirection: East
         volume: 1200
@@ -327,6 +417,12 @@
   - type: IsotopeSeparator
   - type: FusionStructure
     kind: Separator
+  - type: Clickable
+    bounds:
+      north: "-1.46,-0.46,1.46,0.46"
+      south: "-1.46,-0.46,1.46,0.46"
+      east: "-0.46,-1.46,0.46,1.46"
+      west: "-0.46,-1.46,0.46,1.46"
   - type: Construction
     graph: SoyuzIsotopeSeparatorFrame
     node: machine
@@ -376,6 +472,7 @@
         pipeDirection: East
         volume: 200
   - type: PowerConsumer
+    priorityLoad: true
     drawRate: 0
   - type: ActivatableUI
     key: enum.FusionUiKey.Control
@@ -457,6 +554,7 @@
         !type:CableDeviceNode
         nodeGroupID: HVPower
   - type: PowerConsumer
+    priorityLoad: true
     drawRate: 5000
   - type: ActivatableUI
     key: enum.FusionUiKey.Control
@@ -492,3 +590,63 @@
   parent: [BaseGoldCircuitboardRecipe, BaseEngineeringMachineRecipeCategory]
   id: SoyuzFusionConsoleMachineCircuitboard
   result: SoyuzFusionConsoleMachineCircuitboard
+
+- type: entity
+  id: SoyuzFusionChamberPorts
+  parent: TegCirculatorArrow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Overlays
+    color: "#FFFFFF"
+    layers:
+    - state: arrow
+      offset: -2.75, 2
+      rotation: 90
+      shader: unshaded
+    - state: arrow
+      offset: 2.75, 2
+      rotation: -90
+      shader: unshaded
+    - state: arrow
+      offset: 2.75, -2
+      rotation: 90
+      shader: unshaded
+    - sprite: _DeadSpace/_Soyuz/Structures/Fusion/panel.rsi
+      state: power
+      offset: -3, -2
+      shader: unshaded
+    - sprite: _DeadSpace/_Soyuz/Structures/Fusion/panel.rsi
+      state: deuterium
+      offset: -2, 2
+      shader: unshaded
+    - sprite: _DeadSpace/_Soyuz/Structures/Fusion/panel.rsi
+      state: hydrogen
+      offset: 2, 2
+      shader: unshaded
+    - sprite: _DeadSpace/_Soyuz/Structures/Fusion/panel.rsi
+      state: exhaust
+      offset: 2, -2
+      shader: unshaded
+
+- type: entity
+  id: SoyuzNeutronConverterPorts
+  parent: TegCirculatorArrow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Overlays
+    color: "#FFFFFF"
+    layers:
+    - state: arrow
+      offset: -1, 0.75
+      rotation: 0
+      shader: unshaded
+    - state: arrow
+      offset: 1, 0.75
+      rotation: 180
+      shader: unshaded
+    - sprite: _DeadSpace/_Soyuz/Structures/Fusion/panel.rsi
+      state: power
+      offset: 0, 1
+      shader: unshaded

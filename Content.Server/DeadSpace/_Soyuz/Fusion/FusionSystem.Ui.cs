@@ -18,7 +18,7 @@ public sealed partial class FusionSystem
     {
         var origin = Transform(console);
         if (!origin.Anchored || origin.GridUid == null ||
-            !TryComp(console, out PowerConsumerComponent? load) || load.ReceivedPower < load.DrawRate || load.Net == null)
+            !TryComp(console, out PowerConsumerComponent? load) || load.Net == null)
             return null;
 
         var best = range.Range * range.Range;
@@ -66,8 +66,17 @@ public sealed partial class FusionSystem
             return;
 
         _changedControls.Add(uid);
+        if (c.Auto != FusionAutoStage.Off && msg.Command is not
+            (FusionCommand.Auto or FusionCommand.Scram or FusionCommand.Module or FusionCommand.Purge))
+            return;
+
         switch (msg.Command)
         {
+            case FusionCommand.Auto when msg.Value is 0 or 1:
+                if (msg.Value == 0 && c.Auto == FusionAutoStage.Filling)
+                    c.Feed = c.TritiumFeed = 0;
+                c.Auto = msg.Value == 1 ? FusionAutoStage.Filling : FusionAutoStage.Off;
+                break;
             case FusionCommand.Field: c.Field = msg.Value; break;
             case FusionCommand.Heater: c.Heater = msg.Value; break;
             case FusionCommand.FuelRates:
@@ -76,7 +85,8 @@ public sealed partial class FusionSystem
                 break;
             case FusionCommand.Feed: c.Feed = msg.Value; break;
             case FusionCommand.TritiumFeed: c.TritiumFeed = msg.Value; break;
-            case FusionCommand.Purge when c.Energy == 0 && c.Heater == 0:
+            case FusionCommand.Purge when c.Energy == 0 && c.Heater == 0 &&
+                c.Auto is FusionAutoStage.Off or FusionAutoStage.PurgeRequired:
                 // A cold purge sends the actual contents into the exhaust, including unburnt fuel.
                 var pipe = Pipe(id, "helium");
                 var total = c.Deuterium + c.Tritium + c.Helium;
@@ -109,7 +119,7 @@ public sealed partial class FusionSystem
         if (next >= FusionMode.Warning && (current < FusionMode.Warning || next > current))
         {
             if (playAlarm)
-                _audio.PlayPvs(new SoundPathSpecifier("/Audio/Machines/alarm.ogg"), uid);
+                _audio.PlayPvs(new SoundPathSpecifier("/Audio/Machines/alarm.ogg"), uid, AudioParams.Default.WithVolume(-12f));
 
             _popup.PopupEntity(Loc.GetString("fusion-alarm", ("machine", uid)), uid, PopupType.LargeCaution);
         }
@@ -125,6 +135,7 @@ public sealed partial class FusionSystem
         var modules = EntityQueryEnumerator<NeutronConverterComponent>();
         while (modules.MoveNext(out var uid, out var m))
         {
+            CheckPorts(uid);
             Mode(uid, ref m.Mode, m.Temperature >= m.Warning ? FusionMode.Hot :
                 m.Integrity < 0.5f ? FusionMode.Damaged :
                 m.Absorbed > 0 && m.Flow <= 0 ? FusionMode.Warning :
@@ -135,6 +146,7 @@ public sealed partial class FusionSystem
         var cores = EntityQueryEnumerator<FusionChamberComponent>();
         while (cores.MoveNext(out var uid, out var c))
         {
+            CheckPorts(uid);
             // Sample the chamber even when no console is open. Never share a mutable buffer with a BUI state.
             if (c.History.Count == FusionUiState.Samples * 2)
             {
@@ -145,7 +157,7 @@ public sealed partial class FusionSystem
             c.History.Enqueue(c.Power);
             Mode(uid, ref c.Mode, c.Hull >= c.Warning ? FusionMode.Hot :
                 c.Scram ? FusionMode.Trip : c.Integrity < 0.5f ? FusionMode.Damaged :
-                c.Field > 0 && (!c.Powered || c.Stability < 0.6f || c.Radiation > 0.1f) ? FusionMode.Warning :
+                c.Field > 0 && (!c.Powered || c.Stability < 0.6f) ? FusionMode.Warning :
                 c.Burn >= c.NominalBurn * 0.8f ? FusionMode.High :
                 c.Heater > 0 && c.Powered ? FusionMode.Heating : c.Burn > 0 ? FusionMode.Active :
                 c.Field > 0 ? FusionMode.Standby : FusionMode.Off);
@@ -165,7 +177,7 @@ public sealed partial class FusionSystem
         Mode(uid, ref s.Mode, !s.Enabled ? FusionMode.Off :
             !s.Powered ? FusionMode.Warning :
             s.Production > 0 ? FusionMode.Active :
-            s.TargetRate == 0 || s.Steam <= 0 ? FusionMode.Standby : FusionMode.Warning);
+            s.TargetRate == 0 || s.Steam <= 0 ? FusionMode.Standby : FusionMode.Warning, playAlarm: false);
         if (_ui.IsUiOpen(uid, Key))
             _ui.SetUiState(uid, Key, new FusionUiState
             {
@@ -191,7 +203,7 @@ public sealed partial class FusionSystem
             History = new byte[c.History.Count],
             Critical = c.Critical,
             Target = GetNetEntity(core), Connected = true, Mode = c.Mode,
-            Powered = c.Powered, Scram = c.Scram, Field = c.Field, Heater = c.Heater,
+            Auto = c.Auto, Powered = c.Powered, Scram = c.Scram, Field = c.Field, Heater = c.Heater,
             Feed = c.Feed, TritiumFeed = c.TritiumFeed, Exhaust = c.Exhaust,
             ActualField = c.ActualField, Heating = c.Heating,
             Coupling = c.Coupling, RequiredField = c.RequiredField, Plasma = c.Plasma, Hull = c.Hull,
@@ -224,7 +236,7 @@ public sealed partial class FusionSystem
             {
                 Mode = m.Mode, Enabled = m.Enabled, Insert = m.Insert, Temperature = m.Temperature, Integrity = m.Integrity,
                 OperatingTemperature = m.OperatingTemperature ?? m.Temperature, Efficiency = m.Efficiency,
-                Offered = m.Offered, Delivered = m.Delivered, Absorbed = m.Absorbed,
+                Offered = m.Available, Delivered = m.Delivered, Absorbed = m.Absorbed,
                 Cooling = m.Cooling, ReturnTemperature = m.ReturnTemperature,
                 InletPressure = m.InletPressure, OutletPressure = m.OutletPressure,
                 Contact = m.Contact, Inlet = m.Inlet, Outlet = m.Outlet, Flow = m.Flow

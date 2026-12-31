@@ -50,6 +50,7 @@ public sealed partial class FusionChamberComponent : Component
     // the rounding remainder, never a backlog from a dry pipe.
     public float RemainderD, RemainderT;
     [DataField] public float BurnResponseTime = 2.5f;
+    [DataField] public FusionAutoStage Auto;
     public float ActualField, Heating;
     [DataField] public float HeatingBandwidth = 0.23f;
     [DataField] public float HeatingDensity = 0.5f;
@@ -91,7 +92,8 @@ public sealed partial class FusionChamberComponent : Component
     public float Power => Burn * Yield;
     public float Neutrons => Power * NeutronFraction;
     public float Density => (Deuterium + Tritium) / (2 * FuelCapacity);
-    public float Demand => FieldLoad * (Field / ReferenceField) * (Field / ReferenceField) + Heater + RunningLoad * Burn / NominalBurn;
+    public float BaseDemand => FieldLoad * (Field / ReferenceField) * (Field / ReferenceField) + RunningLoad * Burn / NominalBurn;
+    public float Demand => BaseDemand + Heater;
     public bool Powered;
     public float HeatMargin;
     public float Confinement, Stability, IntakeD, IntakeT, Vent, FuelLoss, Load, Radiation, Heat;
@@ -130,7 +132,7 @@ public sealed partial class NeutronConverterComponent : Component
     public float Exposure;
     public float CoolantInterval;
     public EntityUid? Chamber;
-    public float Offered, Delivered, Absorbed, Contact, Inlet, Outlet, Flow, Cooling, ReturnTemperature;
+    public float Offered, Available, Delivered, Absorbed, Contact, Inlet, Outlet, Flow, Cooling, ReturnTemperature;
     public float InletPressure, OutletPressure;
     public FusionMode Mode;
 }
@@ -140,7 +142,7 @@ public sealed partial class IsotopeSeparatorComponent : Component
 {
     [DataField] public float TargetRate = 1;
     [DataField] public float Extraction = 0.1f;
-    [DataField] public float Power = 500000;
+    [DataField] public float Power = 50_000;
     public float Demand => Power * TargetRate;
     [DataField] public bool Enabled;
     public bool Powered;

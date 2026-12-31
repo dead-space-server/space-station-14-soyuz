@@ -8,13 +8,16 @@ namespace Content.Shared.DeadSpace._Soyuz.Fusion;
 public enum FusionUiKey : byte { Control }
 
 [Serializable, NetSerializable]
-public enum FusionVisuals : byte { Mode }
+public enum FusionVisuals : byte { Mode, Power, Deuterium, Tritium, Helium, Inlet, Outlet }
 
 [Serializable, NetSerializable]
 public enum FusionMode : byte { Off, Standby, Heating, Active, High, Warning, Hot, Trip, Damaged }
 
 [Serializable, NetSerializable]
-public enum FusionCommand : byte { Field, Heater, Feed, Exhaust, Module, Scram, Separator, TritiumFeed, Purge, Production, FuelRates }
+public enum FusionCommand : byte { Field, Heater, Feed, Exhaust, Module, Scram, Separator, TritiumFeed, Purge, Production, FuelRates, Auto }
+
+[Serializable, NetSerializable]
+public enum FusionAutoStage : byte { Off, Filling, Heating, Ramp, Running, PurgeRequired }
 
 [Serializable, NetSerializable]
 public sealed class FusionControlMessage(FusionCommand command, float value, NetEntity target, float tritiumRate = 0) : BoundUserInterfaceMessage
@@ -48,6 +51,7 @@ public sealed class FusionUiState : BoundUserInterfaceState
     public float Critical;
     public byte[] History = [];
     public NetEntity Target;
+    public FusionAutoStage Auto;
     public bool Connected, Separator, Running, Powered, Scram;
     public FusionMode Mode;
     public float Field, Heater, Feed, TritiumFeed, Exhaust, Production;

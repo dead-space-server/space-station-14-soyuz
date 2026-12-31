@@ -90,6 +90,11 @@ public abstract partial class SharedTrayScannerSystem : EntitySystem
 
     private void OnTrayScannerActivate(EntityUid uid, TrayScannerComponent scanner, ActivateInWorldEvent args)
     {
+        // DS14-Soyuz-start
+        if (HasComp<Content.Shared.CartridgeLoader.CartridgeLoaderComponent>(uid))
+            return;
+        // DS14-Soyuz-end
+
         if (args.Handled || !args.Complex)
             return;
 

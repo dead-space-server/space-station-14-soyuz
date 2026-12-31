@@ -154,6 +154,10 @@
         type: InstrumentBoundUserInterface
       enum.HealthAnalyzerUiKey.Key:
         type: HealthAnalyzerBoundUserInterface
+      # DS14-Soyuz-start
+      enum.GasAnalyzerUiKey.Key:
+        type: GasAnalyzerBoundUserInterface
+      # DS14-Soyuz-end
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -1710,6 +1714,10 @@
         type: InstrumentBoundUserInterface
       enum.HealthAnalyzerUiKey.Key:
         type: HealthAnalyzerBoundUserInterface
+      # DS14-Soyuz-start
+      enum.GasAnalyzerUiKey.Key:
+        type: GasAnalyzerBoundUserInterface
+      # DS14-Soyuz-end
       enum.ChameleonUiKey.Key:
         type: ChameleonBoundUserInterface
 

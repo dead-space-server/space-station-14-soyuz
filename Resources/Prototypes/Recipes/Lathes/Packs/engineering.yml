@@ -17,6 +17,8 @@
   - FlashlightLantern
   - HandheldGPSBasic
   - TRayScanner
+  - TRayScannerCartridge # DS14-Soyuz
+  - GasAnalyzerCartridge # DS14-Soyuz
   - UtilityBelt
   - ClothingOuterVestTank
   - HandheldStationMap

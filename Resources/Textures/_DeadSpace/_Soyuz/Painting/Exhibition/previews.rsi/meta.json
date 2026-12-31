@@ -1,0 +1,32 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Previews of the Colors of the Union player exhibition. Rustle and Portrait in Blue by Valeriya Romanova, First Snow by E. Kovalik, Between Stars by Avrora Drimur, Hermes by Sakius-Nitzara. Encore and Beyond Sunset by unknown artists.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "encore"
+        },
+        {
+            "name": "rustle"
+        },
+        {
+            "name": "portrait_in_blue"
+        },
+        {
+            "name": "first_snow"
+        },
+        {
+            "name": "between_stars"
+        },
+        {
+            "name": "beyond_sunset"
+        },
+        {
+            "name": "hermes"
+        }
+    ]
+}

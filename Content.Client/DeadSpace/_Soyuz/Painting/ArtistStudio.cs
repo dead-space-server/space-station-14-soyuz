@@ -1,40 +1,39 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 using System.Numerics;
-using Content.Shared.DeadSpace.TEMP_FOR_EVENT.Elfiry;
+using Content.Shared.DeadSpace._Soyuz.Painting;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
 using SixLabors.ImageSharp.PixelFormats;
 
-namespace Content.Client.DeadSpace.TEMP_FOR_EVENT.Elfiry;
+namespace Content.Client.DeadSpace._Soyuz.Painting;
 
 internal enum PaintTool : byte
 {
     Pen, Pencil, Marker, Chalk, Round, Flat, Watercolor, Sponge, Eraser,
 }
 
-public sealed partial class ElfiryPaintingDrawingWindow
+public sealed partial class ArtistDrawingWindow
 {
-    private readonly BoxContainer _root = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
-    private readonly BoxContainer _basicTools = new() { SeparationOverride = 4 };
-    private readonly Dictionary<PaintTool, Button> _tools = new();
+    [Dependency] private IResourceCache _resources = default!;
+
+    private static readonly Color Gold = Color.FromHex("#F2C98C");
+    private static readonly Color Mint = Color.FromHex("#8FD8CD");
+    private static readonly Color Slate = Color.FromHex("#222C39");
+    private readonly Dictionary<PaintTool, ContainerButton> _tools = new();
+    private readonly List<ContainerButton> _swatches = new();
     private readonly OptionButton _sizes = new();
+    private readonly BoxContainer _paper = new() { SeparationOverride = 8 };
     private readonly Button _redo = new();
     private PaintTool _lastInkTool = PaintTool.Pen;
-    private readonly Button _picker = new() { ToggleMode = true };
+    private readonly ToolButton _picker = new();
     private readonly Slider _width = new() { MinValue = 1, MaxValue = 32, Value = 1 };
-
     private readonly StyleBoxFlat _inkChip = new();
     private readonly ArtistWheel _wheel = new();
     private readonly Label _inkCode = new();
-
-    private void RefreshInk(uint value)
-    {
-        _inkCode.Text = $"#{value >> 8:X6}";
-        _inkChip.BackgroundColor = new Color((byte) (value >> 24), (byte) (value >> 16), (byte) (value >> 8));
-        _wheel.Ink = _inkChip.BackgroundColor;
-    }
+    private readonly Label _zoomLabel = new() { MinWidth = 52, FontColorOverride = Mint };
 
     private static BoxContainer Column() => new()
     {
@@ -45,89 +44,125 @@ public sealed partial class ElfiryPaintingDrawingWindow
     private static Label Caption(string key) => new()
     {
         Text = Loc.GetString("soyuz-painter-" + key),
-        FontColorOverride = Color.FromHex("#ecc789"),
+        FontColorOverride = Gold,
+        VerticalAlignment = VAlignment.Center,
     };
 
-    public void EnableStudio(ElfiryPaintingComponent poster)
+    private static PanelContainer Panel(Control content, int padding = 8)
     {
-        Title = Loc.GetString("soyuz-painter-title");
-        _canvas.Studio = true;
-        _canvas.Mural = poster.Mural;
-        _basicTools.Visible = false;
-        _undo.Orphan();
-        _clear.Orphan();
-        _canvas.Orphan();
-        _rgb.Orphan();
-        var body = new BoxContainer { SeparationOverride = 9, VerticalExpand = true };
+        content.Margin = new Thickness(padding);
+        var panel = new PanelContainer
+        {
+            PanelOverride = new StyleBoxFlat(Slate)
+            {
+                BorderColor = Color.FromHex("#384758"),
+                BorderThickness = new Thickness(1),
+            },
+        };
+        panel.AddChild(content);
+        return panel;
+    }
+
+    private void BuildStudio()
+    {
+        var root = Column();
+        root.SeparationOverride = 7;
+        root.Margin = new Thickness(6);
+        var background = new PanelContainer { PanelOverride = new StyleBoxFlat(Color.FromHex("#151C26")) };
+        background.AddChild(root);
+        ContentsContainer.AddChild(background);
+
+        var actions = new BoxContainer { SeparationOverride = 5 };
+        actions.AddChild(_undo);
+        _redo.Text = Loc.GetString("soyuz-painter-redo");
+        _redo.OnPressed += _ => _canvas.Redo();
+        actions.AddChild(_redo);
+        actions.AddChild(_clear);
+        actions.AddChild(new Control { HorizontalExpand = true });
+        _paper.AddChild(Caption("paper"));
+        for (var scale = 1; scale <= 4; scale++)
+            _sizes.AddItem($"{ArtistDrawing.Width * scale} × {ArtistDrawing.Height * scale}", scale);
+        _sizes.SelectId(_canvas.ScaleFactor);
+        _sizes.OnItemSelected += args => _canvas.ResizeSheet(args.Id);
+        _paper.AddChild(_sizes);
+        actions.AddChild(_paper);
+        actions.AddChild(new Control { HorizontalExpand = true });
+        _canvas.ZoomChanged += zoom => _zoomLabel.Text = $"{MathF.Round(zoom * 100)}%";
+        _zoomLabel.Text = "100%";
+        actions.AddChild(_zoomLabel);
+        var fit = new Button { Text = Loc.GetString("soyuz-painter-fit") };
+        fit.OnPressed += _ => _canvas.Fit();
+        actions.AddChild(fit);
+        root.AddChild(Panel(actions, 5));
+
+        var body = new BoxContainer { SeparationOverride = 7, VerticalExpand = true };
+        body.AddChild(Panel(BuildTools()));
+        body.AddChild(_canvas);
+        body.AddChild(Panel(BuildColors()));
+        root.AddChild(body);
+
+        var footer = new BoxContainer { SeparationOverride = 8 };
+        footer.AddChild(_status);
+        footer.AddChild(_reload);
+        footer.AddChild(_save);
+        root.AddChild(Panel(footer, 5));
+        SelectTool(PaintTool.Pen);
+    }
+
+    private BoxContainer BuildTools()
+    {
         var left = Column();
+        left.MinWidth = 154;
         left.AddChild(Caption("tools"));
+        var icons = _resources.GetResource<TextureResource>("/Textures/_DeadSpace/_Soyuz/Interface/Painting/tools.png").Texture;
+        void AddTool(ContainerButton button, int index, string key)
+        {
+            var row = new BoxContainer
+            {
+                SeparationOverride = 8, Margin = new Thickness(6, 2),
+                MouseFilter = MouseFilterMode.Ignore,
+            };
+            row.AddChild(new TextureRect
+            {
+                Texture = new AtlasTexture(icons, UIBox2.FromDimensions(new Vector2(index * 16, 0), new Vector2(16))),
+                SetSize = new Vector2(24),
+                Stretch = TextureRect.StretchMode.KeepAspectCentered,
+                MouseFilter = MouseFilterMode.Ignore,
+            });
+            row.AddChild(new Label
+            {
+                Text = Loc.GetString("soyuz-painter-" + key),
+                MouseFilter = MouseFilterMode.Ignore,
+                VerticalAlignment = VAlignment.Center,
+            });
+            button.AddChild(row);
+            left.AddChild(button);
+        }
+
         foreach (var tool in Enum.GetValues<PaintTool>())
         {
-            var button = new Button
-            {
-                Text = Loc.GetString("soyuz-painter-" + tool.ToString().ToLowerInvariant()),
-                ToggleMode = true,
-                MinSize = new Vector2(135, 29),
-            };
+            var button = new ToolButton();
             button.OnPressed += _ => SelectTool(tool);
-            left.AddChild(button);
             _tools.Add(tool, button);
+            AddTool(button, (int) tool, tool.ToString().ToLowerInvariant());
         }
-        _picker.Text = Loc.GetString("soyuz-painter-picker");
-        _picker.OnPressed += _ => _canvas.Picking = _picker.Pressed;
+
+        AddTool(_picker, _tools.Count, "picker");
+        _picker.OnPressed += _ =>
+        {
+            _canvas.Picking = _picker.Pressed;
+            HighlightTools();
+        };
         _canvas.Picked += pixel =>
         {
             _picker.Pressed = _canvas.Picking = false;
-            _rgb.Color = new Color((byte) (pixel >> 24), (byte) (pixel >> 16), (byte) (pixel >> 8));
-            SelectColor(pixel);
+            HighlightTools();
+            SelectColor(new Color((byte) (pixel >> 24), (byte) (pixel >> 16), (byte) (pixel >> 8)));
         };
-        left.AddChild(_picker);
-        left.AddChild(new ElfiryPaintingCanvas.Sample(_canvas));
-        _wheel.Selected += color =>
-        {
-            _rgb.Color = color;
-            SelectColor(ElfiryPaintingDrawing.Pack(color));
-        };
-        left.AddChild(_wheel);
-        body.AddChild(left);
-        body.AddChild(_canvas);
 
-        var right = Column();
-        right.MinSize = new Vector2(195, 0);
-        if (poster.Mural)
-        {
-            var cell = Loc.GetString("soyuz-painter-cell", ("cell", poster.CellName));
-            Title = cell;
-            var locator = new BoxContainer { SeparationOverride = 10 };
-            var map = new GridContainer { Columns = 5, HSeparationOverride = 2, VSeparationOverride = 2 };
-            for (var i = 0; i < 25; i++)
-            {
-                map.AddChild(new PanelContainer
-                {
-                    MinSize = new Vector2(10, 10),
-                    PanelOverride = new StyleBoxFlat(Color.FromHex(i == poster.Cell ? "#ffbd55" : "#596775")),
-                });
-            }
-            locator.AddChild(map);
-            locator.AddChild(new Label { Text = cell, FontColorOverride = Color.FromHex("#ffbd55") });
-            right.AddChild(locator);
-        }
-        else
-            right.AddChild(Caption("paper"));
-        for (var scale = 1; scale <= 4; scale++)
-            _sizes.AddItem($"{ElfiryPaintingDrawing.Width * scale} × {ElfiryPaintingDrawing.Height * scale}", scale);
-        _sizes.SelectId(1);
-        _sizes.OnItemSelected += args => _canvas.ResizeSheet(args.Id);
-        _sizes.Visible = !poster.Mural;
-        right.AddChild(_sizes);
-        var inkRow = new BoxContainer { SeparationOverride = 6 };
-        inkRow.AddChild(Caption("ink"));
-        inkRow.AddChild(new PanelContainer { PanelOverride = _inkChip, MinSize = new Vector2(32, 18), HorizontalExpand = true });
-        inkRow.AddChild(_inkCode);
-        right.AddChild(inkRow);
-        RefreshInk(_canvas.SelectedColor);
-        _rgb.SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv;
-        right.AddChild(_rgb);
+        left.AddChild(new Control { VerticalExpand = true });
+        left.AddChild(Caption("stroke"));
+        left.AddChild(new ArtistCanvasView.Sample(_canvas));
 
         var size = Caption("size");
         var widthLabel = size.Text;
@@ -138,8 +173,8 @@ public sealed partial class ElfiryPaintingDrawingWindow
         }
         SetWidth(1);
         _width.OnValueChanged += slider => SetWidth((int) MathF.Round(slider.Value));
-        right.AddChild(size);
-        right.AddChild(_width);
+        left.AddChild(size);
+        left.AddChild(_width);
         var pressure = Caption("pressure");
         var pressureLabel = pressure.Text;
         pressure.Text = $"{pressureLabel}  100%";
@@ -150,22 +185,119 @@ public sealed partial class ElfiryPaintingDrawingWindow
             _canvas.Pressure = value / 100f;
             pressure.Text = $"{pressureLabel}  {value}%";
         };
-        right.AddChild(pressure);
-        right.AddChild(strength);
-        right.AddChild(Caption("edit"));
-        _redo.Text = Loc.GetString("soyuz-painter-redo");
-        _redo.OnPressed += _ => _canvas.Redo();
-        right.AddChild(_undo);
-        right.AddChild(_redo);
-        right.AddChild(_clear);
-        var fit = new Button { Text = Loc.GetString("soyuz-painter-fit") };
-        fit.OnPressed += _ => _canvas.Fit();
-        right.AddChild(fit);
-        body.AddChild(right);
-        _root.AddChild(body);
-        body.SetPositionInParent(1);
-        SelectTool(PaintTool.Pen);
+        left.AddChild(pressure);
+        left.AddChild(strength);
+        return left;
+    }
+
+    private BoxContainer BuildColors()
+    {
+        var right = Column();
+        right.MinWidth = 202;
+        var inkRow = new BoxContainer { SeparationOverride = 8 };
+        inkRow.AddChild(Caption("ink"));
+        inkRow.AddChild(new PanelContainer { PanelOverride = _inkChip, MinSize = new Vector2(32, 22), HorizontalExpand = true });
+        inkRow.AddChild(_inkCode);
+        right.AddChild(inkRow);
+        _wheel.MinSize = new Vector2(172);
+        _wheel.Selected += color => SelectColor(color);
+        right.AddChild(_wheel);
+        right.AddChild(_rgb);
+        right.AddChild(new Control { VerticalExpand = true });
+        right.AddChild(Caption("palette"));
+        var palette = new GridContainer { Columns = 8, HSeparationOverride = 3, VSeparationOverride = 3 };
+        for (var i = 1; i < ArtistDrawing.Palette.Length; i++)
+        {
+            var color = ArtistDrawing.Palette[i];
+            var swatch = new ContainerButton
+            {
+                MinSize = new Vector2(22),
+                StyleBoxOverride = new StyleBoxFlat(color) { BorderThickness = new Thickness(2) },
+                ToolTip = $"#{ArtistDrawing.Pack(color) >> 8:X6}",
+            };
+            swatch.OnPressed += _ => SelectColor(color);
+            _swatches.Add(swatch);
+            palette.AddChild(swatch);
+        }
+        right.AddChild(palette);
+        SelectColor(ArtistDrawing.Palette[1]);
+        return right;
+    }
+
+    private void SelectColor(Color color, bool syncSliders = true)
+    {
+        _canvas.StopStroke();
+        if (_canvas.Tool == PaintTool.Eraser)
+            SelectTool(_lastInkTool);
+        if (syncSliders)
+            _rgb.Color = color;
+        _canvas.SelectedColor = ArtistDrawing.Pack(color);
+        _inkCode.Text = $"#{_canvas.SelectedColor >> 8:X6}";
+        _inkChip.BackgroundColor = color;
+        _wheel.Ink = color;
+        for (var i = 0; i < _swatches.Count; i++)
+        {
+            if (_swatches[i].StyleBoxOverride is StyleBoxFlat style)
+                style.BorderColor = _canvas.SelectedColor == ArtistDrawing.Pack(ArtistDrawing.Palette[i + 1]) ? Gold : Slate;
+        }
+    }
+
+    public void ConfigureCanvas(ArtistCanvasComponent canvas)
+    {
+        _canvas.Mural = canvas.Mural;
+        if (canvas.Mural)
+        {
+            Title = Loc.GetString("soyuz-painter-cell", ("cell", canvas.CellName));
+            foreach (var child in _paper.Children)
+                child.Visible = false;
+            var map = new GridContainer { Columns = 5, HSeparationOverride = 1, VSeparationOverride = 1 };
+            for (var i = 0; i < 25; i++)
+            {
+                map.AddChild(new PanelContainer
+                {
+                    MinSize = new Vector2(6),
+                    PanelOverride = new StyleBoxFlat(i == canvas.Cell ? Gold : Color.FromHex("#566B80")),
+                });
+            }
+            _paper.AddChild(map);
+            _paper.AddChild(new Label { Text = Title, FontColorOverride = Gold, VerticalAlignment = VAlignment.Center });
+        }
         UpdateControls(true);
+    }
+
+    private sealed class ToolButton : ContainerButton
+    {
+        private static readonly StyleBoxFlat Normal = ToolStyle("#2B3747", Slate);
+        private static readonly StyleBoxFlat HoverStyle = ToolStyle("#38485C", Gold);
+        private static readonly StyleBoxFlat Selected = ToolStyle("#345351", Mint);
+
+        public ToolButton()
+        {
+            ToggleMode = true;
+        }
+
+        private static StyleBoxFlat ToolStyle(string background, Color edge) => new(Color.FromHex(background))
+        {
+            BorderColor = edge,
+            BorderThickness = new Thickness(3, 0, 0, 0),
+        };
+
+        protected override void DrawModeChanged()
+        {
+            base.DrawModeChanged();
+            StyleBoxOverride = DrawMode switch
+            {
+                DrawModeEnum.Pressed => Selected,
+                DrawModeEnum.Hover => HoverStyle,
+                _ => Normal,
+            };
+        }
+    }
+
+    private void HighlightTools()
+    {
+        foreach (var (kind, button) in _tools)
+            button.Pressed = !_canvas.Picking && kind == _canvas.Tool;
     }
 
     private void SelectTool(PaintTool tool)
@@ -175,8 +307,7 @@ public sealed partial class ElfiryPaintingDrawingWindow
         if (tool != PaintTool.Eraser)
             _lastInkTool = tool;
         _canvas.Tool = tool;
-        foreach (var (kind, button) in _tools)
-            button.Pressed = kind == tool;
+        HighlightTools();
         _width.Value = tool switch
         {
             PaintTool.Pen => 1,
@@ -188,17 +319,17 @@ public sealed partial class ElfiryPaintingDrawingWindow
     }
 }
 
-public sealed partial class ElfiryPaintingCanvas
+public sealed partial class ArtistCanvasView
 {
-    internal bool Studio;
+    internal event Action<float>? ZoomChanged;
     internal bool Mural;
     internal bool Picking;
     internal event Action<uint>? Picked;
     internal PaintTool Tool;
     internal float Pressure = 1;
-    internal int ScaleFactor => ElfiryPaintingDrawing.Scale(Pixels.Length);
-    private int SheetWidth => ElfiryPaintingDrawing.Width * ScaleFactor;
-    private int SheetHeight => ElfiryPaintingDrawing.Height * ScaleFactor;
+    internal int ScaleFactor => ArtistDrawing.Scale(Pixels.Length);
+    private int SheetWidth => ArtistDrawing.Width * ScaleFactor;
+    private int SheetHeight => ArtistDrawing.Height * ScaleFactor;
     private Vector2? _cursor;
     private readonly List<uint[]> _redo = new();
     private byte[] _coverage = Array.Empty<byte>();
@@ -207,6 +338,7 @@ public sealed partial class ElfiryPaintingCanvas
     internal void Fit()
     {
         _zoom = 1;
+        ZoomChanged?.Invoke(_zoom);
         _pan = Vector2.Zero;
         StopStroke();
     }
@@ -216,8 +348,8 @@ public sealed partial class ElfiryPaintingCanvas
         if (Mural || !Editable || scale == ScaleFactor || scale is < 1 or > 4)
             return;
         Remember();
-        var width = ElfiryPaintingDrawing.Width * scale;
-        var height = ElfiryPaintingDrawing.Height * scale;
+        var width = ArtistDrawing.Width * scale;
+        var height = ArtistDrawing.Height * scale;
         var sourceWidth = SheetWidth;
         var sourceHeight = SheetHeight;
         var resized = new uint[width * height];
@@ -242,7 +374,7 @@ public sealed partial class ElfiryPaintingCanvas
     }
 
     // Cache the small brush preview until a setting actually changes.
-    internal sealed class Sample(ElfiryPaintingCanvas canvas) : Control
+    internal sealed class Sample(ArtistCanvasView canvas) : Control
     {
         private OwnedTexture? _sample;
         private (PaintTool Tool, int Size, float Pressure, uint Color) _settings;

@@ -1,0 +1,321 @@
+- type: construction
+  id: SoyuzPaintingEncore
+  name: ent-SoyuzPaintingEncore
+  description: ent-SoyuzPaintingEncore.desc
+  graph: SoyuzPaintingEncore
+  startNode: start
+  targetNode: decor
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: true
+  conditions:
+  - !type:WallmountCondition
+
+- type: constructionGraph
+  id: SoyuzPaintingEncore
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: decor
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+      - material: Paper
+        amount: 10
+        doAfter: 2
+  - node: decor
+    entity: SoyuzPaintingEncore
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: SheetPaper1
+        amount: 10
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 3
+
+- type: construction
+  id: SoyuzPaintingRustle
+  name: ent-SoyuzPaintingRustle
+  description: ent-SoyuzPaintingRustle.desc
+  graph: SoyuzPaintingRustle
+  startNode: start
+  targetNode: decor
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: true
+  conditions:
+  - !type:WallmountCondition
+
+- type: constructionGraph
+  id: SoyuzPaintingRustle
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: decor
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+      - material: Paper
+        amount: 10
+        doAfter: 2
+  - node: decor
+    entity: SoyuzPaintingRustle
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: SheetPaper1
+        amount: 10
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 3
+
+- type: construction
+  id: SoyuzPaintingPortraitInBlue
+  name: ent-SoyuzPaintingPortraitInBlue
+  description: ent-SoyuzPaintingPortraitInBlue.desc
+  graph: SoyuzPaintingPortraitInBlue
+  startNode: start
+  targetNode: decor
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: true
+  conditions:
+  - !type:WallmountCondition
+
+- type: constructionGraph
+  id: SoyuzPaintingPortraitInBlue
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: decor
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+      - material: Paper
+        amount: 10
+        doAfter: 2
+  - node: decor
+    entity: SoyuzPaintingPortraitInBlue
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: SheetPaper1
+        amount: 10
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 3
+
+- type: construction
+  id: SoyuzPaintingFirstSnow
+  name: ent-SoyuzPaintingFirstSnow
+  description: ent-SoyuzPaintingFirstSnow.desc
+  graph: SoyuzPaintingFirstSnow
+  startNode: start
+  targetNode: decor
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: true
+  conditions:
+  - !type:WallmountCondition
+
+- type: constructionGraph
+  id: SoyuzPaintingFirstSnow
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: decor
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+      - material: Paper
+        amount: 10
+        doAfter: 2
+  - node: decor
+    entity: SoyuzPaintingFirstSnow
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: SheetPaper1
+        amount: 10
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 3
+
+- type: construction
+  id: SoyuzPaintingBetweenStars
+  name: ent-SoyuzPaintingBetweenStars
+  description: ent-SoyuzPaintingBetweenStars.desc
+  graph: SoyuzPaintingBetweenStars
+  startNode: start
+  targetNode: decor
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: true
+  conditions:
+  - !type:WallmountCondition
+
+- type: constructionGraph
+  id: SoyuzPaintingBetweenStars
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: decor
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+      - material: Paper
+        amount: 10
+        doAfter: 2
+  - node: decor
+    entity: SoyuzPaintingBetweenStars
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: SheetPaper1
+        amount: 10
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 3
+
+- type: construction
+  id: SoyuzPaintingBeyondSunset
+  name: ent-SoyuzPaintingBeyondSunset
+  description: ent-SoyuzPaintingBeyondSunset.desc
+  graph: SoyuzPaintingBeyondSunset
+  startNode: start
+  targetNode: decor
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: true
+  conditions:
+  - !type:WallmountCondition
+
+- type: constructionGraph
+  id: SoyuzPaintingBeyondSunset
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: decor
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+      - material: Paper
+        amount: 10
+        doAfter: 2
+  - node: decor
+    entity: SoyuzPaintingBeyondSunset
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: SheetPaper1
+        amount: 10
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 3
+
+- type: construction
+  id: SoyuzPaintingHermes
+  name: ent-SoyuzPaintingHermes
+  description: ent-SoyuzPaintingHermes.desc
+  graph: SoyuzPaintingHermes
+  startNode: start
+  targetNode: decor
+  category: construction-category-furniture
+  objectType: Structure
+  placementMode: SnapgridCenter
+  canBuildInImpassable: true
+  conditions:
+  - !type:WallmountCondition
+
+- type: constructionGraph
+  id: SoyuzPaintingHermes
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: decor
+      completed:
+      - !type:SnapToGrid {}
+      steps:
+      - material: WoodPlank
+        amount: 2
+        doAfter: 2
+      - material: Paper
+        amount: 10
+        doAfter: 2
+  - node: decor
+    entity: SoyuzPaintingHermes
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: SheetPaper1
+        amount: 10
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 3

@@ -1,15 +1,15 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 using System.Numerics;
 using System.Linq;
-using Content.Shared.DeadSpace.TEMP_FOR_EVENT.Elfiry;
+using Content.Shared.DeadSpace._Soyuz.Painting;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 
-namespace Content.Client.DeadSpace.TEMP_FOR_EVENT.Elfiry;
+namespace Content.Client.DeadSpace._Soyuz.Painting;
 
-public sealed partial class ElfiryPaintingDrawingSystem : EntitySystem
+public sealed partial class ArtistDrawingSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private IClyde _clyde = default!;
@@ -35,9 +35,9 @@ public sealed partial class ElfiryPaintingDrawingSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<ElfiryPaintingComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<ElfiryPaintingComponent, AfterAutoHandleStateEvent>(OnState);
-        SubscribeLocalEvent<ElfiryPaintingComponent, ComponentShutdown>(OnShutdown);
+        SubscribeLocalEvent<ArtistCanvasComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<ArtistCanvasComponent, AfterAutoHandleStateEvent>(OnState);
+        SubscribeLocalEvent<ArtistCanvasComponent, ComponentShutdown>(OnShutdown);
     }
 
     public override void Shutdown()
@@ -49,16 +49,16 @@ public sealed partial class ElfiryPaintingDrawingSystem : EntitySystem
         base.Shutdown();
     }
 
-    private void OnStartup(Entity<ElfiryPaintingComponent> ent, ref ComponentStartup args) => UpdateDrawing(ent);
-    private void OnState(Entity<ElfiryPaintingComponent> ent, ref AfterAutoHandleStateEvent args) => UpdateDrawing(ent);
+    private void OnStartup(Entity<ArtistCanvasComponent> ent, ref ComponentStartup args) => UpdateDrawing(ent);
+    private void OnState(Entity<ArtistCanvasComponent> ent, ref AfterAutoHandleStateEvent args) => UpdateDrawing(ent);
 
-    private void OnShutdown(Entity<ElfiryPaintingComponent> ent, ref ComponentShutdown args)
+    private void OnShutdown(Entity<ArtistCanvasComponent> ent, ref ComponentShutdown args)
     {
         if (!_textures.Remove(ent.Owner, out var old))
             return;
 
         if (TryComp<SpriteComponent>(ent.Owner, out var sprite) &&
-            _sprite.LayerMapTryGet((ent.Owner, sprite), ElfiryPaintingVisualLayers.Drawing, out var layer, false))
+            _sprite.LayerMapTryGet((ent.Owner, sprite), ArtistCanvasVisualLayers.Drawing, out var layer, false))
         {
             _sprite.LayerSetTexture((ent.Owner, sprite), layer, Texture.Transparent);
             _sprite.LayerSetVisible((ent.Owner, sprite), layer, false);
@@ -66,19 +66,19 @@ public sealed partial class ElfiryPaintingDrawingSystem : EntitySystem
         old.Texture.Dispose();
     }
 
-    private void UpdateDrawing(Entity<ElfiryPaintingComponent> ent)
+    private void UpdateDrawing(Entity<ArtistCanvasComponent> ent)
     {
         // Construction copies a temporary sprite and deletes its owner. Keep previews on the static paper layer.
         if (IsClientSide(ent.Owner) ||
             !TryComp<SpriteComponent>(ent.Owner, out var sprite) ||
-            !_sprite.LayerMapTryGet((ent.Owner, sprite), ElfiryPaintingVisualLayers.Drawing, out var layer, false))
+            !_sprite.LayerMapTryGet((ent.Owner, sprite), ArtistCanvasVisualLayers.Drawing, out var layer, false))
             return;
 
         if (_textures.TryGetValue(ent.Owner, out var cached) && cached.Revision == ent.Comp.DrawingRevision &&
             cached.Cell == ent.Comp.Cell)
             return;
 
-        if (!ElfiryPaintingDrawing.IsValid(ent.Comp.Pixels) || !ent.Comp.Mural && ent.Comp.Pixels.Length == 0)
+        if (!ArtistDrawing.IsValid(ent.Comp.Pixels) || !ent.Comp.Mural && ent.Comp.Pixels.Length == 0)
         {
             _sprite.LayerSetTexture((ent.Owner, sprite), layer, Texture.Transparent);
             _sprite.LayerSetVisible((ent.Owner, sprite), layer, false);
@@ -88,8 +88,8 @@ public sealed partial class ElfiryPaintingDrawingSystem : EntitySystem
         }
 
         var mural = ent.Comp.Mural;
-        var width = ElfiryPaintingDrawing.Width;
-        var height = ElfiryPaintingDrawing.Height;
+        var width = ArtistDrawing.Width;
+        var height = ArtistDrawing.Height;
         using var image = new Image<Rgba32>(width, height);
         if (mural && ent.Comp.Pixels.Length == 0)
         {
@@ -149,12 +149,12 @@ public sealed partial class ElfiryPaintingDrawingSystem : EntitySystem
     }
 }
 
-internal static class ElfiryPaintingTextures
+internal static class ArtistCanvasTextures
 {
     public static Image<Rgba32> CreateImage(uint[] pixels)
     {
-        var scale = Math.Max(1, ElfiryPaintingDrawing.Scale(pixels.Length));
-        var image = new Image<Rgba32>(ElfiryPaintingDrawing.Width * scale, ElfiryPaintingDrawing.Height * scale);
+        var scale = Math.Max(1, ArtistDrawing.Scale(pixels.Length));
+        var image = new Image<Rgba32>(ArtistDrawing.Width * scale, ArtistDrawing.Height * scale);
         if (pixels.Length != image.Width * image.Height)
             return image;
 

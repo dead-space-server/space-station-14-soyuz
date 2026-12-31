@@ -1,0 +1,14 @@
+ent-SoyuzPaintingEncore = painting "Unatya at Dawn"
+    .desc = Artist unknown. From the "Colors of the Union" exhibition.
+ent-SoyuzPaintingRustle = painting "Was That a Treat Bag?"
+    .desc = Artist - Valeriya Romanova. From the "Colors of the Union" exhibition.
+ent-SoyuzPaintingPortraitInBlue = painting "Take the Shot"
+    .desc = Artist - Valeriya Romanova. From the "Colors of the Union" exhibition.
+ent-SoyuzPaintingFirstSnow = painting "First Snow"
+    .desc = Artist - E. Kovalik. From the "Colors of the Union" exhibition.
+ent-SoyuzPaintingBetweenStars = painting "Space"
+    .desc = Artist - Avrora Drimur. From the "Colors of the Union" exhibition.
+ent-SoyuzPaintingBeyondSunset = painting "Inquisition"
+    .desc = Artist unknown. From the "Colors of the Union" exhibition.
+ent-SoyuzPaintingHermes = painting "Hermes"
+    .desc = Artist - Sakius-Nitzara. From the "Colors of the Union" exhibition.

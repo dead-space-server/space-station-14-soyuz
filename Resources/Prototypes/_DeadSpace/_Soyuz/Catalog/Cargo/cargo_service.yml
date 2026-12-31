@@ -7,3 +7,13 @@
   cost: 1200
   category: cargoproduct-category-name-service
   group: service
+
+- type: cargoProduct
+  id: ServiceArtist
+  icon:
+    sprite: _DeadSpace/_Soyuz/Painting/artist_kit.rsi
+    state: kit
+  product: CrateServiceArtist
+  cost: 1500
+  category: cargoproduct-category-name-service
+  group: service

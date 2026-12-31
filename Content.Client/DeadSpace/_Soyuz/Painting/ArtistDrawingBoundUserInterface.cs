@@ -1,73 +1,71 @@
 // Мёртвый Космос, Союз-1, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-soyuz/master/LICENSES/LICENSE.TXT
 using System.Linq;
 using System.Numerics;
-using Content.Shared.DeadSpace.TEMP_FOR_EVENT.Elfiry;
+using Content.Shared.DeadSpace._Soyuz.Painting;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Client.UserInterface.CustomControls;
+using FancyWindow = Content.Client.UserInterface.Controls.FancyWindow;
 using Robust.Shared.Input;
 using Robust.Shared.Timing;
 
-namespace Content.Client.DeadSpace.TEMP_FOR_EVENT.Elfiry;
+namespace Content.Client.DeadSpace._Soyuz.Painting;
 
-public sealed class ElfiryPaintingDrawingBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed class ArtistDrawingBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
-    private ElfiryPaintingDrawingWindow? _window;
+    private ArtistDrawingWindow? _window;
 
     protected override void Open()
     {
         base.Open();
-        _window = this.CreateWindow<ElfiryPaintingDrawingWindow>();
-        var system = EntMan.System<ElfiryPaintingSystem>();
-        _window.CanEdit = () => PlayerManager.LocalEntity is { } user && system.CanSave(Owner, user);
+        _window = this.CreateWindow<ArtistDrawingWindow>();
+        var system = EntMan.System<ArtistCanvasSystem>();
         _window.Save += message => SendMessage(message);
-        if (EntMan.TryGetComponent<ElfiryPaintingComponent>(Owner, out var poster) && poster.ArtistCanvas)
+        if (EntMan.TryGetComponent<ArtistCanvasComponent>(Owner, out var poster))
         {
             _window.CanEdit = () => PlayerManager.LocalEntity is { } artist && system.HasArtistKit(artist);
-            _window.EnableStudio(poster);
+            _window.ConfigureCanvas(poster);
             if (PlayerManager.LocalEntity is { } painter)
             {
-                var drawings = EntMan.System<ElfiryPaintingDrawingSystem>();
+                var drawings = EntMan.System<ArtistDrawingSystem>();
                 _window.TakeDraft = revision => drawings.TakeDraft(Owner, painter, revision);
                 _window.RememberDraft = (revision, pixels) => drawings.RememberDraft(Owner, painter, revision, pixels);
             }
-            // Empty canvases have no artwork to wait for. Never replace a saved work with a blank.
-            if (poster.DrawingRevision == 0 && poster.Pixels.Length == 0)
-                _window.ReceiveDrawing(new ElfiryPaintingDrawingState(Array.Empty<uint>(), 0));
+            if (State is ArtistDrawingState drawing)
+                _window.ReceiveDrawing(drawing);
+            else if (poster.DrawingRevision == 0 && poster.Pixels.Length == 0)
+                _window.ReceiveDrawing(new ArtistDrawingState(Array.Empty<uint>(), 0));
         }
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         base.UpdateState(state);
-        if (state is ElfiryPaintingDrawingState drawing)
+        if (state is ArtistDrawingState drawing)
             _window?.ReceiveDrawing(drawing);
     }
 
     protected override void ReceiveMessage(BoundUserInterfaceMessage message)
     {
         base.ReceiveMessage(message);
-        if (message is ElfiryPaintingDrawingResult result)
+        if (message is ArtistDrawingResult result)
             _window?.ApplyResult(result);
     }
 }
 
-public sealed partial class ElfiryPaintingDrawingWindow : DefaultWindow
+public sealed partial class ArtistDrawingWindow : FancyWindow
 {
     public Func<bool>? CanEdit;
     internal Func<int, uint[]?>? TakeDraft;
     internal Action<int, uint[]>? RememberDraft;
-    public event Action<ElfiryPaintingDrawingSaveMessage>? Save;
+    public event Action<ArtistDrawingSaveMessage>? Save;
 
-    private readonly ElfiryPaintingCanvas _canvas;
+    private readonly ArtistCanvasView _canvas;
     private readonly Button _save;
     private readonly Button _undo;
     private readonly Button _clear;
     private readonly Button _reload;
-    private readonly Button _eraser;
-    private readonly List<Button> _colors = new();
     private readonly ColorSelectorSliders _rgb;
     private readonly RichTextLabel _status;
     private uint[] _serverPixels = Array.Empty<uint>();
@@ -85,39 +83,22 @@ public sealed partial class ElfiryPaintingDrawingWindow : DefaultWindow
     private string? _statusKey;
     private float _permissionRefresh;
 
-    public ElfiryPaintingDrawingWindow()
+    public ArtistDrawingWindow()
     {
-        Title = Loc.GetString("handmade-poster-drawing-title");
-        var root = _root;
-        Contents.AddChild(root);
-        _canvas = new ElfiryPaintingCanvas();
+        IoCManager.InjectDependencies(this);
+        Title = Loc.GetString("soyuz-painter-title");
+        _canvas = new ArtistCanvasView();
         _canvas.CanStartStroke = () =>
         {
             UpdateControls(refreshPermission: true);
             return _canvas.Editable;
         };
 
-        var palette = new BoxContainer { SeparationOverride = 2 };
-        for (byte i = 1; i < ElfiryPaintingDrawing.Palette.Length; i++)
-        {
-            var colorIndex = i;
-            var button = new Button { MinSize = new Vector2(24, 24), ToggleMode = true, Pressed = i == 1 };
-            button.AddChild(new PanelContainer
-            {
-                MinSize = new Vector2(14, 14),
-                MouseFilter = MouseFilterMode.Ignore,
-                PanelOverride = new StyleBoxFlat { BackgroundColor = ElfiryPaintingDrawing.Palette[i] },
-            });
-            button.OnPressed += _ => SelectColor(colorIndex);
-            _colors.Add(button);
-            palette.AddChild(button);
-        }
-        root.AddChild(palette);
         _rgb = new ColorSelectorSliders
         {
-            SelectorType = ColorSelectorSliders.ColorSelectorType.Rgb,
+            SelectorType = ColorSelectorSliders.ColorSelectorType.Hsv,
             IsAlphaVisible = false,
-            Color = ElfiryPaintingDrawing.Palette[1],
+            Color = ArtistDrawing.Palette[1],
             HorizontalExpand = true,
         };
         // The stock selector puts a variable-length English color name next to the mode.
@@ -125,38 +106,17 @@ public sealed partial class ElfiryPaintingDrawingWindow : DefaultWindow
         var header = _rgb.Children.FirstOrDefault()?.Children.FirstOrDefault();
         if (header?.Children.OfType<Label>().FirstOrDefault() is { } description)
             description.Visible = false;
-        _rgb.OnColorChanged += color => SelectColor(ElfiryPaintingDrawing.Pack(color));
-        root.AddChild(_rgb);
-
-        var tools = _basicTools;
-        tools.AddChild(new Label { Text = Loc.GetString("handmade-poster-drawing-brush") });
-        var brush = new SpinBox { IsValid = value => value is 1 or 3 or 5 or 7 };
-        brush.OverrideValue(1);
-        brush.SetButtons(new List<int> { -2 }, new List<int> { 2 });
-        brush.ValueChanged += args => _canvas.BrushSize = args.Value;
-        tools.AddChild(brush);
-        _eraser = new Button { Text = Loc.GetString("handmade-poster-drawing-eraser"), ToggleMode = true };
-        _eraser.OnPressed += _ => SelectColor(0u);
-        tools.AddChild(_eraser);
-        _undo = new Button { Text = Loc.GetString("handmade-poster-drawing-undo") };
+        _rgb.OnColorChanged += color => SelectColor(color, false);
+        _undo = new Button { Text = Loc.GetString("soyuz-painter-undo") };
         _undo.OnPressed += _ => _canvas.Undo();
-        tools.AddChild(_undo);
-        _clear = new Button { Text = Loc.GetString("handmade-poster-drawing-clear") };
+        _clear = new Button { Text = Loc.GetString("soyuz-painter-clear") };
         _clear.OnPressed += _ => _canvas.Clear();
-        tools.AddChild(_clear);
-        root.AddChild(tools);
-        root.AddChild(_canvas);
-        _status = new RichTextLabel { Visible = false };
-        root.AddChild(_status);
-
-        var actions = new BoxContainer { SeparationOverride = 4 };
-        _save = new Button { Text = Loc.GetString("handmade-poster-drawing-save"), HorizontalExpand = true, Disabled = true };
+        _status = new RichTextLabel { HorizontalExpand = true, VerticalAlignment = VAlignment.Center };
+        _save = new Button { Text = Loc.GetString("soyuz-painter-save"), Disabled = true };
         _save.OnPressed += _ => SaveDrawing();
-        actions.AddChild(_save);
-        _reload = new Button { Text = Loc.GetString("handmade-poster-drawing-reload"), HorizontalExpand = true };
+        _reload = new Button { Text = Loc.GetString("soyuz-painter-reset") };
         _reload.OnPressed += _ => LoadServerDrawing();
-        actions.AddChild(_reload);
-        root.AddChild(actions);
+        BuildStudio();
         _canvas.Changed += () =>
         {
             _dirty = true;
@@ -168,8 +128,8 @@ public sealed partial class ElfiryPaintingDrawingWindow : DefaultWindow
 
     public override void Close()
     {
-        if (IsOpen && _canvas.Studio && _dirty && !_conflict &&
-            (_error == null || _error == "handmade-poster-drawing-wait"))
+        if (IsOpen && _dirty && !_conflict &&
+            (_error == null || _error == "soyuz-painter-wait"))
         {
             _closeAfterSave = true;
             if (!_saving)
@@ -204,47 +164,25 @@ public sealed partial class ElfiryPaintingDrawingWindow : DefaultWindow
         _pendingRequest = requestId;
         _canvas.StopStroke();
         UpdateControls();
-        var pixels = _canvas.Studio ? ElfiryPaintingDrawing.Encode(_canvas.Pixels) : (uint[]) _canvas.Pixels.Clone();
-        Save?.Invoke(new ElfiryPaintingDrawingSaveMessage(pixels, _editRevision, requestId));
+        var pixels = ArtistDrawing.Encode(_canvas.Pixels);
+        Save?.Invoke(new ArtistDrawingSaveMessage(pixels, _editRevision, requestId));
     }
 
-    private void SelectColor(byte index)
+    public void ReceiveDrawing(ArtistDrawingState state)
     {
-        var color = ElfiryPaintingDrawing.Palette[index];
-        _rgb.Color = color;
-        SelectColor(ElfiryPaintingDrawing.Pack(color));
-    }
-
-    private void SelectColor(uint color)
-    {
-        _canvas.StopStroke();
-        if (_canvas.Studio && color != 0 && _canvas.Tool == PaintTool.Eraser)
-            SelectTool(_lastInkTool);
-        _canvas.SelectedColor = color;
-        if (_canvas.Studio)
-            RefreshInk(color);
-        _eraser.Pressed = color == 0;
-        for (var i = 0; i < _colors.Count; i++)
-            _colors[i].Pressed = ElfiryPaintingDrawing.Pack(ElfiryPaintingDrawing.Palette[i + 1]) == color;
-    }
-
-    public void ReceiveDrawing(ElfiryPaintingDrawingState state)
-    {
-        if (!_canvas.Studio)
-            ApplyState(state.Pixels, state.Revision);
-        else if (ElfiryPaintingDrawing.TryDecode(state.Pixels, out var pixels))
+        if (ArtistDrawing.TryDecode(state.Pixels, out var pixels))
             ApplyState(pixels, state.Revision);
     }
 
     private void ApplyState(uint[] pixels, int revision)
     {
-        if (revision <= _serverRevision || !ElfiryPaintingDrawing.IsValid(pixels, _canvas.Studio))
+        if (revision <= _serverRevision || !ArtistDrawing.IsValid(pixels, true))
             return;
 
         _serverPixels = (uint[]) pixels.Clone();
         _serverRevision = revision;
         var identical = pixels.Length == 0 ? !_canvas.Pixels.Any(p => p != 0) : pixels.SequenceEqual(_canvas.Pixels);
-        if (_canvas.Studio && identical && pixels.Length > 0)
+        if (identical && pixels.Length > 0)
         {
             _editRevision = revision;
             _dirty = _conflict = false;
@@ -263,14 +201,14 @@ public sealed partial class ElfiryPaintingDrawingWindow : DefaultWindow
         UpdateControls(refreshPermission: true);
     }
 
-    public void ApplyResult(ElfiryPaintingDrawingResult result)
+    public void ApplyResult(ArtistDrawingResult result)
     {
         // An acknowledgement from a closed editor must never replace the new window's draft.
         if (_pendingRequest != result.RequestId)
             return;
 
         _pendingRequest = null;
-        if (_closeAfterSave && result.Error == "handmade-poster-drawing-wait")
+        if (_closeAfterSave && result.Error == "soyuz-painter-wait")
         {
             // A manual save may have just started the server's two-second cooldown.
             _retryDelay = 2.1f;
@@ -278,9 +216,7 @@ public sealed partial class ElfiryPaintingDrawingWindow : DefaultWindow
         }
 
         _saving = false;
-        if (!_canvas.Studio)
-            ApplyState(result.Pixels, result.Revision);
-        else if (result.Error == null)
+        if (result.Error == null)
             ApplyState(_canvas.Pixels, result.Revision);
         _error = result.Error;
         UpdateControls();
@@ -336,44 +272,42 @@ public sealed partial class ElfiryPaintingDrawingWindow : DefaultWindow
             _hasPermission = CanEdit?.Invoke() == true;
         var ready = _serverRevision >= 0 && !_saving && !_conflict;
         var editable = ready && _hasPermission;
-        if (!_canvas.Studio && _hasPermission && _error == "handmade-poster-drawing-readonly")
-            _error = null;
         _canvas.Editable = editable;
         if (!editable)
             _canvas.StopStroke();
-        _save.Disabled = !ready || !_dirty || (!_canvas.Studio && !_hasPermission);
+        _save.Disabled = !ready || !_dirty;
         _undo.Disabled = !editable || !_canvas.HasUndo;
         _clear.Disabled = !editable;
-        if (_canvas.Studio)
+        _redo.Disabled = !editable || !_canvas.HasRedo;
+        if (!_canvas.Mural)
         {
-            _redo.Disabled = !editable || !_canvas.HasRedo;
-            _sizes.Disabled = _canvas.Mural || !editable;
+            _sizes.Disabled = !editable;
             if (_sizes.SelectedId != _canvas.ScaleFactor)
                 _sizes.SelectId(_canvas.ScaleFactor);
         }
-        _reload.Disabled = _saving || _serverRevision < 0 || _canvas.Studio && !_dirty && !_conflict;
-        var key = _error ?? (_saving ? "handmade-poster-drawing-saving" :
-            _conflict ? "handmade-poster-drawing-conflict" : null);
-        if (_canvas.Studio && key == null)
+        _reload.Disabled = _saving || _serverRevision < 0 || !_dirty && !_conflict;
+        var key = _error ?? (_saving ? "soyuz-painter-saving" :
+            _conflict ? "soyuz-painter-conflict" : null);
+        if (key == null)
             key = _serverRevision < 0 ? "soyuz-painter-loading" :
                 !_hasPermission ? (_dirty ? "soyuz-painter-save-only" : "soyuz-painter-kit-needed") :
-                _dirty ? "soyuz-painter-draft" : null;
+                _dirty ? "soyuz-painter-draft" :
+                _serverRevision > 0 ? "soyuz-painter-saved" : "soyuz-painter-ready";
         if (_statusKey != key)
         {
             _statusKey = key;
-            _status.Visible = key != null;
-            _status.SetMessage(key == null ? string.Empty : Loc.GetString(key));
+            _status.SetMessage(Loc.GetString(key));
         }
     }
 }
 
-public sealed partial class ElfiryPaintingCanvas : Control
+public sealed partial class ArtistCanvasView : Control
 {
     [Dependency] private IClyde _clyde = default!;
-    public uint[] Pixels { get; private set; } = new uint[ElfiryPaintingDrawing.PixelCount];
+    public uint[] Pixels { get; private set; } = new uint[ArtistDrawing.PixelCount * 4];
     public bool Editable;
     internal Func<bool>? CanStartStroke;
-    public uint SelectedColor = ElfiryPaintingDrawing.Pack(ElfiryPaintingDrawing.Palette[1]);
+    public uint SelectedColor = ArtistDrawing.Pack(ArtistDrawing.Palette[1]);
     public int BrushSize = 1;
     public bool HasUndo => _undo.Count > 0;
     public event Action? Changed;
@@ -387,7 +321,7 @@ public sealed partial class ElfiryPaintingCanvas : Control
     private Vector2 _pan;
     private Vector2? _panPoint;
 
-    public ElfiryPaintingCanvas()
+    public ArtistCanvasView()
     {
         IoCManager.InjectDependencies(this);
         MouseFilter = MouseFilterMode.Stop;
@@ -401,7 +335,7 @@ public sealed partial class ElfiryPaintingCanvas : Control
     {
         Pixels = pixels.Length != 0
             ? (uint[]) pixels.Clone()
-            : new uint[ElfiryPaintingDrawing.PixelCount * (Studio ? 4 : 1)];
+            : new uint[ArtistDrawing.PixelCount * 4];
         _redo.Clear();
         _undo.Clear();
         Fit();
@@ -418,7 +352,7 @@ public sealed partial class ElfiryPaintingCanvas : Control
     private void Remember()
     {
         _redo.Clear();
-        if (_undo.Count >= (Studio ? 20 : 32))
+        if (_undo.Count >= 20)
             _undo.RemoveAt(0);
         _undo.Add((uint[]) Pixels.Clone());
     }
@@ -427,8 +361,7 @@ public sealed partial class ElfiryPaintingCanvas : Control
     {
         if (!Editable || !HasUndo)
             return;
-        if (Studio)
-            _redo.Add(Pixels);
+        _redo.Add(Pixels);
         Pixels = _undo[^1];
         _undo.RemoveAt(_undo.Count - 1);
         StopStroke();
@@ -452,7 +385,7 @@ public sealed partial class ElfiryPaintingCanvas : Control
         base.Draw(handle);
         if (_textureDirty)
         {
-            using var image = ElfiryPaintingTextures.CreateImage(Pixels);
+            using var image = ArtistCanvasTextures.CreateImage(Pixels);
             if (_texture != null && _texture.Size != new Vector2i(image.Width, image.Height))
             {
                 _texture.Dispose();
@@ -465,12 +398,12 @@ public sealed partial class ElfiryPaintingCanvas : Control
             _textureDirty = false;
         }
         var rect = GetCanvasRect();
-        if (Studio)
-            handle.DrawRect(UIBox2.FromDimensions(Vector2.Zero, PixelSize), Color.FromHex("#151b21"));
+        handle.DrawRect(UIBox2.FromDimensions(Vector2.Zero, PixelSize), Color.FromHex("#10161F"));
+        handle.DrawRect(UIBox2.FromDimensions(rect.TopLeft + new Vector2(4, 5), rect.Size), Color.Black);
         handle.DrawRect(rect, Color.White);
         if (_texture != null)
             handle.DrawTextureRect(_texture, rect);
-        if (Studio && Editable && _cursor is { } cursor && rect.Contains(cursor))
+        if (Editable && _cursor is { } cursor && rect.Contains(cursor))
         {
             var radius = Math.Max(2, BrushSize * rect.Width / (2 * SheetWidth));
             handle.DrawCircle(cursor, radius + 1, Color.White, false);
@@ -480,8 +413,9 @@ public sealed partial class ElfiryPaintingCanvas : Control
 
     private UIBox2 GetCanvasRect()
     {
-        var imageSize = new Vector2(ElfiryPaintingDrawing.Width, ElfiryPaintingDrawing.Height);
-        var scale = Math.Min(PixelSize.X / imageSize.X, PixelSize.Y / imageSize.Y);
+        var imageSize = new Vector2(ArtistDrawing.Width, ArtistDrawing.Height);
+        var area = (Vector2) PixelSize - new Vector2(24 * UIScale);
+        var scale = Math.Min(area.X / imageSize.X, area.Y / imageSize.Y);
         var size = imageSize * Math.Max(0, scale) * _zoom;
         return UIBox2.FromDimensions(((Vector2) PixelSize - size) / 2 + _pan, size);
     }
@@ -511,6 +445,7 @@ public sealed partial class ElfiryPaintingCanvas : Control
         var anchor = args.RelativePixelPosition;
         var imagePosition = (anchor - rect.TopLeft) / rect.Size;
         _zoom = Math.Clamp(_zoom * MathF.Pow(1.25f, args.Delta.Y), 1f, 16f);
+        ZoomChanged?.Invoke(_zoom);
         var size = GetCanvasRect().Size;
         _pan = anchor - imagePosition * size - ((Vector2) PixelSize - size) / 2;
         ClampPan();
@@ -542,11 +477,11 @@ public sealed partial class ElfiryPaintingCanvas : Control
             args.Handle();
             return;
         }
-        if (Studio && CanStartStroke?.Invoke() != true)
+        if (CanStartStroke?.Invoke() != true)
             return;
         if (!Editable || args.Function != EngineKeyFunctions.UIClick || !TryGetPoint(args.RelativePixelPosition, out var point))
             return;
-        if (Studio && Picking)
+        if (Picking)
         {
             var pixel = Pixels[point.Y * SheetWidth + point.X];
             Picked?.Invoke(pixel == 0 ? uint.MaxValue : pixel);
@@ -554,10 +489,9 @@ public sealed partial class ElfiryPaintingCanvas : Control
             return;
         }
         Remember();
-        if (Studio)
-            BeginStroke();
+        BeginStroke();
         _drawing = true;
-        PaintLine(point, point);
+        PaintStroke(point, point);
         _lastPoint = Editable ? point : null;
         args.Handle();
     }
@@ -591,7 +525,7 @@ public sealed partial class ElfiryPaintingCanvas : Control
             return;
         }
         // Keep one undo entry for the drag, but never bridge the gap outside the paper.
-        PaintLine(_lastPoint ?? point, point);
+        PaintStroke(_lastPoint ?? point, point);
         _lastPoint = Editable ? point : null;
         args.Handle();
     }
@@ -609,40 +543,6 @@ public sealed partial class ElfiryPaintingCanvas : Control
         base.ControlFocusExited();
         StopStroke();
         _panPoint = null;
-    }
-
-    private void PaintLine(Vector2i from, Vector2i to)
-    {
-        if (Studio)
-        {
-            PaintStroke(from, to);
-            return;
-        }
-        var steps = Math.Max(Math.Abs(to.X - from.X), Math.Abs(to.Y - from.Y));
-        var changed = false;
-        var radius = BrushSize / 2;
-        for (var step = 0; step <= steps; step++)
-        {
-            var fraction = steps == 0 ? 0 : (float) step / steps;
-            var x = (int) MathF.Round(from.X + (to.X - from.X) * fraction);
-            var y = (int) MathF.Round(from.Y + (to.Y - from.Y) * fraction);
-            for (var dy = -radius; dy <= radius; dy++)
-            for (var dx = -radius; dx <= radius; dx++)
-            {
-                if (x + dx < 0 || x + dx >= ElfiryPaintingDrawing.Width || y + dy < 0 || y + dy >= ElfiryPaintingDrawing.Height)
-                    continue;
-                var index = (y + dy) * ElfiryPaintingDrawing.Width + x + dx;
-                if (Pixels[index] == SelectedColor)
-                    continue;
-                Pixels[index] = SelectedColor;
-                changed = true;
-            }
-        }
-        if (changed)
-        {
-            _textureDirty = true;
-            Changed?.Invoke();
-        }
     }
 
     protected override void Dispose(bool disposing)

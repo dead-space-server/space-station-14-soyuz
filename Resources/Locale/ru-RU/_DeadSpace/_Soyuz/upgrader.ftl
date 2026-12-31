@@ -1,0 +1,16 @@
+soyuz-upgrader-no-item = Вложение пусто. Положите в апгрейдер предмет или материал.
+soyuz-upgrader-no-price = { $name }: цена не определена, такой предмет вложить нельзя.
+soyuz-upgrader-item = Вложено: { $name }, ценность: { $price }
+soyuz-upgrader-need-item = Сначала вложите предмет с ценой.
+soyuz-upgrader-multiplier = Множитель (чем больше, тем ниже шанс):
+soyuz-upgrader-multiplier-button = x{ $mult } ({ $chance }%)
+soyuz-upgrader-prizes = Призы:
+soyuz-upgrader-prize-button = { $name }, ценность: { $price }
+soyuz-upgrader-no-prizes = Для этого множителя нет подходящих призов.
+soyuz-upgrader-chance = Шанс на победу: { $chance }%
+soyuz-upgrader-start = Крутить
+soyuz-upgrader-eject = Достать вложение
+soyuz-upgrader-win = Победа! Приз выдан.
+soyuz-upgrader-lose = Не повезло. Вложенное сгорело.
+soyuz-upgrader-popup-win = Победа! { $item }
+soyuz-upgrader-popup-lose = Не повезло...

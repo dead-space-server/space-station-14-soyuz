@@ -112,6 +112,11 @@ namespace Content.Shared.Preferences
         public float BarkSpeed { get; set; } = 1f;
         // DS14-barks-end
 
+        // DS14-Soyuz-start
+        // Server-owned profile identity. Never export it or accept it from the client.
+        [NonSerialized] public int SoyuzProfileId;
+        // DS14-Soyuz-end
+
         [DataField]
         public int Age { get; set; } = 20;
 
@@ -230,6 +235,7 @@ namespace Content.Shared.Preferences
                 new HashSet<ProtoId<TraitPrototype>>(other.TraitPreferences),
                 new Dictionary<string, RoleLoadout>(other.Loadouts), other.TtsVoices) // DS14
         {
+            SoyuzProfileId = other.SoyuzProfileId; // DS14-Soyuz
             // DS14-barks-start
             BarkVoice = other.BarkVoice;
             BarkPitch = other.BarkPitch;

@@ -1307,6 +1307,7 @@ namespace Content.Server.Database
                 }
 
                 await db.SaveChangesAsync();
+                humanoid.SoyuzProfileId = newProfile.Id; // DS14-Soyuz
             });
         }
 
@@ -1344,6 +1345,7 @@ namespace Content.Server.Database
 
                 await db.SaveChangesAsync();
 
+                ((HumanoidCharacterProfile) defaultProfile).SoyuzProfileId = profile.Id; // DS14-Soyuz
                 return new PlayerPreferences(new[] { new KeyValuePair<int, ICharacterProfile>(0, defaultProfile) }, 0, Color.FromHex(prefs.AdminOOCColor), []);
             });
         }
@@ -1500,6 +1502,7 @@ namespace Content.Server.Database
                 loadouts, profile.TtsVoices?.Deserialize<Dictionary<string, string>>() // DS14
             )
             {
+                SoyuzProfileId = profile.Id, // DS14-Soyuz
                 // DS14-barks-start
                 BarkVoice = profile.BarkVoice,
                 BarkPitch = profile.BarkPitch,

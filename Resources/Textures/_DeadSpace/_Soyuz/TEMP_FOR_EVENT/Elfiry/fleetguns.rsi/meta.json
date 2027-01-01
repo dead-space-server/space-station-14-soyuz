@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "New VKF designs drawn in Aseprite for Soyuz 2708. Visual references from https://github.com/Lua-Frontier/Monolith-DS/tree/035978fecad40d56d6e134fadbccb9a030d942a1/Resources/Textures/_Mono/Objects/ShuttleWeapons (CC-BY-SA-3.0): Paladin by NazrinNya, Charon by kyres1, Sunder by kyres1 and Avalon-Proto.",
+  "size": {
+    "x": 96,
+    "y": 96
+  },
+  "states": [
+    {"name": "ram"},
+    {"name": "pulse"},
+    {"name": "salvo-0"},
+    {"name": "salvo-1"},
+    {"name": "salvo-2"},
+    {"name": "salvo-3"},
+    {"name": "salvo-4"},
+    {"name": "launch", "delays": [[0.06,0.06,0.06,0.06,0.06,0.12]]},
+    {"name": "rail-fire", "delays": [[0.06,0.06,0.06,0.06,0.06,0.12]]},
+    {"name": "ion-fire", "delays": [[0.06,0.06,0.06,0.06,0.06,0.12]]}
+  ]
+}

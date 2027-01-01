@@ -1,0 +1,723 @@
+- type: entity
+  id: BaseSoyuzFleetWall
+  abstract: true
+  parent: BaseWall
+  components:
+  - type: FleetHull
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
+  - type: RadiationBlocker
+    resistance: 5
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask: [ FullTileMask ]
+        layer: [ WallLayer ]
+        density: 2000
+  # The first layer joins to walls. The markings and live cuts sit above it.
+  - type: IconSmooth
+    mode: CardinalFlags
+    key: walls
+    base: tungsten
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 450
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  id: SoyuzFleetArmor
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet armor
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-armor-fleet
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: armor-fleet
+
+- type: entity
+  id: SoyuzFleetArmorCommand
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet armor (command)
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-armor-command
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: armor-command
+
+- type: entity
+  id: SoyuzFleetSeal
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet seal
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-seal-fleet
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: seal-fleet
+
+- type: entity
+  id: SoyuzFleetSealCommand
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet seal (command)
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-seal-command
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: seal-command
+
+- type: entity
+  id: SoyuzFleetVent
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet vent
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-vent-fleet
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: vent-fleet
+
+- type: entity
+  id: SoyuzFleetVentCommand
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet vent (command)
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-vent-command
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: vent-command
+
+- type: entity
+  id: SoyuzFleetPanel
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet panel
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-panel-fleet
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: panel-fleet
+
+- type: entity
+  id: SoyuzFleetPanelCommand
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet panel (command)
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-panel-command
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: panel-command
+
+- type: entity
+  id: SoyuzFleetScar
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet scar
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-scar-fleet
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: scar-fleet
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  id: SoyuzFleetScarCommand
+  parent: BaseSoyuzFleetWall
+  name: tungsten fleet scar (command)
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    layers:
+    - state: tungsten0
+    - state: mark-scar-command
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    state: scar-command
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  id: SoyuzFleetDrive
+  parent: BaseStructure
+  name: fleet engine assembly
+  suffix: Event, 2708
+  components:
+  - type: FleetHull
+    engine: true
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    layers:
+    - state: drive
+    - visible: false
+      map: [ seam ]
+  - type: Icon
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: drive
+  - type: Damageable
+    damageContainer: StructuralInorganic
+  - type: InteractionOutline
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 350
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  id: SoyuzFleetTurbine
+  parent: BaseStructureDynamic
+  name: salvaged turbine
+  suffix: Event, 2708
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: turbine
+  - type: FleetSalvage
+  - type: InteractionOutline
+
+- type: entity
+  id: SoyuzFleetCutter
+  parent: BaseItem
+  name: plasma cutter
+  description: A directed plasma jet cuts through tungsten hull plating and engine mounts.
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: torch
+  - type: Item
+    heldPrefix: torch
+  - type: FleetCutter
+
+- type: entity
+  id: SoyuzFleetScanner
+  parent: BaseItem
+  name: salvage scanner
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: scanner
+  - type: Item
+    heldPrefix: scanner
+  - type: FleetScanner
+
+- type: entity
+  id: SoyuzFleetJack
+  parent: BaseItem
+  name: engine support jack
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: jack
+  - type: FleetJack
+
+- type: entity
+  id: SoyuzFleetRecorder
+  parent: BaseItem
+  name: flight recorder
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: recorder
+  - type: FleetSalvage
+    value: 2500
+
+- type: entity
+  id: SoyuzFleetBridge
+  parent: BaseStructure
+  name: wrecked bridge terminal
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: bridge
+
+- type: entity
+  id: SoyuzFleetPad
+  name: salvage receiving pad
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: dock
+    drawdepth: FloorTiles
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: FleetReceivingPad
+
+- type: entity
+  id: SoyuzFleetCable
+  name: severed cables
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: wire
+    drawdepth: FloorTiles
+  - type: Transform
+    anchored: true
+
+- type: entity
+  id: SoyuzFleetDebris
+  name: hull fragments
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/salvage2708.rsi
+    state: shards
+    drawdepth: FloorTiles
+  - type: Transform
+    anchored: true
+
+- type: entity
+  id: BaseSoyuzFleetEnergyGun
+  parent: ShuttleGunBase
+  abstract: true
+  components:
+  - type: Battery
+    netsync: false
+  - type: NodeContainer
+    nodes:
+      input: !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: BatteryCharger
+    voltage: High
+    node: input
+  - type: PowerNetworkBattery
+    maxSupply: 0
+    maxChargeRate: 100000
+
+- type: entity
+  id: SoyuzFleetBreachGun
+  parent: BaseSoyuzFleetEnergyGun
+  name: Taran railgun
+  description: Fires one slug every two seconds at 2 MW per shot. Hit the same anchored target twice within four seconds for quadruple damage.
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/fleetguns.rsi
+    state: ram
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PolygonShape
+          vertices:
+          - 0.42,-0.62
+          - 0.77,-0.38
+          - 0.77,0.59
+          - 0.29,1.19
+          - -0.29,1.19
+          - -0.77,0.59
+          - -0.77,-0.38
+          - -0.42,-0.62
+        density: 60
+        mask: [ MachineMask ]
+        layer: [ MidImpassable, LowImpassable, BulletImpassable ]
+      barrel:
+        shape: !type:PolygonShape
+          vertices:
+          - 0.31,-1.37
+          - 0.33,-0.62
+          - -0.33,-0.62
+          - -0.31,-1.37
+        density: 60
+        mask: [ MachineMask ]
+        layer: [ MidImpassable, LowImpassable, BulletImpassable ]
+  - type: FleetBattery
+    shotEffect: SoyuzFleetRailFlash
+    railCost: 2000000
+  - type: Battery
+    startingCharge: 100000000
+    maxCharge: 100000000
+  - type: Gun
+    projectileSpeed: 60
+    fireRate: 0.7
+    minAngle: 0
+    maxAngle: 0
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/magnetic_shot.ogg
+  - type: BasicEntityAmmoProvider
+    proto: SoyuzFleetBreachRound
+    capacity: 1
+    count: 1
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 2
+    rechargeSound: null
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  id: SoyuzFleetBreachRound
+  parent: BaseBullet
+  name: railgun slug
+  suffix: Event, 2708
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: FleetRound
+    kind: Breach
+  - type: Sprite
+    layers:
+    - state: piercing
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 100
+  - type: TimedDespawn
+    lifetime: 3.3333333 # 200 m at 60 m/s
+
+- type: Tag
+  id: SoyuzFleetRocket
+
+- type: entity
+  id: SoyuzFleetRocketGun
+  parent: ShuttleGunBase
+  name: Zalp rocket launcher
+  description: Manually load up to four naval rockets. The last rocket loaded fires first.
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/fleetguns.rsi
+    layers:
+    - state: salvo-0
+    - state: salvo-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: salvo
+    steps: 5
+    zeroVisible: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PolygonShape
+          vertices:
+          - 1.04,-0.67
+          - 1.11,-0.56
+          - 1.11,0.84
+          - 0.91,1.10
+          - -0.91,1.10
+          - -1.11,0.84
+          - -1.11,-0.56
+          - -1.04,-0.67
+        density: 60
+        mask: [ MachineMask ]
+        layer: [ MidImpassable, LowImpassable, BulletImpassable ]
+  - type: FleetBattery
+    shotEffect: SoyuzFleetRocketFlash
+  - type: Gun
+    projectileSpeed: 32
+    fireRate: 1
+    minAngle: 0
+    maxAngle: 0
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/rocket_launcher.ogg
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+  - type: BallisticAmmoProvider
+    capacity: 4
+    whitelist:
+      tags: [ SoyuzFleetRocket ]
+    soundInsert:
+      path: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  id: BaseSoyuzFleetRocket
+  parent: BaseItem
+  abstract: true
+  suffix: Event, 2708
+  components:
+  - type: Tag
+    tags: [ SoyuzFleetRocket ]
+  - type: Item
+    size: Normal
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/fleetrockets.rsi
+
+- type: entity
+  id: SoyuzFleetRocketHE
+  parent: BaseSoyuzFleetRocket
+  name: high-explosive naval rocket
+  description: A red-tipped rocket with a reinforced blast warhead for the Zalp launcher.
+  components:
+  - type: Sprite
+    state: he
+  - type: CartridgeAmmo
+    proto: SoyuzFleetRocketRound
+    deleteOnSpawn: true
+    muzzleFlash: null
+
+- type: entity
+  id: SoyuzFleetRocketAP
+  parent: BaseSoyuzFleetRocket
+  name: armour-piercing naval rocket
+  description: A tungsten penetrator for the Zalp launcher. Pierces light cover without an area blast.
+  components:
+  - type: Sprite
+    state: ap
+  - type: CartridgeAmmo
+    proto: SoyuzFleetRocketAPRound
+    deleteOnSpawn: true
+    muzzleFlash: null
+
+- type: entity
+  id: SoyuzFleetRocketFlare
+  parent: BaseSoyuzFleetRocket
+  name: illuminating naval rocket
+  description: A search flare for the Zalp launcher. Lights up the impact site for 30 seconds.
+  components:
+  - type: Sprite
+    state: flare
+  - type: CartridgeAmmo
+    proto: SoyuzFleetRocketFlareRound
+    deleteOnSpawn: true
+    muzzleFlash: null
+
+- type: entity
+  id: BaseSoyuzFleetRocketRound
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: FleetRound
+    kind: Rocket
+  - type: TimedDespawn
+    lifetime: 2.8125 # 90 m at 32 m/s
+
+- type: entity
+  id: SoyuzFleetRocketRound
+  parent: [BaseSoyuzFleetRocketRound, BulletRocket]
+  name: high-explosive naval rocket
+  components:
+  - type: Explosive
+    totalIntensity: 400
+    maxIntensity: 50
+    intensitySlope: 6
+    explosionType: Default
+    maxTileBreak: 1
+
+- type: entity
+  id: SoyuzFleetRocketAPRound
+  parent: [BaseSoyuzFleetRocketRound, BaseBullet]
+  name: armour-piercing naval rocket
+  components:
+  - type: Sprite
+    layers:
+    - state: frag
+  - type: Projectile
+    penetrationThreshold: 320
+    damage:
+      types:
+        Piercing: 160
+
+- type: entity
+  id: SoyuzFleetRocketFlareRound
+  parent: [BaseSoyuzFleetRocketRound, BaseBulletTrigger]
+  name: illuminating naval rocket
+  components:
+  - type: Sprite
+    layers:
+    - state: frag
+  - type: SpawnOnTrigger
+    proto: SoyuzFleetSearchFlare
+  - type: DeleteOnTrigger
+
+- type: entity
+  id: SoyuzFleetSearchFlare
+  name: naval search flare
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - state: spark
+      shader: unshaded
+  - type: PointLight
+    color: "#ffe2a6"
+    radius: 12
+    energy: 2
+  - type: TimedDespawn
+    lifetime: 30
+
+- type: entity
+  id: SoyuzFleetPulseGun
+  parent: BaseSoyuzFleetEnergyGun
+  name: ion cannon
+  suffix: Event, 2708
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/fleetguns.rsi
+    state: pulse
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PolygonShape
+          vertices:
+          - 0.58,-0.82
+          - 0.87,-0.14
+          - 0.87,0.44
+          - 0.51,0.93
+          - -0.51,0.93
+          - -0.87,0.44
+          - -0.87,-0.14
+          - -0.58,-0.82
+        density: 60
+        mask: [ MachineMask ]
+        layer: [ MidImpassable, LowImpassable, BulletImpassable ]
+  - type: FleetBattery
+    shotEffect: SoyuzFleetPulseFlash
+  - type: Gun
+    projectileSpeed: 30
+    fireRate: 0.4
+    minAngle: 0
+    maxAngle: 0
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/ship_perforator.ogg
+  - type: Battery
+    startingCharge: 5000000
+    maxCharge: 5000000
+  - type: PowerNetworkBattery
+    maxChargeRate: 50000
+  - type: BatteryAmmoProvider
+    proto: SoyuzFleetPulseRound
+    fireCost: 500000
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  id: SoyuzFleetPulseRound
+  parent: BaseBullet
+  name: ion cannon round
+  suffix: Event, 2708
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: FleetRound
+    kind: Pulse
+  - type: Sprite
+    layers:
+    - state: spark
+      shader: unshaded
+  - type: Projectile
+    damage:
+      types:
+        Heat: 46
+  - type: TimedDespawn
+    lifetime: 2 # 60 m at 30 m/s
+
+- type: entity
+  id: BaseSoyuzFleetFlash
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    noRot: false
+    sprite: _DeadSpace/_Soyuz/TEMP_FOR_EVENT/Elfiry/fleetguns.rsi
+  - type: TimedDespawn
+    lifetime: 0.36
+
+- type: entity
+  id: SoyuzFleetRailFlash
+  parent: BaseSoyuzFleetFlash
+  components:
+  - type: Sprite
+    state: rail-fire
+
+- type: entity
+  id: SoyuzFleetRocketFlash
+  parent: BaseSoyuzFleetFlash
+  components:
+  - type: Sprite
+    state: launch
+
+- type: entity
+  id: SoyuzFleetPulseFlash
+  parent: BaseSoyuzFleetFlash
+  components:
+  - type: Sprite
+    state: ion-fire

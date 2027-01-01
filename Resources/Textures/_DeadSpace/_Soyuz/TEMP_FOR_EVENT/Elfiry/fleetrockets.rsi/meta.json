@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Original naval ammunition for the Soyuz 2708 event, drawn in Aseprite.",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "he" },
+    { "name": "ap" },
+    { "name": "flare" }
+  ]
+}

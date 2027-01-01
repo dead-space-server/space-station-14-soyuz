@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Tungsten hull tiles assembled from _DeadSpace/_Soyuz/Structures/Walls/tungsten.rsi by zeroqwq (Discord), based on https://github.com/tgstation/tgstation/blob/9ddb8cf084e292571d4e9c79745db25befbd82fe/icons/turf/walls/shuttle_wall.dmi. Plasma cutter and its in-hand sprites drawn for Soyuz from the supplied Barotrauma Plasma Cutter reference (Undertow Games / FakeFish). Original fleet markings and scanner sprites for the Soyuz 2708 event. Other states adapted in Aseprite from _DeadSpace/_Soyuz/Structures/Doors/Airlocks/Standard/nanotrasen_navy.rsi: Taken from TauCetiClassic, Nanotrasen Navy sprites by Agronomist-NN (GitHub); Structures/Shuttles/thruster.rsi: Taken from https://github.com/Baystation12/Baystation12/tree/7274e5654c3cf82d4104dbf818ef00fdc0082aa8; Structures/Shuttles/old_thruster.rsi: Taken from https://github.com/Baystation12/Baystation12/tree/7274e5654c3cf82d4104dbf818ef00fdc0082aa8, edited by SlamBamActionman at https://github.com/space-wizards/space-station-14/pull/33144; Structures/Machines/computers.rsi: Taken from tgstation at commit https://github.com/tgstation/tgstation/commit/bd6873fd4dd6a61d7e46f1d75cd4d90f64c40894. comm_syndie made by Veritius, based on comm. generic_panel_open made by Errant, commit https://github.com/space-wizards/space-station-14/pull/32273, comms_wizard and wizard_key by ScarKy0, request- variants transfer made by EmoGarbage404 (github), xenorobot by Samuka-C (github), request-sec respraited by cerberus7008 for Space Station 14 server РњС‘СЂС‚РІС‹Р№ РљРѕСЃРјРѕСЃ Taken from tgstation at commit https://github.com/tgstation/tgstation/commit/bd6873fd4dd6a61d7e46f1d75cd4d90f64c40894. comm_syndie made by Veritius, based on comm. generic_panel_open made by Errant, commit https://github.com/space-wizards/space-station-14/pull/32273, comms_wizard and wizard_key by ScarKy0, request- variants transfer made by EmoGarbage404 (github), xenorobot by Samuka-C (github), ai-fixer-progress and -purge sprites made by chromiumboy, generic_syndie_keys and request-syndie modified from generic_keys and request by SlamBamActionman; Objects/Materials/Scrap/generic.rsi: Made by Flareguy & EmoGarbage404 using assets taken from https://github.com/tgstation/tgstation at commit 6665eec76c98a4f3f89bebcd10b34b47dcc0b8ae, airlocks, camera resprited by @mishutka09 & canister1 resprited by @dreamlyjack; Structures/Walls/riveted.rsi: Taken from https://github.com/vgstation-coders/vgstation13/raw/99cc2ab62d65a3a7b554dc7b21ff5f57c835f973/icons/turf/walls.dmi modified by ko4erga (discord)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "armor-fleet"
+    },
+    {
+      "name": "seal-fleet"
+    },
+    {
+      "name": "vent-fleet"
+    },
+    {
+      "name": "panel-fleet"
+    },
+    {
+      "name": "scar-fleet"
+    },
+    {
+      "name": "armor-command"
+    },
+    {
+      "name": "seal-command"
+    },
+    {
+      "name": "vent-command"
+    },
+    {
+      "name": "panel-command"
+    },
+    {
+      "name": "scar-command"
+    },
+    {
+      "name": "drive"
+    },
+    {
+      "name": "turbine"
+    },
+    {
+      "name": "torch"
+    },
+    {
+      "name": "scanner"
+    },
+    {
+      "name": "jack"
+    },
+    {
+      "name": "dock"
+    },
+    {
+      "name": "bridge"
+    },
+    {
+      "name": "wire"
+    },
+    {
+      "name": "shards"
+    },
+    {
+      "name": "recorder"
+    },
+    {
+      "name": "torch-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "torch-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "scanner-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "scanner-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "tungsten0"
+    },
+    {
+      "name": "tungsten1"
+    },
+    {
+      "name": "tungsten2"
+    },
+    {
+      "name": "tungsten3"
+    },
+    {
+      "name": "tungsten4"
+    },
+    {
+      "name": "tungsten5"
+    },
+    {
+      "name": "tungsten6"
+    },
+    {
+      "name": "tungsten7"
+    },
+    {
+      "name": "tungsten8"
+    },
+    {
+      "name": "tungsten9"
+    },
+    {
+      "name": "tungsten10"
+    },
+    {
+      "name": "tungsten11"
+    },
+    {
+      "name": "tungsten12"
+    },
+    {
+      "name": "tungsten13"
+    },
+    {
+      "name": "tungsten14"
+    },
+    {
+      "name": "tungsten15"
+    },
+    {
+      "name": "mark-armor-fleet"
+    },
+    {
+      "name": "mark-seal-fleet"
+    },
+    {
+      "name": "mark-vent-fleet"
+    },
+    {
+      "name": "mark-panel-fleet"
+    },
+    {
+      "name": "mark-scar-fleet"
+    },
+    {
+      "name": "mark-armor-command"
+    },
+    {
+      "name": "mark-seal-command"
+    },
+    {
+      "name": "mark-vent-command"
+    },
+    {
+      "name": "mark-panel-command"
+    },
+    {
+      "name": "mark-scar-command"
+    }
+  ]
+}

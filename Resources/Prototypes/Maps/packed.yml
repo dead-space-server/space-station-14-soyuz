@@ -8,6 +8,9 @@
     Packed:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: 33,-7
+          crate: 35,-7
         - type: StationNameSetup
           mapNameTemplate: '{0} Пакед {1}' #DS14-Soyuz local
           nameGenerator:

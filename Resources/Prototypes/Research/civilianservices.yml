@@ -2,6 +2,8 @@
 
 - type: technology
   id: Hydroponics
+  technologyPrerequisites:
+  - AudioVisualCommunication
   name: research-technology-basic-hydroponics
   icon:
     sprite: Structures/Machines/seed_extractor.rsi
@@ -13,9 +15,15 @@
   - SeedExtractorMachineCircuitboard
   - HydroponicsTrayMachineCircuitboard
   - ReagentGrinderIndustrialMachineCircuitboard
+  matrix: # DS14
+    fields:
+    - FieldBiology
+    - FieldBluespace
 
 - type: technology
   id: CritterMechs
+  technologyPrerequisites:
+  - IndustrialEngineering
   name: research-technology-critter-mechs
   icon:
     sprite: Objects/Specific/Mech/mecha.rsi
@@ -33,6 +41,10 @@
   - HamtrPeripheralsElectronics
   - MechEquipmentGrabberSmall
   - VimHarness
+  matrix: # DS14
+    fields:
+    - FieldCybernetics
+    - FieldInformation
 
 - type: technology
   id: AudioVisualCommunication
@@ -53,9 +65,15 @@
   - TelecomServerCircuitboard
   - HolopadMachineCircuitboard
   - TelecommunicationBlacklistComputerCircuitboard # DS14-Soyuz
+  matrix: # DS14
+    fields:
+    - FieldInformation
+    - FieldEnergy
 
 - type: technology
   id: AdvancedEntertainment
+  technologyPrerequisites:
+  - AudioVisualCommunication
   name: research-technology-advanced-entertainment
   icon:
     sprite: Structures/Machines/computers.rsi
@@ -69,9 +87,15 @@
     - DawInstrumentMachineCircuitboard
     - MassMediaCircuitboard
     - JukeboxCircuitBoard
+  matrix: # DS14
+    fields:
+    - FieldInformation
+    - FieldMatter
 
 - type: technology
   id: MeatManipulation
+  technologyPrerequisites:
+  - Hydroponics
   name: research-technology-meat-manipulation
   icon:
     sprite: Structures/Machines/fat_sucker.rsi
@@ -83,11 +107,17 @@
   - FatExtractorMachineCircuitboard
   - BiomassReclaimerMachineCircuitboard
   - OrganPrinterMachineCircuitboard
+  matrix: # DS14
+    fields:
+    - FieldBiology
+    - FieldEnergy
 
 # Tier 2
 
 - type: technology
   id: FauxAstroTiles
+  technologyPrerequisites:
+  - AdvancedEntertainment
   name: research-technology-faux-astro-tiles
   icon:
     sprite: Objects/Tiles/tile.rsi
@@ -108,9 +138,15 @@
   - FauxTileDesertAstroSand
   - FauxTileAstroIronsand
   - FauxTileAstroIronsandBorderless
+  matrix: # DS14
+    fields:
+    - FieldMatter
+    - FieldRelativity
 
 - type: technology
   id: BiochemicalStasis
+  technologyPrerequisites:
+  - MeatManipulation
   name: research-technology-biochemical-stasis
   icon:
     sprite: Structures/Machines/stasis_bed.rsi
@@ -123,9 +159,17 @@
   - CryoPodMachineCircuitboard
   - CryostasisBeaker
   - SyringeCryostasis
+  matrix: # DS14
+    fields:
+    - FieldBiology
+    - FieldGravity
+  experiments: # DS14
+  - ExperimentCropSurvey
 
 - type: technology # Merge with other T2 medical research if possible!
   id: MechanizedTreatment
+  technologyPrerequisites:
+  - BasicRobotics
   name: research-technology-mechanized-treatment
   icon:
     sprite: Mobs/Silicon/chassis.rsi
@@ -136,9 +180,17 @@
   recipeUnlocks:
   - BorgModuleAdvancedTopical
   - AdvancedJetInjector
+  matrix: # DS14
+    fields:
+    - FieldBiology
+    - FieldTech
+  experiments: # DS14
+  - ExperimentCrewDiversity
 
 - type: technology
   id: AdvancedCleaning
+  technologyPrerequisites:
+  - BiochemicalStasis
   name: research-technology-advanced-cleaning
   icon:
     sprite: Objects/Specific/Janitorial/advmop.rsi
@@ -152,9 +204,15 @@
   - WireBrushElectrical # Kofeecheks Electrical Wire Brush: LicenseRef-Kofeecheks
   - BorgModuleAdvancedCleaning
   - BagOfSummoningGarbage # DS14
+  matrix: # DS14
+    fields:
+    - FieldChemistry
+    - FieldRelativity
 
 - type: technology
   id: HONKMech
+  technologyPrerequisites:
+  - IndustrialEngineering
   name: research-technology-honk-mech
   icon:
     sprite: Objects/Specific/Mech/mecha.rsi
@@ -172,9 +230,15 @@
   - HonkerPeripheralsElectronics
   - HonkerTargetingElectronics
   - MechEquipmentHorn
+  matrix: # DS14
+    fields:
+    - FieldInformation
+    - FieldCrystallography
 
 - type: technology
   id: AdvancedSpray
+  technologyPrerequisites:
+  - AdvancedCleaning
   name: research-technology-advanced-spray
   icon:
     sprite: Objects/Weapons/Guns/Basic/spraynozzle.rsi
@@ -185,9 +249,15 @@
   recipeUnlocks:
   - WeaponSprayNozzle
   - ClothingBackpackWaterTank
+  matrix: # DS14
+    fields:
+    - FieldChemistry
+    - FieldCosmology
 
 - type: technology
   id: BluespaceCargoTransport
+  technologyPrerequisites:
+  - QuantumLeaping
   name: research-technology-bluespace-cargo-transport
   icon:
     sprite: Structures/cargo_telepad.rsi
@@ -197,9 +267,15 @@
   cost: 15000
   recipeUnlocks:
   - CargoTelepadMachineCircuitboard
+  matrix: # DS14
+    fields:
+    - FieldBluespace
+    - FieldTech
 
 - type: technology
   id: PushHorn
+  technologyPrerequisites:
+  - HONKMech
   name: research-technology-clowning-utilities
   icon:
     sprite: Objects/Fun/push_horn.rsi
@@ -210,10 +286,17 @@
   recipeUnlocks:
   - PushHorn
   - BorgModuleAdvancedClowning
+  matrix: # DS14
+    fields:
+    - FieldInformation
+    - FieldCrystallography
 
 # DS14-start
+
 - type: technology
   id: LanguageImplants
+  technologyPrerequisites:
+  - AudioVisualCommunication
   name: research-technology-language-implants
   icon:
     sprite: Objects/Specific/Medical/implanter.rsi
@@ -236,12 +319,20 @@
   - LearnVulpkaninLanguageImplanter
   - LearnXenomorphLanguageImplanter
   - LearnDogLanguageImplanter
-# DS14-end
+  matrix: # DS14
+    fields:
+    - FieldInformation
+    - FieldCrystallography
+  experiments: # DS14
+  - ExperimentImplantStudy
 
+# DS14-end
 # Tier 3
 
 - type: technology
   id: QuantumFiberWeaving
+  technologyPrerequisites:
+  - QuantumLeaping
   name: research-technology-quantum-fiber-weaving
   icon:
     sprite: Clothing/Shoes/Boots/speedboots.rsi
@@ -251,9 +342,16 @@
   cost: 10000
   recipeUnlocks:
   - ClothingShoesBootsSpeed
+  matrix: # DS14
+    fields:
+    - FieldBluespace
+    - FieldElectromagnetism
 
 - type: technology
   id: BluespaceChemistry
+  technologyPrerequisites:
+  - BiochemicalStasis
+  - BluespaceTimeManipulation
   name: research-technology-bluespace-chemistry
   icon:
     sprite: Objects/Specific/Chemistry/beaker_bluespace.rsi
@@ -265,9 +363,17 @@
   - BluespaceBeaker
   - SyringeBluespace
   - BluespaceVial # DS14 
+  matrix: # DS14
+    fields:
+    - FieldChemistry
+    - FieldTime
+  experiments: # DS14
+  - ExperimentXenofaunaAutopsy
 
 - type: technology
   id: LauncherSyringe
+  technologyPrerequisites:
+  - AdvancedSpray
   name: research-technology-launcher-syringe
   icon:
     sprite: Objects/Weapons/Guns/Cannons/syringe_gun.rsi
@@ -278,3 +384,7 @@
   recipeUnlocks:
   - LauncherSyringe
   - MiniSyringe
+  matrix: # DS14
+    fields:
+    - FieldChemistry
+    - FieldCosmology

@@ -10,6 +10,9 @@
     Silly:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: 8,-25
+          crate: 7,-26
         - type: StationNameSetup
           mapNameTemplate: '{0} Остров "Силли" {1}' #DS14-Soyuz local
           nameGenerator:

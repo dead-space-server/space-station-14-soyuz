@@ -289,6 +289,7 @@ public sealed partial class GunSystem : SharedGunSystem
                 Target = gun.Comp.Target,
                 // DS14
                 ExecutionTarget = HasComp<GunExecutionShotComponent>(gun) ? gun.Comp.Target ?? user : null,
+                LagCompensate = !HasComp<GunExecutionShotComponent>(gun),
             };
 
             RaiseLocalEvent(uid, ref hitscanEv);

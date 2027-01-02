@@ -74,6 +74,7 @@ namespace Content.Server.Kitchen.EntitySystems
         [Dependency] private SharedSuicideSystem _suicide = default!;
         [Dependency] private SharedPowerStateSystem _powerState = default!;
         [Dependency] private SoyFoodSystem _soyFood = default!; // DS14-Soyuz
+        [Dependency] private Content.Server.DeadSpace.Anchoring.UnanchorEffectSystem _unanchorEffect = default!; // DS14
 
         private static readonly EntProtoId MalfunctionSpark = "Spark";
 
@@ -277,42 +278,8 @@ namespace Content.Server.Kitchen.EntitySystems
                     if (!_container.Remove(item, component.Storage))
                         return false;
 
-                        // If an entity has a stack component, use the stacktype instead of prototype id
-                        if (TryComp<StackComponent>(item, out var stackComp))
-                        {
-                            itemID = _prototype.Index(stackComp.StackTypeId).Spawn;
-                        }
-                        else
-                        {
-                            var metaData = MetaData(item);
-                            if (metaData.EntityPrototype == null)
-                            {
-                                continue;
-                            }
-                            itemID = metaData.EntityPrototype.ID;
-                        }
-
-                        if (itemID != recipeSolid.Key)
-                        {
-                            continue;
-                        }
-
-                        if (stackComp is not null)
-                        {
-                            if (stackComp.Count == 1)
-                            {
-                                _container.Remove(item, component.Storage);
-                            }
-                            _stack.ReduceCount((item, stackComp), 1);
-                            break;
-                        }
-                        else
-                        {
-                            _container.Remove(item, component.Storage);
-                            Del(item);
-                            break;
-                        }
-                    }
+                    Del(item);
+                    continue;
                 }
 
                 // Empty stacks are deleted at the end of the tick. Exclude them from the next portion now.

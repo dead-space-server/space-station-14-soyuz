@@ -196,16 +196,6 @@ public sealed partial class StationJobsSystem
         }
         // DS14-end
 
-        // Compare preferences across stations so an optional station job cannot displace a preferred off-station role.
-        var players = profiles.Keys.ToList();
-        _random.Shuffle(players);
-
-        foreach (var player in players)
-        {
-            if (TryPickJob(player, stations, stationJobs, playerCandidates, out var job, out var station))
-                AssignPlayer(player, job, station, stationJobs, jobCandidates, playerCandidates, profiles, assigned);
-        }
-
         return assigned;
     }
 

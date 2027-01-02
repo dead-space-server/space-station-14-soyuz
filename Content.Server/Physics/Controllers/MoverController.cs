@@ -66,35 +66,6 @@ public sealed partial class MoverController : SharedMoverController
     private int _stallGround; //DS-14
     private EntityUid _stallSlowest; //DS-14
 
-    private EntityQuery<ActiveInputMoverComponent> _activeQuery;
-    private EntityQuery<ActiveNPCComponent> _activeNpcQuery;
-    private EntityQuery<ActorComponent> _actorQuery;
-    private EntityQuery<ConveyedComponent> _conveyedQuery;
-    private EntityQuery<DroneConsoleComponent> _droneQuery;
-    private EntityQuery<HTNComponent> _htnQuery;
-    private EntityQuery<ShuttleComponent> _shuttleQuery;
-    private EntityQuery<ZombieBlobComponent> _zombieBlobQuery;
-
-    // Not needed for persistence; just used to save an alloc
-    private readonly HashSet<EntityUid> _seenMovers = [];
-    private readonly HashSet<EntityUid> _seenRelayMovers = [];
-    private readonly HashSet<Entity<DockingComponent>> _shuttleDockSet = [];
-    private readonly List<Entity<InputMoverComponent>> _moversToUpdate = [];
-    private GameTick _stallTick; //DS-14
-    private double _stallMobsMs; //DS-14
-    private double _stallShuttleMs; //DS-14
-    private double _stallSlowMs; //DS-14
-    private double _stallIdleMs; //DS-14
-    private double _stallTileMs; //DS-14
-    private double _stallSpaceMs; //DS-14
-    private double _stallGroundMs; //DS-14
-    private int _stallCount; //DS-14
-    private int _stallIdle; //DS-14
-    private int _stallTile; //DS-14
-    private int _stallSpace; //DS-14
-    private int _stallGround; //DS-14
-    private EntityUid _stallSlowest; //DS-14
-
     public override void Initialize()
     {
         base.Initialize();

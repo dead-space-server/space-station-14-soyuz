@@ -298,18 +298,24 @@ public abstract partial class SharedGunSystem : EntitySystem
     }
     // DS14-end
 
+    // DS14-Soyuz-start
     /// <summary>
-    /// Attempts to shoot at the target coordinates. Resets the shot counter after every shot.
+    /// Attempts to shoot at the target coordinates. Can keep the trigger held in full-auto mode.
     /// </summary>
-    public bool AttemptShoot(EntityUid user, Entity<GunComponent> gun, EntityCoordinates toCoordinates, EntityUid? target = null)
+    public bool AttemptShoot(EntityUid user, Entity<GunComponent> gun, EntityCoordinates toCoordinates, EntityUid? target = null,
+        bool holdTrigger = false)
     {
         gun.Comp.ShootCoordinates = toCoordinates;
         gun.Comp.Target = target;
         var result = AttemptShoot(user, gun);
-        gun.Comp.ShotCounter = 0;
-        DirtyField(gun.AsNullable(), nameof(GunComponent.ShotCounter));
+        if (!holdTrigger || gun.Comp.SelectedMode != SelectiveFire.FullAuto)
+        {
+            gun.Comp.ShotCounter = 0;
+            DirtyField(gun.AsNullable(), nameof(GunComponent.ShotCounter));
+        }
         return result;
     }
+    // DS14-Soyuz-end
 
     /// <summary>
     /// Shoots by assuming the gun is the user at default coordinates.

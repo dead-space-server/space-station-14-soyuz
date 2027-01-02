@@ -113,14 +113,6 @@ public sealed partial class MetabolizerSystem : SharedMetabolizerSystem
         var curTime = _gameTiming.CurTime;
         _rescheduleMetabolizers.Clear();
 
-    public override void Update(float frameTime)
-    {
-        base.Update(frameTime);
-
-        // DS14-start
-        var curTime = _gameTiming.CurTime;
-        _rescheduleMetabolizers.Clear();
-
         while (_scheduledMetabolizers.TryPeek(out var scheduled, out var nextUpdate) && nextUpdate <= curTime)
         {
             _scheduledMetabolizers.Dequeue();
@@ -276,10 +268,6 @@ public sealed partial class MetabolizerSystem : SharedMetabolizerSystem
             // we're done here entirely if this is true
             if (reagents >= ent.Comp1.MaxReagentsProcessable)
                 break; // DS14
-
-            // loop over all our groups and see which ones apply
-            if (metabolismGroups is null) // DS14
-                continue;
 
             // loop over all our groups and see which ones apply
             if (metabolismGroups is null) // DS14

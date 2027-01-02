@@ -8,16 +8,19 @@ namespace Content.Shared.Eye
     {
         None = 0,
         Normal = 1 << 0,
-        Ghost = 1 << 1, // Observers and revenants.
-        Subfloor = 1 << 2, // Pipes, disposal chutes, cables etc. while hidden under tiles. Can be revealed with a t-ray.
-        Admin = 1 << 3, // Reserved for admins in stealth mode and admin tools.
-        Astral = 1 << 4, // DS14  Astral projection, can see other astral projections.
+        // DS14-Soyuz-start
+        Polaroid = 1 << 1, // DS14-Soyuz
+        Ghost = 1 << 2, // Observers and revenants.
+        Subfloor = 1 << 3, // Pipes, disposal chutes, cables etc. while hidden under tiles. Can be revealed with a t-ray.
+        Admin = 1 << 4, // Reserved for admins in stealth mode and admin tools.
+        Astral = 1 << 5, // DS14  Astral projection, can see other astral projections.
         //DS-14 start
-        SubfloorCable = 1 << 5,
-        SubfloorAtmos = 1 << 6,
-        SubfloorDisposal = 1 << 7,
+        SubfloorCable = 1 << 6,
+        SubfloorAtmos = 1 << 7,
+        SubfloorDisposal = 1 << 8,
+        VampireHaven = 1 << 9,
         //DS-14 end
-        Polaroid = 1 << 8, // DS14-Soyuz
+        // DS14-Soyuz-end
     }
 
     //DS-14 start

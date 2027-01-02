@@ -29,6 +29,7 @@ public sealed partial class ParadoxCloneRuleSystem : GameRuleSystem<ParadoxClone
 
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
+    [Dependency] private IChatManager _chat = default!;
     // DS14-end
 
     public override void Initialize()

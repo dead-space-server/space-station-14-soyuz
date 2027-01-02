@@ -78,7 +78,9 @@
   components:
   - type: Action
     itemIconStyle: BigAction
-    icon: /Textures/_DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi/start.png
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: start
     priority: -19
     useDelay: 0.2
   - type: InstantAction
@@ -90,7 +92,9 @@
   components:
   - type: Action
     itemIconStyle: BigAction
-    icon: /Textures/_DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi/dash.png
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: dash
     priority: -19
     useDelay: 0.2
   - type: TargetAction
@@ -105,7 +109,9 @@
   components:
   - type: Action
     itemIconStyle: BigAction
-    icon: /Textures/_DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi/pulse.png
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: pulse
     priority: -19
     useDelay: 0.2
   - type: InstantAction
@@ -117,7 +123,9 @@
   components:
   - type: Action
     itemIconStyle: BigAction
-    icon: /Textures/_DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi/pain.png
+    icon:
+     sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+     state: pain
     priority: -19
     useDelay: 0.2
   - type: InstantAction
@@ -129,7 +137,9 @@
   components:
   - type: Action
     itemIconStyle: BigAction
-    icon: /Textures/_DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi/repair.png
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: repair
     priority: -19
     useDelay: 0.2
   - type: InstantAction
@@ -141,7 +151,9 @@
   components:
   - type: Action
     itemIconStyle: BigAction
-    icon: /Textures/_DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi/override.png
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: override
     priority: -19
     useDelay: 0.2
   - type: InstantAction

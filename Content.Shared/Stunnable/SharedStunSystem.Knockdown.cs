@@ -630,30 +630,6 @@ public abstract partial class SharedStunSystem
         RefreshKnockedMovement(entity);
     }
 
-    private void OnHandEquipped(Entity<KnockedDownComponent> entity, ref DidEquipHandEvent args)
-    {
-        if (GameTiming.ApplyingState)
-            return; // The result of the change is already networked separately in the same game state
-
-        RefreshKnockedMovement(entity);
-    }
-
-    private void OnHandUnequipped(Entity<KnockedDownComponent> entity, ref DidUnequipHandEvent args)
-    {
-        if (GameTiming.ApplyingState)
-            return; // The result of the change is already networked separately in the same game state
-
-        RefreshKnockedMovement(entity);
-    }
-
-    private void OnHandCountChanged(Entity<KnockedDownComponent> entity, ref HandCountChangedEvent args)
-    {
-        if (GameTiming.ApplyingState)
-            return; // The result of the change is already networked separately in the same game state
-
-        RefreshKnockedMovement(entity);
-    }
-
     private void OnKnockdownAttempt(Entity<GravityAffectedComponent> entity, ref KnockDownAttemptEvent args)
     {
         // Directed, targeted moth attack.

@@ -56,28 +56,6 @@ public sealed partial class RecipeControl : Control
     {
         RecipeDisplayContainer.Children.Clear();
         RecipeDisplayContainer.AddChild(displayControl);
-    }
-
-    public void SetRecipe(LatheRecipePrototype recipe)
-    {
-        RecipeName.Text = _latheSystem.GetRecipeName(recipe);
-        _recipeId = recipe.ID;
-    }
-
-    public void SetTooltipSupplier(Func<string> tooltipTextSupplier)
-    {
-        TooltipTextSupplier = tooltipTextSupplier;
-    }
-
-    public void SetCanProduce(bool canProduce)
-    {
-        Button.Disabled = !canProduce;
-    }
-
-    public void SetDisplayControl(Control displayControl)
-    {
-        RecipeDisplayContainer.Children.Clear();
-        RecipeDisplayContainer.AddChild(displayControl);
 
         // DS14-start: icons at 2x in the Dead Space style.
         if (!DeadSpaceStylePalette.Hologram)

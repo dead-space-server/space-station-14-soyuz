@@ -71,6 +71,9 @@
     implantAttemptFrequency: EveryTick
   - type: BerserkInjector
     screamInterval: 2.5
+  - type: Tag
+    tags:
+    - AstraImplanter
 
 - type: entity
   id: AstraStart
@@ -248,7 +251,7 @@
     - 6,0,9,1
     whitelist:
       components:
-      - BerserkInjector
+      - Implanter
       - AstraCare
   - type: EntityTableContainerFill
     containers:
@@ -263,7 +266,7 @@
       c1:
         whitelist:
           components:
-          - BerserkInjector
+          - Implanter
   - type: Appearance
   - type: EmitSoundOnPickup
     sound:
@@ -274,3 +277,6 @@
   - type: EmitSoundOnLand
     sound:
       path: /Audio/_DeadSpace/Items/Handing/evidence_bag_drop.ogg
+
+- type: Tag
+  id: AstraImplanter

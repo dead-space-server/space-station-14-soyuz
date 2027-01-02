@@ -191,11 +191,11 @@
   parent: BaseItem
   components:
   - type: Sprite
-    sprite: /Textures/_DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/service.rsi
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/service.rsi
     state: service
   - type: Item
-    sprite: /Textures/_DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/service.rsi
-    size: Large
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/service.rsi
+    size: Small
   - type: AstraCare
     amount: 100
     delay: 15

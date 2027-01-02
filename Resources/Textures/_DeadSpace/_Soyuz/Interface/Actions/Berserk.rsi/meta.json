@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Start icon recolored from Sandevistan by sastr, modified by oooeewadeptus + ыAdapted HUD frames and new ability symbols for Dead Space 14 Soyuz-1",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "start"
+    },
+    {
+      "name": "dash"
+    },
+    {
+      "name": "pulse"
+    },
+    {
+      "name": "pain"
+    },
+    {
+      "name": "repair"
+    },
+    {
+      "name": "override"
+    }
+  ]
+}

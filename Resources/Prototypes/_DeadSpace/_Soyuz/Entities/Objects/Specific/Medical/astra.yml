@@ -1,0 +1,282 @@
+# Rassvet ZETA TECHNOLOGIES • Zeta OC • Author: OptiMUST
+- type: entity
+  id: AstraImplant
+  parent: BaseItem
+  name: имплант BERSERK «Оптимизм» // MK.VII
+  description: Rassvet ZETA TECHNOLOGIES • Zeta OC
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/implanter.rsi
+    state: implanter0
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/implanter.rsi
+    size: Small
+  - type: LimbImplant
+    slots: [Back]
+    implantAction: AstraStart
+    implantComponents:
+    - type: BerserkBodyVisual
+  - type: AstraImplant
+    bootDuration: 8
+    paralyzeDuration: 8
+    emoteInterval: 2.5
+    implantSlash: 5
+    implantPiercing: 5
+    ensnareMultiplier: 0.25
+    ignorePuddles: true
+    duration: 40
+    cooldown: 90
+    cooling: 15
+    release: 12
+    staminaCrit: 8
+    post: 15
+    traumaTime: 12
+    bloodPeriod: 5
+    bloodDamage: 40
+    traumaRate: 8
+    overflowHeat: 0.5
+    hitRage: 8
+    incomingRage: 0.3
+    redHeat: 3
+    idleHeat: 1
+    armorHeat: 3
+    vent: 6
+    armorVent: 2
+    hitHeat: 2
+    incomingHeat: 0.15
+    costs: [20, 40, 0, 35]
+    heatCosts: [15, 20, 10, 15]
+    delays: [6, 15, 12, 15]
+    damage: [1.2, 1.35, 1.5, 1.7, 2, 0.5, 2.2]
+    rates: [1.1, 1.2, 1.3, 1.4, 1.5, 0.5, 1.6]
+    movement: [1, 1.05, 1.1, 1.15, 1.2, 0.8, 1.25]
+
+- type: entity
+  id: AstraImplanter
+  parent: BaseImplantOnlyImplanter
+  name: имплантер BERSERK «Оптимизм» // MK.VII
+  description: Экспериментальный нейроимплант «Оптимизм» MK.VII от исследователей Rassvet`а из подразделения ZETA TECHNOLOGIES. Ходит слух, что сверхчеловеческие лимиты достигаются благодаря внедрению оттиска личности создателя импланта, заточённого в форме искина внутри программного обеспечения прибора.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/implanter.rsi
+    state: implanter0
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/implanter.rsi
+    size: Small
+  - type: Implanter
+    implant: AstraImplant
+    implantTime: 10
+    instantSelfImplant: false
+    implantAttemptFrequency: EveryTick
+  - type: BerserkInjector
+    screamInterval: 2.5
+  - type: Tag
+    tags:
+    - AstraImplanter
+
+- type: entity
+  id: AstraStart
+  parent: BaseAction
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: start
+    priority: -19
+    useDelay: 0.2
+  - type: InstantAction
+    event: !type:AstraStartEvent
+
+- type: entity
+  id: AstraDash
+  parent: BaseAction
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: dash
+    priority: -19
+    useDelay: 0.2
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:AstraDashEvent
+
+- type: entity
+  id: AstraPulse
+  parent: BaseAction
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: pulse
+    priority: -19
+    useDelay: 0.2
+  - type: InstantAction
+    event: !type:AstraPulseEvent
+
+- type: entity
+  id: AstraPain
+  parent: BaseAction
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+     sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+     state: pain
+    priority: -19
+    useDelay: 0.2
+  - type: InstantAction
+    event: !type:AstraPainEvent
+
+- type: entity
+  id: AstraRepair
+  parent: BaseAction
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: repair
+    priority: -19
+    useDelay: 0.2
+  - type: InstantAction
+    event: !type:AstraRepairEvent
+
+- type: entity
+  id: AstraOverride
+  parent: BaseAction
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: _DeadSpace/_Soyuz/Interface/Actions/Berserk.rsi
+      state: override
+    priority: -19
+    useDelay: 0.2
+  - type: InstantAction
+    event: !type:AstraOverrideEvent
+
+- type: entity
+  id: AstraStabilizer
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/stabilizer.rsi
+    state: stabilizer_mk2
+  - type: AstraCare
+    amount: 15
+    delay: 3
+    singleUse: true
+    service: false
+
+- type: entity
+  id: AstraDestabilizer
+  suffix: "адмемы"
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/stabilizer.rsi
+    state: stabilizer_mk2
+  - type: AstraCare
+    amount: -15
+    delay: 3
+    singleUse: true
+    service: false
+
+- type: entity
+  id: AstraService
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/service.rsi
+    state: service
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/service.rsi
+    size: Small
+  - type: AstraCare
+    amount: 100
+    delay: 15
+    singleUse: false
+    service: true
+
+# Short visual puff only. No smoke, chemistry, atmosphere or physics component.
+- type: entity
+  id: AstraVentPuff
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.65
+  - type: Sprite
+    drawdepth: Effects
+    sprite: Effects/chemsmoke.rsi
+    state: chemsmoke_white
+    color: "#acdae67d"
+    scale: 0.55,0.55
+    noRot: true
+  - type: Tag
+    tags: [HideContextMenu]
+
+# OPTIMISM MK.VII — Rassvet ZETA TECHNOLOGIES
+- type: entity
+  id: AstraImplanterCase
+  parent: [ BaseStorageItem, BaseBagOpenClose ]
+  name: кейс импланта BERSERK «Оптимизм» // MK.VII
+  description: Фирменный военный кейс с хромированной буквой R на крышке.
+  components:
+  - type: Sprite
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/case.rsi
+    layers:
+    - state: open
+      map: [ "openLayer" ]
+      visible: false
+    - state: c1
+      map: [ "c1" ]
+      visible: false
+    - state: closed
+      map: [ "closeLayer" ]
+  - type: Item
+    sprite: _DeadSpace/_Soyuz/Objects/Specific/Medical/berserk/case.rsi
+    size: Ginormous
+  - type: Storage
+    maxItemSize: Large
+    grid:
+    - 0,0,1,0
+    - 3,0,4,1
+    - 6,0,9,1
+    whitelist:
+      components:
+      - Implanter
+      - AstraCare
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: AstraImplanter
+        - id: AstraStabilizer
+          amount: 2
+        - id: AstraService
+  - type: ItemMapper
+    mapLayers:
+      c1:
+        whitelist:
+          components:
+          - Implanter
+  - type: Appearance
+  - type: EmitSoundOnPickup
+    sound:
+      path: /Audio/_DeadSpace/Items/Handing/evidence_bag_pickup.ogg
+  - type: EmitSoundOnDrop
+    sound:
+      path: /Audio/_DeadSpace/Items/Handing/evidence_bag_drop.ogg
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/_DeadSpace/Items/Handing/evidence_bag_drop.ogg
+
+- type: Tag
+  id: AstraImplanter

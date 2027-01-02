@@ -8,6 +8,9 @@
     Saltern:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: -7,-1
+          crate: -7,-3
         - type: StationNameSetup
           mapNameTemplate: '{0} Салтерн {1}' #DS14-Soyuz local
           nameGenerator:
@@ -46,6 +49,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 4, 4 ]
             ResearchAssistant: [ 2, 2 ]
+            TechEngineer: [ 1, 1 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

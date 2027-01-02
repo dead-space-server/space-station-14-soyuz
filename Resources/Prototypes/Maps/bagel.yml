@@ -9,6 +9,9 @@
     Bagel:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: 15,-35
+          crate: 15,-36
         - type: StationNameSetup
           mapNameTemplate: '{0} Багель {1}' #DS14-Soyuz local
           nameGenerator:
@@ -49,6 +52,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 5, 5 ]
             ResearchAssistant: [ 4, 4 ]
+            TechEngineer: [ 1, 1 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

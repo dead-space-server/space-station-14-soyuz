@@ -187,7 +187,7 @@
     - id: ADTtelescopicBaton # ADT
     - id: WeaponPlasmaCutter #DS14
     - id: TabletPowerMonitoring #DS14
-    - id: EnergySellerMachineCircuitboard #DS14
+#    - id: EnergySellerMachineCircuitboard # DS14: temporarily removed with the cargo economy rework
     - id: PlushieLizardJobChiefengineer
       prob: 0.02
 #DS14-start
@@ -239,7 +239,7 @@
   table: !type:AllSelector
     children:
 #   - id: ClothingBeltMedicalFilled
-    - id: ClothingBackpackDuffelSurgeryFilled # DS14
+    - id: ClothingHandsSurgeryOmnitool # DS14
 #   - id: ClothingCloakCmo
 #   - id: ClothingHandsGlovesNitrile
 #   - id: ClothingHeadHatBeretCmo

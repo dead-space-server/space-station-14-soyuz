@@ -1,0 +1,16 @@
+ent-BaseFigurineDS14 = { ent-BaseFigurine }
+    .desc = { ent-BaseFigurine.desc }
+ent-ToyFigurineHqdishka = игрушечная Айрис Луа
+    .desc = Фигурка, изображающая Айрис Луа
+ent-ToyFigurineHacksLua = игрушечный Хакс Луа
+    .desc = Фигурка, изображающая Хакса Луа
+ent-ToyFigurineERTCAP = фигурка Командира СОБР
+    .desc = Минифигурка командира СОБР.
+ent-ToyFigurineERTEngi = фигурка инженера СОБР
+    .desc = Минифигурка инженера СОБР.
+ent-ToyFigurineERTJunitor = фигурка уборщика СОБР
+    .desc = Минифигурка уборщика СОБР.
+ent-ToyFigurineERTOfficer = фигурка офицера СОБР
+    .desc = Минифигурка офицера СОБР.
+ent-ToyFigurineERTMedic = фигурка медика СОБР
+    .desc = Минифигурка медика СОБР.

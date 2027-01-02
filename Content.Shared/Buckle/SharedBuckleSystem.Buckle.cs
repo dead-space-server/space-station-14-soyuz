@@ -218,6 +218,26 @@ public abstract partial class SharedBuckleSystem
         return Resolve(uid, ref component, false) && component.Buckled;
     }
 
+    // DS14-start
+    private int GetFreeBuckleSlot(StrapComponent strap)
+    {
+        if (strap.MaxCapacity <= 1)
+            return -1;
+
+        var occupied = new HashSet<int>();
+        foreach (var buckled in strap.BuckledEntities)
+            occupied.Add(CompOrNull<BuckleComponent>(buckled)?.BuckleSlot ?? -1);
+
+        for (var i = 0; i < strap.MaxCapacity; i++)
+        {
+            if (!occupied.Contains(i))
+                return i;
+        }
+
+        return -1;
+    }
+    // DS14-end
+
     protected void SetBuckledTo(Entity<BuckleComponent> buckle, Entity<StrapComponent?>? strap)
     {
         if (TryComp(buckle.Comp.BuckledTo, out StrapComponent? old))
@@ -226,8 +246,14 @@ public abstract partial class SharedBuckleSystem
             Dirty(buckle.Comp.BuckledTo.Value, old);
         }
 
+        // DS14-start
+        buckle.Comp.BuckleSlot = -1;
+        // DS14-end
         if (strap is {} strapEnt && Resolve(strapEnt.Owner, ref strapEnt.Comp))
         {
+            // DS14-start
+            buckle.Comp.BuckleSlot = GetFreeBuckleSlot(strapEnt.Comp);
+            // DS14-end
             strapEnt.Comp.BuckledEntities.Add(buckle);
             Dirty(strapEnt);
             _alerts.ShowAlert(buckle.Owner, strapEnt.Comp.BuckledAlertType);
@@ -272,7 +298,7 @@ public abstract partial class SharedBuckleSystem
         if (strapComp.MaxCapacity > 0 && strapComp.BuckledEntities.Count >= strapComp.MaxCapacity)
         {
             if (popup)
-                _popup.PopupClient(Loc.GetString("buckle-component-no-space-message"), user, PopupType.Medium);
+                _popup.PopupClient(Loc.GetString("buckle-component-no-space-message"), user);
             return false;
         }
         // DS14-end
@@ -419,12 +445,12 @@ public abstract partial class SharedBuckleSystem
 
         _rotationVisuals.SetHorizontalAngle(buckle.Owner, strap.Comp.Rotation);
 
-        var positionIndex = strap.Comp.BuckledEntities.Count - 1;
-        var buckleOffset = GetBuckleOffset(strap, positionIndex);
+        var buckleOffset = GetBuckleOffset(strap, buckle.Comp.BuckleSlot);
         var xform = Transform(buckle);
         var coords = new EntityCoordinates(strap, buckleOffset);
         _transform.SetCoordinates(buckle, xform, coords, rotation: Angle.Zero);
         // DS14-end
+
         _joints.SetRelay(buckle, strap);
 
         switch (strap.Comp.Position)
@@ -506,6 +532,9 @@ public abstract partial class SharedBuckleSystem
 
         _audio.PlayPredicted(strap.Comp.UnbuckleSound, strap, user);
 
+        // DS14-start
+        var buckleOffset = GetBuckleOffset(strap, buckle.Comp.BuckleSlot);
+        // DS14-end
         SetBuckledTo(buckle, null);
 
         var buckleXform = Transform(buckle);
@@ -514,16 +543,17 @@ public abstract partial class SharedBuckleSystem
         if (buckleXform.ParentUid == strap.Owner && !Terminating(oldBuckledXform.ParentUid))
         {
             _transform.PlaceNextTo((buckle, buckleXform), (strap.Owner, oldBuckledXform));
-            buckleXform.ActivelyLerping = false;
 
             var oldBuckledToWorldRot = _transform.GetWorldRotation(strap);
             _transform.SetWorldRotationNoLerp((buckle, buckleXform), oldBuckledToWorldRot);
 
             // TODO: This is doing 4 moveevents this is why I left the warning in, if you're going to remove it make it only do 1 moveevent.
-            if (strap.Comp.BuckleOffset != Vector2.Zero)
+            // DS14-start
+            if (buckleOffset != Vector2.Zero)
             {
-                _transform.SetCoordinates(buckle, buckleXform, oldBuckledXform.Coordinates.Offset(strap.Comp.BuckleOffset));
+                _transform.SetCoordinates(buckle, buckleXform, oldBuckledXform.Coordinates.Offset(buckleOffset));
             }
+            // DS14-end
         }
 
         _rotationVisuals.ResetHorizontalAngle(buckle.Owner);

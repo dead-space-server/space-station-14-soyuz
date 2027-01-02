@@ -4,7 +4,7 @@
     sprite: Objects/Specific/Janitorial/spray_bottle.rsi
     state: cleaner
   product: CrateServiceJanitorialSupplies
-  cost: 1200 #DS14-soyuz
+  cost: 560
   category: cargoproduct-category-name-service
   group: taipan_market
 

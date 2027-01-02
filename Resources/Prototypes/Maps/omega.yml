@@ -8,6 +8,9 @@
     Omega:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: -11,1
+          crate: -10,0
         - type: StationNameSetup
           mapNameTemplate: '{0} Омега {1}' #DS14-Soyuz local
           nameGenerator:
@@ -47,6 +50,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 2, 2 ]
             ResearchAssistant: [ 2, 2 ]
+            TechEngineer: [ 1, 1 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

@@ -17,6 +17,7 @@ public sealed partial class CableSystem : EntitySystem
     [Dependency] private SharedToolSystem _toolSystem = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private ElectrocutionSystem _electrocutionSystem = default!;
+    [Dependency] private Content.Server.DeadSpace.Anchoring.UnanchorEffectSystem _unanchorEffect = default!; // DS14
 
     public override void Initialize()
     {
@@ -66,10 +67,22 @@ public sealed partial class CableSystem : EntitySystem
         var ev = new CableAnchorStateChangedEvent(args.Transform, args.Detaching);
         RaiseLocalEvent(uid, ref ev);
 
-        // ReAnchor temporarily unanchors cables when moving tiles between grids.
-        // Keep both network notifications, but wait for the transfer to finish before dropping a coil.
-        if (!args.Anchored && !args.Detaching && !TerminatingOrDeleted(uid))
-            _unanchoredCables.Enqueue(uid);
+        if (args.Anchored)
+            return; // huh? it wasn't anchored?
+
+        // anchor state can change as a result of deletion (detach to null).
+        // We don't want to spawn an entity when deleted.
+        if (TerminatingOrDeleted(uid))
+            return;
+
+        // This entity should not be un-anchorable. But this can happen if the grid-tile is deleted (RCD, explosion,
+        // etc). In that case: behave as if the cable had been cut.
+        // DS14: deferred, a grid split re-anchors cables on the new grid and must not cut them.
+        _unanchorEffect.Defer(uid, cable, () =>
+        {
+            Spawn(cable.CableDroppedOnCutPrototype, Transform(uid).Coordinates);
+            QueueDel(uid);
+        });
     }
 
     public override void Update(float frameTime)

@@ -8,6 +8,9 @@
     Loop:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: -62,52
+          crate: -61,52
         - type: StationNameSetup
           mapNameTemplate: '{0} Петля {1}' #DS14-Soyuz local
           nameGenerator:
@@ -49,6 +52,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 3, 3 ]
             ResearchAssistant: [ 3, 3 ]
+            TechEngineer: [ 1, 1 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

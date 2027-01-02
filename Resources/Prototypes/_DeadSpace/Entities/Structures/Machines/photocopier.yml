@@ -414,6 +414,31 @@
     contentMargin: 6.0, 6.0, 6.0, 6.0
     headerMargin: 0.0, 0.0, 0.0, 2.0
 
+# USSP
+
+- type: entity
+  name: распечатанный документ
+  parent: Paper
+  id: PaperPrintedUSSPCentcomm
+  description: Лист бумаги с заголовком генерального штаба. Страшно даже смотреть на него.
+  suffix: СССП, Генштаб
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/bureaucracy.rsi
+    layers:
+    - state: paper
+    - state: paper_words
+      map: ["enum.PaperVisualLayers.Writing"]
+      visible: false
+    - state: paper_stamp-generic
+      map: ["enum.PaperVisualLayers.Stamp"]
+      visible: false
+  - type: PaperVisuals
+    headerImagePath: "/Textures/Interface/Paper/paper_heading_ussp_centcomm.svg.96dpi.png"
+    backgroundImagePath: "/Textures/Interface/Paper/paper_background_default.svg.96dpi.png"
+    backgroundPatchMargin: 16.0, 16.0, 16.0, 16.0
+    contentMargin: 6.0, 6.0, 6.0, 6.0
+    headerMargin: 0.0, 0.0, 0.0, 4.0
 # Syndicate
 
 - type: entity

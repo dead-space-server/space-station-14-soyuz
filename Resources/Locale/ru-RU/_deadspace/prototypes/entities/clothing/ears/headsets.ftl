@@ -1,0 +1,13 @@
+ent-ClothingHeadsetLaw = гарнитура юридического отдела
+    .desc = Гарнитура, используемая членами юридического отдела.
+ent-ClothingHeadsetMerc = гарнитура наёмника
+    .desc = Гарнитура, используемая наёмниками.
+ent-ClothingHeadsetDeathSquad = мастер гарнитура
+    .desc = Уникальный образец гарнитуры c доступом во все каналы.
+    .suffix = Эскадрон смерти
+ent-ClothingHeadsetTaipan = багровая гарнитура
+    .suffix = Тайпан
+    .desc = { ent-ClothingHeadset.desc }
+ent-ClothingHeadsetAltTaipan = полноразмерная кроваво - красная гарнитура
+    .desc = Модифицированный модульный интерком синдиката.
+    .suffix = Тайпан

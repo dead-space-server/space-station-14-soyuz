@@ -16,7 +16,6 @@ public sealed partial class DisplacementMapSystem : EntitySystem
         return key.ToString() is null ? null : $"{key}-displacement";
     }
 
-
     /// <summary>
     /// Attempting to apply a displacement map to a specific layer of SpriteComponent
     /// </summary>

@@ -1,4 +1,4 @@
-ent-ClothingUniformJumpskirtBartender = униформа бармена
+ent-ClothingUniformJumpskirtBartender = юбка-комбинезон бармена
     .desc = Красивая и опрятная форма. Жаль только, что про бар этого не скажешь.
 ent-ClothingUniformJumpskirtCaptain = юбка-комбинезон капитана
     .desc = Синяя юбка-комбинезон с золотыми нашивками, указывающими на звание капитана.
@@ -84,9 +84,9 @@ ent-ClothingUniformJumpskirtTacticool = тактическая юбка-комб
     .desc = Униформа для оперативных LARPеров, выполняющих тактические кражи изолированных перчаток в глубоком космосе.
 ent-ClothingUniformJumpskirtAtmos = юбка-комбинезон атмосферного техника
     .desc = Я на работе. Я не могу бросить работу. Работа — это дыхание. Я проверяю качество воздуха.
-ent-ClothingUniformJumpskirtJanimaid = форма горничной
+ent-ClothingUniformJumpskirtJanimaid = костюм горничной
     .desc = Для профессионалов, а не позёров.
-ent-ClothingUniformJumpskirtJanimaidmini = форма горничной с миниюбкой
+ent-ClothingUniformJumpskirtJanimaidmini = костюм горничной с миниюбкой
     .desc = Элитный сервис, а не просто яркая обёртка.
 ent-ClothingUniformJumpskirtLawyerRed = красная юбка-костюм юриста
     .desc = Яркий красный костюм с юбкой, который носят юристы и хвастуны.

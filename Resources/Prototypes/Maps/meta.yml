@@ -8,6 +8,9 @@
     Meta:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: 30,-5
+          crate: 30,-6
         - type: StationNameSetup
           mapNameTemplate: '{0} Мета {1}' #DS14-Soyuz local
           nameGenerator:
@@ -48,6 +51,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 4, 4 ]
             ResearchAssistant: [ 4, 4 ]
+            TechEngineer: [ 1, 1 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

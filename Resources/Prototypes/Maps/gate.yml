@@ -7,6 +7,9 @@
     Gate:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: -28,67
+          crate: -29,67
         - type: StationNameSetup
           mapNameTemplate: '{0} Врата {1}' #DS14-Soyuz local
           nameGenerator:
@@ -48,6 +51,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 4, 4 ]
             ResearchAssistant: [ 4, 4 ]
+            TechEngineer: [ 2, 2 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

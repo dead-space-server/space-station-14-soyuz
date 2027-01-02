@@ -14,6 +14,7 @@ public sealed partial class RevolutionarySystem : SharedRevolutionarySystem
 {
     [Dependency] private IPrototypeManager _prototype = default!;
 
+    // DS14-start
     private readonly Dictionary<NetEntity, ProtoId<FactionIconPrototype>> _revolutionaries = new();
     private readonly Dictionary<NetEntity, ProtoId<FactionIconPrototype>> _headRevolutionaries = new();
 

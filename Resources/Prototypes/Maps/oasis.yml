@@ -8,6 +8,9 @@
     Oasis:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: -14,4
+          crate: -15,5
         - type: StationNameSetup
           mapNameTemplate: '{0} Оазис {1}' #DS14-Soyuz local
           nameGenerator:
@@ -49,6 +52,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 6, 6 ]
             ResearchAssistant: [ 3, 3 ]
+            TechEngineer: [ 2, 2 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

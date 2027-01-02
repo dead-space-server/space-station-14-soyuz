@@ -34,7 +34,7 @@ public sealed partial class GunSystem
                 var parent = TransformSystem.GetParentUid(uid);
                 // DS14-Soyuz-start: retain the target when continuing a burst, including NPC safety checks.
                 if (HasComp<DamageableComponent>(parent))
-                    AttemptShoot(parent, (uid, gun), gun.ShootCoordinates ?? new EntityCoordinates(uid, gun.DefaultDirection), gun.Target);
+                    AttemptShoot(parent, (uid, gun), gun.ShootCoordinates ?? new EntityCoordinates(uid, gun.DefaultDirection));
                 else
                     AttemptShoot((uid, gun));
                 // DS14-Soyuz-end

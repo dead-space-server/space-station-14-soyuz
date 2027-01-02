@@ -7,6 +7,9 @@
     Convex:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: 111,112
+          crate: 112,113
         - type: StationNameSetup
           mapNameTemplate: '{0} Развлекательный комплекс "Дуга" {1}' #DS14-Soyuz local
           nameGenerator:
@@ -47,6 +50,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 5, 5 ]
             ResearchAssistant: [ 5, 5 ]
+            TechEngineer: [ 2, 2 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

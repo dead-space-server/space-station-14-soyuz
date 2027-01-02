@@ -117,7 +117,7 @@ public abstract partial class SharedStunSystem
     {
         if (HasComp<StunImmuneComponent>(entity.Owner))
         {
-            // DS14-Soyuz-start: let component initialization finish before requesting removal.
+            // DS14-Soyuz-start
             if (!GameTiming.ApplyingState)
                 QueueLocalEvent(new DeferredKnockdownRemovalEvent(entity));
             // DS14-Soyuz-end
@@ -131,6 +131,11 @@ public abstract partial class SharedStunSystem
 
     private void OnKnockShutdown(Entity<KnockedDownComponent> entity, ref ComponentShutdown args)
     {
+        // DS14-start
+        if (GameTiming.ApplyingState)
+            return;
+        // DS14-end
+
         // This is jank but if we don't do this it'll still use the knockedDownComponent modifiers for friction because it hasn't been deleted quite yet.
         entity.Comp.FrictionModifier = 1f;
         entity.Comp.SpeedModifier = 1f;

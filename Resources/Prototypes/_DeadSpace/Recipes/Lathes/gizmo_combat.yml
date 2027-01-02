@@ -1,0 +1,63 @@
+# Мёртвый Космос, Licensed under custom terms with restrictions on public hosting and commercial use, full text: https://raw.githubusercontent.com/dead-space-server/space-station-14-fobos/master/LICENSE.TXT
+
+- type: latheRecipe
+  parent: BaseGizmoPartRecipe
+  id: GizmoPartWeaponMount
+  categories: [ GizmoWeapons ]
+  result: GizmoPartWeaponMount
+
+- type: latheRecipe
+  parent: BaseGizmoPartRecipe
+  id: GizmoPartTrigger
+  categories: [ GizmoWeapons ]
+  result: GizmoPartTrigger
+
+- type: latheRecipe
+  parent: BaseGizmoPartRecipe
+  id: GizmoPartAmmo
+  categories: [ GizmoWeapons ]
+  result: GizmoPartAmmo
+
+- type: latheRecipe
+  parent: BaseGizmoPartRecipe
+  id: GizmoPartServo
+  categories: [ GizmoWeapons ]
+  result: GizmoPartServo
+
+- type: latheRecipe
+  parent: BaseGizmoPartRecipe
+  id: GizmoPartIff
+  categories: [ GizmoWeapons ]
+  result: GizmoPartIff
+
+- type: latheRecipe
+  parent: BaseGizmoPartRecipe
+  id: GizmoPartSafety
+  categories: [ GizmoWeapons ]
+  result: GizmoPartSafety
+
+- type: latheRecipe
+  parent: BaseGizmoPartRecipe
+  id: GizmoPartFanCharge
+  categories: [ GizmoWeapons ]
+  result: GizmoPartFanCharge
+
+- type: latheRecipe
+  id: GizmoCaseTurret
+  categories: [ GizmoWeapons ]
+  result: GizmoCaseTurret
+  completetime: 3
+  materials:
+    Steel: 300
+    Glass: 100
+    Plastic: 100
+
+- type: latheRecipe
+  id: GizmoCaseDirectionalMine
+  categories: [ GizmoWeapons ]
+  result: GizmoCaseDirectionalMine
+  completetime: 3
+  materials:
+    Steel: 300
+    Glass: 100
+    Plastic: 100

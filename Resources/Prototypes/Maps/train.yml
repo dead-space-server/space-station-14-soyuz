@@ -10,6 +10,9 @@
     Train:
       stationProto: StandardNanotrasenStation
       components:
+        - type: NewYearBar
+          tree: -5,-61
+          crate: -6,-60
         - type: StationNameSetup
           mapNameTemplate: 'Поезд "Сентипеда" {0}-{1}' #DS14-Soyuz local
           nameGenerator:
@@ -51,6 +54,7 @@
             SeniorResearcher: [ 1, 1 ]
             Scientist: [ 4, 4 ]
             ResearchAssistant: [ 2, 2 ]
+            TechEngineer: [ 1, 1 ] # DS14
             # eng
             ChiefEngineer: [ 1, 1 ]
             SeniorEngineer: [ 1, 1 ]

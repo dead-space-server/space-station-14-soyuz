@@ -168,6 +168,7 @@ namespace Content.IntegrationTests.Tests
             "Zookeeper",
             "Lawyer",
             "IAAOfficer",
+            "TechEngineer",
         };
         // DS14-end
 

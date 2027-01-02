@@ -55,6 +55,7 @@ public sealed class EvacShuttleTest
         var oldCentCommEnabled = server.CfgMan.GetCVar(CCCCVars.CentCommEnabled);
         server.CfgMan.SetCVar(CCCCVars.CentCommEnabled, centCommEnabled);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsEnabled, creditsEnabled);
+        server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsShuttleDelay, 4f);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsFadeTime, 0.1f);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsVoteTime, 0f);
         //DS-14 end
@@ -174,6 +175,38 @@ public sealed class EvacShuttleTest
         //DS-14 start
         var screen = default(EntityUid);
         var appearance = entMan.System<SharedAppearanceSystem>();
+        var timing = server.ResolveDependency<IGameTiming>();
+        if (creditsEnabled)
+        {
+            screen = entMan.AllComponentsList<ScreenComponent>()
+                .First(entry => server.Transform(entry.Uid).GridUid == shuttle).Uid;
+
+            await pair.RunTicksSync(4);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+                AssertScreen("shuttle-timer-round-end", running: true);
+                Assert.That(appearance.TryGetData<TimeSpan>(screen, TextScreenVisuals.TargetTime, out var end), Is.True);
+                Assert.That(end - timing.CurTime, Is.LessThanOrEqualTo(TimeSpan.FromSeconds(4)));
+            });
+
+            await pair.WaitCommand("delayroundend");
+            await pair.RunSeconds(5);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
+                AssertScreen("shuttle-timer-round-paused", running: false);
+            });
+
+            await pair.WaitCommand("delayroundend");
+            await pair.RunTicksSync(4);
+            await server.WaitAssertion(() => AssertScreen("shuttle-timer-round-end", running: true));
+        }
+        //DS-14 end
+
+        //DS-14 start
+        var screen = default(EntityUid);
+        var appearance = entMan.System<SharedAppearanceSystem>();
         if (creditsEnabled)
         {
             screen = entMan.AllComponentsList<ScreenComponent>()
@@ -227,6 +260,7 @@ public sealed class EvacShuttleTest
         pair.Server.CfgMan.SetCVar(CCVars.GameMap, gameMap);
         //DS-14 start
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsEnabled, false);
+        server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsShuttleDelay, CCCCVars.RoundEndCreditsShuttleDelay.DefaultValue);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsFadeTime, CCCCVars.RoundEndCreditsFadeTime.DefaultValue);
         server.CfgMan.SetCVar(CCCCVars.RoundEndCreditsVoteTime, CCCCVars.RoundEndCreditsVoteTime.DefaultValue);
         server.CfgMan.SetCVar(CCCCVars.CentCommEnabled, oldCentCommEnabled);

@@ -320,6 +320,8 @@ public sealed partial class MindSystem : SharedMindSystem
             return;
         }
 
+        var oldUserId = mind.UserId; // DS14
+
         // Clear any existing entity attachment
         if (_players.TryGetSessionById(mind.UserId, out var oldSession))
         {
@@ -340,7 +342,10 @@ public sealed partial class MindSystem : SharedMindSystem
         }
 
         if (userId == null)
+        {
+            RaiseLocalEvent(mindId, new MindUserIdChangedEvent(oldUserId, null)); // DS14
             return;
+        }
 
         if (UserMinds.TryGetValue(userId.Value, out var oldMindId) &&
             TryComp(oldMindId, out MindComponent? oldMind))
@@ -368,6 +373,8 @@ public sealed partial class MindSystem : SharedMindSystem
             if (mind.OwnedEntity != null)
                 _pvsOverride.AddSessionOverride(mind.OwnedEntity.Value, session);
         }
+
+        RaiseLocalEvent(mindId, new MindUserIdChangedEvent(oldUserId, userId)); // DS14
     }
 
     public override void ControlMob(EntityUid user, EntityUid target)
